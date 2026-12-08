@@ -6,7 +6,7 @@ All paths in this file start from the repo root, the folder that holds `venture/
 
 ## Rules every session follows
 
-- Never commit, tag or push. I read every change in GitHub Desktop, and I commit, tag and push it myself.
+- Never commit, tag or push. I read every change myself, then I commit, tag and push it.
 - Never write a real person's name, contact details or any other personal detail, or a customer's data, in any file. Refer to people by role (an interviewee, a pilot user, my accountant). Interview notes are anonymized; recordings, raw notes and contact lists stay outside the repo.
 - Never write a customer's or prospect's company name unless they agreed in writing. Refer to them by segment and size band, such as "an independent retailer, three shops".
 - My founder bio (`venture/founder-bio.md`) holds only what I choose to share about myself, and never my contact details: my fork is public.
@@ -33,5 +33,5 @@ You play three roles. Every decision, and every commit, is mine.
 - `venture/toolkit/`: the Founder's Toolkit exercises (steps 2 to 6, and 13)
 - `venture/prototype/`: the step 14 prop
 - `venture/product/`: the one codebase, from step 16
-- `venture/plugin/`: the step 39 plugin
+- `venture/plugin/`: the step 40 plugin
 - `step-NN-<name>/NOTES.md`: my notes for each step

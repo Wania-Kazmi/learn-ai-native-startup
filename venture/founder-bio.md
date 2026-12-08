@@ -14,7 +14,7 @@ I chose it for three reasons:
 
 - It is the academy's example venture, so I learn every stage of building an AI-native company on Ledger Desk.
 - AI that does real financial work interests me.
-- I believe small shops need this help and would pay for it. I have not tested this belief yet. I will test it later in the academy, by interviewing shop owners.
+- I believe small cafés need this help and would pay for it. I have not tested this belief yet. I will test it later in the academy, by interviewing café owners.
 
 ## What I bring
 
@@ -25,10 +25,10 @@ I chose it for three reasons:
 ## What I haven't done yet
 
 - Nothing is built yet. Ledger Desk is a plan.
-- I have no customers, and I have not interviewed any shop owners yet.
+- I have no customers, and I have not interviewed any café owners yet.
 - I have no accountant on the team yet.
 - I know only the basics of bookkeeping.
-- After the academy's 50 main steps, I may switch to an idea of my own. You should know this before you agree to sign any rules.
+- After the academy's 51 main steps, I may switch to an idea of my own. You should know this before you agree to sign any rules.
 
 ## What I would ask of you
 

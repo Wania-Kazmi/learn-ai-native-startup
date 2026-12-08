@@ -6,11 +6,13 @@
 
 Set in `.claude/settings.json` (committed, so the rules travel with my fork):
 
-- **Without asking:** read files, edit files (`acceptEdits` mode), run tests (`npm test`, `npm run test`, `npx vitest`), and look at `git status`, `git diff` and `git log`.
+- **Without asking:** read files (read-only commands such as `ls` and `cat` run freely); edit files; run the file commands `acceptEdits` mode allows inside this folder: `mkdir`, `touch`, `rmdir`, `mv`, `cp` and `sed` ([docs](https://code.claude.com/docs/en/permission-modes#auto-approve-file-edits-with-acceptedits-mode)); run tests (`npm test`, `npm run test`, and `npx vitest`, which can download Vitest without asking if it isn't installed yet: my choice); and look at `git status`, `git diff` and `git log`. The mode allows `rm` too, but my rule below makes it ask.
 - **Must ask me first:** deleting files (`rm`), installing packages (`npm install`, `npm i`), deploying (`wrangler deploy`) and changing secrets (`wrangler secret`).
-- **Never:** `git commit` and `git push`. I commit and push myself in GitHub Desktop.
-- **Tested:** Claude tried `git commit --dry-run` (which saves nothing) and Claude Code denied it.
-- I work without bypass permissions mode in this academy, so the "ask first" rules apply.
+- **Never:** `git commit`, `git tag` and `git push`, even with options in front, such as `git -C <folder> push`. I commit and push myself. For step 1, I chose the terminal instead of GitHub Desktop: I typed the git commands myself with Claude Code's `!` prefix, which runs a command as me, not as Claude.
+- **Tested:** Claude tried commands that change nothing, and Claude Code denied every one. With the first rules: `git commit --dry-run` (2026-12-07) and `git push --dry-run origin main` (2026-12-08). After I added the rules for `git tag` and options in front (2026-12-08): `git tag`, `git tag -l`, `git -C . tag -l`, `git -C . commit --dry-run` and `git -C . push --dry-run origin main`. `git status` still ran.
+- **Limits:** a rule matches how a command is typed, so it isn't a wall. A command typed another way, such as `sh -c "git push"`, doesn't match it ([docs](https://code.claude.com/docs/en/permissions#bash-rule-limits)), so Claude Code asks me instead of refusing. Tests are another gap: Claude may edit files and run tests without asking, so a command it writes into a test or an `npm` script, even `git push`, would run without being checked. My rule in `venture/CLAUDE.md` (never commit, tag or push) still applies.
+- **My local file:** Git ignores `.claude/settings.local.json`, so it never shows in a diff. Today it lets Claude also run `grep` and three read-only `awk` commands without asking.
+- **Bypass and auto mode are off:** `.claude/settings.json` turns off bypass permissions mode (which skips permission prompts) and auto mode (where a classifier approves some commands instead of me) for this project, so nothing on my "ask me first" list runs without my OK.
 
 ## What I did
 
@@ -60,12 +62,42 @@ Two independent graders scored each version out of 10. One read it as a qualifie
 
 **Open gaps (each area is still below 9.5, so they are recorded here, as the method allows):**
 - Explain "GitHub" and "AI-native company" in plain words, and split the dense tech experience and channel sentences.
-- Say that interviews start at step 11, and that business hours are when shop owners work.
+- Say that interviews start at step 12, and that business hours are when café owners work.
 - Make the product paragraph read clearly as a plan, and cut about 30 words.
+
+## End-of-step check
+
+I ran the academy's end-of-step prompt. One auditor went through the step's tests and checklist item by item, three graders scored the whole step, and a skeptic checked every fix they proposed before Claude made it.
+
+| Round | Correctness | Safety and privacy | Clarity |
+| --- | --- | --- | --- |
+| 1 (before fixes) | 6.5 | 7.5 | 7.5 |
+| 2 (after round 1's fixes) | 7 | 8 | 8 |
+
+**What changed after round 1:**
+- The academy added a new step 31, so I updated the step numbers: the plugin is now step 40, and the main path has 51 steps (in `venture/CLAUDE.md`, my bio and my decision log). My Step 00 notes still say 50 steps, and that no setting blocked `git push`. Both were true that day, so they stay as they were.
+- My choice: Claude Code now also denies `git tag`, and `git commit`, `git push` and `git tag` with options in front; and bypass permissions mode is off. The tests are under "Least access" above.
+- My notes now say how I committed step 1 (in the terminal), record the push test and the rules' limits, and say what my local settings file allows.
+- One open gap for the bio now says interviews start at step 12, not step 11.
+
+**What changed after round 2:**
+- My choices: auto mode is off too; `npx vitest` stays allowed, even though it can download Vitest without asking; my notes now list every command Claude may run without asking; `venture/CLAUDE.md` now says I read every change myself, not "in GitHub Desktop", because I use the terminal; and my bio now says café owners, not shop owners, to match my co-founder interview.
+- My notes now link the docs for the rules' limits, name the test gap, say why my Step 00 notes still say 50 steps, and split the long "Tested" line.
+
+**Still open (each area is below 9.5, so the gaps are recorded here, as the method allows):**
+- Only I can do these: read every line of the diff (testing target 1), answer the practice questions, write "What I would do differently" and my reflection, and choose which email my commits show before I push. Then tag `step-01-done` and push.
+- Before step 2 brings my first key: my local settings let Claude run any `grep`, so it could print `.env` or `.dev.vars` into the chat without asking.
+- Not verified: that bypass and auto mode are really blocked (no session has tried to switch them on), and that `sh -c "git push"` isn't denied (testing it could push).
 
 ## What I would do differently
 
 ## Practice questions
+
+**Score: 4 out of 10** (2026-12-08). I answered on my own. Claude showed each question as written and checked my answers against the answer key, with no hints. For Q5 and Q7 I first asked Claude to choose; it refused, and I then answered them myself.
+
+- **Right:** 3, 5, 6 and 8.
+- **Missed:** 1 (I wrote my own answer instead of choosing one; the key is B, read the diff before committing); 2 (key D: an instruction is a request, not a missing permission); 4 (I chose all four; the key is C and D); 7 (key C: tests run alone, risky steps ask, commits and pushes aren't allowed); 9 (key C: improve, test, read the diff, then commit); 10 (key D: another company's AI, in a fresh session).
+- **Domain of my misses:** all six are Domain 1, The AI-Native Founder's Toolkit (objective 1.1, Working with an AI Teammate Under Human Control). To re-read: this step's Key concepts section.
 
 ## Reflection
 

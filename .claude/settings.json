@@ -31,7 +31,15 @@
       "Bash(git commit)",
       "Bash(git commit *)",
       "Bash(git push)",
-      "Bash(git push *)"
-    ]
+      "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(git * commit)",
+      "Bash(git * commit *)",
+      "Bash(git * push)",
+      "Bash(git * push *)",
+      "Bash(git * tag *)"
+    ],
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable"
   }
 }
