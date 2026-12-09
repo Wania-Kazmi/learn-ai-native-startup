@@ -7,7 +7,7 @@
 ## How this session ran
 
 - Instruction 1 asks for a new session for step 2, but I didn't start one. I asked my co-founder to carry straight on in the same session. So step 1's open check (that auto mode is off in a new session) waits for my next new session.
-- For the night of 9 December 2026, at my request, my co-founder removed the line `"disableBypassPermissionsMode": "disable"` from `.claude/settings.json`, so I can work without permission prompts. The line goes back before I commit that file.
+- For the night of 9 December 2026, at my request, my co-founder removed the line `"disableBypassPermissionsMode": "disable"` from `.claude/settings.json`, so I can work without permission prompts. At the end of that night, my co-founder put the line back, before I committed that file.
 - The worker uses Claude Opus 5.5 with server-side fallback switched on. If Claude declines a request for safety reasons, the API reruns it on another Claude model inside the same call. (The API is Anthropic's service that my code calls over the internet with my key. Each call is paid for by its tokens.) My co-founder switched fallback on because Anthropic's Claude API guidance, which comes with Claude Code, says to ship it from day one for Claude Opus 5.5. I can ask for it to be removed.
 
 ## What I did
