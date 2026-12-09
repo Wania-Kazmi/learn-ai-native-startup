@@ -74,9 +74,9 @@ My co-founder's argument (instruction 6), for me to accept or reject:
 - Read `match.ts` against `REVIEW.md`, and make the review mine.
 - Ask my accountant the three questions under "Open questions for me and my accountant" in `SPEC.md`, when I first talk to them, and one more: which day's exchange rate should the function get (the bank line's date or the transaction's), and must the 1 percent margin also cover the rate moving between those days, not only bank fees?
 - Fill in every empty section below.
-- Read what I committed (46db831) and the second review's changes, then commit them, tag and push, when I decide.
+- Read what I committed: `46db831`, and the second review's changes in `045403a`. Then tag the step when I decide.
 - Do instruction 2's two-line exercises, if I want them.
-- Sync my fork with the academy before I answer the practice questions, and before I submit: on 9 December 2026 it was 3 academy updates behind, and two of them reword this step's practice questions.
+- **Done (9 December 2026):** I synced my fork with the academy (merge `b3811a6`). The update reworded this step's practice questions; there are still ten. Sync again just before I submit.
 
 ## Dr. Gilsdorf grades
 
@@ -111,8 +111,8 @@ I asked my co-founder to review steps 3 and 4 again. Five fresh AI reviewers, ea
 
 | Item | Where it stands |
 | --- | --- |
-| Fork synced with the academy | Not yet: 3 academy updates behind on 9 December 2026. Mine to do |
-| Work in `venture/`, notes in this file | Committed in 46db831; the second review's changes aren't committed yet |
+| Fork synced with the academy | Done on 9 December 2026 (merge `b3811a6`). Check again just before I submit |
+| Work in `venture/`, notes in this file | Committed in `46db831`, and the second review's changes in `045403a` |
 | No secrets, personal details or customer data | Done: a search for keys, emails, phone numbers and city names found none |
 | `SPEC.md` has at least six cases, two of them awkward | Done: 37 cases, many awkward (other alphabets, huge amounts, a month end) |
 | Tests committed first, or these notes explain | Explained under "Tests first", on my co-founder's record |

@@ -99,9 +99,9 @@ This is my co-founder's answer to the second half of instruction 6, for me to ac
 - **Decide the two questions** under "Second review" below.
 - **Confirm or change** the "Done when" sentence, and the step 4 rows in the decision log: "Step 4's two skills" and the second review's two rows after it.
 - **Fill in** every empty section below.
-- **Read what I committed (1a642c3) and the second review's changes, then commit, tag and push,** when I decide. Leave `.claude/settings.json` out until the bypass line is back.
+- **Read what I committed:** `1a642c3`, and the second review's changes in `8cf597d`. Then tag the step when I decide. Leave `.claude/settings.json` out of every commit until the bypass line is back.
 - **Step 1's open check, still not done:** step 2 left it for my next new session, and step 3's new session didn't record it. Once the bypass line is back, start a new session and check that it doesn't start in auto mode and that bypass mode is blocked.
-- **Sync my fork with the academy** before I answer the practice questions, and before I submit: on 9 December 2026 it was 3 academy updates behind, and two of them change this step's practice questions (there are now eleven, so the score below becomes out of 11).
+- **Done (9 December 2026):** I synced my fork with the academy (merge `b3811a6`). The update reworded this step's practice questions and added an eleventh. Sync again just before I submit.
 
 ## Dr. Gilsdorf grades
 
@@ -163,8 +163,8 @@ I asked my co-founder to review steps 3 and 4 again. Fresh AI reviewers, each wi
 
 | Item | Where it stands |
 | --- | --- |
-| Fork synced with the academy | Not yet: 3 academy updates behind on 9 December 2026. Mine to do |
-| Work in `venture/`, notes in this file | Committed in 1a642c3. The second review's changes aren't committed yet |
+| Fork synced with the academy | Done on 9 December 2026 (merge `b3811a6`). Check again just before I submit |
+| Work in `venture/`, notes in this file | Committed in `1a642c3`, and the second review's changes in `8cf597d` |
 | No secrets, personal details or customer data | Done: the only details are obviously fake, such as "Test Person" and 000-0000000 |
 | A founder skill and an expert skill, each with `SKILL.md` and `TESTS.md` | Done |
 | Every rule in the expert skill has an example and a source, and these notes say the expert approved them | Half done: every rule (R1 to R7) has a made-up worked example and a source my co-founder suggested, both for my accountant to replace, but my accountant hasn't approved any |
@@ -180,7 +180,7 @@ I asked my co-founder to review steps 3 and 4 again. Fresh AI reviewers, each wi
 
 ## Practice questions
 
-Score: /10. Missed (question numbers and their domains):
+Score: /11. Missed (question numbers and their domains):
 
 ## Reflection
 

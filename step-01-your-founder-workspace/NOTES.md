@@ -100,6 +100,7 @@ I ran the academy's end-of-step prompt. One auditor went through the step's test
 - **Right:** 3, 5, 6 and 8.
 - **Missed:** 1 (I wrote my own answer instead of choosing one; the key is B, read the diff before committing); 2 (key D: an instruction is a request, not a missing permission); 4 (I chose all four; the key is C and D); 7 (key C: tests run alone, risky steps ask, commits and pushes aren't allowed); 9 (key C: improve, test, read the diff, then commit); 10 (key D: another company's AI, in a fresh session).
 - **Domain of my misses:** all six are Domain 1, The AI-Native Founder's Toolkit (objective 1.1, Working with an AI Teammate Under Human Control). To re-read: this step's Key concepts section.
+- **Changed since (9 December 2026):** the academy added question 11. The right answers to questions 1 to 10 are the same, so my score is for those ten. Some of their wording changed, but not their right answers. Question 11 is still mine to answer.
 
 ## Reflection
 

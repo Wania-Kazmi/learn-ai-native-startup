@@ -111,7 +111,7 @@ My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.
 
 ## Practice questions
 
-Score: /10. Domains of my misses:
+Score: /11. Domains of my misses:
 
 ## Reflection
 
