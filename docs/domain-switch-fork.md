@@ -21,7 +21,7 @@ The Domain Switch Fork comes **after step 51**. It isn't one of the 51 graded st
 
 1. **Decide what happens to Ledger Desk's customers.** If your Ledger Desk pilots or customers are real, they rely on you. Keep running Ledger Desk, hand it over, or close it properly: tell them in writing, give them their data, and delete it with your deletion script and its lineage record (step 30). Their data **never** moves to the new venture.
 2. **Tag where you start.** Your first fork must be tagged `step-51-done`. The switch fork starts from that tag, so your graded work stays exactly as the grader saw it.
-3. **Choose the domain or the problem** with step 7's eight tests and the PPP strategy's four market questions ([The PPP Strategy](piggyback-protocol-pivot.md#choosing-a-market-for-ppp)). Write down why, in a paragraph you could read to an investor.
+3. **Choose the domain or the problem** with step 7's eight tests and the PPP strategy's four market questions ([The PPP Strategy](piggyback-protocol-pivot.md#choosing-a-market-for-ppp)). Write down why, in a paragraph you could read to an investor. Read [Finding your Domain Switch Fork](finding-your-domain-switch-fork.md) before you choose: its Domain Discovery Framework walks you through the choice, with an anchored scoring rubric, a customer evidence ladder, a worksheet and a worked example.
 4. **Find the expert.** A new field needs a new professional who knows the work and will approve the rules your worker follows (step 8). Claude Code or Codex can teach you the field while you look, but its knowledge is a draft until that person signs.
 
 ## Make the second copy

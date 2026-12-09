@@ -138,49 +138,49 @@ Argue for the foundation my memo didn't choose, as well as you can, with our own
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A startup must choose what its AI Workers run on. Its jobs are long, wait days for people, and the founder wants to be free to use any model. Which foundation fits these needs best? *Choose one.*
 
-- **A.** A plain agent loop inside each web request, since requests are simple to build and easy to test
-- **B.** A spreadsheet macro that calls a model's API once a day, since the work can wait until the next day
+- **A.** A plain agent loop inside each web request: requests are simple to build and easy to test
+- **B.** A queue of jobs on one server, with each job's state held in the server's memory
 - **C.** An open harness whose every turn is saved in durable storage, run on the startup's own cloud account
-- **D.** A hosted harness tied to one model vendor, since it needs the least work from the founder to run
+- **D.** A hosted harness tied to one model vendor; it needs the least work from the founder to run
 
 **2.** A founder's foundation memo compares two options on features alone. What does the academy expect the memo to include? *Choose one.*
 
-- **A.** A promise that the chosen option will never need to be changed in the life of the company
-- **B.** Each option's cost per job and what happens in a crash, from the founder's own runs and numbers
-- **C.** The co-founder's choice of foundation, since it is better placed to judge the technology
-- **D.** A list of which option is more popular on social media, since popularity predicts long-term support
+- **A.** A list of every feature each option offers, scored from one to five against the other
+- **B.** Each option's cost per job and what a crash does, from the founder's own runs
+- **C.** The view of a respected engineer who has run both options in production for years
+- **D.** Each option's licence terms and pricing page, copied in full so nothing is missed
 
 **3.** A founder's memo chooses a hosted managed-agent service for production, while the academy's steps teach an open reference stack. What does the academy allow? *Choose one.*
 
-- **A.** Nothing: every founder must use the reference stack in production, or the steps can't be graded on equal terms
+- **A.** Nothing: the product must run on the reference stack in production, so all are graded equally
 - **B.** Using the service only for the demo, while the graded product stays on the reference stack
-- **C.** Using the service without tests, since a managed service is already tested by its vendor
+- **C.** Using the service, with the step's tests replaced by the vendor's own test reports
 - **D.** Building on the chosen service with each step's tests, since grading checks behaviour, not the library
 
 **4.** A founder kills a Pi Durable worker, running in a Cloudflare Durable Object, mid-run during a test. Which result shows the foundation is durable? *Choose one.*
 
 - **A.** After restart, the worker continues from its last saved turn without repeating a side effect it already made
-- **B.** After the restart, the worker starts the job again from the very beginning and finishes it correctly in the end
-- **C.** After restart, the worker asks the customer to repeat their request, then finishes the job
-- **D.** The worker can't be killed, because durable foundations prevent crashes from happening at all
+- **B.** After the restart, the worker starts the job again from the beginning and finishes it correctly
+- **C.** After restart, the worker continues from its last saved turn and repeats the last tool call to be sure
+- **D.** After restart, the logs show exactly where it stopped, so the founder can resume it by hand
 
 **5.** A founder moves one Pi Durable worker to a cheaper "economy" model through its model setting, to save money. Which TWO steps make the move safe? *Choose two.*
 
 - **A.** Switch every worker to the economy model at once, to get all the savings now
 - **B.** Score the economy model on the same golden set before switching
 - **C.** Compare cost per successful job, not just price per token
-- **D.** Ask the economy model whether it can do the job as well as the bigger one
+- **D.** Compare the economy model's public benchmark score with the bigger model's
 
 **6.** A founder's `CLAUDE.md` pins `@earendil-works/pi-durable` to the 1.8.x range. Why? *Choose one.*
 
 - **A.** So an update can't change the worker's behaviour without the founder knowing
-- **B.** So the library runs faster, because pinned versions are compiled ahead of time
-- **C.** So the library can't be removed, because pinned packages can't be uninstalled
-- **D.** So the library's licence fee stays the same, because fees rise with each version
+- **B.** So every machine that installs the project gets exactly the same build of it
+- **C.** So the host caches the library between requests and the worker starts faster
+- **D.** So the version matches the one in the academy's step, which the grader requires
 
 **7.** Exhibit: a founder's priced comparison for 1,000 jobs a month.
 
@@ -192,24 +192,24 @@ Argue for the foundation my memo didn't choose, as well as you can, with our own
 
 What does the comparison support? *Choose one.*
 
-- **A.** None, because model and runtime costs are the same, so the foundation makes no real difference
-- **B.** The plain loop, because it costs the least and crashes are rare enough to ignore in practice
-- **C.** The hosted option, because higher fees buy a more reliable service in every case that matters
+- **A.** The plain loop for now, adding durability once the startup has paying customers
+- **B.** The open stack: it is cheapest and the fees are the only cost that differs
+- **C.** The hosted option; higher fees buy a more reliable service in every case that matters
 - **D.** The open stack is cheapest of the options that survive a crash; hosted buys less work, at a cost
 
 **8.** A founder asks their co-founder (the coding agent) to choose the foundation for them. What does the academy expect instead? *Choose one.*
 
 - **A.** The founder lets two coding agents vote, and takes whichever option wins
-- **B.** The founder chooses first and writes why; the co-founder argues for an alternative without picking
+- **B.** The founder chooses first and says why; the co-founder argues for another option
 - **C.** The founder copies the choice of a well-known startup in the same market
-- **D.** The co-founder chooses, because it knows far more about harnesses and foundations than the founder does at this stage
+- **D.** The co-founder chooses: it knows far more about harnesses than the founder does yet
 
 **9.** A founder runs workers on Pi Durable in Durable Objects, and plans a control plane for later. What is the difference between a foundation and the platform that manages workers? *Choose one.*
 
-- **A.** There is no difference; both words mean the cloud account the workers are deployed to
-- **B.** The foundation is for testing; the platform is what runs in production for customers
-- **C.** The foundation is what each worker runs on; the platform registers, routes and governs many workers above it
-- **D.** The foundation is the model the workers use; the platform is the code that calls that model through its API for each worker
+- **A.** The foundation is the cloud account; the platform is the code deployed to it
+- **B.** The foundation is for development and tests; the platform runs in production for customers
+- **C.** The foundation is what each worker runs on; the platform registers, routes and governs many
+- **D.** The foundation is the model the workers use; the platform is the code that calls it
 
 **10.** Put these in order for choosing a foundation: (1) write a priced memo with the choice and why; (2) build one small worker on two harnesses; (3) kill each mid-run and record what happens; (4) price each option with your cost model's numbers. *Choose one.*
 
@@ -218,30 +218,39 @@ What does the comparison support? *Choose one.*
 - **C.** 2, 4, 1, 3
 - **D.** 1, 2, 3, 4
 
+**11.** A founder builds the same small worker on Pi Durable and on the OpenAI Agents SDK to compare them. Which setup makes the comparison fair? *Choose one.*
+
+- **A.** Each version gets the prompt and tools its framework's examples recommend, to show each at its best
+- **B.** The version the founder finishes first is measured, and the other is estimated from its documentation
+- **C.** Each runs on the cheapest model its framework supports, so the cost comparison reflects real budgets
+- **D.** One spec, one read-only tool and the same cases for both, each crashed and priced the same way
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. C.** Durability, waiting cheaply and any model are what the open stack offers, at the price of running more yourself. (A) a request dies with its connection, so days-long work and crash recovery fail; (B) a daily macro can't hold a conversation, recover from a crash or wait for a person; (D) it saves effort but gives up the free choice of model the founder wants. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**1. C.** Durability, waiting cheaply and any model are what the open stack offers, at the price of running more yourself. (A) a request dies with its connection, so days-long work and crash recovery fail; (B) state in memory is lost when the server restarts, so days-long jobs fail; (D) it saves effort but gives up the free choice of model the founder wants. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**2. B.** The memo is priced with the founder's own numbers and tested with a crash. (A) foundations can change; the memo records why and what would change it; (C) the founder decides; the co-founder argues for the alternative; (D) popularity isn't evidence for this company's jobs. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**2. B.** The memo is priced with the founder's own numbers and tested with a crash. (A) the memo already compares features; it needs the founder's own cost per job and crash results; (C) experience helps, but this company's jobs need its own numbers and crash test; (D) terms matter, but the founder's own cost per job and crash runs are what the memo needs. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**3. D.** The reference stack is a default; a reasoned production choice passes if the tests do. (A) grading checks behaviour and reasoning, not the library; (B) the founder may build the product on the chosen foundation; (C) the step's tests still prove the product's behaviour. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**3. D.** The reference stack is a default; a reasoned production choice passes if the tests do. (A) grading checks behaviour and reasoning, not the library; (B) the founder may build the product on the chosen foundation; (C) the vendor's reports don't test this product; the step's tests still prove its behaviour. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**4. A.** Durable means saved as it goes, so a crash loses no work and repeats nothing. (B) starting over can repeat side effects already made; (C) making the customer repeat themselves is lost work; (D) durability is about recovering from crashes, which still happen. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**4. A.** Durable means saved as it goes, so a crash loses no work and repeats nothing. (B) starting over can repeat side effects already made; (C) repeating a call that already ran can repeat its side effect, such as a payment; (D) logs help, but a durable foundation resumes by itself from saved state. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**5. B, C.** The same set shows whether quality holds on this work. A cheaper model that fails more can cost more per job done right. (A) one worker on trial first limits the damage if quality drops; (D) a model's view of itself isn't a measurement. *Domain 4, Building Universal AI Applications (4.12 Running Workers as a Platform with AI Gateway).* Re-read: [Key concepts](#key-concepts)
+**5. B, C.** The same set shows whether quality holds on this work. A cheaper model that fails more can cost more per job done right. (A) one worker on trial first limits the damage if quality drops; (D) a public benchmark isn't this company's work; the golden set is. *Domain 4, Building Universal AI Applications (4.12 Running Workers as a Platform with AI Gateway).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** A version pin keeps updates deliberate, which matters for experimental libraries. (B) pinning doesn't change speed; (C) pinned packages can be removed; pinning controls updates; (D) the reason is control over behaviour, not fees. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**6. A.** A version pin keeps updates deliberate, which matters for experimental libraries. (B) the lockfile keeps installs identical; the pin limits which updates are allowed at all; (C) pinning doesn't change caching or start time; (D) graders check behaviour, not exact versions; the pin keeps updates deliberate. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** The plain loop fails the crash test; between the durable two, the trade is cost against effort. (A) the other columns differ, and they decide the choice; (B) one crash after a side effect can repeat it; durability is a requirement; (C) reliability here is equal; the fee buys less operating work. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**7. D.** The plain loop fails the crash test; between the durable two, the trade is cost against effort. (A) a crash after a side effect can repeat it from the first job; durability is a requirement, not a later upgrade; (B) it is the cheapest durable option, but the founder's operating time is a cost too, and hosted buys less of it; (C) reliability here is equal; the fee buys less operating work. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
 **8. B.** Founders make design calls; the AI challenges but never picks. (A) it hands the decision to AIs instead of the founder; (C) another company's context isn't this company's evidence; (D) knowing more doesn't make it the founder's decision. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** The foundation runs one worker; the platform's control plane manages many. (A) they are different layers; (B) both run in production; they do different jobs; (D) the harness runs the loop; the model is one part. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**9. C.** The foundation runs one worker; the platform's control plane manages many. (A) both are code the founder deploys; the foundation runs one worker, the platform manages many; (B) both run in production; they do different jobs; (D) the harness runs the loop; the model is one part. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
 **10. A.** Build on both, crash each, price each with your numbers, then decide in the memo. (B) pricing and deciding before building anything has no runs behind it; (C) deciding before the crash test skips the evidence durability needs; (D) writing the choice first turns the tests into a formality. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+
+**11. D.** The same work, the same failures and the same costing mean the numbers differ only by foundation. (A) different prompts and tools compare the authors, not the foundations; (B) an estimate from documentation isn't a measurement; (C) different models make the cost difference the models', not the foundations'. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

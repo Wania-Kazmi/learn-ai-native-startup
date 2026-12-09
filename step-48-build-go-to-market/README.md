@@ -105,14 +105,14 @@ Play our first salesperson on their first day, with only our go-to-market docume
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A channel works for independent shops. A founder wants to add hotels, restaurants and clinics next month. What does the academy advise? *Choose one.*
 
 - **A.** Add all three, but spend less on each, so the total cost stays the same as now
 - **B.** Add whichever segment has the biggest market size, and work out the message later
-- **C.** Add all three next month, because one channel has already proven the product works for every kind of business
-- **D.** Add a segment only with its own proof, message and numbers, and let it beat the step 41 baseline
+- **C.** Add all three; one channel has proven the product works for every business
+- **D.** Add a segment only with its own proof, message and numbers, beating the step 41 baseline
 
 **2.** Which TWO belong in a go-to-market function? *Choose two.*
 
@@ -123,7 +123,7 @@ Play our first salesperson on their first day, with only our go-to-market docume
 
 **3.** The coding agent drafts outreach for a new segment on a schedule. What must happen before messages reach real people? *Choose one.*
 
-- **A.** The agent sends them directly, since the schedule saves time
+- **A.** The agent sends them once a sample of ten has been approved
 - **B.** A person approves every message to a real person
 - **C.** The agent checks them against the brand voice guide and sends them if they pass
 - **D.** The messages are sent to a small test group of real people without review first
@@ -144,10 +144,10 @@ Play our first salesperson on their first day, with only our go-to-market docume
 
 What does the evidence support? *Choose one.*
 
-- **A.** Keep growing shops; rethink the hotel message or offer before spending more there
-- **B.** Move all spending to hotels, since hotel deals are probably larger
-- **C.** Treat both the same for now, since a single quarter is too short to compare two segments fairly
-- **D.** Stop selling to shops, since their pipeline is already full
+- **A.** Keep growing shops; rethink the hotel message or offer before more spend
+- **B.** Move all spending to hotels: hotel deals are probably larger contracts
+- **C.** Treat both alike for now; a quarter is too short to compare segments
+- **D.** Stop selling to shops: their pipeline is already full
 
 **6.** A startup's marketplace channel works well for firms on one vendor. The founder wants to reach firms on a second vendor. What does the PPP strategy suggest? *Choose one.*
 
@@ -158,24 +158,24 @@ What does the evidence support? *Choose one.*
 
 **7.** A founder writes different messages for owners, accountants and staff in the same segment. Why? *Choose one.*
 
-- **A.** So each audience thinks they are getting a different product
-- **B.** So that at least one of the messages works by chance
+- **A.** So the founder can test which audience replies fastest
+- **B.** So the messages avoid looking like mass email to spam filters
 - **C.** Each audience has a different problem and reason to care
-- **D.** So the coding agent has more text to train on
+- **D.** So each message can be shorter and cover a single feature
 
 **8.** A new channel's CAC is worse than the step 41 channel after two months. What should happen? *Choose one.*
 
 - **A.** The baseline is lowered so the new channel passes
-- **B.** It doesn't get more money or time until it beats the baseline
-- **C.** It gets more money, since new channels always start slowly at first
-- **D.** The old channel is stopped to focus on the new one
+- **B.** It gets no more money or time until it beats the baseline
+- **C.** It gets two more months; new channels start slowly
+- **D.** The old channel is stopped to focus on the new one fully
 
 **9.** Which work in go-to-market can run on a schedule without the founder? *Choose one.*
 
 - **A.** Setting prices for new segments from competitors' price pages
-- **B.** Choosing which new segment to enter next, worked out from the pipeline data each week
+- **B.** Choosing which segment to enter next, worked out from the weekly pipeline data
 - **C.** Signing contracts with new customers once they accept a quote
-- **D.** Drafting follow-ups and updating the pipeline, with a person approving sends
+- **D.** Drafting follow-ups and updating the pipeline, with sends approved by a person
 
 **10.** Put these in order: (1) build the pipeline on a schedule; (2) define segments with proof; (3) write messages per audience and the sales playbook; (4) measure against the step 41 baseline. *Choose one.*
 
@@ -184,16 +184,23 @@ What does the evidence support? *Choose one.*
 - **C.** 2, 3, 1, 4
 - **D.** 1, 2, 3, 4
 
+**11.** A founder's coding agent drafts content for three segments, and the messages read like three different companies. What fixes this? *Choose one.*
+
+- **A.** One message for every segment, so all audiences hear exactly the same words
+- **B.** A written brand voice with examples, which the agent and new people both follow
+- **C.** The founder rewriting every draft by hand before it goes out to anyone
+- **D.** A different AI tool for each segment, chosen for the tone that suits it
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. D.** Expand one proven segment at a time. (A) spreading thin hides which works; (B) size without proof or message is a guess; (C) proof for shops isn't proof for clinics. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
 **2. A, C.** Segments define who to sell to and why. The way of selling is written down and keeps running. (B) it makes the founder the bottleneck; (D) go-to-market sells one product to segments. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
-**3. B.** Automation makes mistakes faster; a person approves. (A) unapproved messages to real people risk harm and trust; (C) a style check isn't a person's approval; (D) a test group is still real people. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
+**3. B.** Automation makes mistakes faster; a person approves. (A) approving a sample lets the rest go unchecked; each message to a real person is approved; (C) a style check isn't a person's approval; (D) a test group is still real people. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
 **4. D.** Each segment's hard cases add judgment a rival lacks. (A) it weakens the go-to-market and adds nothing to the moat; (B) a feature rivals already have isn't a moat; (C) price can be matched; judgment can't. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
@@ -201,13 +208,15 @@ What does the evidence support? *Choose one.*
 
 **6. B.** One protocol over many vendors is the second move. (A) waiting on vendors' deals isn't a plan; (C) asking customers to switch systems is what PPP avoids; (D) that multiplies the product instead of standardizing it. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**7. C.** Message per audience in a segment. (A) it is one product with different reasons; (B) messages are designed, not random; (D) messages aren't training data. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
+**7. C.** Message per audience in a segment. (A) reply speed isn't the reason; each audience has its own problem; (B) deliverability isn't the reason; each audience cares about different things; (D) the split is by audience and problem, not by feature. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** The baseline is the bar. (A) moving the bar defeats it; (C) "always" isn't evidence; (D) stopping what works is backwards. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
+**8. B.** The baseline is the bar. (A) moving the bar defeats it; (C) a slow start isn't evidence; until it beats the baseline it gets no more money or time; (D) stopping what works is backwards. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** Recurring work runs; people approve messages. (A) pricing is a founder decision; (B) that is a founder decision; (C) signing needs a person. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Segments, messages, pipeline, measure. (A) messages need their segment first; (B) messages come before the pipeline runs; (D) a pipeline without segments has nothing to track. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** A brand voice written down, with examples, keeps drafts consistent while messages still differ by audience. (A) audiences need different messages, in one voice; (C) that makes the founder the bottleneck again; (D) more tools make the voice less consistent. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

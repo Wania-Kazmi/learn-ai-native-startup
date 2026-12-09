@@ -62,7 +62,7 @@ Which evidence is strongest? *Choose one.*
 **6.** A customer leaves and asks for their data to be deleted. Some of it was used to compute anonymous totals in last year's reports.
 What does an honest deletion include? *Choose one.*
 
-- **A.** Keeping everything, since data that has been used in reports can never be deleted afterwards
+- **A.** Deleting everything, including recomputing last year's reports without their data
 - **B.** Telling the customer their data is deleted, and deleting it later when the team has time
 - **C.** Deleting it from every store, keeping a lineage record, and stating plainly what can't be undone
 - **D.** Deleting their rows in the main database, then confirming in writing that all their data is gone
@@ -108,7 +108,7 @@ Which business model fits this evidence best? *Choose one.*
 - **A.** Sell a self-serve reconciliation app with a free trial, since software scales better than any service
 - **B.** Sell the finished reconciliations as a service, delivered by an AI worker the startup runs behind the scenes
 - **C.** License the reconciliation engine to the banks, so firms get it without changing anything they do
-- **D.** Sell a training course on doing reconciliations faster, since the firms already do all of the work themselves today
+- **D.** Sell a course on doing reconciliations faster, since the firms do the work themselves
 
 **12.** A startup sells an AI worker that prepares payroll. Some customers want to use it inside Claude or ChatGPT; others want it to run every fortnight with no chat at all.
 What does the academy's Universal AI Application design give them? *Choose one.*
@@ -130,9 +130,9 @@ What should the worker do? *Choose one.*
 How should the founder set the price? *Choose one.*
 
 - **A.** At $12 per invoice, since an AI worker is faster and more accurate than a clerk
-- **B.** Per seat per month, since business software is usually sold by the number of seats
-- **C.** Per accepted invoice, between the cost floor and today's $9, knowing the most sensitive cost
-- **D.** At $1.60 per invoice, so that the startup wins every single deal on price against the clerks it replaces
+- **B.** Per seat per month, since business software is usually sold by the number of seats in use
+- **C.** Per accepted invoice, between the cost floor and the $9 clerk price
+- **D.** At $1.60 per invoice, so the startup wins every deal on price against the clerks
 
 **15.** A worker earns $120 per accepted job. Model calls and runtime cost $8 a job, and a reviewer's check costs $22 a job. The worker's share of platform and support costs is $30 a job.
 In the academy, Contribution I takes off the direct costs (model, runtime and review), and Contribution II also takes off the worker and platform costs. What is Contribution II per job? *Choose one.*
@@ -168,15 +168,15 @@ Which TWO controls protect the startup? *Choose two.*
 **19.** A worker's case file shows that an amount was entered wrongly yesterday. The founder's code updates that row in place with the right amount.
 Which rule of the case file does this break? *Choose one.*
 
-- **A.** Corrections supersede rather than overwrite: add a new entry that replaces the old one, so the history stays
+- **A.** Corrections supersede: add a new entry that replaces the old one, so the history stays
 - **B.** Unknown outcomes are reconciled, never guessed: the founder should check the bank first
 - **C.** Every action passes identity, authority and rules: the update needs a sealed confirmation
-- **D.** Only approved knowledge reaches the worker, so the corrected amount must first be approved by the expert before the row changes
+- **D.** Only approved knowledge reaches the worker, so the expert must approve the new amount first
 
 **20.** A founder writes "uptime 99.99 percent" into a sales proposal. They have never measured their uptime, and the platform has had two incidents this quarter.
 What should the service level be based on? *Choose one.*
 
-- **A.** The highest number the buyer accepts without asking any questions
+- **A.** The target the buyer's procurement team asks for in its template
 - **B.** The cloud provider's own published uptime, since the startup runs on it
 - **C.** What they have measured, with a target the measurements support
 - **D.** What competitors advertise, so the startup doesn't look weaker on paper
@@ -278,25 +278,25 @@ What is the verified autonomy rate? *Choose one.*
 
 **30.** A customer uploads 3,000 receipts. A Queue consumer processes them, and 12 files are corrupt: each fails on every attempt. The customer must know by morning which receipts failed, and no receipt may be processed twice. What should the consumer do? *Choose one.*
 
-- **A.** After three retries, move each to a dead-letter queue, record it on the job and list it for the customer
+- **A.** After three retries, dead-letter each, record it on the job and list it for the customer
 - **B.** Raise the retry limit to 50, so that any temporary failures among the 12 get more chances
-- **C.** Catch the error and acknowledge the message, logging the file's name so that someone can rerun it later on
+- **C.** Catch the error and acknowledge the message, logging the file name for a rerun later
 - **D.** Stop the batch at the first failure, and rerun it from the start once the bad file is replaced
 
 **31.** An enterprise buyer asks whether the startup's product is certified against a security framework. The startup has mapped its controls to that framework but hasn't been audited.
 What should the startup say? *Choose one.*
 
 - **A.** That it is "compliant", which is different from certified and needs no audit
-- **B.** Nothing about the framework, and offer a larger discount instead
-- **C.** That it is certified, since the controls are in place and the audit itself is only a formality
+- **B.** That certification is planned, and the mapping will be shared once the contract is signed
+- **C.** That it is certified, since the controls are in place and the audit is a formality
 - **D.** That it has mapped its controls and can share the mapping and evidence, but isn't certified
 
 **32.** A customer asks their AI app to re-run a whole year of reconciliations, which takes about an hour. The connector is a Cloudflare Worker, with a Workflow that runs the reconciliations.
 Which design fits? *Choose one.*
 
 - **A.** Split the year into twelve tool calls and ask the model to make them one after another
-- **B.** Keep the tool call open for the whole hour, sending progress messages often enough that the call never times out midway
-- **C.** Start a task that returns a handle at once; the customer checks its status and collects the result when it is done
+- **B.** Keep the tool call open for the hour, sending progress so the call never times out
+- **C.** Start a task that returns a handle at once; the customer checks status and collects the result
 - **D.** Run the work in the background and return "done" at once, so the customer isn't kept waiting
 
 **33.** A founder sizes a market bottom-up. There are 2,400 independent pharmacies in the region. The founder expects 25 percent to have the problem badly enough to buy, at $150 a month.
@@ -355,8 +355,8 @@ Which record holds each? *Choose one.*
 What does the academy expect instead? *Choose one.*
 
 - **A.** A choice made with numbers, such as cost per job and crash recovery, logged with what would change it
-- **B.** The plain agent loop, because the simplest foundation is always cheapest to run
-- **C.** The open durable runtime, because the academy's reference stack must also be the one used in production
+- **B.** The plain agent loop, which has the fewest moving parts and the lowest bill per job
+- **C.** The open durable runtime, matching the academy's reference stack so lessons and production stay the same
 - **D.** Whichever foundation the coding agent recommends after reading the requirements
 
 **41.** Exhibit: a founder's notes from a week away.
@@ -370,10 +370,10 @@ What does the academy expect instead? *Choose one.*
 
 What is the one change this week points to? *Choose one.*
 
-- **A.** Move customer questions back to the founder, since three needed a person
-- **B.** Stop sending the weekly metrics brief, since nobody acted on it during the founder's week away
+- **A.** Move customer questions back to the founder; three of them still needed a person
+- **B.** Stop sending the weekly metrics brief; nobody acted on it during the founder's week away
 - **C.** Give refunds over $200 an escalation path to a named person other than the founder
-- **D.** Have the worker approve every refund itself, whatever the amount
+- **D.** Raise the worker's own refund limit so it can approve refunds up to $500 without anyone
 
 **42.** Exhibit: a confirmation request's sealed state, as the server decoded it when the confirming call arrived.
 
@@ -396,9 +396,9 @@ What should the server do? *Choose one.*
 Where should it go? *Choose one.*
 
 - **A.** Delegate it to the newest team member, who has the most spare time this month
-- **B.** Founder-only, since anything investors read must be written entirely by the founder themselves
+- **B.** Keep it founder-only; investors expect the update to be written by the founder in full
 - **C.** Automate the numbers with a scheduled brief; the founder adds a short note and sends it
-- **D.** Stop sending it, since investors can ask for numbers whenever they need them
+- **D.** Move it to monthly, which cuts the time it takes to a third without changing how it is made
 
 **44.** A Pi Durable worker sends a reminder email as one step of a job. The first attempt timed out, but the email provider may have accepted it before the timeout. The step is now retried. What makes the retry safe? *Choose one.*
 
@@ -425,10 +425,10 @@ What is model Q's expected cost per successful job, to the nearest cent? *Choose
 **47.** A founder's `venture/product/CLAUDE.md` pins `@earendil-works/pi-durable` to 1.8.x. Codex proposes moving to the next major version, because a blog post shows a neater API for approvals.
 What should the founder do? *Choose one.*
 
-- **A.** Remove the pin, so every future version arrives on its own without anyone having to do the work
+- **A.** Remove the pin, so security fixes and new versions arrive without anyone scheduling the work
 - **B.** Keep the pin until a branch with the new version passes the crash tests and golden set
 - **C.** Keep 1.8.x, but let Codex write the approvals with the blog post's newer API
-- **D.** Upgrade now, since a newer major version of a runtime is always the safer choice
+- **D.** Upgrade now, as the new major version brings the approvals API the team would adopt anyway
 
 **48.** Exhibit: a call to the connector's `tasks/get`.
 
@@ -440,9 +440,9 @@ task:    envelope company Org-4, user U-9, status running
 The task handle is correct; someone at Org-4 pasted it into a shared support thread. What should the server return? *Choose one.*
 
 - **A.** Not found: the envelope names Org-4, so to a caller from Org-7 the task doesn't exist
-- **B.** The status only, since knowing that a task is running reveals none of Org-4's records
+- **B.** The status only; a running status reveals none of Org-4's records
 - **C.** A refusal that names Org-4 as the owner, so the caller knows whose task it is and can ask them
-- **D.** The full result, since the handle is a long random value that only Org-4 could have shared
+- **D.** The full result; the handle is a long random value that only Org-4 could have shared
 
 **49.** Exhibit: one quarter's results for a single channel, a cold email campaign to clinic managers.
 
@@ -495,7 +495,7 @@ Which TWO of Design Q's choices does the academy require? *Choose two.*
 **53.** A tenant module on Neon sets the company with `set_config('app.company_id', $1, false)` once when a pooled connection opens, and row-level security policies read that setting.
 What is the risk, and the fix? *Choose one.*
 
-- **A.** Nothing, because row-level security checks the signed-in user on every query by itself
+- **A.** Nothing; row-level security checks the signed-in user on every query by itself
 - **B.** The setting is too slow to read on every query; cache the company in Workers KV instead
 - **C.** The value can be any text; move the company ID into each tool's input schema so Zod checks it first
 - **D.** A reused connection can run as the previous company; set it inside each transaction, with `true`
@@ -512,7 +512,7 @@ Which result is the strongest signal at the idea gate? *Choose one.*
 What must happen on the server when the click arrives? *Choose one.*
 
 - **A.** The server pays at once and records the click, so the approval can be audited later if anyone asks
-- **B.** Nothing extra, because the screen only showed buttons the person was allowed to see
+- **B.** Nothing extra; the screen only showed buttons the person was allowed to see
 - **C.** The server asks the model to confirm that the person meant to approve all of them
 - **D.** The server checks the person, their company and their right to approve before anything is paid
 
@@ -527,10 +527,10 @@ What should the founders change so this can't happen again? *Choose one.*
 **57.** A domain expert and an AI builder found a company together. They disagree about whether the worker may categorize an expense it has never seen before.
 What should their founding pair agreement already say? *Choose one.*
 
-- **A.** The expert owns judgment calls about the domain, and how a disagreement is settled is written down
-- **B.** The builder decides, because the builder writes the code that would do the categorizing
+- **A.** The expert owns domain judgment, and how a disagreement is settled is written down
+- **B.** The builder decides; the builder writes the code that would do the categorizing
 - **C.** They vote with the first customer, who gets the deciding say on every disagreement
-- **D.** They ask the model which one of them is right, since it has read far more about expenses than either of them
+- **D.** They ask the model to settle it, as it has read far more about expenses than either of them
 
 **58.** A startup's Worker calls three model providers directly, each with its own key in the code. The founder wants one place to see every call's cost by company and worker, set rate limits and fall back when a provider fails.
 What does the reference stack use? *Choose one.*
@@ -628,10 +628,10 @@ PASS  invoice.test.ts > late fee is 5 percent of the total
 
 What does this output tell the founder? *Choose one.*
 
-- **A.** All three tests are unreliable, since one failure means the whole file should be rewritten
-- **B.** The fee percentage is wrong, because the total received was 100.00 instead of the expected 105.00 on the same invoice
-- **C.** The fee amount is right when applied, but it isn't applied at 30 days, so the day check is the likeliest fault
-- **D.** The test is wrong and should be changed to expect 100.00, since the code is newer than the test
+- **A.** All three tests are unreliable; one failure means the whole file should be rewritten
+- **B.** The fee percentage is wrong: 100.00 was received where 105.00 was expected
+- **C.** Applied, the fee is right, but not at 30 days; the day check is the likeliest fault
+- **D.** The test is out of date and should now expect 100.00, matching the newer code
 
 **69.** A founder finds the Neon connection string in `wrangler.jsonc` under `vars`, committed to their public fork two weeks ago. Three pilot customers are live, and rotating the password means about five minutes of downtime. What should they do? *Choose one.*
 
@@ -644,7 +644,7 @@ What does this output tell the founder? *Choose one.*
 
 - **A.** Run two more AI scanners, and treat agreement among all three as the review's result
 - **B.** Book a penetration test for after the pilot, and launch on the scan since nothing was found
-- **C.** Fix the warnings the scan shows at its lowest setting, since they are the only issues on record so far
+- **C.** Fix every warning the scan shows at its lowest setting, as they are the only issues on record so far
 - **D.** Test the three threats directly: a planted instruction, a cross-company call and a repeated payment
 
 **71.** A connector's two-call fallback returned a confirmation code to a member who asked to cancel a contract. That member's session has since ended. The company's owner, who can cancel contracts, sends the same code back within its expiry. What should happen? *Choose one.*
@@ -658,9 +658,9 @@ What does this output tell the founder? *Choose one.*
 What should the decision rest on? *Choose one.*
 
 - **A.** Whichever option would make the stronger impression on the judges at Demo Day
-- **B.** Raising, because outside money makes a startup grow faster than its own contribution ever could at this stage
-- **C.** Whether its own contribution can fund the growth it needs, weighed against what raising costs in control
-- **D.** Bootstrapping, because taking investment always means the founder loses control of the company
+- **B.** Raising, as outside money lets the startup hire and grow faster than its own revenue allows
+- **C.** Whether its own revenue can fund the growth it needs, against the control raising costs
+- **D.** Bootstrapping, as investors holding a large share would take control of the company's decisions
 
 **73.** A domain expert and an AI builder found a startup together. They disagree about whether the worker should ever approve a refund over $500 without a person.
 Under the academy's founding pair agreement, how should this be settled? *Choose one.*
@@ -724,9 +724,9 @@ What is this customer's Contribution II? *Choose one.*
 
 A buyer's procurement team asks for the full list of subprocessors. Which list is complete? *Choose one.*
 
-- **A.** Cloudflare, Neon and the two model providers, since only they handle the buyer's documents
+- **A.** Cloudflare, Neon and the two model providers; they are the ones handling the buyer's documents
 - **B.** Cloudflare, Neon, the payment processor and the two model providers; logs and email are internal
-- **C.** Cloudflare, Neon and the payment processor, since model providers don't keep the prompts they get
+- **C.** Cloudflare, Neon and the payment processor; the model providers keep no copy of the prompts
 - **D.** Cloudflare, Neon, the processor, both model providers, the error tracker and the email service
 
 **79.** A well-funded rival copies a startup's features within three months. Which TWO are moats the rival can't copy as quickly? *Choose two.*
@@ -763,10 +763,10 @@ What is the problem with this? *Choose one.*
 **82.** Three bugs arrive on the same morning: a viewer at Company A saw one line of Company B's receipt in a search result; the cost dashboard shows last week's numbers; an MCP App screen is misaligned in one client.
 What does the triage tree say? *Choose one.*
 
-- **A.** The screen comes first, because every user of that client sees it on every visit
-- **B.** The dashboard comes first, because the founder makes pricing decisions from its numbers
-- **C.** All three are equal, since each was reported by a real user on the same morning
-- **D.** The cross-tenant leak is top severity, whatever its size, and is fixed and reported first
+- **A.** The screen comes first: every user of that client sees it on every visit
+- **B.** The dashboard comes first: the founder sets prices from its numbers this week
+- **C.** All three are equal: each came from a real customer on the same morning
+- **D.** The cross-tenant leak, whatever its size, is fixed and reported first
 
 **83.** Exhibit: a durable worker's log around a crash.
 
@@ -782,9 +782,9 @@ What does the triage tree say? *Choose one.*
 What went wrong? *Choose one.*
 
 - **A.** The key was saved after the first call and never sent with it, so the bank paid twice
-- **B.** The second call should have been skipped because the amount was the same
+- **B.** The second call should have been skipped, as the amount matched the first
 - **C.** The restart was too quick, so the bank hadn't finished the first payment
-- **D.** Nothing went wrong, since the bank recognizes the key and refuses the second payment by itself
+- **D.** The replay should have resumed after the bank call instead of rerunning the turn
 
 **84.** Exhibit: a founder's notes from four interviews with café owners about supplier invoices.
 
@@ -844,42 +844,42 @@ What is the strongest evidence in these notes? *Choose one.*
 
 **89.** A founder is two weeks from a pilot. All three pilot customers use Claude today. To save time, the founder plans to keep each customer's case files in one AI app's own project storage, since they are always at hand there. What should they do? *Choose one.*
 
-- **A.** Use the app's storage for the pilot, since all three use Claude, and move the data later
+- **A.** Use the app's storage for the pilot and plan a move to Neon once the pilot ends
 - **B.** Keep case files in the startup's own core on Neon, reached by both faces through the connector
-- **C.** Use the app's storage and export a copy to Neon every night, so the founder still owns a copy
+- **C.** Use the app's storage and export a nightly copy to Neon that the founder owns
 - **D.** Use the app's storage, but encrypt each file with the startup's key so the platform can't read it
 
 **90.** A founder records discovery interviews and wants the coding agent to help analyse them in the repository.
 What should go into the repository? *Choose one.*
 
 - **A.** Anonymized notes made with each person's consent, with names and identifying details removed
-- **B.** The full recordings, so the agent can hear tone as well as words
-- **C.** Nothing; interviews must never be analysed with AI under any circumstances
-- **D.** Full transcripts with names, kept in a private repository that only the two founders can ever see
+- **B.** The full recordings, so the agent can pick up tone and hesitation as well as words
+- **C.** Nothing yet; interviews hold personal data, so AI analysis should wait until after launch
+- **D.** Full transcripts with names, kept in a private repository only the two founders can see
 
 **91.** A founder's tenant module reads the role from the session cookie, which was set when the person signed in a week ago.
 Why does the academy re-check membership in the database on each request instead? *Choose one.*
 
 - **A.** So the model can see the person's role and decide what to allow
 - **B.** So a removal or demotion takes effect on the very next request
-- **C.** Because Better Auth deletes cookies after one day, so the role disappears
-- **D.** Because reading a cookie is slower than querying Neon for each request
+- **C.** Better Auth deletes cookies after one day, so the role would disappear
+- **D.** Reading a cookie is slower than querying Neon on each request
 
 **92.** A founder writes an Agent Skill for preparing VAT returns. The skill's body is excellent, but Claude never uses it when a customer asks "can you do my quarterly tax filing?"
 What is the most likely cause? *Choose one.*
 
-- **A.** The model lacks tax knowledge, so it refuses to load a tax skill
-- **B.** Skills only ever run when the user types the skill's name as a slash command in the chat
-- **C.** The body is too long, so Claude can't fit it in the context window
-- **D.** The skill's description doesn't say when to use it in words like the customer's
+- **A.** The model lacks tax knowledge and declines to load a tax skill
+- **B.** Skills load only when the user types the skill's name as a slash command in the chat
+- **C.** The body is too long for Claude to fit in the context window
+- **D.** The skill's description doesn't use words like the customer's
 
 **93.** A founder's integration audit finds that eight of ten customers have built their month-end reports on the startup's exports, and two of them start their own approval process from its webhook.
 What does this evidence show about the moat? *Choose one.*
 
-- **A.** Workflow lock-in: customers' own work depends on the product, so leaving would cost them rework
-- **B.** Nothing yet, because only features that rivals lack can count as part of a moat
-- **C.** That exports should be priced higher, since customers clearly value them most
-- **D.** A risk to remove soon, since customers who depend on the exports will resent any later change to them
+- **A.** Workflow lock-in: customers' own work depends on the product
+- **B.** Nothing yet; only features that rivals lack count toward a moat
+- **C.** That exports should be priced higher, as customers value them most
+- **D.** A risk to remove, as dependent customers will resent any later change to the exports
 
 **94.** A startup keeps each person's draft orders in a Cloudflare Durable Object. The object's name is built from an order number the model passes to the tool.
 What is the risk, and the fix? *Choose one.*
@@ -933,16 +933,16 @@ What does the academy say? *Choose one.*
 
 - **A.** Restart the pilot with a lower target of 55 percent, so that it passes this time
 - **B.** That moves the goalposts; report 58 percent and decide adjust, pivot or go back
-- **C.** Accept it, since minor edits take a reviewer only a few seconds per job
+- **C.** Accept it; minor edits take a reviewer only a few seconds per job
 - **D.** Accept it, but add a footnote that explains the new definition of accepted
 
 **100.** A founder with ten years in freight forwarding is choosing a first market. They list "logistics" as the vertical.
 What should they do first to make the choice testable? *Choose one.*
 
-- **A.** Narrow it to "logistics in Asia", since a region is enough to make the market specific
+- **A.** Narrow it to "logistics in Asia"; a region makes the market specific enough
 - **B.** Wait to choose until the first prototype shows which part of logistics customers like most
-- **C.** Name a body of work inside it, such as preparing customs documents for small importers, and screen that with evidence
-- **D.** Keep "logistics", since a broad market gives the startup more customers to win in its first year and more room to find a niche later
+- **C.** Name one body of work in it, such as customs documents for small importers, and screen that
+- **D.** Keep "logistics"; a broad market leaves more customers to win and room to find a niche later
 
 **101.** Exhibit: an entry in a worker's memory.
 
@@ -955,10 +955,10 @@ What should they do first to make the choice testable? *Choose one.*
 
 What is wrong with this entry? *Choose one.*
 
-- **A.** It has no provenance, and a lesson proposed by dreaming is in use without passing the gate
+- **A.** It has no source, and a dreaming lesson is live without passing the gate
 - **B.** The supplier's ID should be replaced with its name, so the worker can read it
-- **C.** Nothing is wrong; dreaming is allowed to write lessons straight into memory for live jobs to use
-- **D.** The lesson is too short, and must be expanded with more detail before use
+- **C.** Nothing; dreaming may write lessons straight into memory for live jobs to use
+- **D.** The lesson needs more detail, such as amounts and dates, before live use
 
 **102.** Exhibit: a founder's draft plan for a pilot with a 40-person firm, starting Monday.
 
@@ -980,7 +980,7 @@ The founder has time to change one thing before Monday. Which change matters mos
 What should the founder change? *Choose one.*
 
 - **A.** Escalate to a role with a backup and a stated response time, not to one named person
-- **B.** Move renewals back to the founder, since they are the only one who can always decide
+- **B.** Move renewals back to the founder, who can decide any discount on return
 - **C.** Tell customers that renewals pause while staff are on leave, and resume later
 - **D.** Let the worker grant any discount itself while Sara is away, then report the totals
 

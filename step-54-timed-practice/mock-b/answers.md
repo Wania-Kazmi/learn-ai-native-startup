@@ -40,7 +40,7 @@
 
 **5. C.** One core and one protocol, with thin adapters at the edges, let the startup reach every channel while no channel owns the product. (A) deep ties to one vendor are the dependence PPP plans to escape; (B) a private format isn't an open protocol and puts the burden on Y; (D) exclusivity deepens the dependence. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Step 45, Key concepts](../../step-45-your-moat/#key-concepts)
 
-**6. B.** You still read the diff, but you judge it against what the spec asked for and its tests, not line by line from memory. (A) the summary is the agent's own claim, not evidence; (C) self-review shares the author's blind spots; (D) reading lines with nothing to check them against catches typos, not a missing case or behaviour the spec never asked for. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Step 3, Key concepts](../../step-03-code-you-can-direct/#key-concepts)
+**6. B.** You still read the diff, but you judge it against what the spec asked for and its tests, not line by line from memory. (A) the summary is the agent's own claim, not evidence; (C) self-review shares the author's blind spots; (D) reading every line with nothing to check it against catches typos, not a missing case or behaviour the spec never asked for. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Step 3, Key concepts](../../step-03-code-you-can-direct/#key-concepts)
 
 **7. D.** Alert on symptoms, not on causes that may not matter. (A) customers shouldn't be the alerting system; (B) a lower threshold still misses symptoms that aren't CPU; (C) too many alerts get ignored. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Step 35, Key concepts](../../step-35-production-ready/#key-concepts)
 
@@ -104,7 +104,7 @@
 
 **37. A.** A tool-use stop means the model is waiting for a tool result; the loop must continue. (B) that would show a token-limit stop reason, not tool use; (C) a normal finish has its own stop reason; (D) the trace shows no tool was run at all. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Step 2, Key concepts](../../step-02-how-ai-workers-work/#key-concepts)
 
-**38. D.** Generated screens are assembled from parts the founder approved. (A) approved parts make it safe; (B) instructions don't make generated code safe; (C) roles don't make arbitrary code safe. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Step 38, Key concepts](../../step-38-generative-ui/#key-concepts)
+**38. D.** Generated screens are assembled from parts the founder approved. (A) fixed pages lose the generative part; approved parts keep it safe; (B) instructions don't make generated code safe; (C) cleaning arbitrary model-written HTML is a filter that can be bypassed; approved parts remove the risk. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Step 38, Key concepts](../../step-38-generative-ui/#key-concepts)
 
 **39. C.** Selling the finished work first can win buyers who aren't ready to buy software. (A) they may buy the result before they buy the tool; (B) the problem is validated here; the delivery is what changes; (D) the evidence says buyers won't adopt software yet. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Step 15, Key concepts](../../step-15-the-idea-gate/#key-concepts)
 
@@ -142,7 +142,7 @@
 
 **56. A.** Forced row-level security and a non-owner role make the policies apply to the app. (B) it works on Neon; a filter in each query is the thing that gets forgotten; (C) enabled isn't forced: table owners skip policies unless they are forced; (D) an index speeds queries; it doesn't make an owner obey the policies. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Step 20, Key concepts](../../step-20-the-customer-door/#key-concepts)
 
-**57. B.** The worker says whose words it quotes and lets a person decide a conflict. (A) choosing silently hides the conflict; (C) a customer's own policy may rightly differ; (D) an invented limit is neither source. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Step 32, Key concepts](../../step-32-search-by-meaning/#key-concepts)
+**57. B.** The worker says whose words it quotes and lets a person decide a conflict. (A) choosing silently hides the conflict; (C) a customer's own policy may rightly differ; (D) picking the lower limit is still the worker choosing silently. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Step 32, Key concepts](../../step-32-search-by-meaning/#key-concepts)
 
 **58. D.** Build or rent turns on volume and the full cost of running it. (A) that ignores the 20 hours of running it; (B) the numbers decide, not a rule; (C) the founder decides. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Step 49, Key concepts](../../step-49-the-financial-model/#key-concepts)
 
@@ -166,7 +166,7 @@
 
 **68. A.** Each route has its own package and review, and none should wait on another. (B) skipping directories loses the customers who search there; (C) each app and directory has its own format and review; (D) holding two routes for one review risks having nothing to show. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Step 40, Key concepts](../../step-40-plugins-and-the-directories/#key-concepts)
 
-**69. B.** A lesson is released, not written live. (A) real data can still produce a wrong lesson; (C) the gate makes it safe; (D) timing doesn't make an untested lesson safe. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Step 43, Key concepts](../../step-43-the-worker-that-learns/#key-concepts)
+**69. B.** A lesson is released, not written live. (A) real data can still produce a wrong lesson; (C) the gate makes it safe without switching it off; (D) timing and a count don't make an untested lesson safe. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Step 43, Key concepts](../../step-43-the-worker-that-learns/#key-concepts)
 
 **70. D.** A sponsor with the authority to act on the result makes the verdict count; a contact runs the day to day. (A) a contact who can't decide to buy can't turn a good result into a sale; (B) a measure with nobody to own it decides nothing; (C) six targets blur one outcome. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Step 26, Key concepts](../../step-26-first-users/#key-concepts)
 
@@ -200,7 +200,7 @@
 
 **85. A.** One port and one contract keep the product the same across vendors. (B) the point is to work where customers already are; (C) every adapter must pass the contract tests; (D) that multiplies the product, which the protocol avoids. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Step 41, Key concepts](../../step-41-a-repeatable-channel/#key-concepts)
 
-**86. C.** A finding is fixed with a test or accepted in writing with a date. (A) friendly users don't stop attackers; (B) hiding a finding breaks the review's record; (D) accepting a finding with a date is the allowed path. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Step 24, Key concepts](../../step-24-security-review-before-any-user/#key-concepts)
+**86. C.** A finding is fixed with a test or accepted in writing with a date. (A) known users don't stop attackers, and the risk goes unrecorded; (B) hiding a finding breaks the review's record; (D) accepting a finding with a date is the allowed path. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Step 24, Key concepts](../../step-24-security-review-before-any-user/#key-concepts)
 
 **87. D.** A Durable Object gives the conversation one place where its updates run in order, with strongly consistent storage. (A) a Worker can't count on anything it keeps in memory between requests; (B) KV has no locks and is eventually consistent, so the last write wins; (C) the message isn't lost; its update to the state is. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Step 18, Key concepts](../../step-18-build-the-durable-worker/#key-concepts)
 

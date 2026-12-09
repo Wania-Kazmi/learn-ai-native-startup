@@ -126,10 +126,10 @@ Go through the debt plan with me as the co-founder who must explain it to a new 
 
 **2.** Which TWO stop new debt while old debt is paid down? *Choose two.*
 
-- **A.** A rule that the coding agent may only work on Fridays
+- **A.** A goal to cut the number of open debt items by half each month
 - **B.** Checks that block a change from merging when it breaks a rule
 - **C.** Decisions written into the standing instructions every session reads
-- **D.** A monthly reminder to the founder to think about code quality
+- **D.** A weekly agent audit that lists any new problems it finds
 
 **3.** What is "drift" in a product built by many AI sessions? *Choose one.*
 
@@ -140,8 +140,8 @@ Go through the debt plan with me as the co-founder who must explain it to a new 
 
 **4.** A founder keeps one known shortcut: reports are rebuilt nightly instead of updated live. When is that acceptable debt? *Choose one.*
 
-- **A.** When the coding agent says it is fine
-- **B.** Never; all debt must be paid before launch
+- **A.** When the agent's audit rates it as low severity
+- **B.** When fixing it would take more than one sprint
 - **C.** When no customer has complained about it in the months since it shipped
 - **D.** When it is recorded with a reason and a date to revisit
 
@@ -155,37 +155,37 @@ Go through the debt plan with me as the co-founder who must explain it to a new 
 
 Which should be fixed now? *Choose one.*
 
-- **A.** The tools that skip the tenant module
-- **B.** The slow report page, because customers notice it most
-- **C.** The naming, because it is the quickest to fix
-- **D.** All three in one sprint, regardless of their risk
+- **A.** The two tools that skip the tenant module
+- **B.** The slow report page: customers notice it most
+- **C.** The naming; it is the quickest to fix
+- **D.** The slow report page and the two tools, together in one change
 
 **6.** Why does the academy treat technical debt differently when coding agents write the code? *Choose one.*
 
-- **A.** Debt in agent-written code is the model provider's responsibility
-- **B.** Agent-written code can't be changed once committed
+- **A.** Agent-written code is harder to read, so debt in it costs more to fix
+- **B.** Agents fix their own debt in later sessions if they are asked
 - **C.** Shortcuts pile up at the speed of prompts, each looking reasonable on its own
-- **D.** Agents never create debt the way people do, so only human-written code needs an audit
+- **D.** Agents rarely create debt, so only human-written code needs an audit
 
 **7.** Which kind of test should the founder add while paying down debt? *Choose one.*
 
 - **A.** Tests written by the agent after it fixes the code, to match the fix
 - **B.** Tests for the behaviour the fixes change, written before the fix
-- **C.** Tests that check the number of lines in each file
-- **D.** Tests that always pass, to keep the build green
+- **C.** Snapshot tests of the current output, taken after the fix is made
+- **D.** End-to-end tests only: unit tests break during refactoring
 
 **8.** A founder plans debt work across three sprints. What should come first? *Choose one.*
 
 - **A.** The riskiest items, with checks that block new debt
 - **B.** A complete rewrite of the oldest part of the code
 - **C.** The items customers can see, to show quick progress
-- **D.** New features, with debt work fitted in later
+- **D.** A refactor of the code the team finds hardest to read
 
 **9.** Debt work found that several decisions lived only in the founder's head. What should happen to them? *Choose one.*
 
 - **A.** Ask the agent to guess them from the code, then trust its guesses
 - **B.** Write them in a personal notebook, so the founder can find them
-- **C.** Keep them in the founder's head, to protect them from competitors
+- **C.** Record each in the pull request description where it was made
 - **D.** Write them into the standing instructions with the reason
 
 **10.** Put these in order: (1) do the first sprint with tests; (2) triage findings; (3) audit the whole product; (4) sequence the fixes across sprints. *Choose one.*
@@ -202,21 +202,21 @@ Which should be fixed now? *Choose one.*
 
 **1. D.** Triage sorts by risk so the riskiest are paid first. (A) ease ignores risk; a hard, dangerous problem waits behind trivial ones; (B) a big rewrite adds risk and hides which change broke what; (C) the agent's rating is input, not a decision, and fixing everything first stalls the launch. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**2. B, C.** Blocking checks keep new problems out. Written decisions stop drift between sessions. (A) less work isn't less debt; (D) reminders don't stop a bad change. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**2. B, C.** Blocking checks keep new problems out. Written decisions stop drift between sessions. (A) a target on the old list doesn't stop new debt arriving; (D) an audit finds debt after it lands; blocking checks keep it out. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **3. A.** Drift is code moving away from recorded decisions. (B) cost growth isn't drift from the architecture; (C) that is an environment problem, not drift from decisions; (D) that is model or data drift, not code drifting from decisions. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** Acceptable debt is written, reasoned and dated. (A) the founder owns the decision; (B) some debt is a reasonable choice if recorded; (C) silence isn't a decision. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**4. D.** Acceptable debt is written, reasoned and dated. (A) the founder owns the decision, whatever the rating; (B) the cost of a fix doesn't make debt acceptable; a written reason and date do; (C) silence isn't a decision. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**5. A.** A possible cross-tenant leak is the highest risk. (B) annoyance matters, but a leak is worse; (C) quick isn't urgent; (D) triage puts the leak first. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**5. A.** A possible cross-tenant leak is the highest risk. (B) annoyance matters, but a leak is worse; (C) quick isn't urgent; (D) mixing a leak fix with a speed fix makes both harder to test; fix the leak now. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** Agents add code fast, so debt grows fast. (A) the founder owns the code; (B) it can be changed like any code; (D) agents create debt too. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**6. C.** Agents add code fast, so debt grows fast. (A) readability varies; the difference is how fast shortcuts pile up; (B) later sessions don't know the shortcuts unless the decisions are written down; (D) agents create debt too. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**7. B.** Tests before a fix prove it works and keep it working. (A) tests written to match the fix confirm whatever was done; (C) line counts don't test behaviour; (D) tests that always pass check nothing. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Key concepts](#key-concepts)
+**7. B.** Tests before a fix prove it works and keep it working. (A) tests written to match the fix confirm whatever was done; (C) snapshots taken after the fix lock in whatever it does, right or wrong; (D) end-to-end tests help, but each fix needs a test of the behaviour it changes, written first. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** Pay the riskiest first and stop new debt meanwhile. (B) rewrites add risk; (C) visible isn't risky; (D) later rarely comes. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**8. A.** Pay the riskiest first and stop new debt meanwhile. (B) rewrites add risk; (C) visible isn't risky; (D) hard to read isn't the same as risky; risk sets the order. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Every session can then follow them. (A) guesses can encode the debt itself; (B) the agent can't read a notebook; (C) a bottleneck and a source of drift. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Every session can then follow them. (A) guesses can encode the debt itself; (B) the agent can't read a notebook; (C) pull requests are history; every session reads the standing instructions, not old PRs. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **10. B.** Audit, triage, sequence, then fix with tests. (A) sequencing before triage ignores risk; (C) fixing before auditing fixes the wrong things; (D) triage needs the audit's findings first. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 

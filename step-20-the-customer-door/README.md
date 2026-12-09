@@ -140,23 +140,23 @@ Challenge my role table: for each role, argue that it lets a real customer's sta
 **1.** A startup's API reads the company from a "company" field in each request body, then sets it with `set_config` for Neon's row-level security. Which change fixes the design? *Choose one.*
 
 - **A.** Encrypt the company field, so a caller can't read or change it
-- **B.** Log the company field on every request, so that any misuse of it can be found and dealt with later
-- **C.** Take the company from the signed-in user's session or token, never from the body
-- **D.** Validate that the company field is a real company before using it
+- **B.** Log the company field on every request, so any misuse can be found later
+- **C.** Take the company from the signed-in session or token, never from the body
+- **D.** Validate that the company field names a real company before using it in queries
 
 **2.** A startup signs people in with Better Auth's organization plugin. Where should the code that works out who is calling and for which company live? *Choose one.*
 
 - **A.** In each tool, so each tool can decide how it identifies the company
-- **B.** In the model's instructions, so it always knows the user's company
+- **B.** In the Better Auth session callback, which adds the company to each token
 - **C.** In the database only, with no code checking the company before queries
-- **D.** In one tenant module, the first check on every door
+- **D.** In one tenant module, the first check on every door into the product
 
 **3.** A customer company, set up with Better Auth's organization plugin, has three roles: owner, reviewer and viewer. A viewer asks the worker to approve a close. What should happen? *Choose one.*
 
 - **A.** The worker approves, and an owner can undo it later if they disagree
-- **B.** The role check in code refuses, whatever the model says
-- **C.** The worker approves, because the viewer asked politely and clearly
-- **D.** The model decides, based on how urgent the viewer says it is
+- **B.** The role check in code refuses it, whatever the model or the viewer says
+- **C.** The worker asks an owner by message to confirm, then approves for the viewer
+- **D.** The worker approves if the close total is below the viewer's usual limit
 
 **4.** Which TWO make good cross-tenant tests for a new customer door? *Choose two.*
 
@@ -168,22 +168,22 @@ Challenge my role table: for each role, argue that it lets a real customer's sta
 **5.** A messaging channel links a phone number to one member after a one-time code. A message arrives from a linked number asking for another company's balance. Where does the company come from? *Choose one.*
 
 - **A.** From whichever company the model thinks the member most likely belongs to
-- **B.** From the last company anyone asked about on that number
+- **B.** From the company the member chose most recently in the web app
 - **C.** From the member the number is linked to, never from the message
-- **D.** From the company named in the message, since the member typed it clearly
+- **D.** From the company named in the message: the member typed it clearly
 
 **6.** A worker wants approvals over the messaging channel too. What does the academy's design allow? *Choose one.*
 
 - **A.** Approvals only by signed link, even when the request came by message
 - **B.** Approvals by the worker itself, when the amount is below a set limit
-- **C.** Approvals by replying "yes" to the worker's message, since the number is linked
-- **D.** Approvals by any member who reads the message, whatever their role
+- **C.** Approvals by replying "yes" to the worker's message; the number is linked
+- **D.** Approvals by replying with the one-time code sent when the number was linked
 
 **7.** A founder chooses Better Auth, a sign-in library that runs in their own Worker and keeps its tables in their own Neon database, with companies, roles and invitations. What does this buy them? *Choose one.*
 
-- **A.** Their sign-in becomes free for customers, who otherwise pay per login
+- **A.** Their customers get single sign-on with every identity provider without setup
 - **B.** Their customers can sign in to any other startup that uses the same library
-- **C.** They never have to think about security, because the library handles all of it
+- **C.** They never have to think about security: the library handles all of it
 - **D.** They own the sign-in, its data and its cost, with companies and roles built in
 
 **8.** Exhibit: a request handler for the small API.
@@ -197,9 +197,9 @@ if (role !== "owner" && role !== "reviewer") return forbidden();
 
 What does this code do right? *Choose one.*
 
-- **A.** It allows every role except viewers, which is the safest default
-- **B.** It lets the caller choose the company with a query parameter, which is flexible
-- **C.** It takes the company from the session and re-checks the role in the database before acting
+- **A.** It refuses viewers, and lets owners and reviewers act for any company
+- **B.** It reads the company from the request headers, which the session sets
+- **C.** It takes the company from the session and re-checks the role in the database
 - **D.** It trusts the role stored in the session token, which is faster than asking the database
 
 **9.** An owner removes a reviewer from their company. The reviewer still has an approval link sent yesterday. What should happen when they use it? *Choose one.*
@@ -207,7 +207,7 @@ What does this code do right? *Choose one.*
 - **A.** The approval is queued until the owner decides whether to allow it
 - **B.** The approval is refused, because authority is re-checked when the action happens
 - **C.** The approval works if the amount is small, and is refused only if the amount is large
-- **D.** The approval works, because the link was valid when it was sent
+- **D.** The approval works; the link was valid when it was sent
 
 **10.** Put these in order for a request to the customer door: (1) set the company for the Neon transaction with `set_config`; (2) verify the Better Auth session; (3) check the role for this action; (4) run the action. *Choose one.*
 
@@ -223,19 +223,19 @@ What does this code do right? *Choose one.*
 
 **1. C.** The company comes from the verified sign-in, so a caller can't choose another company. (A) the caller writes the body; encryption doesn't stop them choosing a value; (B) logging finds a leak after it happens; (D) a real company ID can still be someone else's. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**2. D.** One module means one place to get right and test. (A) scattered checks drift, and one wrong tool leaks; (B) the model can't be the authority for identity; (C) the database enforces it, but something must set it from the sign-in. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**2. D.** One module means one place to get right and test. (A) scattered checks drift, and one wrong tool leaks; (B) the token can carry it, but something must still check membership and set the tenant on every request, in one place; (C) the database enforces it, but something must set it from the sign-in. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**3. B.** Roles are checked in code; the model's view doesn't grant rights. (A) an approval by the wrong person shouldn't happen at all; (C) asking doesn't grant the right to approve; (D) the model is never the authority on rights. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**3. B.** Roles are checked in code; the model's view doesn't grant rights. (A) an approval by the wrong person shouldn't happen at all; (C) the approval must be the owner's own act, through a signed link, not the viewer's; (D) viewers have no right to approve at any amount. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **4. A, B.** It tries to cross the wall and must fail. Writes and approvals must be walled off too. (C) it tests invitations, not the wall between companies; (D) reading your own data proves nothing about the wall. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**5. C.** The link decides the company and role, not what the message says. (A) the model never decides the company; (B) previous messages aren't identity; (D) a message can name any company; it isn't authority. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**5. C.** The link decides the company and role, not what the message says. (A) the model never decides the company; (B) a web-app choice isn't the channel's link; the linked member decides company and role; (D) a message can name any company; it isn't authority. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** A signed link proves who approves; a chat message alone doesn't. (B) the worker approving itself defeats the approval; (C) a reply can come from whoever holds the phone, with no proof of intent; (D) the role must allow approving. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
+**6. A.** A signed link proves who approves; a chat message alone doesn't. (B) the worker approving itself defeats the approval; (C) a reply can come from whoever holds the phone, with no proof of intent; (D) the linking code proved the phone once; it isn't proof of intent for this action. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** Owning sign-in keeps customers' identity data on the founder's accounts. (A) cost to customers isn't the point; (B) each deployment is separate; (C) the library helps; the founder still owns the checks and their tests. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**7. D.** Owning sign-in keeps customers' identity data on the founder's accounts. (A) providers still need setting up per company; the gain is owning sign-in, its data and its cost; (B) each deployment is separate; (C) the library helps; the founder still owns the checks and their tests. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**8. C.** Company from the sign-in, role checked fresh, refuse by default. (A) it allows only named roles; everything else is refused; (B) the company comes from the session, not a parameter; (D) it re-checks the database, which catches a role change. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**8. C.** Company from the sign-in, role checked fresh, refuse by default. (A) it lets them act only in the session's own company; (B) the company comes from the session object, not from headers a caller could send; (D) it re-checks the database, which catches a role change. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **9. B.** Authority at run time: removal takes effect on the next action. (A) it should simply be refused, with a clear reason; (C) removal isn't graded by amount; (D) a removed person must not keep acting. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 

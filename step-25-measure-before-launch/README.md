@@ -116,13 +116,13 @@ Ask me to predict our activation, retention, revenue and referral numbers for th
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** Why does the academy ask founders to write product-market fit targets before the first user arrives? *Choose one.*
 
-- **A.** So the founder can't fool themselves by choosing targets after seeing the numbers
-- **B.** So the coding agent can build a dashboard before launch day
-- **C.** So customers know from the start what the product promises them in its first month of use
+- **A.** So the founder can't fool themselves by picking targets after seeing the numbers
+- **B.** So the dashboard can show progress from the very first day, before any user arrives
+- **C.** So customers know what the product promises them in its first month
 - **D.** So investors can see the targets before they decide to invest
 
 **2.** Which TWO are false positives for product-market fit? *Choose two.*
@@ -155,16 +155,16 @@ What is the verified autonomy rate? *Choose one.*
 **5.** Why does every job get one correlation ID? *Choose one.*
 
 - **A.** It lets the customer find the job again later in the AI app's conversation history
-- **B.** It encrypts the job's data with its own key, so that no other company can ever read the job's data
+- **B.** It lets the founder delete all of one job's data in a single step when asked
 - **C.** It lets billing count how many jobs each customer runs per month against their plan
-- **D.** It follows the job through every part of the system, so usage, cost and trace can be joined
+- **D.** It follows the job through every part, so usage, cost and trace can be joined
 
 **6.** A founder sends the Sean Ellis survey to eight users and five say "very disappointed". How should they report it? *Choose one.*
 
 - **A.** 63 percent very disappointed, which clearly passes the 40 percent signal
 - **B.** 5 of 8 very disappointed, with the sample size stated, as one signal among others
-- **C.** Not at all, because a survey of fewer than twenty people is never meaningful enough to report
-- **D.** As a failure, because the survey needs at least a thousand answers
+- **C.** Not at all: a survey of fewer than twenty people means nothing
+- **D.** As 5 of 8, and, being above 40 percent, as product-market fit reached
 
 **7.** Which retention measure tells a founder most about product-market fit? *Choose one.*
 
@@ -178,7 +178,7 @@ What is the verified autonomy rate? *Choose one.*
 - **A.** The model provider's bill, divided by the number of customers
 - **B.** Usage rows the product writes as jobs happen
 - **C.** A weekly email asking customers how much they used it
-- **D.** The coding agent's estimate from reading the logs by hand
+- **D.** A weekly export of the AI app's conversation history
 
 **9.** Put these in order before launch: (1) write what a false positive would look like; (2) add usage rows with correlation IDs; (3) write the targets for activation, retention, revenue and referral; (4) prepare the weekly report and the survey. *Choose one.*
 
@@ -194,12 +194,19 @@ What is the verified autonomy rate? *Choose one.*
 - **C.** How many activated and came back, by cohort
 - **D.** How many came from paid ads versus free channels
 
+**11.** Before launch, a founder adds a measure of how often a person had to correct the worker's output. What does it become in the Scale stage? *Choose one.*
+
+- **A.** The verified autonomy rate: work a person accepted without correcting it
+- **B.** The activation rate: the share of new companies that finish a first job
+- **C.** The Day 30 retention rate: companies still using the product a month later
+- **D.** The refund rate: jobs credited back because a customer disputed them
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. A.** Targets set in advance can't be bent to fit the result. (B) a dashboard needs targets, but honesty is the reason; (C) targets are internal measures, not customer promises; (D) investors may see them, but that isn't the reason. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
+**1. A.** Targets set in advance can't be bent to fit the result. (B) the dashboard needs targets, but honesty is the reason; (C) targets are internal measures, not customer promises; (D) investors may see them, but that isn't the reason. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
 **2. C, D.** Sign-ups without activation look like demand and aren't. Revenue from a friend isn't evidence the market wants it. (A) that is a real signal; (B) referral without pushing is a real signal. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
@@ -207,17 +214,19 @@ What is the verified autonomy rate? *Choose one.*
 
 **4. C.** 130 accepted without correction out of 200 jobs is 65 percent. (A) this is the share corrected, not accepted without correction; (B) this divides 70 by 130, which mixes the two counts; (D) this reads the corrected count as a percentage. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
-**5. D.** One ID ties together everything a job touched. (A) it is for the startup's systems; (B) an ID isn't encryption; (C) counting uses usage rows; the ID joins them. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
+**5. D.** One ID ties together everything a job touched. (A) it is for the startup's systems; (B) deletion works by company and person; the ID's job is to join usage, cost and trace; (C) counting uses usage rows; the ID joins them. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** A percentage from eight people means little without its sample size. (A) it hides that eight people answered; (C) report it honestly with its size; (D) small samples are weak, not worthless; state the size. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
+**6. B.** A percentage from eight people means little without its sample size. (A) it hides that eight people answered; (C) report it honestly with its size; (D) eight answers can't settle it; report the size, as one signal among others. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
 **7. A.** Retention by cohort shows whether each group keeps getting value. (B) feature counts aren't retention; (C) totals mix new sign-ups with churned users; (D) long sessions can mean confusion. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** Usage rows are the measured record of what happened. (A) the bill isn't a measure of value delivered; (C) self-reports are inaccurate and late; (D) estimates aren't measurements. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
+**8. B.** Usage rows are the measured record of what happened. (A) the bill isn't a measure of value delivered; (C) self-reports are inaccurate and late; (D) chat history isn't a usage record, and the product doesn't own it. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** Targets, then false positives, then the data to measure them, then the reports. (A) false positives are defined against targets, which come first; (B) building reports before deciding what they measure risks measuring the wrong things; (C) targets come last here, after the data could shape them. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Sign-ups alone are a classic false positive. (A) email type doesn't show value; (B) liking isn't use; (D) source matters, but activation comes first. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [Key concepts](#key-concepts)
+
+**11. A.** Work accepted without correction is what the self-improvement platform later measures as verified autonomy. (B) activation is about first use; (C) retention is about staying; (D) disputes are billing events, a narrower signal. *Domain 6, Product-Market Fit (6.1 Measures Before Launch).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

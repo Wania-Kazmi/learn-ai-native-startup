@@ -118,29 +118,29 @@ Argue against my canary share and my rollback rule as well as you can: what a sm
 **1.** A lesson passed the evaluation gate. Why isn't it trusted for every job yet? *Choose one.*
 
 - **A.** It must be approved by every customer before any of their own jobs can use it
-- **B.** It must wait a fixed six months in case it turns out to be wrong
+- **B.** It must pass the gate a second time on a fresh set of cases
 - **C.** It must be rewritten by the founder in their own words before use
 - **D.** It must first run as a canary on a small share of work, with rollback ready
 
 **2.** What is a release in the self-improvement platform? *Choose one.*
 
-- **A.** Any change to memory, applied to every job everywhere as soon as it is made
-- **B.** A public announcement to customers of the worker's new features
+- **A.** Any change to memory, applied to every job as soon as it is made
+- **B.** A new version of the worker's model, chosen by the founder
 - **C.** An immutable, numbered set of what the worker reads, with a manifest
 - **D.** The worker's code deployed together with the newest model
 
 **3.** A canary release's verified autonomy rate drops on the share of work it runs. What should happen? *Choose one.*
 
-- **A.** Roll back to the previous release in one step
-- **B.** Fix the release in place, since it is quicker than rolling back
+- **A.** Roll back to the previous release in one step, and record why
+- **B.** Fix the release in place: it is quicker than rolling back
 - **C.** Expand the canary to all work to get more data
-- **D.** Keep it, since autonomy often dips before it rises
+- **D.** Keep it; autonomy often dips before it rises
 
 **4.** A worker repeatedly calls a model through AI Gateway to compute the same date arithmetic. What should the founder consider? *Choose one.*
 
 - **A.** A bigger model through AI Gateway, which will get the dates right more often
 - **B.** A typed tool: code with typed input and output that calls no model
-- **C.** Removing the date step from the job
+- **C.** A cache of earlier answers, so repeated dates aren't recomputed
 - **D.** A longer prompt explaining date arithmetic in detail
 
 **5.** Which TWO belong in a learning budget? *Choose two.*
@@ -153,9 +153,9 @@ Argue against my canary share and my rollback rule as well as you can: what a sm
 **6.** A typed tool was proposed by dreaming and built by the coding agent. Who approves it? *Choose one.*
 
 - **A.** The founder, as owner of the platform
-- **B.** The coding agent, since it built the tool
+- **B.** The coding agent: it built the tool
 - **C.** The customer whose jobs it will run on
-- **D.** Dreaming, since it proposed the tool
+- **D.** The evaluation gate; it tested the tool's output
 
 **7.** Exhibit: before and after a quarter of learning.
 
@@ -167,22 +167,22 @@ Argue against my canary share and my rollback rule as well as you can: what a sm
 
 What does the founder report? *Choose one.*
 
-- **A.** Nothing yet, because one quarter is too short to report on
+- **A.** Nothing yet: one quarter is too short to report on
 - **B.** Autonomy improved, so the $900 learning cost no longer matters very much
 - **C.** Autonomy and cost per assignment improved, at a learning cost of $900
 - **D.** Learning cost $900 in the quarter, so the program failed
 
 **8.** Why does a canary use about one assignment in ten? *Choose one.*
 
-- **A.** It limits the harm if the release is worse, while giving enough work to measure
-- **B.** Because customers pay less for canary work
-- **C.** Because the model can only handle ten percent of the work
-- **D.** Because one in ten is the legal maximum share of customers a startup may test a new release on at any one time
+- **A.** It limits harm if the release is worse, while giving enough work to measure
+- **B.** It matches the share of customers who opt in to new releases
+- **C.** It keeps the canary's model costs below the learning budget
+- **D.** It is the share at which the gate's error estimates become exact for every release
 
 **9.** A founder chooses a canary share of 50 percent to learn faster. What does the academy ask? *Choose one.*
 
 - **A.** That the share is cut to exactly ten percent, the academy's rule
-- **B.** That the canary is skipped, since learning faster is the goal
+- **B.** That the founder gets each customer's agreement to the larger share
 - **C.** That the founder records why, as their call, with what would change it
 - **D.** That the coding agent sets the share instead, from the release's error rate
 
@@ -198,23 +198,23 @@ What does the founder report? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. D.** The gate is necessary, not sufficient. (A) release safety comes from a canary, not customer votes; (B) waiting isn't evidence; a canary is; (C) rewriting would change what was evaluated. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**1. D.** The gate is necessary, not sufficient. (A) release safety comes from a canary, not customer votes; (B) a second gate still doesn't test real work with rollback ready; a canary does; (C) rewriting would change what was evaluated. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** Immutable releases make rollbacks exact. (A) releases are fixed sets, not live edits; (B) that is marketing, not a release; (D) the release is what the worker reads, not code and model. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**2. C.** Immutable releases make rollbacks exact. (A) releases are fixed sets, not live edits; (B) the release is what the worker reads, not the model; (D) the release is what the worker reads, not code and model. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
 **3. A.** Rollbacks are the point of a canary. (B) releases are immutable; (C) it spreads the harm; (D) hope isn't a measure. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
-**4. B.** Repeated reasoning becomes cheaper, exact code. (A) code is exact and cheaper; (C) the job needs it; (D) prompts don't make it exact. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**4. B.** Repeated reasoning becomes cheaper, exact code. (A) code is exact and cheaper; (C) a cache helps only for exact repeats; code computes every date exactly; (D) prompts don't make it exact. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
 **5. B, D.** Learning costs money; the budget caps it. Stop rules end learning that isn't paying. (A) a budget needs a limit; (C) release follows canaries, not the budget. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** A person approves code that changes the product. (B) building isn't approving; (C) the founder owns the platform's tools; (D) proposing isn't approving. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**6. A.** A person approves code that changes the product. (B) building isn't approving; (C) the founder owns the platform's tools; (D) a gate tests; a person approves code that changes the product. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
 **7. C.** The report shows the gain and what it cost. (A) a quarter's numbers are reportable; (B) cost is reported alongside autonomy; (D) cost per assignment fell, so it paid off. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** Small enough to limit harm, large enough to learn. (B) pricing isn't the reason; (C) the model isn't the limit; (D) there is no such rule. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**8. A.** Small enough to limit harm, large enough to learn. (B) canaries don't wait for opt-ins; the share limits harm while giving enough to measure; (C) cost is a side effect; the reason is limited harm and enough work to measure; (D) no share makes estimates exact; it balances harm against measurement. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** The share is the founder's call, logged. (A) the share is a design call, not a fixed rule; (B) the canary still protects customers; (D) the founder makes the call. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
+**9. C.** The share is the founder's call, logged. (A) the share is a design call, not a fixed rule; (B) customer agreement isn't what the academy asks; the founder logs the call and why; (D) the founder makes the call. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 
 **10. D.** Gate, release, canary, then roll out or back. (A) the canary comes after the gate; (B) a release frozen before the gate may hold a failing lesson; (C) a canary of something not yet a release can't be rolled back to cleanly. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [Key concepts](#key-concepts)
 

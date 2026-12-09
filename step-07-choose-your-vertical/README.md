@@ -128,14 +128,14 @@ Be a sceptical co-founder. For each vertical on my shortlist, make the strongest
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder says their startup will be "AI for healthcare". Which rewrite turns it into a vertical in the academy's sense? *Choose one.*
 
-- **A.** "The leading AI platform for healthcare providers worldwide, starting with the largest hospital groups in the world"
-- **B.** "Healthcare automation powered by the best models, priced lower than any competitor already in the market"
-- **C.** "AI tools for every part of the healthcare system, from hospitals and clinics to insurers and their patients"
-- **D.** "Preparing insurance pre-authorization requests for independent physiotherapy clinics, filed within one working day"
+- **A.** "An AI assistant for physiotherapists that suggests treatment plans for any condition"
+- **B.** "Preparing insurance claims for every kind of healthcare provider, filed within one working day"
+- **C.** "A chatbot that answers physiotherapy clinics' patient questions, built on the best available model"
+- **D.** "Preparing insurance pre-authorization requests for independent physiotherapy clinics, within a day"
 
 **2.** A founder can sell either software that helps bookkeepers work faster, or finished monthly books for small shops. Which TWO statements describe selling the finished work? *Choose two.*
 
@@ -148,23 +148,23 @@ Be a sceptical co-founder. For each vertical on my shortlist, make the strongest
 
 - **A.** Independent shops with one to three outlets, reached through the trade association the founder can use
 - **B.** Whichever group replies first to a mass email campaign sent to both groups in the same week
-- **C.** Large retail chains, because each pays far more per contract than any small shop and needs fewer sales
+- **C.** Large retail chains: each pays far more per contract than any small shop and needs fewer sales
 - **D.** Both groups at once, so the company learns from each kind of customer in parallel and keeps options open
 
 **4.** A founder scored their favourite vertical highly on all eight tests, with notes like "seems likely" and "I think so" as evidence. What should change before the score counts? *Choose one.*
 
 - **A.** The vertical should be scored again a week later, to check that the founder still feels the same way about it
-- **B.** The scores should be averaged with the agent's own scores for the same vertical, so the founder's bias is cancelled out by the model's
+- **B.** The scores should be checked by the agent, which can search for sources the founder missed
 - **C.** More tests should be added, so that a single optimistic score has less weight in the total than it has now
-- **D.** Each score needs evidence, such as a source, a number or a conversation, and the agent should argue against the vertical first
+- **D.** Each score needs evidence, such as a source, number or conversation, and the agent argues against it first
 
 **5.** A founder answers the four PPP questions for a market. The vendors have complete APIs, busy marketplaces and no standard between them, but the work is one-off advice that differs every time and can't be checked against a rule.
 What does this point to? *Choose one.*
 
-- **A.** Native first, since one-off advice that differs every time is best kept in the startup's own records from the start
-- **B.** Pivot first, since a market without a standard needs its own platform
+- **A.** Native first; one-off advice that differs every time is best kept in the startup's own records from the start
+- **B.** Pivot first: a market without a standard needs its own platform
 - **C.** The work doesn't suit an AI Worker, so the vertical itself needs rethinking, not just the route
-- **D.** Piggyback first, since three of the four questions are answered yes
+- **D.** Piggyback first; three of the four questions are answered yes
 
 **6.** A startup will sell to dental practices, which all run one of four practice-management systems. Each system has a stable API and its own app marketplace where practices look for add-ons. Under the PPP strategy, which route fits better? *Choose one.*
 
@@ -178,7 +178,7 @@ What does this point to? *Choose one.*
 - **A.** "The agent recommended clinics after a long discussion of the options, so we followed its advice and moved on"
 - **B.** "4 Jan: clinics over hospitals or both; decided by me; why: two referrals; revisit if no pilot by March"
 - **C.** "Clinics. Hospitals are too slow. We might revisit this later on in the year if it doesn't work out"
-- **D.** "Decided to go with clinics, because it felt like the right call after thinking it over with the team for a week"
+- **D.** "Decided to go with clinics: it felt like the right call after thinking it over with the team for a week"
 
 **8.** Exhibit: a founder's vertical screen (score 1 to 5).
 
@@ -192,14 +192,14 @@ What does this point to? *Choose one.*
 What does the screen suggest? *Choose one.*
 
 - **A.** The work is promising, but reach and the founder's edge are weak; find a way in or a partner before committing
-- **B.** The vertical is clearly strong, because its average score is above 3 and its highest scores are both perfect fives
-- **C.** The evidence column should be removed, because the scores alone already summarize the screen
-- **D.** The vertical should be rejected, because any score below 3 on any test should rule a vertical out
+- **B.** The vertical is clearly strong; its average score is above 3 and its highest scores are both perfect fives
+- **C.** The vertical is ready to build: its two weakest tests can be fixed after launch
+- **D.** The vertical should be rejected; any score below 3 on any test should rule a vertical out
 
 **9.** A founder records the entry route in the vertical decision. Why does the academy ask them to revisit it at each gate? *Choose one.*
 
-- **A.** Because the gates are scored on how many times the route has been reconsidered
-- **B.** Because the academy requires every startup to switch its route at least once before Demo Day, so the decision must be ready
+- **A.** Because each gate is a chance to switch to a route a competitor is using successfully
+- **B.** Because the first route must give way to native first once the startup has paying customers
 - **C.** Because vendors change their marketplaces every month, so any route expires after a gate
 - **D.** The route is a choice based on evidence, and new evidence about the vendors or customers can change it
 
@@ -207,21 +207,28 @@ What does the screen suggest? *Choose one.*
 
 - **A.** Rebuild the product as a plugin for that accounting system, and retire the native records completely
 - **B.** Revisit the route: add an adapter for that system behind the same port, held to the same contract tests
-- **C.** Keep native first, because the route chosen at the start is fixed for the life of the company
-- **D.** Tell customers that direct posting isn't possible, so that they keep their records in the startup's system
+- **C.** Keep native first, and export entries to a file that customers import into that system
+- **D.** Wait until every customer uses that system, then switch the product to piggyback on it
+
+**11.** Before scoring their favourite vertical, a founder asks the coding agent to argue against it as a sceptical investor, and gets five objections. What should the founder do with them? *Choose one.*
+
+- **A.** Score the vertical first, then read the objections to see which ones the scores already answer
+- **B.** Write down what evidence would prove each objection wrong, and look for it while scoring
+- **C.** Ask the agent to rank the objections, and drop any that it rates as less than likely
+- **D.** Keep the vertical if most objections are generic, as any AI startup would face them too
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. D.** A vertical is one body of work for one kind of buyer, specific enough to test, price and deliver. (A) a position and an ambition, not a body of work you can test with buyers; (B) it names a method and a price, not the work or the buyer; (C) that is still an industry, and every buyer in it has a different problem. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
+**1. D.** A vertical is one body of work for one kind of buyer, specific enough to test, price and deliver. (A) clinical judgment for any condition is broad, risky and hard to check, so it can't be tested and priced as one body of work; (B) it names the work, but every kind of provider is many buyers with different problems; (C) it names a buyer, but a chatbot is a tool, not a body of work with a result the clinic pays for. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
 **2. B, C.** Selling the work means charging for the finished result, not seats or software. Selling finished work means owning its quality, with a qualified person accountable for it. (A) per-seat pricing is the software model, not payment for results; (D) that describes selling software, where the customer does the work. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
 **3. A.** A beachhead is the narrowest group you can reach, serve and win first. (B) replies to one email are a weak basis for choosing where to win first; (C) bigger contracts mean longer sales and more requirements, and the founder can't reach them yet; (D) two beachheads split the founder's time and evidence. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** A screen is only as good as its evidence; hearing the strongest objection early is cheap. (A) the same feelings a week later are still feelings; (B) averaging with an unsourced model guess doesn't add evidence; (C) more unsourced scores don't fix the lack of evidence. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
+**4. D.** A screen is only as good as its evidence; hearing the strongest objection early is cheap. (A) the same feelings a week later are still feelings; (B) the agent can help find sources, but each score needs cited evidence, and the argument against the vertical comes first; (C) more unsourced scores don't fix the lack of evidence. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
 **5. C.** AI applicability is one of the four questions; without it, no route helps. (A) the route doesn't fix work a worker can't check; (B) the issue is the work, not the platforms; (D) the missing yes is the one about the work itself. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
@@ -229,11 +236,13 @@ What does the screen suggest? *Choose one.*
 
 **7. B.** A useful log entry has the date, options, who decided, the reason, the evidence and what would change it. (A) it hides who decided; founders make the call and log the co-founder's view as input; (C) "might revisit" isn't a trigger, and nobody can see who decided or why; (D) it has no options, no evidence and nothing that would change the decision. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** Two low scores with honest evidence point to the risks to fix: access to buyers and an edge. (B) an average hides the two weak tests that could sink the company; (C) without evidence, nobody can tell a guess from a fact; (D) low scores name risks to address; the screen doesn't fix a hard cut-off. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
+**8. A.** Two low scores with honest evidence point to the risks to fix: access to buyers and an edge. (B) an average hides the two weak tests that could sink the company; (C) reach and edge decide whether anyone buys; they are fixed before committing, not after launch; (D) low scores name risks to address; the screen doesn't fix a hard cut-off. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** A route is a decision with conditions, not a rule fixed in step 7. (A) gates score evidence, not reconsiderations; (B) no switch is required; (C) the reason is evidence, not a fixed expiry. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**9. D.** A route is a decision with conditions, not a rule fixed in step 7. (A) copying a competitor isn't the reason; new evidence about this market is; (B) no switch is required; native first is one option, chosen on evidence; (C) the reason is evidence, not a fixed expiry. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**10. B.** The route is revisited at each gate; new adapters go behind the one port and pass the same contract suite. (A) one system for some customers doesn't justify abandoning the core the others rely on; (C) the route is a choice revisited with evidence, not a fixed rule; (D) refusing a clear customer need for lock-in works against the strategy. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**10. B.** The route is revisited at each gate; new adapters go behind the one port and pass the same contract suite. (A) one system for some customers doesn't justify abandoning the core the others rely on; (C) an export file leaves customers doing the posting; an adapter behind the port serves them properly; (D) waiting ignores demand that is already there; an adapter serves those customers now without abandoning the rest. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** The point is to meet the strongest objection while changing course is still cheap, and to turn each one into evidence to look for. (A) scoring first anchors the founder before the objections are heard; (C) the agent's sense of what is likely isn't evidence; (D) a generic objection can still be the one that sinks this vertical. *Domain 2, Idea Validation and Customer Discovery (2.1 Vertical, Beachhead and Business Model).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

@@ -126,7 +126,7 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder lets their coding agent edit files in the company's repository. On Friday the agent "tidied up" a pricing document while fixing a typo, and nobody noticed until a customer quoted the old price back. Which practice would most likely have caught the change? *Choose one.*
 
@@ -146,13 +146,13 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 
 - **A.** Keep the rules in AGENTS.md, which Codex reads, and have CLAUDE.md import it so Claude Code reads the same file
 - **B.** Paste the rules into the first message of every session, so both agents always start from the very same text
-- **C.** Keep the rules in the README, since both agents read the README of any repository before starting any task
+- **C.** Keep the rules in the README; both agents read the README of any repository before starting any task
 - **D.** Keep separate CLAUDE.md and AGENTS.md files, and ask each agent to compare them with the other at the start of every session
 
 **4.** A founder asks their coding agent to grade a one-page investor update out of ten, improve it and grade it again. After three rounds the grade reached 9.5, but the founder's advisor finds a made-up revenue figure in the final version. Which two habits would have prevented this? *Choose two.*
 
 - **A.** Ask the agent to be stricter when it grades, so that it gives lower scores and improves the draft more each round
-- **B.** Run more rounds until the grade reaches ten, since 9.5 shows the draft was still not quite finished
+- **B.** Give the agent the company's financial records at the start, so it has the real figures to work from
 - **C.** Ask for the evidence behind each grade, and check every figure against its source before accepting the round
 - **D.** Have a second AI from another company review the final draft independently, without seeing the earlier grades
 
@@ -173,7 +173,7 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 **7.** A founder's coding agent may currently run any command without asking. Which split of permissions best follows least access for building the company's product? *Choose one.*
 
 - **A.** Everything runs alone, but the founder reviews the whole session's transcript carefully at the end of each day
-- **B.** Deploys run alone because they are routine, but every file read needs approval, because files can hold secrets
+- **B.** Deploys run alone because they are routine, but every file read needs approval: files can hold secrets
 - **C.** Tests and builds run alone; installs, deletes and deploys need approval; commits and pushes are not allowed
 - **D.** Everything needs approval, so the founder approves every file read and every single test run, one by one
 
@@ -182,7 +182,7 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 - **A.** Encode the key in base64 before it is committed, so that nobody who browses the repository can read it at a single glance
 - **B.** Keep the key in a git-ignored local file, commit a placeholder example, and use the host's secret store when deployed
 - **C.** Ask the agent to remove the key before each commit and to put it back again after each commit is made
-- **D.** Commit the key, but in a private repository, since only the founding pair can see a private repository anyway
+- **D.** Commit the key, but in a private repository; only the founding pair can see a private repository anyway
 
 **9.** A founder used to commit after each session. Put these end-of-session actions in the best order: (1) commit with a descriptive message; (2) run the tests and the step's checks; (3) read the diff of every changed file; (4) improve the work in a graded round. *Choose one.*
 
@@ -193,15 +193,22 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 
 **10.** A founder working alone wants an independent review of the plan their Claude Code session wrote. Which reviewer adds the most independent view? *Choose one.*
 
-- **A.** An online forum where strangers vote on each part of the plan, since many readers are better than one reviewer
+- **A.** A new Claude Code session given only the plan, with a brief to find its weakest assumptions first
 - **B.** A new Claude Code session given the whole original conversation, so it has every bit of the context the plan had
 - **C.** The same Claude Code session, asked to review its own plan again, critically and from the very beginning
 - **D.** Codex, or another company's AI, reviewing the plan in a fresh session without the original conversation
 
+**11.** A founder is ready to start step 1 and wants to set up the way the academy works. Which setup matches it? *Choose one.*
+
+- **A.** Fork the repo on GitHub, clone the fork with GitHub Desktop, and open that local folder in Claude Code or Codex
+- **B.** Clone the academy's own repo directly, work on its main branch, and send each change back as a pull request
+- **C.** Download the repo as a zip, edit it in Claude Code or Codex, and upload changed files through the GitHub website
+- **D.** Ask the coding agent to fork, clone and push for you, so the setup and every later commit happen in one place
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. B.** A diff shows exactly what changed, line by line, and the person who commits has read it, so a silent edit is far less likely to slip through. (A) the summary is the agent's own account, and it can leave out exactly the change that matters; (C) a backup helps after the damage is found; it doesn't help anyone notice the change in the first place; (D) an instruction asks the agent; it doesn't show the founder what changed, and the next unwanted edit may be elsewhere. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
@@ -209,7 +216,7 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 
 **3. A.** One file holds the rules and both tools read it: Codex reads AGENTS.md directly and Claude Code through the import in CLAUDE.md. (B) pasting is manual and forgotten on a busy day; a standing file is read every session without anyone remembering; (C) a README is not standing instructions for either tool, and neither reliably reads it before every task; (D) two copies drift, and asking an agent to reconcile them each session is unreliable and wastes context. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
-**4. C, D.** A grade is only as good as its evidence; checking figures against sources is the founder's job in every round. An independent reviewer that didn't produce the draft or its grades is more likely to catch an invented figure. (A) strictness changes the number, not whether anyone checked the figures against the records; (B) a higher grade from the same reviewer doesn't check the facts, and can polish the error further. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
+**4. C, D.** A grade is only as good as its evidence; checking figures against sources is the founder's job in every round. An independent reviewer that didn't produce the draft or its grades is more likely to catch an invented figure. (A) strictness changes the number, not whether anyone checked the figures against the records; (B) the records help, but nothing checks that the final draft's figures match them; the grade still rests on the agent's own word. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
 **5. A.** Branches keep each partner's work apart, and a reviewed pull request inside their own fork is where changes meet. (B) an instruction can't stop two people editing the same branch at once; branches and reviews do; (C) separate forks with emailed files lose history and review, and conflicts come back worse; (D) the problem is two people on one branch, not the agent; the rule just slows one partner down. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
@@ -221,7 +228,9 @@ A founding pair shares one fork, owned by one partner, who adds the other as a c
 
 **9. C.** Improve the work first, then prove it with the tests, then read exactly what will be committed, and commit last, so the commit holds checked work. (A) reading the diff after committing is too late to keep an unwanted change out; (B) a commit made first holds untested, unreviewed work, and every later step happens after the fact; (D) committing before improving and testing records work that may still fail its checks. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
-**10. D.** A different company's model, in a fresh session, shares the fewest blind spots with the author and isn't anchored on its reasoning. (A) strangers lack the company's context, and posting the plan publicly may expose private material; (B) giving it the whole conversation hands it the same framing, which defeats the independence; (C) the same session is anchored on the reasoning that produced the plan, so it tends to confirm it. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
+**10. D.** A different company's model, in a fresh session, shares the fewest blind spots with the author and isn't anchored on its reasoning. (A) a fresh session helps, but the same model shares the author's blind spots; another company's model shares fewer; (B) giving it the whole conversation hands it the same framing, which defeats the independence; (C) the same session is anchored on the reasoning that produced the plan, so it tends to confirm it. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
+
+**11. A.** Your fork is your own copy, GitHub Desktop does the Git work, and the agent works in the local folder. (B) your work stays in your fork, and nothing goes back to the academy as a pull request; (C) a zip loses the history, the tags and the diff you review before each commit; (D) the founder commits and pushes after reading the diff; the agent never does. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

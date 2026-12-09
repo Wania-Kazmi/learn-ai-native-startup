@@ -123,17 +123,17 @@ Look at our golden-set scores and our price per job with me. Which number would 
 
 **1.** A founder improves their worker's prompt for two weeks, checking it each day against the same twenty cases, and the score climbs from 70 to 95 percent. A new customer's jobs score 72 percent. What most likely happened? *Choose one.*
 
-- **A.** Twenty cases are too many for a reliable score, so the founder should have used only five or six cases
+- **A.** The new customer's jobs use a different invoice layout, so the prompt needs their cases too
 - **B.** The prompt was tuned to the twenty cases; a held-out set the founder never looked at would have shown the real score
 - **C.** The new customer's jobs are harder than average, so the score will settle back near 95 percent over time
 - **D.** The model provider quietly changed the model during the two weeks, which made the founder's tuned prompt work less well
 
 **2.** A worker extracts the invoice number, date and total from supplier invoices. Which checking approach is best? *Choose one.*
 
-- **A.** Check a random handful of invoices by eye each week, since the fields are simple enough to spot errors at a glance
+- **A.** Check a random handful of invoices by eye each week; the fields are simple enough to spot errors at a glance
 - **B.** Ask the worker to rate its own confidence for each field, and treat any rating above 90 as correct
-- **C.** Use a model judge for all three fields, since a judge can read invoices the same way that a person does
-- **D.** Check the three fields with code against the known answers, and use a model judge only for anything code can't check
+- **C.** Use a model judge for all three fields: a judge can read invoices the same way that a person does
+- **D.** Check the three fields in code against known answers; use a judge only for what code can't check
 
 **3.** A worker drafts replies to customer complaints. Which TWO make its model judge trustworthy? *Choose two.*
 
@@ -147,7 +147,7 @@ Look at our golden-set scores and our price per job with me. Which number would 
 - **A.** The cases should be written by the model rather than by the founder, so they are free of the founder's bias
 - **B.** It has no awkward or dangerous cases, such as refunds, transfers between accounts or personal spending
 - **C.** Twenty cases are too few for any useful measurement, so it should have at least five hundred cases
-- **D.** Bank transactions change every month, so a golden set for them can't stay valid for more than a few weeks
+- **D.** The set has expected answers for the categories but none for the worker's explanations
 
 **5.** Exhibit: results on the same 20-case golden set.
 
@@ -158,23 +158,23 @@ Look at our golden-set scores and our price per job with me. Which number would 
 
 Each wrong job costs $2.00 of a person's time to catch and fix. Which model costs less per job overall? *Choose one.*
 
-- **A.** The two cost about the same, because the economy model's savings exactly cancel its extra errors
-- **B.** It can't be worked out, because a golden set of twenty cases is too small to compare two models
-- **C.** The economy model, because its cost per job is a fifth of the frontier model's cost
+- **A.** The economy model: about $0.11 per job against about $0.14 for the frontier model
+- **B.** It can't be worked out; a golden set of twenty cases is too small to compare two models
+- **C.** The economy model: its cost per job is a fifth of the frontier model's cost
 - **D.** The frontier model: about $0.14 per job against about $0.41 for the economy model
 
 **6.** A worker's job uses four model calls. A founder wants the cost per job. Which approach is right? *Choose one.*
 
 - **A.** Add up the input and output tokens of all four calls, each priced at its model's rates
-- **B.** Take the cost of the first call and multiply it by four, since the calls in one job are about the same
+- **B.** Take the cost of the first call and multiply it by four; the calls in one job are about the same
 - **C.** Divide the month's whole model bill by the number of customers, which gives the cost of each job directly
-- **D.** Use the output tokens only, since input tokens are cheap enough that they make little difference
+- **D.** Use the output tokens only: input tokens are cheap enough that they make little difference
 
 **7.** A founder's golden set scores 90 percent. The founder then changes the cases' expected answers wherever the worker's answer "seemed reasonable too". What is wrong? *Choose one.*
 
-- **A.** The founder should have asked the model itself to decide which of its answers were reasonable, instead of judging them alone
-- **B.** Nothing is wrong, because a reasonable answer should count as correct, so the founder improved the set
-- **C.** The right answers must be fixed before improving; changing them after seeing the output makes the score meaningless
+- **A.** The founder should have had a second person agree before each answer was changed
+- **B.** Nothing is wrong; a reasonable answer should count as correct, so the founder improved the set
+- **C.** Right answers are fixed before improving; changing them after seeing output makes the score meaningless
 - **D.** The set should be thrown away and rewritten by a different founder who hasn't seen the worker's answers
 
 **8.** Put these in the right order for comparing two models on a worker: (1) compare quality and cost per job together; (2) fix the golden set and its right answers; (3) run both models on the same cases; (4) record each run's tokens and cost. *Choose one.*
@@ -194,34 +194,34 @@ Each wrong job costs $2.00 of a person's time to catch and fix. Which model cost
 **10.** A worker's judge model costs more per check than the worker costs per job. How should the founder keep evaluation affordable? *Choose one.*
 
 - **A.** Check everything code can check first, and send only the remaining cases to the judge
-- **B.** Use the cheapest judge available without checking how often it agrees with a person on a sample
-- **C.** Evaluate only the cases customers complain about, because those are the only ones that really matter
-- **D.** Stop evaluating once the worker is in production, since it was already measured before launch
+- **B.** Run the judge on every case, but only once a month, so the cost is spread over fewer runs
+- **C.** Judge a random 10 percent of jobs, and assume the rest score the same as the sample
+- **D.** Ask the worker to grade its own output, which costs nothing extra per job
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. B.** Improving against the same cases every day fits the prompt to them; held-out cases keep the score honest. (A) fewer cases make the score noisier and even easier to overfit; (C) possible, but the pattern is the classic sign of tuning to the test set; (D) nothing points to a model change; the method explains the drop. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**1. B.** Improving against the same cases every day fits the prompt to them; held-out cases keep the score honest. (A) possible, but a climb from 70 to 95 on the same twenty cases is the classic sign of tuning to them; held-out cases show it; (C) possible, but the pattern is the classic sign of tuning to the test set; (D) nothing points to a model change; the method explains the drop. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 **2. D.** Exact fields can be checked exactly and cheaply in code; a judge is for qualities code can't measure. (A) spot checks by eye see what you hope to see and miss rare errors; (B) a model's confidence isn't a check against the right answer; (C) a judge adds cost and its own errors where an exact comparison works. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 **3. A, C.** A rubric turns "good" into criteria the judge applies the same way each time. Checking the judge against a person's grades shows whether the judge can be trusted. (B) without reasons, nobody can check why the judge passed or failed a reply; (D) a model grading its own kind of output shares its blind spots. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
-**4. B.** A useful golden set covers the common, the awkward and the dangerous; ordinary cases alone hide where the worker fails. (A) model-written answers aren't the right answers; the expert's judgment is; (C) size matters, but twenty well-chosen cases beat five hundred ordinary ones; (D) the patterns that make cases awkward persist; the set is refreshed when they change. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**4. B.** A useful golden set covers the common, the awkward and the dangerous; ordinary cases alone hide where the worker fails. (A) model-written answers aren't the right answers; the expert's judgment is; (C) size matters, but twenty well-chosen cases beat five hundred ordinary ones; (D) the category is what customers rely on; the missing awkward and dangerous cases are the weakness. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
-**5. D.** Frontier: $0.040 + (1/20 × $2.00) = $0.14. Economy: $0.008 + (4/20 × $2.00) = $0.408. (A) the economy model's extra errors cost far more than it saves; (B) twenty cases give a rough comparison; the numbers are enough to decide here; (C) this ignores the cost of the extra wrong jobs, which dominates here. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**5. D.** Frontier: $0.040 + (1/20 × $2.00) = $0.14. Economy: $0.008 + (4/20 × $2.00) = $0.408. (A) this counts one wrong economy job instead of four; 4/20 × $2.00 is $0.40; (B) twenty cases give a rough comparison; the numbers are enough to decide here; (C) this ignores the cost of the extra wrong jobs, which dominates here. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 **6. A.** The cost per job is the sum over every call in the job, input and output, at each model's prices. (B) later calls usually carry more context, so they cost more than the first; (C) per customer is not per job, and the bill mixes in tests and failures; (D) input often dominates in loops that resend the conversation. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
-**7. C.** A golden set measures the worker against answers decided in advance; editing answers to match the output measures nothing. (A) letting the model decide its own correctness is the same problem, worse; (B) accepting reasonable answers is done by agreeing a rubric beforehand, not by editing answers after; (D) a fresh writer helps, but the fix is answers fixed in advance and agreed with the expert. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**7. C.** A golden set measures the worker against answers decided in advance; editing answers to match the output measures nothing. (A) a second opinion doesn't fix the timing; answers changed after seeing the output still measure nothing; (B) accepting reasonable answers is done by agreeing a rubric beforehand, not by editing answers after; (D) a fresh writer helps, but the fix is answers fixed in advance and agreed with the expert. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 **8. D.** Fix the set first, run both models on it, record their tokens and cost, then compare quality and cost together. (A) running the models before the answers are fixed lets the answers drift toward the outputs; (B) tokens and cost come from runs, so they can't be recorded before the runs; (C) fixing the answers after seeing both models' output is the bias the set exists to avoid. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 **9. C.** A held-out score, its cost and the known failures is evidence a stranger can check. (A) a public benchmark isn't this company's work; (B) "almost all" isn't a measure, and users' praise isn't a test; (D) model choice isn't a measure of this worker's quality on this work. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
-**10. A.** Code checks are cheap and exact; reserving the judge for what code can't check keeps evals affordable. (B) an unchecked cheap judge can pass bad work and fail good work; (C) complaints are a late, biased sample; most failures are never reported; (D) models and data drift after launch, so measurement continues in production. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**10. A.** Code checks are cheap and exact; reserving the judge for what code can't check keeps evals affordable. (B) a monthly run lets a month of bad work through, and still pays the judge for cases code could check; (C) sampling helps, but it still spends the judge on cases code could check exactly; (D) a model grading its own output shares its blind spots, and the extra call still costs tokens. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
 </details>
 

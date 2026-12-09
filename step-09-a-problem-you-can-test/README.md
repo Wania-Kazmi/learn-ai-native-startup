@@ -119,17 +119,17 @@ Challenge my problem hypothesis like a co-founder who wants it to be wrong. Ask 
 
 **3.** A founder writes a kill criterion before interviews. Which one is best? *Choose one.*
 
-- **A.** "If fewer than 4 of 10 owners have paid for help with this in the last year, we change the problem or the buyer"
+- **A.** "If fewer than 4 of 10 owners paid for help with this last year, we change the problem or buyer"
 - **B.** "If the interviews go badly, we will rethink the idea and decide what to do next with the team"
-- **C.** "If nobody likes the idea after hearing the pitch, we will stop and look for a new one"
-- **D.** "We will keep going whatever the interviews show, since persistence is what makes most startups succeed in the end"
+- **C.** "If nobody likes the idea after hearing the pitch, we will stop and look for a new idea to test"
+- **D.** "If at least 7 of 10 owners say the idea would help them, we go ahead and build it"
 
 **4.** A founder says their only competitor is a large software company. Interviews show most owners use a spreadsheet and a part-time bookkeeper. What does the founder's statement miss? *Choose one.*
 
 - **A.** That the software company will soon copy the founder, so the founder should move faster than it can
-- **B.** Nothing, because a spreadsheet isn't a product, so it doesn't count as competition for a software startup like theirs
+- **B.** That the software company sells mainly to large firms, so it isn't a competitor for small owners
 - **C.** That bookkeepers are customers, not competitors, so the founder should sell to them instead of owners
-- **D.** The current alternative, the spreadsheet and the bookkeeper, is the real competitor, even though it isn't software
+- **D.** The current alternative, the spreadsheet and bookkeeper, is the real competitor though it isn't software
 
 **5.** Which TWO actions sharpen a problem hypothesis in rounds before interviews? *Choose two.*
 
@@ -140,9 +140,9 @@ Challenge my problem hypothesis like a co-founder who wants it to be wrong. Ask 
 
 **6.** With an AI coding agent a founder could build a working demo by tonight. Why does the academy say that isn't validation? *Choose one.*
 
-- **A.** Validation needs a finished product, so a demo is too early to show anyone anything useful
-- **B.** Demos built with AI can't be shown to customers, because most customers don't trust AI-built software yet
-- **C.** A demo proves only that it can be built, not that anyone has the problem or would pay to have it solved
+- **A.** A demo shown to friends gets kind feedback, so it should be shown to strangers instead
+- **B.** A demo counts as validation only once a stranger says they would use it every single week
+- **C.** A demo proves it can be built, not that anyone has the problem or would pay
 - **D.** A demo built in one night will have too many bugs to show to anyone, so it can't be used
 
 **7.** Exhibit: a founder's hypothesis table.
@@ -157,15 +157,15 @@ What should the founder add? *Choose one.*
 
 - **A.** A fourth assumption about the product's main features, so that the table covers the solution as well as the problem
 - **B.** What must be true and what they will do if false for the second and third assumptions, before the interviews
-- **C.** Nothing, because the first assumption is the only one that interviews can actually test
+- **C.** Nothing: the first assumption is the only one that interviews can actually test
 - **D.** A column for the agent's estimate of how likely each assumption is to be true
 
 **8.** After ten interviews, a founder's riskiest assumption is shown to be false. What does the academy expect? *Choose one.*
 
 - **A.** Follow the plan written before the interviews: change the buyer, the problem or the approach, and record why
-- **B.** Run ten more interviews with friends and family, who are more likely to understand the idea
+- **B.** Run ten more interviews with a different kind of owner before changing anything
 - **C.** Reword the assumption so that the interview results now support it, and continue as planned
-- **D.** Ignore the result for now, because ten interviews is too small a sample to change a startup's direction on its own
+- **D.** Ignore the result for now; ten interviews is too small a sample to change a startup's direction on its own
 
 **9.** Put these in the order a founder should use: (1) write the riskiest assumptions with thresholds; (2) hold interviews; (3) write the problem hypothesis; (4) sharpen it until a stranger could test it. *Choose one.*
 
@@ -176,8 +176,8 @@ What should the founder add? *Choose one.*
 
 **10.** A founder's hypothesis says shop owners "lose money" to late bookkeeping. Which revision is most testable? *Choose one.*
 
-- **A.** "Owners lose significant amounts of money every single year, because their bookkeeping is always weeks out of date"
-- **B.** "Owners find cash shortfalls an average of three weeks late, and paid an overdraft fee in the last six months"
+- **A.** "Owners lose an average of $2,000 a year, most of it because their bookkeeping runs weeks behind"
+- **B.** "Owners spot cash shortfalls about three weeks late, and paid an overdraft fee in the past six months"
 - **C.** "Owners would save money if they had an AI bookkeeper keeping their books up to date every day"
 - **D.** "Owners agree that bookkeeping is one of the most frustrating parts of running a small business"
 
@@ -190,21 +190,21 @@ What should the founder add? *Choose one.*
 
 **2. C.** If clinics won't share the data, nothing else matters; it is the belief that ends the idea if false. (A) likely true and easy to test, so not the riskiest; (B) build speed matters less than whether customers will take part at all; (D) a preference that can be changed cheaply, not one that ends the idea. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**3. A.** It names a result decided in advance that would make the founder change course. (B) "badly" isn't defined, so any result can be read as acceptable; (C) pitching isn't discovery, and "likes" is opinion, not evidence; (D) a criterion that can never trigger isn't a criterion. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**3. A.** It names a result decided in advance that would make the founder change course. (B) "badly" isn't defined, so any result can be read as acceptable; (C) pitching isn't discovery, and "likes" is opinion, not evidence; (D) it is a threshold, but "would help" is a polite opinion, not something the owners did. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** What people do today, including doing nothing, is the competitor the founder must beat. (A) speed doesn't change who the buyer actually uses today; (B) anything the buyer uses instead of you is competition; (C) bookkeepers may be either; the point is to count what buyers use now. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**4. D.** What people do today, including doing nothing, is the competitor the founder must beat. (A) speed doesn't change who the buyer actually uses today; (B) who it sells to matters, but the competitor that counts is what owners use today: the spreadsheet and the bookkeeper; (C) bookkeepers may be either; the point is to count what buyers use now. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
 **5. A, D.** Numbers a person can report make the hypothesis testable. Hearing the strongest objection early shows what the interviews must test. (B) benefits describe the solution, not the problem being tested; (C) a wider group makes the hypothesis harder to test and the answers more mixed. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** Building isn't validating; in the Idea stage, a conversation with a stranger beats a feature. (A) validation comes before the product; the demo is the wrong tool for it; (B) there is no such rule; the problem is what the demo proves; (D) bugs aren't the point; a demo, however good, doesn't test the problem. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**6. C.** Building isn't validating; in the Idea stage, a conversation with a stranger beats a feature. (A) strangers help, but a demo still tests whether it can be built, not whether anyone has the problem; (B) a stranger's "would use" is a prediction; validation looks for the problem in what people already did and paid; (D) bugs aren't the point; a demo, however good, doesn't test the problem. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
 **7. B.** Each assumption needs its threshold and its action decided in advance. (A) the table is about the problem's riskiest beliefs, not features; (C) payment and trust can both be tested in interviews; (D) an estimate doesn't replace a threshold and a planned action. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** A kill criterion decided in advance is followed, and the decision is logged with its evidence. (B) choosing friendlier interviewees biases the evidence; (C) moving the goalposts after the result makes the test meaningless; (D) ten interviews are evidence; the threshold was set knowing the sample size. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**8. A.** A kill criterion decided in advance is followed, and the decision is logged with its evidence. (B) more interviews can follow, but the plan written in advance said what to do, and it is followed now; (C) moving the goalposts after the result makes the test meaningless; (D) ten interviews are evidence; the threshold was set knowing the sample size. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** Write the hypothesis, sharpen it, name its riskiest assumptions with thresholds, then interview. (A) sharpening after the interviews means the interviews tested a vague hypothesis; (B) assumptions come from the hypothesis, so they can't be written first; (C) interviewing before writing the hypothesis gives no way to judge the answers. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**10. B.** It names events an owner can confirm or deny from their own recent past. (A) "significant" can't be checked, and "always" invites a polite yes; (C) a prediction about the founder's solution, not the owner's past; (D) agreement is opinion; it says nothing about loss. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**10. B.** It names events an owner can confirm or deny from their own recent past. (A) it has a number, but owners can't confirm an average or its cause from their own past; events they lived through can; (C) a prediction about the founder's solution, not the owner's past; (D) agreement is opinion; it says nothing about loss. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
 </details>
 

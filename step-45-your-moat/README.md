@@ -147,14 +147,14 @@ Be the well-funded rival who has just copied our product. Tell me your plan to w
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Twelve questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all twelve against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A rival with more money copies a startup's product feature for feature. What is most likely to keep customers? *Choose one.*
 
-- **A.** The expert's judgment on hard cases, corrections from real work, and work customers built on it
-- **B.** A larger marketing budget than the rival's, spent on brand awareness campaigns
+- **A.** The expert's judgment on hard cases, corrections from real work, and work built on it
+- **B.** A larger marketing budget than the rival's, spent on brand awareness in the market
 - **C.** A lower price than the rival's, cut again every time the rival cuts theirs
-- **D.** A longer feature list than the rival's, built faster with the same AI coding tools the startup already uses
+- **D.** A longer feature list than the rival's, built faster with AI coding tools
 
 **2.** What is an edge case in the moat sense? *Choose one.*
 
@@ -172,24 +172,24 @@ Be the well-funded rival who has just copied our product. Tell me your plan to w
 
 **4.** Under the PPP strategy, when should a startup pivot to independence? *Choose one.*
 
-- **A.** As soon as a rival pivots away from the same incumbent
-- **B.** Never; piggybacking on the incumbent is meant to be permanent
-- **C.** When its pivot triggers, measures with the founder's own thresholds, are met
-- **D.** As soon as it has its first ten paying customers on the platform, whatever the numbers say
+- **A.** As soon as a rival pivots away from the same incumbent and its marketplace
+- **B.** When the incumbent first raises its marketplace fees
+- **C.** When its pivot triggers are met, measured against the founder's own thresholds
+- **D.** As soon as it has its first ten paying customers, whatever the numbers say
 
 **5.** A startup builds its first external adapter for an accounting system. What must it pass? *Choose one.*
 
-- **A.** The vendor's marketing review only
+- **A.** The vendor's certification review, which tests the integration
 - **B.** A separate set of tests written for that vendor only
-- **C.** No tests, because the vendor's API is already tested
+- **C.** Only the vendor's sandbox tests; its API is already tested
 - **D.** The same contract test suite every adapter passes
 
 **6.** A startup piggybacks on a marketplace. What does the academy say about customers' records? *Choose one.*
 
-- **A.** They never become shared knowledge; only approved, de-identified drafts reach the record
-- **B.** They can be pooled across customers to train a better worker, as long as each customer's name is removed first
+- **A.** They never become shared knowledge; only approved, de-identified drafts do
+- **B.** They can be pooled to train a better worker, once each customer's name is removed
 - **C.** They belong to the marketplace, which decides how they may be used
-- **D.** They can be used freely once the startup pivots off the marketplace
+- **D.** They can be used freely once the startup pivots off the marketplace for good
 
 **7.** Exhibit: a moat narrative draft.
 
@@ -197,24 +197,24 @@ Be the well-funded rival who has just copied our product. Tell me your plan to w
 
 What is wrong with it? *Choose one.*
 
-- **A.** It should name the rival it beats
-- **B.** It names features, not evidence a rival can't copy quickly
-- **C.** It is too short; it should list at least ten of the product's features
+- **A.** It should open with the startup's mission statement and values
+- **B.** It names features, not evidence a rival can't copy
+- **C.** It should cite customer satisfaction scores instead
 - **D.** It doesn't mention the price
 
 **8.** How does the edge-case suite grow? *Choose one.*
 
-- **A.** Once a year, when the founder sits down to review the market and the competitors
-- **B.** When the coding agent invents new cases to test the worker
-- **C.** Each time a new real case appears that a generic competitor gets wrong
+- **A.** Once a year, when the founder reviews the market and competitors
+- **B.** When the coding agent invents new cases to test the worker against
+- **C.** Each time a real case appears that a generic competitor gets wrong
 - **D.** When customers complain about the competitors they left
 
 **9.** A founder adds a deep integration customers can build on. Why? *Choose one.*
 
-- **A.** It replaces the need to write a moat narrative
+- **A.** It gives the startup access to the data in customers' other systems
 - **B.** Customers' own work built on it raises the cost of switching
 - **C.** It lets the founder charge for every API call
-- **D.** It makes the product run noticeably faster for the customers who use it
+- **D.** It makes the product run faster for customers who use it
 
 **10.** Put these in order: (1) write the moat narrative; (2) build the edge-case suite from the expert's real cases; (3) put the expert's knowledge in the product as skills and approved procedures; (4) set pivot triggers. *Choose one.*
 
@@ -223,10 +223,24 @@ What is wrong with it? *Choose one.*
 - **C.** 4, 1, 2, 3
 - **D.** 3, 1, 2, 4
 
+**11.** In the platform cut-off test, the founder rehearses one part in staging. What does that rehearsal do? *Choose one.*
+
+- **A.** Asks the marketplace's partner team how much notice it would give before a removal
+- **B.** Estimates the revenue lost from the platform's share and adds it to the model's risks
+- **C.** Switches the platform off for one made-up company and runs its work through the direct channel
+- **D.** Moves every customer to the direct channel now, so the platform can never cut them off
+
+**12.** Every time a reviewer accepts or rejects a worker's draft, the product records it. How does the academy use these signals? *Choose one.*
+
+- **A.** As a score shown to customers, so they can see how often the worker was right
+- **B.** As a reason to retrain the base model on each customer's data every weekend
+- **C.** As a ranking of reviewers, so the strictest ones can be moved to other work
+- **D.** As evidence for experience records, so learning and the edge-case suite grow
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all twelve</summary>
 
 **1. A.** A moat is what can't be copied quickly. (B) a richer rival outspends the startup; (C) a richer rival wins a price war; (D) features are easy to copy. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
@@ -234,19 +248,23 @@ What is wrong with it? *Choose one.*
 
 **3. B, C.** Leaving means rebuilding them. Leaving loses that tuning. (A) locking in data is a trap the academy rejects; (D) a penalty breeds resentment, not loyalty. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
-**4. C.** The pivot is optional and evidence-based. (A) a rival's move isn't the founder's trigger; (B) PPP plans the pivot; (D) a count alone isn't the trigger the founder set. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**4. C.** The pivot is optional and evidence-based. (A) a rival's move isn't the founder's trigger; (B) a fee rise is one pressure, measured against the founder's own threshold; (D) a count alone isn't the trigger the founder set. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**5. D.** One contract, many adapters. (A) it must pass the contract tests; (B) separate tests let adapters drift; (C) the adapter is the startup's code. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
+**5. D.** One contract, many adapters. (A) the vendor checks its own rules; the adapter must pass the startup's contract suite; (B) separate tests let adapters drift; (C) the adapter is the startup's code. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
 **6. A.** Customers' records stay theirs. (B) pooling records breaks tenant isolation; (C) they belong to the customer; (D) a pivot doesn't change ownership. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**7. B.** A moat page should cite edge cases, corrections and lock-in. (A) naming rivals isn't the point; (C) more features is still features; (D) price isn't a moat. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
+**7. B.** A moat page should cite edge cases, corrections and lock-in. (A) a mission isn't a moat; it needs evidence a rival can't copy quickly; (C) satisfaction is welcome but copyable; edge cases, corrections and lock-in are the evidence; (D) price isn't a moat. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** It is a living map of the moat. (A) it grows from real cases as they appear; (B) the cases must be real; (D) complaints aren't the suite. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
-**9. B.** Integration creates workflow lock-in. (A) the narrative still explains the moat; (C) charging isn't the reason; (D) speed isn't the reason. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
+**9. B.** Integration creates workflow lock-in. (A) the integration serves the customer's own work; access isn't the aim; (C) charging isn't the reason; (D) speed isn't the reason. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
 **10. A.** Evidence, then product, then triggers, then the story. (B) a narrative before the evidence is a claim; (C) triggers before any evidence have nothing to measure; (D) the story before the suite has no map. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
+
+**11. C.** The rehearsal proves the product still runs and reaches customers without the platform. (A) the platform's promise isn't evidence of what survives; (B) an estimate is one of the test's four answers, not the rehearsal; (D) the test prepares for a cut-off; it doesn't abandon a channel that works. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [What you will build](#what-you-will-build)
+
+**12. D.** Accept and reject signals feed the learning loop and the moat's edge cases. (A) a public score isn't their purpose, and it would mix companies' data; (B) the startup doesn't train base models, and customer data stays inside its wall; (C) they measure the worker, not the reviewers. *Domain 4, Building Universal AI Applications (4.13 Improving the Worker Safely).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

@@ -112,8 +112,8 @@ Hear my pitch as a sceptical investor. After I paste it, ask me the three hardes
 
 **1.** A founder's investor memo says "we have five customers". Two are paying, two are in free pilots and one signed a letter of intent. What should the memo say? *Choose one.*
 
-- **A.** "Five customers", because pilots and letters of intent usually become paying customers soon
-- **B.** Exactly that: two paying, two pilots and one letter of intent, each linked to evidence
+- **A.** "Five customers": pilots and letters of intent usually convert
+- **B.** Exactly that: two paying, two pilots and one letter of intent, each linked
 - **C.** "Five customers, two paying", which mentions the pilots without listing them
 - **D.** "Two customers", leaving out the pilots and the letter of intent to be safe
 
@@ -122,7 +122,7 @@ Hear my pitch as a sceptical investor. After I paste it, ask me the three hardes
 - **A.** The client's written permission to the case study and its numbers
 - **B.** The coding agent's check that all the numbers in it look reasonable
 - **C.** A verbal yes from the client's staff on a call
-- **D.** Nothing, if the client's name is left out
+- **D.** A screenshot of the client's dashboard, with the figures blurred
 
 **3.** Which TWO make a data room useful? *Choose two.*
 
@@ -133,9 +133,9 @@ Hear my pitch as a sceptical investor. After I paste it, ask me the three hardes
 
 **4.** The memo goes through Gilsdorf rounds and a second AI's review. What should the second AI check? *Choose one.*
 
-- **A.** That the memo uses the investor's own favourite words throughout
+- **A.** That the memo is shorter than two pages
 - **B.** That the memo is as persuasive as possible
-- **C.** That the grade from the first AI was high enough
+- **C.** That the grade from the first AI was high enough to submit
 - **D.** That each claim links to evidence and isn't overstated
 
 **5.** A founder writes the moat section of the investor memo. Which claim is in the form the academy asks for? *Choose one.*
@@ -143,7 +143,7 @@ Hear my pitch as a sceptical investor. After I paste it, ask me the three hardes
 - **A.** "Our moat is our features: we have 40 and rivals have 25"
 - **B.** "Rival workers fail 41 of our 60 edge cases" (suite results linked)
 - **C.** "Customers love us and will never leave" (team survey linked)
-- **D.** "Our moat is deep, because our AI is smarter than anyone else's in the field"
+- **D.** "Our moat is our AI, which is smarter than rivals'" (no link)
 
 **6.** Exhibit: a claim and its link in a memo.
 
@@ -153,31 +153,31 @@ Hear my pitch as a sceptical investor. After I paste it, ask me the three hardes
 
 What should the founder do? *Choose one.*
 
-- **A.** Keep the claim as it is, since the other customers probably did even better than the one measured
-- **B.** Remove the link, so the claim stands on its own
+- **A.** Keep the claim; other customers probably did even better
+- **B.** Keep the claim, and add the pilot report as one of several sources
 - **C.** Change the claim to what the evidence shows: one customer, 10 to 5 days
-- **D.** Average the two figures and claim 4 days
+- **D.** Claim "up to 70 percent faster", which covers the best case
 
 **7.** The company story says the startup will "pivot to independence next quarter". Its own pivot triggers are mostly far from their thresholds. What should change? *Choose one.*
 
 - **A.** Say where each trigger stands, and that staying in the middle is today's choice
-- **B.** Keep the claim, since investors prefer an ambitious independence story
+- **B.** Keep the claim: investors prefer an ambitious independence story
 - **C.** Lower the thresholds until the triggers are met, so the claim is true
 - **D.** Remove the pivot triggers from the data room, so investors don't compare the two
 
 **8.** A founder is tempted to call a paid pilot "revenue". What does the academy say? *Choose one.*
 
-- **A.** Leave it out entirely, since pilots aren't real money
+- **A.** Leave it out entirely; pilots aren't real money
 - **B.** Calling it revenue is fine if the pilot is likely to convert
-- **C.** Calling it revenue is fine, because money came in
+- **C.** Calling it revenue is fine: money came in
 - **D.** Say what it is: a paid pilot, with its amount and terms
 
 **9.** At the end of the story step, the founder chooses where to go next. What should the choice rest on? *Choose one.*
 
-- **A.** The evidence in the story: what worked, what didn't and what the numbers support
-- **B.** Whichever path the coding agent recommends after reading the story, since it has read all of the evidence
-- **C.** Whichever path most other founders in the cohort chose
-- **D.** Whichever path will make the most exciting story at Demo Day
+- **A.** The evidence: what worked, what didn't, and what the numbers support
+- **B.** Whichever path the coding agent recommends after reading the evidence
+- **C.** Whichever path keeps the most options open for later
+- **D.** Whichever path will make the most exciting story for the judges at Demo Day
 
 **10.** Put these in order: (1) assemble the data room index from the finished memo and case study; (2) write the case study with the client's permission; (3) write the memo, every claim linked; (4) improve the memo in Gilsdorf rounds and a second AI's review. *Choose one.*
 
@@ -193,21 +193,21 @@ What should the founder do? *Choose one.*
 
 **1. B.** Every claim links to evidence, without rounding up. (A) it overstates the evidence; (C) it still calls pilots and a letter customers; (D) it hides real evidence. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**2. A.** Case studies are approved by the client. (B) a check isn't permission; (C) verbal agreement isn't written permission; (D) numbers can still identify the client. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**2. A.** Case studies are approved by the client. (B) a check isn't permission; (C) verbal agreement isn't written permission; (D) blurring isn't permission, and the client's numbers still need approval. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **3. C, D.** It saves their time and shows the company is run well. Claims are backed by evidence. (A) customer data never goes in; (B) personal records don't belong. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** The review checks claims against evidence. (A) style isn't evidence; (B) persuasion without evidence is the trap; (C) the review is independent. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**4. D.** The review checks claims against evidence. (A) length isn't evidence; (B) persuasion without evidence is the trap; (C) the review is independent. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
 **5. B.** Every moat claim links its evidence. (A) features can be copied; (C) the team's belief isn't evidence; (D) an unlinked claim isn't evidence. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** Claims match their evidence. (A) "probably" isn't evidence; (B) removing the evidence hides the gap; (D) averaging a claim with evidence keeps the claim. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**6. C.** Claims match their evidence. (A) "probably" isn't evidence; (B) the linked source contradicts the claim; adding sources doesn't fix that; (D) "up to" still overstates what one customer showed. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
 **7. A.** The story tells the truth the evidence supports; the pivot is optional. (B) claims must match the evidence; (C) moving thresholds to fit a story is moving the goalposts; (D) hiding evidence breaks the data room's purpose. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
 **8. D.** Precise words for evidence. (A) a paid pilot is real evidence; (B) likely isn't done; (C) the terms differ from recurring revenue. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**9. A.** The next move follows the evidence. (B) the founder decides; (C) their evidence isn't yours; (D) excitement isn't evidence. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**9. A.** The next move follows the evidence. (B) the founder decides; (C) keeping options open isn't evidence about what worked; (D) excitement isn't evidence. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
 **10. B.** Case study, memo, review, then the room that backs it all. (A) the room is assembled before the case study it should hold; (C) the memo is written before its main evidence; (D) a memo can't be reviewed before it is written. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 

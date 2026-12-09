@@ -105,14 +105,14 @@ Negotiate with me: you are a buyer from my target profile who thinks my price is
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder plans to set the price after building the product. What does the academy say goes wrong? *Choose one.*
 
-- **A.** Many founders then find each job costs more than they can charge, when it is expensive to change course
-- **B.** Customers will refuse to pay any price at all for a product they haven't seen yet at the time of the pitch
-- **C.** The price must be set by investors, so the founder should wait until after fundraising
-- **D.** Competitors will copy the price as soon as it is published, so it should be kept secret
+- **A.** Each job may turn out to cost more than they can charge, once it is costly to change
+- **B.** Customers anchor on the first price they hear, so it must be set high from the start
+- **C.** The cost of building will be unknown, so the price can't recover the development spend
+- **D.** Competitors will copy the price as soon as it is published, so it must be kept secret
 
 **2.** Which TWO lines belong in a cost model for one job of an AI Worker that reviews contracts? *Choose two.*
 
@@ -137,17 +137,17 @@ Negotiate with me: you are a buyer from my target profile who thinks my price is
 
 **5.** A founder's cost model shows the review line is 70 percent of the cost of a job. What does a sensitivity check of this line tell the founder? *Choose one.*
 
-- **A.** How much the contribution moves when review minutes change, which shows where improving the worker pays most
+- **A.** How much the contribution moves as review minutes change, showing where improving pays most
 - **B.** How many customers the startup needs to break even on its fixed costs
-- **C.** Whether the model's price will change in the next year, so the founder can switch to a cheaper provider in time
+- **C.** Whether the model's price will change next year, so the founder can switch providers in time
 - **D.** Whether customers will accept the price, which only a sensitivity check of the price can show
 
 **6.** Why does the academy build the cost model as code with tests rather than in a spreadsheet? *Choose one.*
 
-- **A.** Investors expect financial models in code, so a model written in a spreadsheet would weaken the pitch
-- **B.** Code recalculates far faster than a spreadsheet, which matters because the model is rerun after every single interview
-- **C.** Code can be tested, changed in one place and rerun for many scenarios, and later steps swap guesses for measurements
-- **D.** Spreadsheets round prices that contain cents, so a model of costs per task can only be accurate in code
+- **A.** So the coding agent can maintain it; agents edit code more reliably than spreadsheets
+- **B.** Code recalculates faster than a spreadsheet, which matters as the model is rerun after interviews
+- **C.** Code is tested, changed in one place and rerun for scenarios, and later guesses become measurements
+- **D.** So the model can read live model prices from the provider's API each time it runs
 
 **7.** Exhibit: a founder's first contribution on paper for one customer, per month.
 
@@ -159,38 +159,45 @@ Negotiate with me: you are a buyer from my target profile who thinks my price is
 
 What is the biggest risk this table shows? *Choose one.*
 
-- **A.** Revenue is too low for this customer, so the founder should double the number of results each customer buys every month
-- **B.** Model costs are too high, so the founder should switch to a cheaper model at once
-- **C.** The price is too high, because customers will not pay more than $10 for a result
-- **D.** Review time is the biggest cost, so the margin depends on cutting review minutes without losing quality
+- **A.** Revenue is too low for this customer, so the founder should find larger customers first
+- **B.** Model costs are too high, so the founder should move to a cheaper model before the pilot
+- **C.** Model and runtime will grow fastest as usage grows, so they are the line to watch
+- **D.** Review is the biggest cost, so the margin depends on cutting review minutes without losing quality
 
 **8.** A founder sets a price "per seat per month" for a worker that files customs declarations. Interviews show customers think in declarations filed. What does the academy suggest? *Choose one.*
 
 - **A.** Charge by the hour of the worker's running time, which is the fairest measure of effort
-- **B.** Price per accepted result, a declaration filed, because customers buy the work, not seats
-- **C.** Keep per seat, because seats are simpler to bill and customers always accept them
-- **D.** Make it free and charge for support instead, so that customers try it without risk
+- **B.** Price per accepted result, a declaration filed, since customers buy the work, not seats
+- **C.** Keep per seat, and add a cap on declarations per seat to protect the margin
+- **D.** Charge a flat monthly fee for unlimited declarations, so the bill is predictable
 
 **9.** A founder's cost model has no tests. Which test is most valuable to write first? *Choose one.*
 
 - **A.** That the model runs in under a second on the founder's laptop, whatever inputs it is given
-- **B.** The model gives a positive contribution for every price above zero
+- **B.** A random set of inputs never makes the model throw an error
 - **C.** One job with known inputs gives a known cost and contribution, worked out by hand
 - **D.** The model's output is formatted with two decimal places in every field
 
 **10.** A founder's paper contribution is negative at the price customers pay today. What is the honest conclusion at this stage? *Choose one.*
 
-- **A.** Find what must change (review time, model, price or buyer) and test it before building, or rethink the idea
-- **B.** Build anyway, because costs always fall as a product grows and the margin will appear once volume brings the review time down
-- **C.** Remove the review line from the model, since the worker will eventually need no review
+- **A.** Find what must change (review time, model, price or buyer) and test it before building
+- **B.** Build anyway: costs fall as the product grows and the margin will appear with volume
+- **C.** Cut the review line in half on paper; the worker will improve before launch
 - **D.** Raise the price to whatever makes the contribution positive, whatever buyers pay today
+
+**11.** In a founder's cost model, review takes 6 minutes per job (timed on the prototype), model calls cost $0.30 per job (an interviewee's figure for a similar tool), and the price is $25 (the founder's own estimate). Which labels are honest, in that order? *Choose one.*
+
+- **A.** Measured, quoted and guessed
+- **B.** Measured, measured and quoted
+- **C.** Quoted, measured and guessed
+- **D.** Guessed, quoted and measured
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. A.** Pricing before building shows whether a margin is possible while the idea is still cheap to change. (B) customers can't buy yet, but price evidence comes from what they spend today; (C) the founder sets the price from evidence; (D) competition doesn't explain why pricing comes first. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**1. A.** Pricing before building shows whether a margin is possible while the idea is still cheap to change. (B) anchoring matters, but the reason to price first is checking a margin while the idea is cheap to change; (C) development is a fixed cost for the company model; the risk is each job costing more than it earns; (D) competition doesn't explain why pricing comes first. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
 **2. B, D.** Model calls are one direct cost of a job. Review time is often the biggest line in an AI Worker's cost. (A) future fixed costs don't belong in a job's direct cost; (C) fixed costs belong in the company's model, not the cost of one job. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
@@ -200,15 +207,17 @@ What is the biggest risk this table shows? *Choose one.*
 
 **5. A.** Sensitivity shows which assumption moves the result most, so effort goes there. (B) break-even needs fixed costs and volume, not one line's sensitivity; (C) provider price changes are a different assumption; (D) acceptance comes from evidence about buyers, not sensitivity. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** A tested cost model stays correct as it changes, and measurements slot in later. (A) investors read spreadsheets; testing is the reason; (B) speed isn't the reason; correctness and reuse are; (D) spreadsheets handle cents; the point is testing and reuse. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**6. C.** A tested cost model stays correct as it changes, and measurements slot in later. (A) agents can edit either; the reason is tests, one place to change and reruns; (B) speed isn't the reason; correctness and reuse are; (D) live prices are one input; the reason is tests, reuse and swapping guesses for measurements. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** Review at $240 dwarfs model cost at $40; it is the line that matters most. (A) volume is the customer's need, not a lever the founder controls; (B) model cost is the smallest line here; (C) the table has no evidence about willingness to pay. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**7. D.** Review at $240 dwarfs model cost at $40; it is the line that matters most. (A) volume helps, but each result carries the same review cost; the margin depends on review minutes; (B) model cost is the smallest line here; (C) they grow with jobs, as review does, but they are a sixth of review's cost. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** Price per result matches what the customer values and what the company delivers. (A) customers don't buy hours of running; they buy results; (C) per seat charges for access, not for the work customers want; (D) giving the work away removes the evidence that customers will pay. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**8. B.** Price per result matches what the customer values and what the company delivers. (A) customers don't buy hours of running; they buy results; (C) a cap protects cost but still charges for access, not the work customers think in; (D) a flat fee doesn't track the work, so heavy users can sink the margin. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** A hand-worked example catches formula mistakes in the core calculation. (A) speed isn't what goes wrong in a cost model; (B) that is false for any job whose cost exceeds its price; (D) formatting doesn't catch wrong numbers. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**9. C.** A hand-worked example catches formula mistakes in the core calculation. (A) speed isn't what goes wrong in a cost model; (B) a model that never crashes can still compute the wrong number; (D) formatting doesn't catch wrong numbers. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**10. A.** A negative margin found early is cheap to act on. (B) hope isn't a plan; the assumption must be tested; (C) removing a real cost hides the problem; (D) a price above what buyers spend needs evidence that they would pay it. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**10. A.** A negative margin found early is cheap to act on. (B) hope isn't a plan; the assumption must be tested; (C) cutting a real cost on paper hides the problem; the improvement must be tested; (D) a price above what buyers spend needs evidence that they would pay it. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+
+**11. A.** A number is measured when you timed or counted it, quoted when someone else gave it to you, and guessed otherwise. (B) an interviewee's figure is quoted, and the price is a guess until buyers confirm it; (C) the review time was timed on the prototype, so it is measured; (D) it reverses the first and last labels. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

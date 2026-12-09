@@ -110,8 +110,8 @@ Before each experiment, ask me for my hypothesis and the number that would prove
 **1.** A founder plans to run five acquisition channels at once. What does the academy advise? *Choose one.*
 
 - **A.** Whichever channels competitors use
-- **B.** One channel, measured, first
-- **C.** Five channels, because more channels mean more customers
+- **B.** One channel, measured, before adding a second
+- **C.** Five channels: more channels bring more customers
 - **D.** Three channels, as a balance between risk and speed
 
 **2.** Which TWO belong in a channel experiment? *Choose two.*
@@ -142,7 +142,7 @@ Where is the biggest drop? *Choose one.*
 
 - **A.** From first contact to reply: 85 percent don't reply
 - **B.** From pilot to paying: half don't pay
-- **C.** From call to pilot: 70 percent don't start a pilot
+- **C.** From call to pilot: 70 percent of callers don't start a pilot
 - **D.** From reply to call: two thirds don't book
 
 **5.** Under the PPP strategy, which counts as a channel? *Choose one.*
@@ -155,23 +155,23 @@ Where is the biggest drop? *Choose one.*
 **6.** A startup sells through a vendor's marketplace and also runs outreach of its own. After two months, marketplace CAC is $300 and direct CAC is $900. What does this tell the founder? *Choose one.*
 
 - **A.** The marketplace is cheaper for now; track the gap as a pivot measure
-- **B.** Pivot now, since a startup should never depend on a marketplace for its customers
-- **C.** Stop the direct channel, since it will never be cheaper than the marketplace
-- **D.** Nothing, since CAC is the same thing as LTV for marketplace customers
+- **B.** Pivot now; a startup should never depend on a marketplace for its customers
+- **C.** Marketplace customers are worth more: the vendor vouches for them
+- **D.** The direct channel is failing, so its budget should move to the marketplace
 
 **7.** A founder chooses their channel. What should it come from? *Choose one.*
 
-- **A.** The channel with the most followers on social media
+- **A.** The channel the largest competitor gets most of its customers from
 - **B.** The cheapest channel to try first, whatever the buyers use
-- **C.** The channel the coding agent suggests first
+- **C.** The channel the founder is most comfortable working in
 - **D.** Where interviews and pilots showed the buyers already are
 
 **8.** After three experiments, a channel's CAC is twice the customer's LTV. What should the founder do? *Choose one.*
 
 - **A.** Change the channel, message or buyer; at this CAC each customer loses money
-- **B.** Double the price, since that alone brings LTV above CAC
-- **C.** Spend more on the channel, since the cost per customer falls as a channel grows
-- **D.** Keep going, because early customers are always expensive to win
+- **B.** Double the price; that alone brings LTV above CAC
+- **C.** Spend more on the channel: the cost per customer falls as a channel grows
+- **D.** Keep going; early customers are always expensive to win
 
 **9.** Under the PPP strategy, which is the expert-in-the-middle? *Choose one.*
 
@@ -202,9 +202,9 @@ Where is the biggest drop? *Choose one.*
 
 **5. C.** Marketplaces are a piggyback channel. (A) a model provider isn't where buyers find the product; (B) that is the piggyback's integration, not the channel; (D) that is the protocol in PPP, not a channel. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** CAC by channel shows when, if ever, the direct channel pays. (B) the numbers say piggybacking pays today; (C) a direct channel is kept for independence, and its CAC can fall; (D) CAC is what a customer costs to win, not what they're worth. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**6. A.** CAC by channel shows when, if ever, the direct channel pays. (B) the numbers say piggybacking pays today; (C) CAC says what winning a customer costs, not what they are worth; (D) a direct channel is kept for independence, and its CAC can fall. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** The evidence points to the channel. (A) followers aren't these buyers; (B) cheap and wrong is still wrong; (C) the founder decides from evidence. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
+**7. D.** The evidence points to the channel. (A) a competitor's buyers may differ; evidence of where these buyers are decides; (B) cheap and wrong is still wrong; (C) comfort isn't evidence of where buyers are. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 
 **8. A.** CAC above LTV means growth loses money. (B) the price must match what buyers will pay; (C) more spend at a loss loses more; (D) a CAC twice LTV isn't a start-up cost to wait out. *Domain 7, Unit Economics, Pricing and Growth (7.3 Channels and Go-to-Market).* Re-read: [Key concepts](#key-concepts)
 

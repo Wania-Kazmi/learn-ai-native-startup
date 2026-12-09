@@ -137,12 +137,12 @@ Play a customer disputing an invoice: 'Your worker's result was wrong, so we won
 
 - **A.** The cost of the model calls, passed on to the customer at cost
 - **B.** Nothing for the rejected draft; only results a person accepted are charged
-- **C.** The full price, because the worker did the work even though it was rejected
-- **D.** Half the price, because the worker did half of the useful work
+- **C.** The full price: a person had to finish a result the worker started
+- **D.** Half the price; the draft gave the reviewer a starting point
 
 **2.** Where must the check that a company has paid happen? *Choose one.*
 
-- **A.** In the AI app's chat, by asking the customer to confirm they have paid
+- **A.** In the AI app's billing settings, which block calls from unpaid workspaces
 - **B.** Once a month, when the invoice is sent, for all usage at once
 - **C.** On the server, on every call to the product, whatever the channel
 - **D.** In the plugin, which refuses to install for unpaid companies
@@ -150,14 +150,14 @@ Play a customer disputing an invoice: 'Your worker's result was wrong, so we won
 **3.** A founder wants customers to pay inside a chat screen in an AI app. What does the academy say? *Choose one.*
 
 - **A.** Payment always happens outside the AI, never through a checkout inside a chat screen
-- **B.** It is fine for small amounts below a set limit per month
-- **C.** It is the best option, because customers never have to leave the chat and so are far more likely to complete the payment
+- **B.** It is fine if a person confirms the amount through elicitation first
+- **C.** It is the best option: customers who stay in the chat complete payment more often
 - **D.** It is fine if the screen is built with the standard MCP Apps API
 
 **4.** Which TWO make metered billing reliable? *Choose two.*
 
 - **A.** Usage reported from the usage rows each job writes
-- **B.** A rule that customers can't dispute any charge
+- **B.** A monthly invoice built from the payment processor's own usage estimate
 - **C.** An estimate of each customer's usage, billed in advance
 - **D.** A way to issue credits against disputed results
 
@@ -170,10 +170,10 @@ Play a customer disputing an invoice: 'Your worker's result was wrong, so we won
 
 **6.** A founder sells to customers abroad. What should they work out before the first invoice? *Choose one.*
 
-- **A.** The tax rules of the customer's country, taken from a long and detailed forum post by other founders
-- **B.** Nothing yet, because the payment processor handles every country's rules for them
+- **A.** The tax rules of the customer's country, taken from a detailed founders' forum post
+- **B.** Nothing yet; the payment processor handles every country's rules for them
 - **C.** A clause promising to absorb any foreign fees, so customers abroad aren't put off
-- **D.** How they will receive payments from abroad, checked with official sources and a local adviser
+- **D.** How they will receive payments from abroad, checked with official sources and an adviser
 
 **7.** Exhibit: a plan design.
 
@@ -192,10 +192,10 @@ A Starter customer has 26 accepted results this month. What do they pay? *Choose
 
 **8.** A customer disputes a result that turned out wrong. How should the system respond? *Choose one.*
 
-- **A.** Give the customer a free month, whatever the size of the error
+- **A.** Give the customer a free month of service, whatever the size of the error
 - **B.** Delete the usage row, so the result was never counted
-- **C.** Issue a credit against that result, recorded so the meter and the books agree
-- **D.** Ignore it, because the customer accepted the result at the time and can't dispute it now
+- **C.** Issue a credit against that result, recorded so meter and books agree
+- **D.** Refuse: the customer accepted the result at the time it was delivered
 
 **9.** A startup offers four plan shapes: per seat, per organization, subscription and per use. What should decide which a customer gets? *Choose one.*
 
@@ -216,13 +216,13 @@ A Starter customer has 26 accepted results this month. What do they pay? *Choose
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. B.** The accepted result is the unit of charge. (A) the customer buys results, not model calls; (C) charging for rejected work breaks the pricing promise; (D) partial charges for rejected work confuse the unit. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**1. B.** The accepted result is the unit of charge. (A) the customer buys results, not model calls; (C) the customer buys accepted results; a rejected draft isn't one; (D) partial charges for rejected work blur the unit of charge. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** A paid check on the server can't be skipped by a client. (A) a chat answer isn't a payment record; (B) a monthly check lets unpaid use run all month; (D) installing is free; the work is checked on the server. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**2. C.** A paid check on the server can't be skipped by a client. (A) the AI app's billing covers its own plan, not the startup's; (B) a monthly check lets unpaid use run all month; (D) installing is free; the work is checked on the server. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**3. A.** The paid check is on the server; payment is a separate, trusted flow. (B) the rule doesn't depend on the amount; (C) payment inside the chat isn't how the academy handles money; (D) a standard screen doesn't make an in-chat checkout appropriate. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**3. A.** The paid check is on the server; payment is a separate, trusted flow. (B) a confirmation doesn't make a checkout in the chat appropriate; payment is a separate, trusted flow; (C) payment inside the chat isn't how the academy handles money; (D) a standard screen doesn't make an in-chat checkout appropriate. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
-**4. A, D.** Billing from the product's own usage rows ties charges to delivered work. Credits handle disputes without breaking the meter. (B) disputes happen; credits handle them; (C) an estimate isn't metering. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
+**4. A, D.** Billing from the product's own usage rows ties charges to delivered work. Credits handle disputes without breaking the meter. (B) the processor doesn't know what work was delivered; the usage rows do; (C) an estimate isn't metering. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 
 **5. B.** The contract of success becomes the renewal. (A) it trains the customer not to pay; (C) the case study can follow; the renewal comes first; (D) a met contract should convert, not restart. *Domain 7, Unit Economics, Pricing and Growth (7.1 Pricing per Result and Getting Paid).* Re-read: [Key concepts](#key-concepts)
 

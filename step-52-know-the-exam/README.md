@@ -105,7 +105,7 @@ In step-52-know-the-exam/exam/scorer/, build a small TypeScript tool (strict mod
 
 Read the tests before you accept the code, and check one step's extracted keys against its README by hand. A scorer that is quietly wrong will mislead every later decision.
 
-**5. Your practice-question scores.** Copy into `exam/my-answers.md` the answers you gave in each step (they are in your notes), and for any step you never answered, answer its ten questions now, on your own, with every AI app closed, before you look at its answers. Then run the scorer and check three rows of `readiness.md` against the `NOTES.md` files they came from.
+**5. Your practice-question scores.** Copy into `exam/my-answers.md` the answers you gave in each step (they are in your notes), and for any step you never answered, answer its questions now, on your own, with every AI app closed, before you look at its answers. Then run the scorer and check three rows of `readiness.md` against the `NOTES.md` files they came from.
 
 **6. Learn how the questions think.** Answer the guide's six sample questions (section 7) on your own first, then read their explanations. Write `exam/patterns.md` yourself, **without AI**: for each sample question, the pattern behind the right answer in one sentence and why each wrong option was tempting. Then add the patterns you have met in the practice questions, such as *a signal is an action that costs the buyer something*, *the company comes from the sign-in, never from input*, *enforce it in code, not in the prompt*, *reconcile an unknown outcome, never guess*, *set the target before the result*, and *price per accepted result*, each with a moment from your own fork where you did it (the step and the file).
 

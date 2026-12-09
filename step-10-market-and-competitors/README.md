@@ -123,13 +123,13 @@ Play the best-funded competitor in my map. Tell me how you would beat my venture
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Twelve questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all twelve against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder sizes their market by saying "the global accounting market is $600 billion, and if we win 1 percent we make $6 billion". What is the main problem? *Choose one.*
 
 - **A.** One percent is too ambitious; the founder should use 0.1 percent to be more conservative instead
-- **B.** The global accounting market is actually much larger than $600 billion, so the estimate is too small
-- **C.** Investors only care about the total market, so the founder should leave out the share entirely
+- **B.** It counts revenue, not profit; a market should be sized by what buyers could save
+- **C.** It uses a global figure; the founder should take the share for their own country instead
 - **D.** It is top-down: a share of a huge number with no count of buyers you can reach or what each spends
 
 **2.** A founder sizes the serviceable market for a worker that prepares month-end reports for small restaurants. There are 12,000 restaurants in the founder's region; 40 percent have no in-house accountant; each would pay $150 a month. What is the annual serviceable market? *Choose one.*
@@ -162,17 +162,17 @@ Play the best-funded competitor in my map. Tell me how you would beat my venture
 
 **6.** A founder maps competitors for a worker that serves small accounting firms. Two incumbents hold most firms' books. What should the map record about them, beyond their features? *Choose one.*
 
-- **A.** Only their weaknesses, since the startup will win by attacking them directly
+- **A.** Their market share and growth, to judge which one the startup should attack first
 - **B.** Whether each has a stable API with writes and an app marketplace the firms actually use
-- **C.** Nothing more, since incumbents are always competitors and never partners
-- **D.** Only their prices, since a startup must always undercut the incumbents' prices to win any firms at all
+- **C.** Their support quality: unhappy customers of an incumbent are the easiest to win
+- **D.** Their prices, so the startup can position its offer below the incumbents' plans
 
 **7.** A founder makes the strongest case for each competitor winning instead of them. Why is this useful? *Choose one.*
 
-- **A.** It is required by investors, who reject any memo that doesn't praise the competitors
-- **B.** It prepares the founder to answer and criticize each competitor in sales calls, which is what wins buyers over in the end
-- **C.** It shows which buyers each competitor will keep, so the founder can aim at the buyers they can actually win
-- **D.** It lets the founder copy each competitor's best features into the first version
+- **A.** It makes the founder's pitch more credible; investors trust founders who know rivals
+- **B.** It prepares the founder to counter each competitor's pitch in sales calls with buyers
+- **C.** It shows which buyers each competitor will keep, so the founder aims at the ones they can win
+- **D.** It shows which features each competitor lacks, so the first version can fill those gaps
 
 **8.** Exhibit: a founder's trends.
 
@@ -184,32 +184,46 @@ Play the best-funded competitor in my map. Tell me how you would beat my venture
 
 For a startup that closes small businesses' books, how should the two unknown trends be marked? *Choose one.*
 
-- **A.** Neither should be marked until the startup has paying customers who can say what they think
+- **A.** Both should stay unmarked until the founder has interviewed owners about each one
 - **B.** The e-invoicing rule is likely a tailwind (new work); the bank's free tool is a headwind (a free alternative)
-- **C.** Both are tailwinds, because any change in a market creates an opening that a new startup can use before anyone else
-- **D.** Both are headwinds, because new rules and a new free competitor each make the market harder to enter
+- **C.** The e-invoicing rule is a headwind (new compliance cost); the bank's tool a tailwind (owners go online)
+- **D.** Both are headwinds: new rules and a new free competitor each make the market harder to enter
 
 **9.** A founder's market size rests on the assumption that each customer pays $200 a month. Interviews later show most pay $60 a month for help today. What should the founder do? *Choose one.*
 
 - **A.** Resize the market with the evidence from interviews, state the new assumption, and reconsider the price
 - **B.** Average the two figures and use $130 a month, so that both the original assumption and the evidence are respected
-- **C.** Remove the price from the market size, since price isn't part of a market's size at all
-- **D.** Keep $200, because the product will be much better than what owners pay $60 for today
+- **C.** Keep $200 but halve the number of reachable customers, so the total stays defensible
+- **D.** Keep $200; the product will be much better than what owners pay $60 for today
 
 **10.** Two incumbents hold most small firms' books, and both run busy marketplaces. Their APIs are read-only: a worker can read entries but not post them. The founder's worker must post entries.
 What does the competitor map suggest for the route? *Choose one.*
 
 - **A.** Piggyback first anyway, reading through the API and asking customers to type the entries
-- **B.** Stay out of the market, since incumbents with marketplaces always win
+- **B.** Build its own accounting system first, then invite firms to move their books across
 - **C.** Native first for the work that needs writes, and check again if the vendors open writes
 - **D.** Piggyback first, posting entries by driving the vendors' screens with a browser
+
+**11.** A founder selling a scheduling worker to small clinics finds that the nurses love it, the practice manager would recommend it, and the owner-doctor signs every purchase over $100. Who is the budget holder? *Choose one.*
+
+- **A.** The nurses, who would use it every day and feel the problem most
+- **B.** The practice manager, who would recommend it and run the rollout
+- **C.** The owner-doctor, who signs every purchase over $100 for the practice
+- **D.** Whoever replies first to the outreach, as the one most interested
+
+**12.** A founder aims for a $1 billion company. At a revenue multiple of 10, labelled as an assumption, it needs $100 million a year. At $2,000 per customer a year that is 50,000 customers, but the SAM holds 8,000. What does the road to scale call for? *Choose one.*
+
+- **A.** Raising the price to $12,500 a year, which brings the customers it needs inside the SAM
+- **B.** Choosing a multiple of 50 instead, the figure that makes 8,000 customers enough for the target
+- **C.** An expansion path into further markets, or an honest verdict that one market can't carry it
+- **D.** Leaving the target valuation out of the plan, as valuations can't be predicted at this stage
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all twelve</summary>
 
-**1. D.** Bottom-up sizing counts buyers you can reach times what each spends, with every assumption stated. (A) a smaller share of a top-down number is still a guess; (B) the figure's accuracy isn't the problem; the method is; (C) investors want a market the founder can defend, which needs counting. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**1. D.** Bottom-up sizing counts buyers you can reach times what each spends, with every assumption stated. (A) a smaller share of a top-down number is still a guess; (B) sizing uses what buyers spend; the flaw is the top-down method, not revenue versus savings; (C) a country's share of a top-down number is still a guess; count reachable buyers and what each spends. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
 **2. B.** 12,000 × 0.4 = 4,800 restaurants, × $150 × 12 months = $8,640,000 a year. (A) this counts all 12,000 restaurants for one month and ignores the 40 percent filter; (C) this counts all 12,000 restaurants for a year without the 40 percent filter; (D) this is the monthly figure, 4,800 × $150, not the annual one. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
@@ -219,15 +233,19 @@ What does the competitor map suggest for the route? *Choose one.*
 
 **5. A.** Recurring complaints show unmet needs and the words buyers use for them. (B) ratings rank apps but don't say what buyers still need; (C) reviewers didn't agree to be contacted, and privacy rules apply; (D) praise shows what works for them, not the gap the founder can fill. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** The map feeds the entry route: incumbents can be a platform to ride, not only rivals. (A) the incumbents' platforms may be the best channel; (C) PPP treats them as platforms first; (D) price alone doesn't decide the route. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**6. B.** The map feeds the entry route: incumbents can be a platform to ride, not only rivals. (A) share helps, but the route depends on whether their platforms can carry the worker; (C) support gaps can be an opening, but the map must show whether the incumbents can be a platform; (D) price alone doesn't decide the route. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**7. C.** Knowing why each competitor wins shows where the founder's real opening is. (A) the value is learning, not an investor rule; (B) criticizing competitors isn't the purpose; finding your opening is; (D) copying features isn't the point; understanding the buyers is. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**7. C.** Knowing why each competitor wins shows where the founder's real opening is. (A) credibility is a side effect; the value is learning which buyers the founder can win; (B) criticizing competitors isn't the purpose; finding your opening is; (D) feature gaps aren't the point; knowing which buyers each competitor keeps is. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** A rule that creates work helps; a free alternative from a trusted brand hurts. (A) trends are judged from public facts now, then rechecked; (C) a free competitor from a bank is a threat to plan for; (D) the new rule creates demand the startup can serve. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**8. B.** A rule that creates work helps; a free alternative from a trusted brand hurts. (A) trends are judged from public facts now, then rechecked in interviews; (C) the rule creates work the startup can do; a free tool from a trusted bank competes for the same owners; (D) the new rule creates demand the startup can serve. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**9. A.** Every assumption is stated so evidence can change it; the defended number is the one evidence supports. (B) averaging a guess with evidence still keeps the guess; (C) bottom-up sizing is buyers times what each spends; price is central; (D) "much better" is untested; what buyers spend today anchors the price. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
+**9. A.** Every assumption is stated so evidence can change it; the defended number is the one evidence supports. (B) averaging a guess with evidence still keeps the guess; (C) that changes the wrong number; the evidence was about price; (D) "much better" is untested; what buyers spend today anchors the price. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [Key concepts](#key-concepts)
 
-**10. C.** API maturity includes writes; read-only APIs can't do the job. (A) customers retyping the worker's output defeats the product; (B) the route changes; the market may still be open; (D) screen-driving is fragile and usually breaks the vendors' terms. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**10. C.** API maturity includes writes; read-only APIs can't do the job. (A) customers retyping the worker's output defeats the product; (B) that is the pivot, a later option on evidence; native first for the work that needs writes is the entry route; (D) screen-driving is fragile and usually breaks the vendors' terms. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+
+**11. C.** The budget holder is the person who signs. (A) users can champion a product, but they don't pay for it; (B) an influencer can recommend a purchase but can't sign it; (D) interest isn't the authority to buy. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [What you will build](#what-you-will-build)
+
+**12. C.** When one market can't carry the target, the road to scale adds an expansion path, or says honestly that it can't. (A) a price the interviews don't support isn't evidence; (B) picking the multiple to fit the answer defeats labelling it an assumption; (D) the step asks for the calculation with its assumptions labelled, not for leaving it out. *Domain 2, Idea Validation and Customer Discovery (2.3 Problem Hypotheses and Markets).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

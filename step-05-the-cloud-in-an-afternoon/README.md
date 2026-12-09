@@ -125,17 +125,17 @@ Walk me through what we just deployed: where each piece runs, what it would cost
 
 **1.** A startup keeps two shops' sales in one Postgres table with a shop_id column. Its code adds WHERE shop_id = ? to every query. Which change adds the strongest protection against one shop seeing another's rows? *Choose one.*
 
-- **A.** Turn on row-level security, forced even for the table owner, with the shop set once per transaction from the sign-in
+- **A.** Force row-level security, with the shop set once per transaction from the verified sign-in
 - **B.** Add a code review rule that every new query must include the WHERE clause before it is ever merged
 - **C.** Give each shop a separate table in the same database, created automatically whenever a new shop signs up
-- **D.** Name each shop's rows with a random prefix, so that nobody can guess another shop's row IDs and request them directly
+- **D.** Check in the API layer that each returned row's shop_id matches the signed-in shop
 
 **2.** A founder names each customer conversation's Durable Object from a "workspace" value the browser sends with the request. Why is this a problem? *Choose one.*
 
-- **A.** Each Durable Object can only be used by one request in its whole lifetime, so the object will fail when it is reused
-- **B.** Durable Object names must be numeric, so a text value from the browser will fail to create an object
-- **C.** The name decides whose state the object holds, so anyone can send another company's value and reach its state
-- **D.** The browser can't send custom values in a request, so the workspace value will always arrive empty
+- **A.** The name is stored in plain text, so anyone reading the logs can see each company's workspace
+- **B.** Two tabs from the same user send the same value, so they would overwrite each other's state
+- **C.** The name decides whose state the object holds, so a caller can name another company's object
+- **D.** The value changes when the user renames their workspace, so the object's state would be lost
 
 **3.** A founder creates a cloud account for the academy's first deploy. Which should be done first? *Choose one.*
 
@@ -146,15 +146,15 @@ Walk me through what we just deployed: where each piece runs, what it would cost
 
 **4.** A founder's Worker needs a database connection string. Which TWO practices keep it safe? *Choose two.*
 
-- **A.** Put it in the code as a constant, but split it across two lines so that a secret scanner won't find it
-- **B.** Put it in the Worker's configuration file, since that file is only read by the host during each deploy
+- **A.** Put it in the code as a default value, overridden by the host's value when it is deployed
+- **B.** Put it in the Worker's configuration file; that file is only read by the host during each deploy
 - **C.** Keep it in a local secrets file that Git ignores, and commit only an example file with a placeholder
 - **D.** Store the deployed value with the host's secret command, so it never appears in configuration files
 
 **5.** A founder's test queries the sales table as Shop A and gets only Shop A's rows. Is that enough to prove isolation? *Choose one.*
 
 - **A.** No: the test must also try to read and write Shop B's rows as Shop A and confirm that both attempts fail
-- **B.** No: the test must be run in production, because isolation can't be tested against a development database
+- **B.** No: the test must also check that queries by shop stay fast with every shop's data loaded
 - **C.** Yes: if Shop A sees only its own rows, then the database must be filtering correctly for every shop
 - **D.** Yes, provided the test is run for every shop in the table, one by one, each seeing only its own rows
 
@@ -162,15 +162,15 @@ Walk me through what we just deployed: where each piece runs, what it would cost
 
 - **A.** In a longer-lived Worker, configured to stay in memory for as long as possible between requests
 - **B.** In a Durable Object or a database, which keep state between requests, not in the Worker's memory
-- **C.** In the Worker's code, as a constant that is updated by a fresh deploy each time the count changes
+- **C.** In the Worker's global scope, guarded by a lock so two requests can't change it at once
 - **D.** In a cookie in the customer's browser, which the Worker reads and increments on every single request
 
 **7.** A startup's database has row-level security turned on, but the migration tool connects as the table's owner, and a test shows the owner can read every company's rows. What is missing? *Choose one.*
 
 - **A.** A separate database for the migration tool, so that it never touches the production tables at all
-- **B.** An index on the company column, so that queries filtered by company return faster than before
-- **C.** A longer password for the owner, so that it is much harder for anyone to connect as the owner
-- **D.** Forcing row-level security, so that the rules apply to the table's owner too
+- **B.** A policy that names the owner role explicitly, so the owner's queries are filtered too
+- **C.** Running the migration tool only at night, when no customer is reading the tables
+- **D.** Forcing row-level security on the table, so its rules apply to the table's owner too
 
 **8.** Exhibit: a request handler.
 
@@ -182,48 +182,48 @@ await sql`select set_config('app.shop', ${shop}, true)`;
 What is wrong with this code? *Choose one.*
 
 - **A.** The setting is local to the transaction, so it should be made global for the whole session to work
-- **B.** The shop comes from a header the caller controls, so a caller can set any shop; it must come from the verified sign-in
-- **C.** Postgres can't store text settings with set_config, so the shop must first be converted to a number before calling set_config
-- **D.** The shop should be set after the query rather than before it, so that the query runs with less overhead
+- **B.** The shop comes from a header the caller controls; it must come from the verified sign-in
+- **C.** The query passes the shop as a raw value, so it is open to SQL injection through the header
+- **D.** The shop should be checked against the list of known shops before it is used in the query
 
 **9.** A founder finishes learning the cloud tools and wants to tidy up the practice resources. What is the main reason to delete everything they made? *Choose one.*
 
-- **A.** Because practice resources slow down the account, so new deploys take longer while the old ones remain
-- **B.** Because the host deletes unused resources after a day, so they will disappear anyway if not deleted
+- **A.** To free the resource names, so the next steps can reuse the same names for new resources
+- **B.** So later steps start from a clean slate and can't pick up old settings by mistake
 - **C.** To know how to clean up fully, and to stop paying for or exposing resources nobody uses
-- **D.** Because the academy grades the number of resources in the account, and fewer resources mean a better grade
+- **D.** Because idle Workers keep running and use CPU time even when nobody calls them
 
 **10.** A founder argues that a separate database for each customer is safer than shared tables, so the startup should start that way with its three pilot customers. What is the best response? *Choose one.*
 
 - **A.** Shared tables with forced row-level security now; a dedicated database later for customers who need one
-- **B.** A separate database per customer can't be backed up, so shared tables are the only safe choice in practice
-- **C.** Separate databases from day one, because the law requires them for business data held about other companies
-- **D.** Shared tables without row-level security, because filtering in the code is faster and is enough for three customers
+- **B.** A database per customer now: the free tiers make three databases cost nothing
+- **C.** Separate schemas in one database, one per customer, which gives the same safety at lower cost
+- **D.** Shared tables now with WHERE clauses in code, adding row-level security at ten customers
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. A.** The database itself filters every query by shop, so a forgotten WHERE clause can't leak another shop's rows. (B) a review rule helps, but one missed query still leaks; the database enforcing it doesn't depend on people; (C) separate tables are possible, but they multiply schema work; forced row-level security is the shared-table defence; (D) hiding IDs doesn't stop a query without a filter from returning every shop's rows. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**1. A.** The database itself filters every query by shop, so a forgotten WHERE clause can't leak another shop's rows. (B) a review rule helps, but one missed query still leaks; the database enforcing it doesn't depend on people; (C) separate tables are possible, but they multiply schema work; forced row-level security is the shared-table defence; (D) a check after the query is still code every endpoint must remember; the database enforcing it doesn't depend on people. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** A Durable Object's name decides whose state it is; it must come from the verified sign-in, never from what a caller sends. (A) objects handle many requests; the issue is that the caller picks which object; (B) names can be text; the problem is who controls the name; (D) browsers send whatever the page sends; that is exactly why it can't be trusted. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**2. C.** A Durable Object's name decides whose state it is; it must come from the verified sign-in, never from what a caller sends. (A) a name in a log isn't the risk; letting the caller choose the name is; (B) one object handles its requests one at a time, so both tabs share state safely; the risk is who picks the object; (D) a rename is a real design question, but the bigger flaw is that any caller can name another company's object. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **3. B.** Setting a billing alert first means a runaway cost from a mistake is noticed before it grows. (A) the data can wait; the alert protects against everything that follows; (C) sharing admin access isn't the first safeguard; the cost alert is; (D) deploying first means anything that goes wrong is already costing money unseen. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
-**4. C, D.** The real value stays on the founder's machine; the committed example shows what is needed without the secret. The host's secret store keeps the deployed value out of the repository and out of config. (A) splitting a secret hides it from a scanner, not from anyone who reads the code; (B) configuration files are committed, so the secret would be in the history. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
+**4. C, D.** The real value stays on the founder's machine; the committed example shows what is needed without the secret. The host's secret store keeps the deployed value out of the repository and out of config. (A) a default in the code is still a secret committed to the history; (B) configuration files are committed, so the secret would be in the history. *Domain 1, The AI-Native Founder's Toolkit (1.1 Working with an AI Teammate Under Human Control).* Re-read: [Key concepts](#key-concepts)
 
-**5. A.** A cross-tenant test tries to cross the wall; seeing your own rows proves nothing about whether the wall holds. (B) isolation is tested in development first; production tests add risk; (C) a query can return its own rows for other reasons, such as a WHERE clause; the attempt to cross is the proof; (D) every shop seeing its own rows still never tries to reach another's. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**5. A.** A cross-tenant test tries to cross the wall; seeing your own rows proves nothing about whether the wall holds. (B) speed matters, but it says nothing about whether one shop can reach another's rows; (C) a query can return its own rows for other reasons, such as a WHERE clause; the attempt to cross is the proof; (D) every shop seeing its own rows still never tries to reach another's. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** Workers are stateless between requests, so state belongs in a Durable Object or a database. (A) there is no guarantee any copy stays alive; state in memory is lost; (C) deploying to change a number is not state; it is a misuse of deployment; (D) the browser can change a cookie, so it can't hold a trustworthy count. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**6. B.** Workers are stateless between requests, so state belongs in a Durable Object or a database. (A) there is no guarantee any copy stays alive; state in memory is lost; (C) a lock doesn't help; each isolate has its own copy, and any copy can disappear between requests; (D) the browser can change a cookie, so it can't hold a trustworthy count. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** Without forcing it, the owner bypasses the policies; forced row-level security applies them to everyone. (A) migrations must run on the real tables; the fix is to force the policies; (B) an index changes speed, not who can read which rows; (C) the issue is what the owner can see when connected, not how hard it is to connect. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**7. D.** Without forcing it, the owner bypasses the policies; forced row-level security applies them to everyone. (A) migrations must run on the real tables; the fix is to force the policies; (B) policies don't apply to the table's owner unless row-level security is forced; naming the role isn't enough; (C) timing doesn't change what the owner can read; forcing the policies does. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** Setting the tenant per transaction is right, but its value must come from the verified identity, not a header. (A) per-transaction is correct; it stops one request's shop leaking into the next; (C) set_config stores text; the problem is where the value comes from; (D) the tenant must be set before the query, or the query runs unfiltered. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**8. B.** Setting the tenant per transaction is right, but its value must come from the verified identity, not a header. (A) per-transaction is correct; it stops one request's shop leaking into the next; (C) the tagged template sends the value as a parameter, so injection isn't the flaw; who chose the value is; (D) a check that the shop exists still lets a caller pick any real shop; it must come from the verified sign-in. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** Deleting what you made proves you can clean up, and stops idle resources costing money or leaking data. (A) unused resources don't slow new deploys; cost and exposure are the reasons; (B) hosts don't reliably delete your resources; idle ones keep costing and keep data; (D) grading isn't about resource counts; knowing how to clean up is the skill. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**9. C.** Deleting what you made proves you can clean up, and stops idle resources costing money or leaking data. (A) names can be chosen freely; cost, exposure and the clean-up skill are the reasons; (B) later steps create their own resources by name; the reasons are cost, exposure and knowing how to clean up; (D) an idle Worker uses no CPU; idle databases, storage and open endpoints are what cost and expose. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**10. A.** Shared tables with forced RLS isolate tenants well and cheaply; a dedicated database is an option for a later enterprise tier. (B) separate databases can be backed up; their cost is running many of them; (C) no general law requires a database per customer; it is a design choice; (D) isolation matters from the first pilot; speed isn't the deciding reason. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**10. A.** Shared tables with forced RLS isolate tenants well and cheaply; a dedicated database is an option for a later enterprise tier. (B) the cost isn't three bills; it is running migrations, backups and checks across many as the startup grows, before any customer needs it; (C) schemas multiply migration work as databases do, and still need the tenant set safely; forced RLS on shared tables is the default; (D) isolation matters from the first pilot; one missed WHERE clause leaks a pilot's data. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 </details>
 

@@ -128,7 +128,7 @@ Ask me to list every decision I made this week. For each, ask whether it needed 
 
 **1.** A founder audits everything they personally handle. Where should "reply to routine pilot questions about how to upload a file" go? *Choose one.*
 
-- **A.** Drop it: customers will find the answer themselves if nobody replies to them
+- **A.** Founder-only until the pilot ends, then automate once the questions are known
 - **B.** Automate: a worker answers it from the approved help content, and escalates what it can't answer
 - **C.** Founder-only: customers expect the founder to answer them personally in the pilot
 - **D.** Delegate to a part-time assistant who forwards each question to the founder for the right answer to send
@@ -142,9 +142,9 @@ Ask me to list every decision I made this week. For each, ask whether it needed 
 
 **3.** A founder's team asks the coding agent to build features from one-line requests. What does a minimum spec add? *Choose one.*
 
-- **A.** A rule that only the founder may write feature requests for the coding agent from now on, so every request is thought through
+- **A.** A rule that only the founder writes feature requests for the coding agent
 - **B.** A list of the agent's preferred coding patterns, so it writes code faster than before
-- **C.** The least a feature needs written down before it is built: the outcome, the cases and how it will be checked
+- **C.** The least written down before a build: the outcome, the cases and how it is checked
 - **D.** A full design document of at least twenty pages for every change, however small it is
 
 **4.** Which TWO belong in a bug-triage decision tree? *Choose two.*
@@ -156,10 +156,10 @@ Ask me to list every decision I made this week. For each, ask whether it needed 
 
 **5.** A weekly metrics brief runs on a schedule. What makes it useful? *Choose one.*
 
-- **A.** It is written by the founder by hand each Friday, from their own notes on the week, so it reflects what they actually saw happen
+- **A.** It is written by the founder by hand each Friday, from their notes on the week
 - **B.** It lists every number the product records, so nothing important is ever missed
 - **C.** It goes out only when the numbers look good, so the team stays motivated
-- **D.** It is built from real usage data and shows the few numbers that matter, with the weekly change
+- **D.** It is built from real usage data and shows the few numbers that matter, week on week
 
 **6.** Exhibit: a founder's time audit.
 
@@ -172,30 +172,30 @@ Ask me to list every decision I made this week. For each, ask whether it needed 
 
 Which change frees the most founder time without losing control? *Choose one.*
 
-- **A.** Stop sending the investor update, since it takes an hour every week and the investors rarely reply to it anyway
-- **B.** Move setup questions to help content and a worker with escalation, and small refunds to a rule in code
-- **C.** Hand the segment choice to the coding agent, since it can analyse markets quickly
-- **D.** Keep everything, but work faster on each task by using more templates
+- **A.** Stop sending the investor update: investors rarely reply to it
+- **B.** Move setup questions to help content and a worker, and small refunds to a coded rule
+- **C.** Hand the segment choice to the coding agent; it can analyse markets quickly
+- **D.** Keep everything, but work through each task faster by using more templates and checklists
 
 **7.** A founder sets a sprint cadence for the team. What is the main purpose? *Choose one.*
 
-- **A.** A regular rhythm for planning, building and review, so work moves without the founder pushing
-- **B.** To match the two-week sprints that investors expect from a startup's team
-- **C.** To set firm deadlines that make the team work faster near the end of each sprint, as deadlines do
+- **A.** A regular rhythm for planning, building and review, so work moves without the founder
+- **B.** To match the two-week sprints that investors expect to see in a startup's team
+- **C.** To set firm deadlines: teams work faster near the end of a sprint
 - **D.** To let the coding agent choose what to build in each sprint by itself
 
 **8.** Why does the academy treat the Launch gate's "operations run without the founder" as hard? *Choose one.*
 
-- **A.** Because the first customers expect the founder to answer them personally, at least for the company's first year or so
-- **B.** Founders say yes to everything because it is quicker, until the company moves at the speed of their inbox
+- **A.** Because first customers expect the founder to answer them personally in year one
+- **B.** Doing it yourself is quicker each time, until the company moves at the speed of your inbox
 - **C.** Because no company can run without its founder, so the test can never really be passed
 - **D.** Because AI tools can't run any operations unless the founder watches them all the time
 
 **9.** A worker handles routine refunds. A refund request is unusual and above its limit. What should happen? *Choose one.*
 
 - **A.** It asks the customer to decide whether the refund should be paid
-- **B.** It approves it, since refunds keep customers happy and the amount is close to the limit
-- **C.** It refuses it and closes the request, since it is outside the worker's rules
+- **B.** It approves it; the amount is close to the limit and refunds keep customers happy
+- **C.** It refuses it and closes the request: it is outside the worker's rules
 - **D.** It escalates to the named person by the agreed path, and records why
 
 **10.** Put these in order: (1) defend the Launch gate with evidence; (2) audit everything you handle; (3) set the cadence, spec template, triage rules and metrics brief; (4) sort each task into automate, delegate or founder-only. *Choose one.*
@@ -210,7 +210,7 @@ Which change frees the most founder time without losing control? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. B.** Routine, well-documented work is the first to automate, with a path to a person. (A) silence harms customers and the pilot; (C) personal replies to routine questions are the bottleneck to remove; (D) it adds a step without removing the founder. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**1. B.** Routine, well-documented work is the first to automate, with a path to a person. (A) the questions are routine already; waiting keeps the founder the bottleneck; (C) personal replies to routine questions are the bottleneck to remove; (D) it adds a step without removing the founder. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
 **2. A.** A company-wide pricing decision is a founder's call. (B) routine replies can be automated with escalation; (C) triage by rule can be automated or delegated; (D) a scheduled report can run without the founder. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 

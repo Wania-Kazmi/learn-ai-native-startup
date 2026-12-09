@@ -110,35 +110,35 @@ Debrief this batch of interviews with me as a co-founder who wasn't there, from 
 - **A.** Recording every interview on video and keeping the videos in the repository
 - **B.** Doing all the interviews in one week, so the founder's memory of each one is still fresh
 - **C.** Writing a debrief the same day and a synthesis with evidence for and against side by side
-- **D.** Only counting the interviews where the person was clearly enthusiastic about the problem
+- **D.** Asking a co-founder to sit in on each interview and give their own reading afterwards
 
 **2.** A founder has only six real interviews after a month and a deadline next week. A friend suggests "filling in" four more from what people in that industry usually say. What does the academy say? *Choose one.*
 
 - **A.** It is acceptable if the four are based on real conversations the founder overheard elsewhere
-- **B.** Never invent an interview: fabricated evidence fails the step outright; submit six and explain why in the notes
+- **B.** Never invent one: fabricated evidence fails the step outright; submit six and explain in the notes
 - **C.** It is acceptable if the invented interviews are marked as estimates in the tracker
-- **D.** It is acceptable if an AI writes the four missing ones, because an AI's summary of the industry is fairly reliable by now
+- **D.** It is acceptable if an AI writes the four from the six real ones, as variations on them
 
 **3.** Which TWO belong in a same-day debrief? *Choose two.*
 
 - **A.** What confirmed the hypothesis and what challenged it, with the person's words
 - **B.** The person's name and contact details, so the founder can send a thank-you note
-- **C.** A score out of ten for how much the person liked the founder's idea
+- **C.** The founder's guess at which outcome the person would pay for, and roughly how much
 - **D.** What surprised the founder, including anything that changes who has the problem
 
 **4.** A synthesis after ten interviews shows seven confirmed the problem, but the three who didn't all run shops with more than five outlets. What is the most useful reading? *Choose one.*
 
-- **A.** The three were outliers and should be removed, because seven of ten is a clear majority for the problem
-- **B.** The hypothesis is false, because three people disagreed with it in the interviews
+- **A.** Large shops have the problem too but hide it, so they should be asked more pointed questions
+- **B.** The hypothesis holds; seven of ten clears the bar, so the three can be noted and set aside
 - **C.** The problem may belong to a segment, small shops, and the target profile should narrow to them
 - **D.** The founder should interview ten more large shops to prove those three were wrong
 
 **5.** A founder asks their coding agent whether the imbalance in their synthesis reflects the data or the founder's hopes. What should the agent be given? *Choose one.*
 
-- **A.** The anonymized debriefs and the synthesis, with an instruction to check each claim against the debriefs
+- **A.** The anonymized debriefs and the synthesis, with an instruction to check each claim
 - **B.** Only the synthesis, so the agent judges the writing without being swayed by details
 - **C.** The founder's pitch deck, so the agent understands what the founder hopes to prove
-- **D.** The original interview recordings, with names, so the agent can hear the people's tone of voice and judge the imbalance itself
+- **D.** The interview recordings with names, so the agent can hear each person's tone and judge for itself
 
 **6.** Exhibit: one row from a synthesis.
 
@@ -150,8 +150,8 @@ What is the best next step for this claim? *Choose one.*
 
 - **A.** Ask I-03 again, to see whether they will change their answer on a second call
 - **B.** Keep both columns, and check whether owners with a bookkeeper are a separate segment
-- **C.** Delete the evidence against, because one interview can't outweigh four interviews
-- **D.** Mark the claim as proven, because four interviews in support is a strong enough result
+- **C.** Move I-03 to a footnote; one interview is outweighed by four in support
+- **D.** Mark the claim as supported, and revisit it if more owners say the same as I-03
 
 **7.** A founder takes notes during interviews. Which note is most useful later? *Choose one.*
 
@@ -162,16 +162,16 @@ What is the best next step for this claim? *Choose one.*
 
 **8.** A founder plans to hold ten interviews. People's calendars mean they will take five weeks. What should the founder do meanwhile? *Choose one.*
 
-- **A.** Debrief each one as it happens, synthesize after five, and start the next step's reading while waiting
-- **B.** Start building the full product while waiting, since the interviews are very likely to confirm the idea anyway
+- **A.** Debrief each as it happens, synthesize after five, and start the next step's reading
+- **B.** Start building the core interaction now, so it is ready on the day the interviews finish
 - **C.** Pass the Idea gate now, using the first three interviews, to keep the project on schedule
 - **D.** Replace the remaining interviews with an online survey, which can be finished in a day
 
 **9.** A grader asks to see the raw notes and consent of one interview. What does the academy expect the founder to do? *Choose one.*
 
-- **A.** Refuse, because interview notes are confidential and can never be shown to anyone
+- **A.** Refuse unless the grader signs a confidentiality agreement covering the notes
 - **B.** Show them privately to the grader, without putting them in the repository
-- **C.** Show an AI summary of the notes instead, since a summary hides personal details
+- **C.** Show an AI summary of the notes instead: a summary hides personal details
 - **D.** Commit the raw notes to the repository, so the grader can read them there
 
 **10.** Put these in the right order for one interview: (1) write the same-day debrief; (2) ask for consent; (3) ask about the last time the problem happened, and probe; (4) update the anonymized tracker. *Choose one.*
@@ -186,23 +186,23 @@ What is the best next step for this claim? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. C.** Same-day debriefs and balanced syntheses stop memory from keeping only the hopeful parts. (A) recordings with faces are personal data and don't belong in the repository; (B) speed helps a little, but without written evidence the bias remains; (D) that keeps exactly the bias the founder needs to remove. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**1. C.** Same-day debriefs and balanced syntheses stop memory from keeping only the hopeful parts. (A) recordings with faces are personal data and don't belong in the repository; (B) speed helps a little, but without written evidence the bias remains; (D) a second listener helps, but memory still fades toward hope unless the evidence for and against is written down the same day. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**2. B.** Honest evidence passes; invented evidence fails, whatever the result. (A) without consent and the target profile, they aren't interviews; (C) marked or not, invented interviews aren't evidence; (D) an AI's guess is still not a real person's experience. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**2. B.** Honest evidence passes; invented evidence fails, whatever the result. (A) without consent and the target profile, they aren't interviews; (C) marked or not, invented interviews aren't evidence; (D) variations on real interviews are still invented; an AI's guess isn't a person's experience. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**3. A, D.** A debrief records confirmed, challenged and surprised, with evidence. Surprises are often the most valuable signal. (B) personal details stay out of the repository; (C) liking is opinion, not evidence about the problem. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**3. A, D.** A debrief records confirmed, challenged and surprised, with evidence. Surprises are often the most valuable signal. (B) personal details stay out of the repository; (C) a guess about the future isn't evidence; what the person spends today belongs in the notes. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**4. C.** Different answers from a group within the profile point to a segment. (A) they aren't noise; they show where the problem stops; (B) a split along a clear line refines the hypothesis rather than killing it; (D) seeking evidence against the three is the bias the synthesis guards against. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**4. C.** Different answers from a group within the profile point to a segment. (A) pushing people toward the answer biases the evidence; read the split as a possible segment; (B) setting them aside loses the pattern; all three share a trait that may mark where the problem stops; (D) seeking evidence against the three is the bias the synthesis guards against. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **5. A.** The check works only if the agent compares the synthesis with the underlying debriefs. (B) without the debriefs, the agent can't tell what was left out; (C) the hopes are what the check is meant to separate from the data; (D) personal data shouldn't go to the agent, and debriefs are enough. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** The evidence against points to a group where the problem looks different. (A) re-asking to get a different answer biases the evidence; (C) one honest counterexample can reveal a segment; (D) four of ten doesn't prove it; and the counterexample needs reading. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**6. B.** The evidence against points to a group where the problem looks different. (A) re-asking to get a different answer biases the evidence; (C) one honest counterexample can reveal a segment; (D) four supporters don't settle it, and waiting ignores what I-03 already shows: a possible segment. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **7. D.** Specific events, times and money are evidence that can be compared across interviews. (A) "usual problems" records nothing that can be checked; (B) a guess about the future isn't evidence; (C) impressions of mood aren't evidence about the problem. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **8. A.** Building and reading can continue while waiting, but the gate waits for the evidence. (B) building before the evidence is in is the trap the stage warns about; (C) a gate isn't passed until its evidence is in; (D) a survey of opinions doesn't replace stories about the past. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**9. B.** Real evidence can be shown privately; personal details never go in the repository. (A) showing them privately is how honesty is checked; (C) a summary isn't the raw evidence the grader asked for; (D) raw notes with personal details stay out of the repository. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**9. B.** Real evidence can be shown privately; personal details never go in the repository. (A) private review is how honesty is checked; a formal agreement isn't what the academy asks for; (C) a summary isn't the raw evidence the grader asked for; (D) raw notes with personal details stay out of the repository. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Consent first, then the conversation, then the debrief the same day, then the tracker. (A) updating the tracker first is harmless, but the debrief should come while memory is fresh; (B) consent must come before the conversation, not after it starts; (D) a debrief before the conversation has nothing to record. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 

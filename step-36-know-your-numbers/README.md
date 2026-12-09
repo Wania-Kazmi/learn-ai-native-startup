@@ -144,16 +144,16 @@ Be the investor reading our contribution statement. Ask me what drives CAC, LTV 
 
 **5.** A sensitivity runner shows review minutes move contribution most. What should the founder do? *Choose one.*
 
-- **A.** Switch models, since model cost is what moves contribution the most here
-- **B.** Remove the review, since it costs the most
+- **A.** Switch models; model cost is what moves contribution the most here
+- **B.** Hire a second reviewer, so review runs in parallel and jobs finish sooner
 - **C.** Focus improvement on reducing review time without losing quality
-- **D.** Cut the price, since review time can't be changed
+- **D.** Raise the price: review is a cost customers should pay for
 
 **6.** What is LTV? *Choose one.*
 
 - **A.** The total revenue a customer pays in their first year, before any costs are taken off
 - **B.** The contribution expected from a customer over the time they stay
-- **C.** The cost of keeping a customer happy
+- **C.** The revenue expected over the whole time a customer stays
 - **D.** The number of years a customer is expected to stay
 
 **7.** Exhibit: monthly contribution per customer.
@@ -169,7 +169,7 @@ What should the founder look at first? *Choose one.*
 - **A.** Why customer B costs more than they pay, and what should change
 - **B.** The average contribution, which is positive across all customers
 - **C.** A price rise of the same amount for every customer at once
-- **D.** Customer A, because they bring in the most revenue each month
+- **D.** Customer A; they bring in the most revenue each month
 
 **8.** CAC for a startup is calculated from what? *Choose one.*
 
@@ -180,8 +180,8 @@ What should the founder look at first? *Choose one.*
 
 **9.** Why does the academy build the numbers from real usage rather than the earlier cost model? *Choose one.*
 
-- **A.** Real data always shows higher margins than estimates
-- **B.** The earlier model was built for the pitch, so it must be retired once there are customers
+- **A.** Investors accept only measured numbers in a data room
+- **B.** The earlier model was built for the pitch, so it is retired once there are customers
 - **C.** Usage numbers come from the cloud provider's bill, which investors trust more
 - **D.** Measurements replace guesses, and they show where the model was wrong
 
@@ -205,15 +205,15 @@ What should the founder look at first? *Choose one.*
 
 **4. A, D.** Measured costs must reconcile with the bills. The statement is built from usage rows. (B) the estimate is what the measurement replaces; (C) averages aren't this company's costs. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
-**5. C.** The biggest line is where improvement pays most. (A) the runner said review, not model cost; (B) the review protects quality and trust; (D) review time can often be reduced. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
+**5. C.** The biggest line is where improvement pays most. (A) the runner said review, not model cost; (B) a second reviewer adds cost; the lever is fewer minutes per job; (D) a rise needs evidence buyers will pay; review minutes are the lever the founder controls. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** Lifetime value uses contribution, not revenue. (A) revenue overstates value; (C) that is a cost; (D) that is lifetime, not lifetime value. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
+**6. B.** Lifetime value uses contribution, not revenue. (A) revenue overstates value; (C) lifetime value uses contribution; revenue overstates it; (D) that is lifetime, not lifetime value. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
 **7. A.** A negative contribution needs a decision. (B) an average hides a loss-making customer; (C) a flat rise ignores why B in particular loses money; (D) revenue isn't the problem; B loses money. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** Outreach, ads and sales time over new customers. (A) that is an operating cost per customer, not acquisition; (B) that is revenue, not acquisition cost; (D) dividing by every customer, not those won with that spend, makes CAC look too low. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Real data makes the numbers defensible. (A) it may show lower; (B) it isn't retired for that reason; measurements show where it was wrong; (C) the point is replacing guesses with measurements, whatever the source. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Real data makes the numbers defensible. (A) investors may ask, but the reason is that measurements replace guesses; (B) it isn't retired for that reason; measurements show where it was wrong; (C) the point is replacing guesses with measurements, whatever the source. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
 **10. A.** Build, reconcile, find the sensitive lines, then set the floor. (B) a floor set before the numbers is a guess; (C) reconciling last risks building on wrong numbers; (D) sensitivity needs the statement first. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 

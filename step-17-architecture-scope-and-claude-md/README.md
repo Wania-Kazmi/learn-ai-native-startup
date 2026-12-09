@@ -156,12 +156,12 @@ Act as the co-founder who wants more features. Propose three tempting additions 
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder's MVP plan lists twelve features, each partly built. What does the academy recommend instead? *Choose one.*
 
 - **A.** All twelve features, each built to the same level, so customers see the full vision
-- **B.** One complete slice: one outcome a customer pays for, built end to end
+- **B.** One complete slice: one outcome a customer pays for, built from end to end
 - **C.** Whatever the coding agent can finish fastest, to get something live this week
 - **D.** The six features customers mentioned most, built halfway so all six are visible
 
@@ -174,10 +174,10 @@ Act as the co-founder who wants more features. Propose three tempting additions 
 
 **3.** A customer in a pilot asks for a new export format. The scope document has an evidence rule. What should decide whether it is built? *Choose one.*
 
-- **A.** Whether the evidence the rule requires is there, such as several customers asking for it with a reason
-- **B.** Whether the coding agent can build it in less than an hour, since cheap features cost the startup nothing to add
-- **C.** Whether the founder personally likes the idea of adding the export format to the product
-- **D.** Whether the customer who asked is the biggest in the pilot, since they matter most
+- **A.** Whether the rule's evidence is there, such as several customers asking with a reason
+- **B.** Whether the agent can build it in under an hour; cheap features cost nothing
+- **C.** Whether the export format is already on the product's roadmap for the next quarter
+- **D.** Whether the customer who asked is the biggest in the pilot: they matter most
 
 **4.** Which TWO describe a Universal AI Application in the academy's sense? *Choose two.*
 
@@ -196,7 +196,7 @@ Act as the co-founder who wants more features. Propose three tempting additions 
 **6.** A startup's worker can update a customer's invoices, in Neon today and in QuickBooks later. Which design fits the governed door (DSoR)? *Choose one.*
 
 - **A.** Actions are logged after they happen, and a person reviews the full log each week to catch mistakes
-- **B.** The model decides which actions are allowed, since it understands the customer's intent best
+- **B.** The model decides which actions are allowed; it understands the customer's intent best
 - **C.** Each tool calls the accounting system's API directly, with its own identity and rule checks in each tool
 - **D.** Every action goes through one port that checks identity, authority and rules, with an adapter per system
 
@@ -210,15 +210,15 @@ Act as the co-founder who wants more features. Propose three tempting additions 
 **8.** A founder's spec lists the happy path only. Which failure case should it most add for a worker that records expenses from receipts? *Choose one.*
 
 - **A.** The same receipt sent twice, which must be recorded once
-- **B.** A receipt the founder personally bought for lunch on a Tuesday
-- **C.** A receipt in perfect lighting, taken with the newest phone
-- **D.** A receipt from a very well-known supermarket chain, which should be easy
+- **B.** A receipt with a long list of items, which takes the model longer to read
+- **C.** A clear receipt from a regular supplier, as a baseline for the other cases
+- **D.** A receipt for a large amount, which should be recorded like any other
 
 **9.** Before the slice touches pilot customers' data, what does the academy require? *Choose one.*
 
 - **A.** A note in the privacy notice saying the data may be used to improve the product
 - **B.** A verbal yes from the customer's staff on a call, recorded in notes
-- **C.** Nothing, because pilot customers have already agreed to try the product
+- **C.** Approval by email from the customer's IT contact that the pilot can start
 - **D.** Written permission from the pilot customers for the data the slice will touch
 
 **10.** Exhibit: one row from the architecture decisions in a founder's `CLAUDE.md`.
@@ -231,19 +231,26 @@ Why is this decision worth writing down? *Choose one.*
 
 - **A.** It is required by the database vendor, which refuses direct queries that come from tool code
 - **B.** Coding sessions read and follow it, so none quietly adds a query that skips the company check
-- **C.** It speeds up the database, because queries that pass through one module are always cached
-- **D.** It lets the founder drop the tenant-isolation tests, since the rule already guarantees isolation
+- **C.** It keeps the tools short, so each coding session uses less of its context window
+- **D.** It lets each tool skip its own tenant test: the module is tested once
+
+**11.** A founder's long coding session has drifted: it forgets decisions made hours earlier and contradicts them. What does the academy recommend? *Choose one.*
+
+- **A.** Paste the key decisions back into the chat every hour so they stay in the recent context
+- **B.** Keep one session running for the whole build, so its memory of the decisions is never lost
+- **C.** Switch to a model with a larger context window, so the earlier decisions still fit in it
+- **D.** Start new sessions that read the decisions from `CLAUDE.md` and the spec, kept up to date
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. B.** A complete slice delivers one paid outcome fully, instead of many halfway. (A) twelve half-built features deliver no complete outcome; (C) speed of building doesn't choose what customers pay for; (D) halfway features still deliver nothing complete. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
 **2. D.** Recorded architecture keeps every session's choices consistent. (A) inconsistency becomes bugs and drag; it is the debt to prevent; (B) the model doesn't remember other sessions; written decisions do; (C) it is inconsistency between sessions, not extra features. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
-**3. A.** The evidence rule decides additions, so building stays tied to need. (B) when building costs nothing, everything gets built; that is scope creep; (C) liking isn't the evidence the rule asks for; (D) one customer's request alone doesn't meet the rule. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**3. A.** The evidence rule decides additions, so building stays tied to need. (B) when building costs nothing, everything gets built; that is scope creep; (C) a roadmap is a plan, not the evidence the rule asks for; (D) one customer's request alone doesn't meet the rule. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
 
 **4. A, C.** One product, two faces, one core is the definition. Ownership of the core is what separates it from a host's feature. (B) separate codebases break the one core; (D) the hosts stay; the product meets customers inside them. *Domain 4, Building Universal AI Applications (4.1 The Universal AI Application).* Re-read: [Key concepts](#key-concepts)
 
@@ -253,11 +260,13 @@ Why is this decision worth writing down? *Choose one.*
 
 **7. C.** The approved knowledge knows, the case file tracks, the governed door acts. (A) each verb is attached to the wrong record; (B) it swaps the case file and the governed door; (D) each verb is attached to the wrong record. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** A duplicate is a realistic failure that must be handled before the code exists. (B) it adds a case without testing any failure; (C) ideal inputs test nothing awkward; (D) an easy case isn't a failure case. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Key concepts](#key-concepts)
+**8. A.** A duplicate is a realistic failure that must be handled before the code exists. (B) length is a performance detail; a duplicate is a failure that corrupts the records; (C) a baseline is a happy-path case, not a failure; (D) a large amount recorded normally is still the happy path; a duplicate is the failure to handle. *Domain 1, The AI-Native Founder's Toolkit (1.2 Directing Code You Did Not Write).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Data permission is agreed in writing before the slice uses it. (A) a notice isn't the customer's written permission; (B) verbal agreement isn't written permission; (C) agreeing to a pilot isn't permission for every use of their data. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Data permission is agreed in writing before the slice uses it. (A) a notice isn't the customer's written permission; (B) verbal agreement isn't written permission; (C) approval to start isn't written permission for the specific data the slice touches. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**10. B.** A written rule every session reads stops the drift that causes leaks. (A) it is the founder's design rule, not the vendor's; (C) caching isn't the reason; consistent tenant checks are; (D) a rule needs tests to prove it holds. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+**10. B.** A written rule every session reads stops the drift that causes leaks. (A) it is the founder's design rule, not the vendor's; (C) shorter tools are a side effect; consistent tenant checks are the reason; (D) each tool's behaviour still needs the cross-tenant suite; a rule needs tests to prove it holds. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Key concepts](#key-concepts)
+
+**11. D.** Decisions live in files, so every new session starts from them instead of from a long chat. (A) pasting keeps the chat growing, and the decisions still drift; (B) a longer session is exactly what drifts and bloats; (C) a bigger window delays drift but doesn't change where decisions live. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

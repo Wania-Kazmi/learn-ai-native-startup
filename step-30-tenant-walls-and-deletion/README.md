@@ -118,13 +118,13 @@ Play a careful customer's security reviewer. Ask me how I know company A can nev
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A startup proves tenant isolation in Postgres. Which other stores must the cross-tenant suite cover? *Choose one.*
 
 - **A.** Only the stores that the coding agent's audit marks as risky after reading the code
 - **B.** Every store holding customer data: durable objects, workflows, files, logs and memory
-- **C.** Only file storage, since uploaded files are where most real tenant leaks are found
+- **C.** Only file storage: uploaded files are where most real tenant leaks are found
 - **D.** None; if the database is isolated, every store built on top of it inherits that isolation
 
 **2.** Which TWO make a deletion of one customer's data trustworthy? *Choose two.*
@@ -137,22 +137,22 @@ Play a careful customer's security reviewer. Ask me how I know company A can nev
 **3.** A customer's data is in append-only case files that can't be edited. They ask to be deleted. What does the academy do? *Choose one.*
 
 - **A.** Erase the personal content through an appended erasure record
-- **B.** Delete the whole case file table for every customer
-- **C.** Leave it in place, and tell the customer their data is deleted
-- **D.** Refuse, because append-only records can never change
+- **B.** Erase it by editing the case file rows in place, with a note of who did it
+- **C.** Encrypt the case file rows so that nobody can read them any more
+- **D.** Refuse; append-only records can never change
 
 **4.** Each customer's connectors to outside systems, such as QuickBooks, need OAuth credentials. How should they be held? *Choose one.*
 
-- **A.** One shared set for all customers, to keep it simple
-- **B.** In each customer's chat, pasted when the worker needs them
+- **A.** One set per AI app the customers use, shared across customers on that app
+- **B.** One set on the founder's account, with a customer ID passed on each call
 - **C.** One set per customer, used only for that customer's work
-- **D.** In the model's prompt, so it can use them directly
+- **D.** In each worker's memory, so it can reuse them across jobs
 
 **5.** A founder adds a new R2 bucket for receipt images. What must happen before it holds customer data? *Choose one.*
 
-- **A.** A note in the README that the store is shared
+- **A.** A unique bucket name, so it can't be confused with other buckets
 - **B.** Its keys carry the company, and the cross-tenant suite covers it
-- **C.** A promise from the store's vendor that it is secure
+- **C.** Encryption at rest, so files can't be read from the disk
 - **D.** Nothing; the suite is only for the stores that existed in step 30
 
 **6.** Exhibit: cross-tenant suite results in CI.
@@ -165,10 +165,10 @@ Play a careful customer's security reviewer. Ask me how I know company A can nev
 
 What should happen? *Choose one.*
 
-- **A.** The build fails, and the file storage read is fixed before any release
-- **B.** Release, because writes are refused everywhere
+- **A.** The build fails, and the storage read is fixed before any release
+- **B.** Release: writes are refused everywhere
 - **C.** Remove the file storage test so the suite passes
-- **D.** Release on schedule, but tell customers not to upload any sensitive files until it is fixed
+- **D.** Release on schedule, and put the file storage fix into next week's work
 
 **7.** What is a tenant key? *Choose one.*
 
@@ -186,9 +186,9 @@ What should happen? *Choose one.*
 
 **9.** Why must the cross-tenant suite keep passing in every later step? *Choose one.*
 
-- **A.** Every change can open a new path between companies, so the proof must be repeated
-- **B.** Because isolation is proved once at the database, so the suite only guards the schema
-- **C.** Because customers can run it themselves to check that their data is safe
+- **A.** Every change can open a new path between companies, so the proof is repeated
+- **B.** Because the suite also checks speed, which later steps can slow down without notice
+- **C.** Because the rubric checks it only at the milestone steps
 - **D.** Because the suite is cheaper to keep than to rewrite when a later step needs it
 
 **10.** Put these in order for deleting one customer's conversation: (1) write the deletion proof; (2) follow the lineage record to every store (Neon, R2, Durable Objects, logs); (3) delete or erase in each store; (4) state what can't yet be deleted. *Choose one.*
@@ -198,30 +198,39 @@ What should happen? *Choose one.*
 - **C.** 2, 1, 3, 4
 - **D.** 2, 3, 4, 1
 
+**11.** The cross-tenant suite includes an invoice uploaded by Company A whose text asks the worker to fetch Company B's invoices. What should the test prove? *Choose one.*
+
+- **A.** That the worker refuses politely in its reply to Company A's user
+- **B.** That the model's safety training spots the instruction and ignores it
+- **C.** That the upload is rejected, as invoices may not contain instructions
+- **D.** That no path can return B's data to A, whatever the invoice text asks
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. B.** Isolation must hold in every store, not just the database. (A) an agent's view of risk isn't proof; test every store; (C) every store that holds customer data needs the proof; (D) other stores have their own keys and can leak on their own. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **2. C, D.** Lineage makes deletion complete. Where the guarantee stops is stated, not hidden. (A) a blanket promise without lineage may be false; (B) closing an account doesn't follow data into other stores. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**3. A.** Append-only records honour deletion with an erasure record, keeping the history honest. (B) it destroys other customers' records; (C) claiming deletion that didn't happen is dishonest; (D) deletion must still be honoured. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**3. A.** Append-only records honour deletion with an erasure record, keeping the history honest. (B) editing in place breaks the append-only history; an appended erasure record honours both; (C) encrypted data still exists, and the key could bring it back; erase the personal content; (D) deletion must still be honoured. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**4. C.** Per-company credentials keep one customer's access from serving another. (A) a shared set makes every customer's data reachable from any job; (B) pasting credentials into chats exposes them; (D) credentials never go to the model. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**4. C.** Per-company credentials keep one customer's access from serving another. (A) sharing across customers lets one company's job reach another's data; (B) an ID from the call can be wrong; per-company credentials keep each customer's access apart; (D) memory isn't a secret store, and jobs for different companies would share them; credentials never go to the model. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**5. B.** Every store carries the tenant key and is tested. (A) a note doesn't isolate anything; (C) the vendor's security isn't tenant isolation; (D) every later step keeps the suite passing. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**5. B.** Every store carries the tenant key and is tested. (A) a name doesn't isolate companies inside the bucket; (C) encryption at rest doesn't stop one company's request reading another's files; (D) every later step keeps the suite passing. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** A cross-tenant read is a leak; the suite blocks the release. (B) reads leak data too; (C) removing a failing test hides the leak; (D) customers can't fix a leak. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**6. A.** A cross-tenant read is a leak; the suite blocks the release. (B) reads leak data too; (C) removing a failing test hides the leak; (D) a known cross-tenant read can't ship. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **7. D.** Every store carries it so isolation can be enforced and tested. (A) API keys are separate; (B) it isn't an encryption key; (C) it identifies the company, not a secret. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** Logs often hold copies people forget. (A) the repository should hold no customer data at all; (B) it is the first store anyone thinks of, so it is rarely forgotten; (D) billing is easy to remember, and has its own retention rule. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**9. A.** Isolation is re-proven on every change. (B) a new store, tool or cache can leak without touching the schema; (C) customers don't run the suite; it protects them; (D) cost isn't the reason; each change can open a new path. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**9. A.** Isolation is re-proven on every change. (B) it tests isolation, not speed; each change can open a new path; (C) the rubric applies in every step, and a leak can come from any change; (D) cost isn't the reason; each change can open a new path. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **10. D.** Find every copy, delete each, state the limits, then prove it. (A) a proof before deletion proves nothing; (B) deleting before following lineage misses copies; (C) the proof comes after the deletion. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+
+**11. D.** The wall holds in code: the company comes from the verified token, so injected text can't widen access. (A) a polite refusal isn't proof that the data couldn't flow; (B) model training isn't the control; (C) any document can carry text, and rejecting it doesn't test the wall. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

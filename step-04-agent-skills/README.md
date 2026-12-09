@@ -121,13 +121,13 @@ Interview me (or my expert, if they are with me) about how the work is really do
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder writes a skill for drafting customer apology emails. Claude Code or Codex never uses it, even when asked to "write a sorry note to a customer". What is the most likely problem? *Choose one.*
 
-- **A.** The agent has too many skills installed, so it ignores any skill that was added in the last few weeks
+- **A.** The skill's name is too generic, so the agent confuses it with its own built-in writing ability
 - **B.** The skill's instructions are too short, so the agent decides that they aren't worth loading for a real request
-- **C.** Skills only work for code tasks, so writing emails needs a hook that triggers whenever the word email appears
+- **C.** The skill has no example emails in it, so the agent can't tell that it is for writing emails
 - **D.** The skill's description doesn't say when to use it in the words a request would use, so the agent never loads it
 
 **2.** A founder has a 40-page procedure for preparing a client's quarterly report. It is needed only a few times a quarter. Where should it live? *Choose one.*
@@ -135,14 +135,14 @@ Interview me (or my expert, if they are with me) about how the work is really do
 - **A.** In a long message the founder pastes at the start of every session that might involve a quarterly report
 - **B.** In a skill, so the agent reads its one-line description every session and loads the full procedure only when needed
 - **C.** In a fine-tuned model trained on the procedure, so that the agent knows it without reading anything at all
-- **D.** In the standing instructions file, so that the agent always has the whole procedure at hand in every single working session
+- **D.** In the standing instructions file, so the agent has the whole procedure in every session
 
 **3.** A teammate finds a popular third-party skill that "makes the agent faster at database work" and wants to install it in the company's repository. What should the founder do first? *Choose one.*
 
-- **A.** Ask the agent whether the skill is safe, since the agent can read the skill faster than any person could
-- **B.** Install it in a separate folder, since skills in a separate folder can't affect the agent's work on the main code at all
-- **C.** Read the skill's files, including any scripts it runs, before installing, because a skill shapes what the agent does
-- **D.** Install it, since a popular skill has been tested by many other users and is therefore safe to use as it is
+- **A.** Ask the agent whether the skill is safe: the agent can read the skill faster than any person could
+- **B.** Install it, and review the skill only if the agent starts behaving oddly with the database
+- **C.** Read the skill's files, including any scripts it runs, before installing it in the repository
+- **D.** Install it from the author's official repository, which is safer than copying it from a forum
 
 **4.** A founder needs the agent to do three things. Which TWO are better served by something other than a skill? *Choose two.*
 
@@ -153,10 +153,10 @@ Interview me (or my expert, if they are with me) about how the work is really do
 
 **5.** A founder interviews an accountant to write a skill that decides whether a purchase is a business or personal expense. Which content makes the skill most useful? *Choose one.*
 
-- **A.** A list of the 500 most common purchases with a category for each, so the agent can look up the answer and never has to guess at all
+- **A.** A list of the 500 most common purchases, each with the category the accountant chose for it
 - **B.** A general summary of accounting principles from a textbook, so that the skill covers every possible case
-- **C.** The accountant's rules, each with a real example and its source, plus the cases where the accountant would ask before deciding
-- **D.** The accountant's opinion of AI tools, so that the agent knows how careful to be when it uses the skill
+- **C.** The accountant's rules, each with a real example and source, and when the accountant would ask first
+- **D.** The accountant's verdicts on last year's 200 hardest purchases, for the agent to copy
 
 **6.** Exhibit: a skill's frontmatter.
 
@@ -167,17 +167,17 @@ description: Helps with reports.
 
 The agent loads this skill for invoices, emails and meeting notes, and makes a mess of them. What is the best fix? *Choose one.*
 
-- **A.** Rename the skill to something longer and more unusual, so that the agent loads it less often for other work
+- **A.** Add keywords to the description, such as report, summary and notes, to help it match requests
 - **B.** Delete the skill and paste the report instructions into the standing instructions file for every session
 - **C.** Add more instructions to the body of the skill telling the agent to ignore it for invoices and emails
 - **D.** Rewrite the description to say exactly which reports it is for and when to use it, and when not to
 
 **7.** A founder keeps skills for the whole team in the company's repository rather than on their own laptop. What is the main benefit? *Choose one.*
 
-- **A.** The skills are versioned with the code, reviewed like code, and used the same way by every teammate's agent
-- **B.** Skills in a repository load faster than skills on a laptop, so the agent finishes tasks sooner than before
-- **C.** Skills in a repository are automatically shared with every customer of the company through its product
-- **D.** Skills in a repository can't be changed by anyone, so the expert's method is protected from any edits
+- **A.** They are versioned with the code, reviewed like code, and used the same way by every agent
+- **B.** Skills in the repository load in every session, so the agent never forgets the method
+- **C.** Skills in the repository are backed up with it, so a lost laptop doesn't lose the procedures
+- **D.** Repository skills override each teammate's personal skills, so everyone works the same way
 
 **8.** A founder writes a skill from interviewing their expert. Put these in the best order: (1) fix the description where the agent misused the skill; (2) test the skill on real inputs and watch when the agent uses it; (3) have the expert check the rules and examples; (4) write the skill's rules, examples and description. *Choose one.*
 
@@ -188,42 +188,51 @@ The agent loads this skill for invoices, emails and meeting notes, and makes a m
 
 **9.** A founder notices that their always-on standing instructions file has grown to 900 lines, and the agent now misses details in tasks. What is the best change? *Choose one.*
 
-- **A.** Split the file into two halves and alternate which half is used on even and odd days of the week
+- **A.** Ask the agent to read the whole file more carefully at the start of every task
 - **B.** Ask the agent to summarize the 900 lines into 100 and replace the file with its summary at once
 - **C.** Move the whole file into a single skill, so that it is only loaded when the agent decides that it needs it
 - **D.** Keep only rules every session needs in the instructions file, and move task-specific procedures into skills
 
 **10.** Why do the academy and its sources describe skills as a way an AI-native company protects its know-how? *Choose one.*
 
-- **A.** They encrypt the company's procedures, so that no competitor can read them even if they get hold of a copy of the files
-- **B.** They turn an expert's judgment, which otherwise lives in one person's head, into versioned files every agent follows
+- **A.** They keep procedures out of the model's training data, so no model provider can learn them
+- **B.** They turn an expert's judgment, otherwise in one person's head, into versioned files every agent follows
 - **C.** They make the company's agent faster than a competitor's agent, which is what keeps customers loyal to it
-- **D.** They patent the expert's method automatically when the skill is committed to a public repository on GitHub
+- **D.** They let the company license its method to other startups through a skills marketplace
+
+**11.** A founder tests a new invoice-chasing skill on three real inputs, and it handles all three well. Why does the academy also ask for one request that should not trigger it? *Choose one.*
+
+- **A.** To check the skill's body still works when an input is empty or badly formatted
+- **B.** To prove the agent can't read the skill's files unless the founder names them
+- **C.** To measure how many tokens the skill adds to every conversation in the repository
+- **D.** To catch a description so broad that the skill loads for work it wasn't written for
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. D.** The agent reads only the description to decide whether to load a skill; most skill failures are description failures. (A) the number of skills isn't the cause here; the description is; (B) the agent never reads the instructions until it decides to load, which depends on the description; (C) skills work for any kind of task; the trigger is the description. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**1. D.** The agent reads only the description to decide whether to load a skill; most skill failures are description failures. (A) the name matters less than the description, which is what the agent reads to decide; (B) the agent never reads the instructions until it decides to load, which depends on the description; (C) examples sit in the body, which the agent reads only after it decides to load; that decision rests on the description. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **2. B.** Progressive disclosure keeps the long procedure out of context until a task needs it. (A) pasting is manual, unversioned and easy to forget; (C) fine-tuning is slow, costly and locked to one model; a skill is versioned and easy to change; (D) always-loaded instructions crowd every unrelated session with 40 pages. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**3. C.** Installing a skill is a trust decision: its author gets a say in what the agent does, so the founder reads it first. (A) the agent can help read it, but the trust decision is the founder's, after reading it; (B) an installed skill can still be loaded and run, wherever it sits; (D) popularity isn't a review; its scripts may still do things the company can't accept. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**3. C.** Installing a skill is a trust decision: its author gets a say in what the agent does, so the founder reads it first. (A) the agent can help read it, but the trust decision is the founder's, after reading it; (B) by the time the behaviour looks odd, its scripts may already have run; (D) the source matters, but even an official copy can run scripts the company can't accept; read it first. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **4. A, B.** A check that must always run belongs in a hook or an automated check, not in a skill the agent may or may not load. Live data is reached through a connector or tool, such as an MCP server, not written into a skill. (C) capturing an expert's method is a classic use of a skill; (D) a repeatable procedure with a house style is exactly what a skill is for. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**5. C.** An expert skill is the professional's method on paper: rules, examples, sources and the limits of each rule. (A) a lookup list breaks on the first purchase not on it; rules with examples generalize; (B) general principles aren't this expert's method, and the skill would decide differently from the accountant; (D) that isn't the method; the agent needs the rules and their limits. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**5. C.** An expert skill is the professional's method on paper: rules, examples, sources and the limits of each rule. (A) a lookup list breaks on the first purchase not on it; rules with examples generalize; (B) general principles aren't this expert's method, and the skill would decide differently from the accountant; (D) past verdicts without the reasons behind them don't tell the agent how to decide a new case. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**6. D.** A vague description makes the agent load the skill for anything report-like; a precise one decides when it applies. (A) an odd name doesn't tell the agent when the skill applies; the description does; (B) that loads them into every session, including the ones that aren't about reports; (C) the body is read only after loading; the loading decision is made on the description. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**6. D.** A vague description makes the agent load the skill for anything report-like; a precise one decides when it applies. (A) more generic keywords make it match even more requests; the description must say which reports, and when not to use it; (B) that loads them into every session, including the ones that aren't about reports; (C) the body is read only after loading; the loading decision is made on the description. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**7. A.** Skills in the repository travel with it, change through review, and keep every agent working the same way. (B) loading speed isn't the point; shared, reviewed, versioned know-how is; (C) repository skills are for the team's agents; shipping skills to customers is a separate step; (D) they can be changed, through review; that is how they improve safely. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**7. A.** Skills in the repository travel with it, change through review, and keep every agent working the same way. (B) skills load when their description matches a task, wherever they sit; the benefit is shared, reviewed, versioned know-how; (C) backup is a side effect; the main benefit is that every teammate's agent uses the same reviewed version; (D) they don't override personal skills; the benefit is one reviewed, versioned copy every agent uses. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** Draft the skill, have the expert check its rules, test it on real inputs, then fix where the agent misused it. (A) the description can't be fixed for misuse that testing hasn't found yet; (B) the expert can't check rules that haven't been written yet; (D) a skill can't be tested on real inputs before it exists. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Standing instructions load every session; moving task procedures into skills frees context for the task itself. (A) that hides half the rules on any given day without any reason tied to the task; (B) a summary written without review can drop the rules that matter most; (C) rules every session needs, such as never committing, must not depend on a loading decision. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Standing instructions load every session; moving task procedures into skills frees context for the task itself. (A) a request can't make 900 lines of always-loaded context less crowded; (B) a summary written without review can drop the rules that matter most; (C) rules every session needs, such as never committing, must not depend on a loading decision. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**10. B.** A skill writes the method down, so it survives a person leaving and is applied the same way each time. (A) skills are plain text; their value is capturing and applying the method, not hiding it; (C) speed isn't the point; consistent, captured judgment is; (D) committing a file creates no patent or other legal protection. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**10. B.** A skill writes the method down, so it survives a person leaving and is applied the same way each time. (A) skills don't change what a provider trains on; their value is capturing and applying the method; (C) speed isn't the point; consistent, captured judgment is; (D) licensing is possible, but the protection comes from capturing judgment that would otherwise leave with a person. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+
+**11. D.** A skill loads when its description matches a request, so one that matches too much is as much a fault as one that matches too little. (A) that tests the body on bad input, not when the skill loads; (B) the agent finds skills in their folders without being told; (C) only the description is read until the skill is chosen, so cost isn't what this test measures. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

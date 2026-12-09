@@ -110,9 +110,9 @@ Rehearse an interview with me. You play a busy person from my target profile who
 **1.** A founder's interview guide includes: "Would you pay $50 a month for an AI that does your payroll?" What is wrong with the question? *Choose one.*
 
 - **A.** It asks about the future and pitches the product, so it invites a polite yes that predicts nothing
-- **B.** It names a price, and prices should never be discussed at any point during an interview
+- **B.** It names a price, so the answer depends more on the price than on the problem
 - **C.** It mentions AI, which makes many people nervous, so the word should be replaced with "software" throughout
-- **D.** It is too short, so the person can't give a detailed enough answer to be useful later
+- **D.** It is a closed question, so the founder should ask for a 1-to-10 rating instead
 
 **2.** Which question is the best opener for a discovery interview with a small-hotel manager about guest invoicing? *Choose one.*
 
@@ -126,13 +126,13 @@ Rehearse an interview with me. You play a busy person from my target profile who
 - **A.** "OK. Let's move on to the next question, about staff schedules."
 - **B.** "When was the last time it wasn't fine? Walk me through it."
 - **C.** "Are you sure? Most managers I've spoken to say it is a real problem."
-- **D.** "Great, so would you recommend our product to other managers you know?"
+- **D.** "Could you rate it from 1 to 10, so I can compare your answer with other managers?"
 
 **4.** Which TWO belong in a founder's consent script before an interview? *Choose two.*
 
 - **A.** Asking permission to take notes or record, before the conversation starts
 - **B.** A short pitch of the product, so the person knows why the founder is asking questions
-- **C.** A promise that the person will get the product free for life in return for their time
+- **C.** A note that the founder may quote them by name in a later pitch deck
 - **D.** Saying how the notes will be anonymized and stored, and that the person can stop at any time
 
 **5.** A founder sets up an interview tracker in the company repository. Which row is acceptable? *Choose one.*
@@ -140,27 +140,27 @@ Rehearse an interview with me. You play a busy person from my target profile who
 - **A.** "Owner of the bakery on 5th Street next to the station | 12 Mar | debrief done"
 - **B.** "Maria Lopez, Sunrise Bakery | maria@sunrise.example | 12 Mar | debrief done"
 - **C.** "I-07 | bakery owner, 2 outlets | 12 Mar | consented to notes | debrief done"
-- **D.** "Interviewee's phone number, so we can follow up later | 12 Mar | debrief done"
+- **D.** "B-07 | Sunrise Bakery, owner, 2 outlets | 12 Mar | consented | debrief done"
 
 **6.** A founder's target profile reads: "small business owners". What makes it more useful? *Choose one.*
 
 - **A.** Keeping it broad until after the interviews, then narrowing it to whoever liked the idea most
 - **B.** Naming the type of business, its size, the role of the person and where they can be found
-- **C.** Widening it to "anyone who runs a business", so that interviews are easier to arrange quickly
+- **C.** Adding an age range and gender, so the founder can compare answers across groups
 - **D.** Adding "who are interested in AI", so that every interviewee will be open to the founder's idea
 
 **7.** A founder asks their coding agent to audit their interview guide. Which kinds of question should the audit flag? *Choose one.*
 
-- **A.** Questions that mention competitors, since people shouldn't be reminded of other products
-- **B.** Open questions without a 1-to-10 scale, since numbered answers are easier to analyse
+- **A.** Questions about money: people won't discuss their spending with a stranger
+- **B.** Open questions without a 1-to-10 scale; numbered answers are easier to analyse
 - **C.** Questions longer than one sentence, which should be split so each asks only one thing
-- **D.** Leading, future-focused, too broad, or inviting a socially desirable answer
+- **D.** Questions that lead, look to the future, are too broad, or invite a socially desirable answer
 
 **8.** A founder's outreach message to busy clinic managers gets no replies. Which revision is most likely to work? *Choose one.*
 
 - **A.** A short note: who the founder is, why this manager, and a request for 20 minutes about one task
 - **B.** The same message with a large discount on the future product offered to anyone who agrees to talk
-- **C.** The same message sent to five times as many clinics, since replies are a numbers game
+- **C.** The same message sent to five times as many clinics, to reach enough replies
 - **D.** A longer message explaining the product's features in detail, so the manager sees its value first
 
 **9.** Exhibit: three questions from a founder's interview guide.
@@ -171,9 +171,9 @@ Rehearse an interview with me. You play a busy person from my target profile who
 
 Which questions should stay? *Choose one.*
 
-- **A.** Question 2 only, because pricing is the most important thing a founder must learn as early as possible
-- **B.** All three, because each one asks about a different part of the same problem
-- **C.** None, because questions about invoices are too narrow for a first interview
+- **A.** Question 2 only: pricing is the most important thing a founder must learn as early as possible
+- **B.** All three; each one asks about a different part of the same problem
+- **C.** Questions 1 and 2: one asks about the past and one tests willingness to pay
 - **D.** Questions 1 and 3, which ask about the past; question 2 asks for a prediction and should go
 
 **10.** Put these in the right order for planning customer discovery: (1) audit the guide for bias with the agent; (2) write the target profile; (3) write the interview guide by hand; (4) draft outreach and set up the anonymized tracker. *Choose one.*
@@ -188,23 +188,23 @@ Which questions should stay? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. A.** People are poor at predicting what they will do and kind to whoever asks; ask about the past instead. (B) what people spend today is a key topic; the problem is asking about a hypothetical; (C) changing the word still leaves a hypothetical pitch; (D) length isn't the issue; a future-facing pitch is. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**1. A.** People are poor at predicting what they will do and kind to whoever asks; ask about the past instead. (B) price matters, but the flaw is asking about a hypothetical future; (C) changing the word still leaves a hypothetical pitch; (D) a rating is still an opinion about a hypothetical. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **2. C.** A question about a specific past event gets a story, and the story is the evidence. (A) it asks for opinions about hotels in general, not this manager's past; (B) it asks for a prediction about a hypothetical product; (D) it leads the manager toward the answer the founder wants. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**3. B.** A probe turns a vague answer into a specific story. (A) it abandons the chance to get a real story; (C) it leads, and pressures the person to agree; (D) it pitches and asks for a future favour. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**3. B.** A probe turns a vague answer into a specific story. (A) it abandons the chance to get a real story; (C) it leads, and pressures the person to agree; (D) a rating turns a vague answer into a vague number; a past story is the evidence. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**4. A, D.** Consent is asked before the conversation, for notes or recording. People should know what happens to what they say and that they can withdraw. (B) pitching before discovery biases the interview; (C) a reward isn't consent, and it biases the answers. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**4. A, D.** Consent is asked before the conversation, for notes or recording. People should know what happens to what they say and that they can withdraw. (B) pitching before discovery biases the interview; (C) quoting someone by name needs separate, specific consent, and a consent script asks rather than tells. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**5. C.** An anonymized ID with a role and no identifying details keeps personal data out of the repository. (A) a precise location identifies the person as surely as a name; (B) a real name, company and email don't belong in the repository; (D) contact details are personal data and stay out of the repository. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**5. C.** An anonymized ID with a role and no identifying details keeps personal data out of the repository. (A) a precise location identifies the person as surely as a name; (B) a real name, company and email don't belong in the repository; (D) an ID doesn't help when the business name identifies the person. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** A target profile is precise enough to find people and test the problem with them. (A) narrowing to whoever liked the idea rewrites the evidence; (C) a wider profile gives mixed answers about different problems; (D) choosing for interest in AI biases the sample toward yes. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**6. B.** A target profile is precise enough to find people and test the problem with them. (A) narrowing to whoever liked the idea rewrites the evidence; (C) demographics don't say which business or role has the problem, or where to find them; (D) choosing for interest in AI biases the sample toward yes. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** These four kinds all produce answers that sound like evidence and aren't. (A) asking what people use today is essential; (B) scales invite opinions; stories about the past are the evidence; (C) length can matter, but the audit's main targets are bias and future-facing questions. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**7. D.** These four kinds all produce answers that sound like evidence and aren't. (A) what people spend today is essential, and most will say when asked about real events; (B) scales invite opinions; stories about the past are the evidence; (C) length can matter, but the audit's main targets are bias and future-facing questions. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **8. A.** Specific, brief requests that respect the person's time get replies. (B) a discount pitch attracts bargain-seekers and biases what they say; (C) volume doesn't fix a message that doesn't work; (D) pitching features in outreach turns discovery into sales. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Past behaviour and recent counts are evidence; a hypothetical price is not. (A) price is learned from what people spend today, not a hypothetical; (B) question 2 still asks for a prediction; (C) narrow, specific questions are what discovery needs. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Past behaviour and recent counts are evidence; a hypothetical price is not. (A) price is learned from what people spend today, not a hypothetical; (B) question 2 still asks for a prediction; (C) question 2 asks for a prediction; what people pay is learned from what they spend today. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Know who first, write the guide yourself, have it audited, then reach out with a tracker ready. (A) there is nothing to audit before the guide is written; (B) outreach before the guide is ready books interviews with nothing to ask; (D) a guide written before the profile doesn't know whom it is for. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 

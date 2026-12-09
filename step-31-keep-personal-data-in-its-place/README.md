@@ -149,31 +149,31 @@ Play a privacy reviewer at an accounting practice that wants to resell my produc
 
 **1.** A clinic-scheduling startup wants to check patient messages for personal data before they reach its model provider. Its first plan sends each message to a hosted detection API run by another company. What is the main weakness of that plan? *Choose one.*
 
-- **A.** Hosted detection APIs can't find names, only emails and phone numbers
-- **B.** The provider's model is always less accurate than any open-weight model run on your own hardware
+- **A.** Hosted detectors are tuned on general text and will miss the clinic's own kinds of names
+- **B.** Each check adds a network round trip, which slows every message the clinic sends
 - **C.** Checking the text makes another copy at another company, which is one more subprocessor
-- **D.** A detection API can't be called from a Worker, so it would need a second Worker
+- **D.** Per-call detection fees will cost more than the model call the check protects
 
 **2.** A founder runs an open-weight privacy filter in a Container beside the Worker. Which TWO statements about it can the founder honestly put on the security page? *Choose two.*
 
 - **A.** Personal data is detected in our own infrastructure before text is sent to model providers
-- **B.** Customer data is fully anonymized before any processing
-- **C.** The filter guarantees no personal data reaches our logs
+- **B.** Names and contact details are removed from text before it reaches any of our providers
+- **C.** Because the filter runs on our own hardware, our logs hold no personal data
 - **D.** Our measured recall per type of personal data is published, with how we tested it
 
 **3.** Why does the reference stack run the privacy filter in a Cloudflare Container rather than inside the Worker? *Choose one.*
 
-- **A.** Containers are free on every plan, while Workers are billed per request
-- **B.** The model's weights are far larger than the memory a Worker isolate is allowed
-- **C.** A Worker can't make requests to other services while it handles a request
-- **D.** The model's licence forbids running it inside a serverless function
+- **A.** Containers start faster than Workers, so the check adds less delay to each request
+- **B.** The model's weights are far larger than the memory a Worker isolate gets
+- **C.** Workers run only JavaScript, and the filter's model needs a Python runtime
+- **D.** The model's open-weight licence forbids running it on serverless platforms
 
 **4.** A payroll startup measures a privacy filter on 300 made-up payslips. It finds names well in English text but misses a third of names written in Arabic script, which half its target customers use. What should it do first? *Choose one.*
 
-- **A.** Ship it, since the filter's published benchmark scores are high
-- **B.** Drop personal-data detection, since no detector is perfect
-- **C.** Mark every flow "pass", because each customer has already agreed to the processing terms in its contract
-- **D.** Record the gap, add a second check for those texts, and fail closed or route until it closes
+- **A.** Ship it; the filter's published multilingual benchmark scores are high
+- **B.** Send Arabic-script payslips unmasked, and note the gap on the security page
+- **C.** Raise the filter's sensitivity until Arabic names are caught, then ship to everyone
+- **D.** Record the gap, add a second check for those texts, and fail closed until it closes
 
 **5.** Exhibit: one flow's evaluation at two operating points, on 400 made-up texts containing 250 real personal spans.
 
@@ -185,35 +185,35 @@ Play a privacy reviewer at an accounting practice that wants to resell my produc
 The flow sends text to a model whose terms do not allow personal data. Which setting fits, and what is its recall? *Choose one.*
 
 - **A.** Broad, 98 percent recall, accepting more business names masked by mistake
-- **B.** Precise, 86 percent recall, because fewer business names are masked
-- **C.** Broad, 84 percent recall, because it marks 290 spans in total
-- **D.** Precise, 98 percent precision, because precision matters most here
+- **B.** Precise, 86 percent recall, with fewer business names masked by mistake
+- **C.** Broad, 84 percent recall, counting the 290 spans it marks
+- **D.** Precise, 98 percent precision, the measure that matters most here
 
 **6.** A bookkeeping worker categorizes bank lines on a model that may not see personal data, so payee names are masked. The close worker must post the entry with the real payee. How should the real name reach the entry? *Choose one.*
 
-- **A.** Ask the model to remember the name and repeat it in its answer
-- **B.** Send the unmasked line to the close worker's model, since it is a different worker
-- **C.** Put the real name back in code from a placeholder mapping kept in the company's own database
-- **D.** Leave the placeholder in the books and let the owner fix it by hand
+- **A.** Have the first model return the real name alongside the category it chose
+- **B.** Pass the real name to the close worker's model, which is a different model
+- **C.** Restore it in code from a placeholder mapping in the company's own database
+- **D.** Keep the real name in the job's prompt history so the close worker can read it back
 
 **7.** The privacy filter container stops responding during a busy afternoon. A flow is marked "mask" before calling a model that may not see personal data. What should the flow do? *Choose one.*
 
 - **A.** Send the text unmasked, and log a warning for the founder to review later
 - **B.** Hold the work or route it to an allowed model, but never send it unmasked
-- **C.** Strip every word that starts with a capital letter and send the rest of the text on
-- **D.** Ask the model to ignore any personal data it sees in the text
+- **C.** Retry the container until it answers, sending unmasked after five failures
+- **D.** Send the text with an instruction telling the model to ignore personal data
 
 **8.** What is a canary value in a privacy test? *Choose one.*
 
-- **A.** A customer's real phone number, used once in staging to check the filter still works
-- **B.** The confidence score above which the filter marks a span
-- **C.** A test that runs first and stops the suite early if the filter is down
-- **D.** A unique made-up personal value planted in an input, then searched for where it mustn't be
+- **A.** A real customer value, hashed, that the test checks the filter masks every time
+- **B.** A sample of real inputs replayed after each release to check they are still masked
+- **C.** A first test that stops the whole suite early whenever the filter is down
+- **D.** A made-up personal value planted in input, then searched for in logs and outputs
 
 **9.** A founder adds a placeholder mapping table so masked names can be restored. Which TWO must follow before it holds customer data? *Choose two.*
 
 - **A.** The table carries the company as its tenant key and joins the cross-tenant suite
-- **B.** The table is copied into the eval set so the filter can learn from it
+- **B.** The table is left out of backups so a restore can't bring masked names back
 - **C.** The table is shared across companies so the same person gets one placeholder
 - **D.** The deletion scripts erase its rows when a customer's data is deleted
 
@@ -229,23 +229,23 @@ The flow sends text to a model whose terms do not allow personal data. Which set
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. C.** Sending text out to be checked creates the very copy the check was meant to prevent, at one more company. (A) hosted detectors find names too; (B) accuracy varies by text and must be measured, not assumed; (D) a Worker can call outside APIs. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
+**1. C.** Sending text out to be checked creates the very copy the check was meant to prevent, at one more company. (A) any detector, hosted or not, must be measured on the startup's own text; that is a measuring task, not the plan's flaw; (B) a round trip adds little delay, and a fast check would still make the copy; (D) cost can be measured and budgeted, and a free check would still make the copy. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
 
-**2. A, D.** Both describe what is done and measured. (B) the filter's own makers say it is not an anonymization tool; (C) a model lowers the odds and guarantees nothing. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
+**2. A, D.** Both describe what is done and measured. (B) not every flow masks, and a filter misses some spans, so "removed" claims more than was measured; the filter's own makers say it is not an anonymization tool; (C) where the filter runs says nothing about what reaches the logs, which need their own controls and canary tests. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
 
-**3. B.** Even the 4-bit weights are close to a gigabyte, and a Worker isolate has 128 MB. (A) Containers need the paid plan; (C) Workers call other services all the time; (D) the Apache 2.0 licence allows it. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
+**3. B.** Even the 4-bit weights are close to a gigabyte, and a Worker isolate has 128 MB. (A) Worker isolates start faster than containers; the reason is memory; (C) the language isn't the limit; the weights wouldn't fit in an isolate whatever ran them; (D) the Apache 2.0 licence allows it. *Domain 4, Building Universal AI Applications (4.3 Foundation, Architecture and Scope on the Reference Stack).* Re-read: [Why this technology for a startup](#why-this-technology-for-a-startup-an-open-weight-privacy-filter)
 
-**4. D.** A measured gap is recorded and covered, and the flow stays closed until it is. (A) a public benchmark isn't this startup's text; (B) an imperfect layer is still a layer, measured and backed up; (C) terms don't make a copy necessary. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [What you will build](#what-you-will-build)
+**4. D.** A measured gap is recorded and covered, and the flow stays closed until it is. (A) a public benchmark isn't this startup's text; (B) disclosing the gap doesn't stop the copy the flow forbids; (C) a new threshold is untested until it is re-measured, and it masks many ordinary words; the gap still needs recording and a fail-closed path. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [What you will build](#what-you-will-build)
 
 **5. A.** 245 of 250 is 98 percent recall; when the destination may not see personal data, a miss costs more than a masked business name. (B) 215 of 250 is 86 percent recall, too many misses for this flow; (C) recall counts real spans found, 245 of 250, not spans marked; (D) precision is the wrong measure when misses are the risk. *Domain 4, Building Universal AI Applications (4.12 Running Workers as a Platform with AI Gateway).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** Code restores the value from the company's own records; the model never needs it. (A) the model never saw the name, and a model's memory is not a record; (B) it sends personal data to a model that may not see it; (D) it leaves the books wrong. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
+**6. C.** Code restores the value from the company's own records; the model never needs it. (A) the first model only saw the placeholder, and would have to see the name to return it; (B) it sends personal data to a model that may not see it, unless that model's terms allow it; (D) prompt history is sent to the model too, and it isn't a governed record. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
-**7. B.** Fail closed: hold, route to an allowed model or refuse, as the founder chose. (A) it sends exactly what the flow forbids; (C) a crude rule both misses and mangles; (D) an instruction to a model doesn't stop the data reaching the provider. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Outline](#outline)
+**7. B.** Fail closed: hold, route to an allowed model or refuse, as the founder chose. (A) it sends exactly what the flow forbids; (C) retrying is fine, but it still ends by sending what the flow forbids; (D) an instruction to a model doesn't stop the data reaching the provider. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Outline](#outline)
 
-**8. D.** A planted, unique, made-up value shows a leak wherever it is found. (A) real personal data never goes in tests; (B) that is a threshold; (C) that is a health check. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**8. D.** A planted, unique, made-up value shows a leak wherever it is found. (A) real personal data never goes in tests, hashed or not; (B) that is a regression set, and real inputs don't belong in it; (C) that is a health check. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**9. A, D.** The mapping is customer data, so it needs a tenant wall and deletion like every store. (B) customer data never goes into an eval set; (C) sharing across companies is a cross-tenant leak. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [What you will build](#what-you-will-build)
+**9. A, D.** The mapping is customer data, so it needs a tenant wall and deletion like every store. (B) the table still needs backups; deletion reaches them through the retention schedule, not by skipping them; (C) sharing across companies is a cross-tenant leak. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [What you will build](#what-you-will-build)
 
 **10. B.** List the flows, measure the filter, choose actions from the measurements, then prove them. (A) you can't measure what matters before you know the flows; (C) the canaries prove actions, so the measurement must come before the actions; (D) actions chosen before the flows are listed miss flows. *Domain 4, Building Universal AI Applications (4.12 Running Workers as a Platform with AI Gateway).* Re-read: [Outline](#outline)
 

@@ -120,47 +120,47 @@ Be the investor at my Idea gate. Ask me the hardest question for each of the fou
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** At the Idea gate a founder lists: twelve interviews; three owners who said "great idea"; two who agreed to a four-week pilot with their own data; one signed letter of intent. Which items are signals rather than compliments? *Choose one.*
 
-- **A.** All of them, since every item shows that people are interested
-- **B.** Only the letter of intent, since nothing else involves a signature
-- **C.** The two pilot agreements and the letter of intent
-- **D.** The twelve interviews and the three positive comments
+- **A.** All of them; each item shows that people took an interest in the problem
+- **B.** Only the letter of intent: nothing else involves a signature
+- **C.** The two pilot agreements with their own data, and the signed letter of intent
+- **D.** The twelve interviews and the three positive comments, which show demand
 
 **2.** A founder's evidence shows the problem is real, but buyers won't trust software with it yet; they would pay a person who uses AI behind the scenes. Which gate decision fits? *Choose one.*
 
-- **A.** Start as a service: deliver the work with AI behind the scenes, and build trust before the product
-- **B.** Proceed to build the full product now, because the evidence clearly shows that the problem is a real one
-- **C.** Park the idea, because buyers have said they don't want software for this problem at all
+- **A.** Start as a service: do the work with AI behind the scenes, and build trust first
+- **B.** Build the product, with a person reviewing its output until buyers come to trust it
+- **C.** Park the idea; buyers have said they don't want software for this problem at all
 - **D.** Pivot to a different industry where buyers already trust software with this kind of work
 
 **3.** At the Idea gate, a founder planned to piggyback on one vendor, but interviews show half the target firms use a different system with no marketplace. What should the gate decision include? *Choose one.*
 
 - **A.** A rule that the startup will serve only the firms on the first vendor's system
 - **B.** The entry route confirmed or changed, with this evidence written beside it
-- **C.** Nothing about the route, since entry strategy is decided only at the Launch gate
+- **C.** Nothing about the route: entry strategy is decided only at the Launch gate
 - **D.** A plan to ask the second vendor to open a marketplace before the MVP starts
 
 **4.** Which TWO show that the founder's solution fits the problem they found rather than the one they assumed? *Choose two.*
 
 - **A.** The solution is exactly what the founder planned before the first interview
-- **B.** The solution uses the most advanced models available today
+- **B.** The solution covers every problem the interviews raised, not only the main one
 - **C.** The concept changed after interviews and the prototype, and the log says why
 - **D.** The core interaction addresses the step people described as taking longest
 
 **5.** A founder's interviews show a real, costly problem, and two pilots agreed. The paper contribution is negative at today's prices unless review time halves. What should the gate memo say? *Choose one.*
 
-- **A.** Proceed only with the margin risk named, the review-time target stated, and what happens if it isn't met
-- **B.** Pivot to a cheaper problem, because the current problem is too expensive to solve
-- **C.** Proceed, and leave the margin out of the memo, because pilots matter more than numbers
-- **D.** Park the idea, because any negative contribution at the Idea stage means the business model can never work at scale
+- **A.** Proceed with the margin risk named, a review-time target and what happens if it is missed
+- **B.** Pivot to a cheaper problem; the current problem is too expensive to solve
+- **C.** Proceed, and revisit the margin once the pilots show the real review time
+- **D.** Park the idea: a negative contribution at the Idea stage means the model can't work
 
 **6.** An advisor tells a founder: "Your interviews were with friends of friends; three of the ten said they would 'definitely' buy." The founder wants to proceed. What should the founder weigh? *Choose one.*
 
-- **A.** Three "definite" buyers out of ten is a strong signal, and friends of friends have no real reason to flatter them
-- **B.** Friends of friends are the best interviewees, because they speak more openly than strangers would
+- **A.** Three "definite" buyers in ten is a strong signal, and friends of friends have little reason to flatter
+- **B.** The advisor is right, so the founder should rerun the same questions with strangers by email
 - **C.** The advisor's view is one opinion; the founder should run ten more interviews with the same group
 - **D.** Friends and future promises are weak evidence; seek actions, such as a pilot, from strangers in the profile
 
@@ -175,17 +175,17 @@ Be the investor at my Idea gate. Ask me the hardest question for each of the fou
 
 What is the most defensible decision? *Choose one.*
 
-- **A.** Park, because no pilots after twelve interviews shows that nobody wants the product
+- **A.** Park; no pilots after twelve interviews shows that nobody wants the product
 - **B.** Don't proceed yet: get a pilot agreement or letter of intent, then return to the gate
-- **C.** Pivot to a new problem, because the evidence for this one is weak across the board
-- **D.** Proceed, because three of four gates pass, which is enough evidence for a strong start
+- **C.** Pivot to a new problem: the evidence for this one is weak across the board
+- **D.** Proceed; three of four gates pass, which is enough evidence for a strong start
 
 **8.** A founder passes the Idea gate. A friend says: "Anyone can copy an AI wrapper, so you have no moat yet." What is the academy's view at this stage? *Choose one.*
 
 - **A.** The moat comes later, from real work; at Idea, the job is evidence of the problem
-- **B.** The moat is the product's features, so the MVP should include as many as possible
-- **C.** The friend is right, so the founder should stop building until a moat exists
-- **D.** The founder should patent the idea before building, since a patent is the moat
+- **B.** The moat is speed: the founder should ship the MVP faster than any rival can copy it
+- **C.** The moat is the expert partner, so the memo should name them as the defence now
+- **D.** The founder should file a patent on the workflow before building, to protect it
 
 **9.** A founder changed their kill criterion after the interviews, from "4 of 10 pay today" to "2 of 10", because only 2 paid. What does the academy call this? *Choose one.*
 
@@ -201,30 +201,39 @@ What is the most defensible decision? *Choose one.*
 - **C.** 2, 3, 1, 4
 - **D.** 3, 2, 4, 1
 
+**11.** A founder's Idea gate memo was written with Claude Code. Which second opinion does the academy prefer before the decision? *Choose one.*
+
+- **A.** The same Claude Code session, asked to grade the memo again after a short break
+- **B.** The other company's AI, such as Codex on the same folder, reviewing without editing
+- **C.** A friend who likes the idea and knows the founder's work, asked to rate it out of ten
+- **D.** A larger model in the same app, asked to rewrite the memo into its strongest form
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. C.** Signals are actions that cost the person something; "great idea" is a compliment. (A) interest stated in words isn't a signal; (B) a pilot with their own data is also an action with a cost; (D) interviews are the evidence base, and comments are compliments. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**2. A.** A service-first start is an honest exit that passes when the evidence points to it. (B) it ignores the trust evidence buyers gave; (C) they want the work done, which a service can deliver; (D) the evidence supports this problem and this buyer, with a different start. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
+**2. A.** A service-first start is an honest exit that passes when the evidence points to it. (B) building first spends on a product buyers won't trust yet; starting as a service earns that trust before the build; (C) they want the work done, which a service can deliver; (D) the evidence supports this problem and this buyer, with a different start. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **3. B.** The Idea gate confirms the route on evidence, as it confirms the problem. (A) narrowing may be right, but it must be decided and justified; (C) the route is confirmed at the Idea gate; (D) the startup can't make a vendor open a marketplace. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**4. C, D.** Fit shows in a concept that moved to match the evidence. A solution aimed at the pain people actually reported fits the problem found. (A) no change at all suggests the evidence wasn't allowed to shape it; (B) model choice says nothing about fit to the problem. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
+**4. C, D.** Fit shows in a concept that moved to match the evidence. A solution aimed at the pain people actually reported fits the problem found. (A) no change at all suggests the evidence wasn't allowed to shape it; (B) covering everything spreads the build thin; fit shows in aiming at the pain people reported most. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**5. A.** A gate decision names its risks and the evidence that would change it. (B) the problem is real; the lever is review time; (C) hiding a known risk from the gate defeats its purpose; (D) a negative margin with a clear lever isn't automatically fatal. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
+**5. A.** A gate decision names its risks and the evidence that would change it. (B) the problem is real; the lever is review time; (C) revisiting is fine, but the memo must name the risk, the target and the fallback now, or the gate can't judge it; (D) a negative margin with a clear lever isn't automatically fatal. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**6. D.** Signals come from people who act, not from friends' promises. (A) promises about the future aren't commitments; (B) closeness biases answers toward kindness; (C) the advisor is pointing at the quality of evidence. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
+**6. D.** Signals come from people who act, not from friends' promises. (A) promises about the future aren't commitments; (B) strangers help, but promises by email are still promises; look for actions such as a pilot; (C) the advisor is pointing at the quality of evidence. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **7. B.** With no action from a buyer, there isn't enough signal to build. (A) it means the founder hasn't asked for a commitment yet; (C) the problem and price evidence are strong; only signal is missing; (D) every gate must pass; signal is the one that justifies building. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** A moat comes from real work, which hasn't started yet. (B) features are the easiest thing to copy; (C) no startup has a moat at the Idea stage; (D) a patent on an AI workflow rarely stops a rival. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
+**8. A.** A moat comes from real work, which hasn't started yet. (B) speed helps, but a lead from speed alone gets copied; the moat comes later, from real work; (C) the expert helps, but at Idea the job is evidence of the problem; the moat is built from real work later; (D) a patent on an AI workflow rarely stops a rival. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** A threshold set in advance must stand, or the gate measures nothing. (A) learning changes the plan, not the pass mark after the fact; (B) a pivot changes the idea, not the test; (C) sensitivity tests assumptions in a model, not pass marks. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Map the evidence, hear the strongest case against, decide, then record the decision. (A) deciding before mapping the evidence makes the gate a formality; (B) hearing the case against after deciding comes too late to change the decision; (D) recording before deciding has nothing to record. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** A review from the other company's AI, in review-only mode, doesn't share the first AI's blind spots. (A) the same session shares the author's assumptions; (C) a friend's rating isn't independent of the founder; (D) rewriting isn't reviewing, and a stronger memo isn't stronger evidence. *Domain 2, Idea Validation and Customer Discovery (2.5 Gate Decisions from Evidence).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

@@ -110,17 +110,17 @@ Before my sessions, ask me what I expect each person to do with the prop, and wr
 
 **2.** While testing a prototype, a clinic manager says "this is brilliant" but never uploads a file, and a second manager says nothing and tries to paste a real referral letter. What should the founder record as the stronger signal? *Choose one.*
 
-- **A.** Neither, because two people are too few for any signal at all
-- **B.** The first manager's praise, because it was clearly stated and enthusiastic
-- **C.** The second manager's attempt to use it with real work
-- **D.** Both equally, because each shows interest in the product in a different way
+- **A.** Neither yet; the founder should ask both managers in a follow-up which they preferred
+- **B.** The first manager's praise: it was clearly stated and enthusiastic
+- **C.** The second manager's attempt to use it on a real referral letter, without being asked
+- **D.** Both equally; each shows interest in the product in a different way
 
 **3.** A founder wants to use a real customer's documents in the prototype to make it realistic. What should they use instead? *Choose one.*
 
-- **A.** Synthetic data shaped like the real thing
-- **B.** Real documents with names blacked out by hand
-- **C.** Real documents from a public court case found online
-- **D.** No data at all, so that the prototype shows only empty screens
+- **A.** Synthetic documents made to look like the real ones, with made-up names and details
+- **B.** Real documents with names and addresses blacked out by hand before the session
+- **C.** Real documents from a public court case, which anyone is allowed to read online
+- **D.** Real documents, shown only on the founder's screen and never shared or stored
 
 **4.** Which TWO are signs a founder has gone too far with the prototype? *Choose two.*
 
@@ -134,7 +134,7 @@ Before my sessions, ask me what I expect each person to do with the prop, and wr
 - **A.** Find five new people who are more familiar with technology and test the same prototype again
 - **B.** Change the solution concept where people got stuck, and record what each person did
 - **C.** Add a help video, so that people who get stuck can learn how to use the prototype
-- **D.** Start building the MVP, because three of five succeeding shows the concept is finished
+- **D.** Start building the MVP: three of five succeeding shows the concept is finished
 
 **6.** Exhibit: a founder's prototype log.
 
@@ -146,17 +146,17 @@ Before my sessions, ask me what I expect each person to do with the prop, and wr
 
 Which reading is best? *Choose one.*
 
-- **A.** P2's request to try it on real work, and P3's question about price, are stronger signals than P1's praise
-- **B.** None of the three is a signal, because nobody paid for the product
-- **C.** P3 is a negative signal, because asking about the price so early shows they already think it will be too expensive
-- **D.** P1 is the strongest signal, because they said they loved the product
+- **A.** P2's request to try real work and P3's price question outrank P1's praise
+- **B.** None of the three counts; a prototype session can't produce real evidence
+- **C.** P3 is a negative signal: asking the price so early suggests they expect it to cost too much
+- **D.** P1 is the strongest signal: they said out loud that they loved the product
 
 **7.** Why is code written for the prototype risky to carry into the MVP? *Choose one.*
 
-- **A.** Prototype code belongs to the people who tested it, so it can't be reused legally
-- **B.** Prototype code can't run on the same cloud as the MVP, so all of it would have to be translated before it could be used again
-- **C.** Prototype code is always written in a different language from the MVP's code
-- **D.** It was written before the evidence was in, fast and with made-up data, so it becomes debt the MVP carries
+- **A.** Prototype code has no tests, so tests would have to be written for it before reuse
+- **B.** Prototype code was written by the coding agent, so the founder may not understand it well
+- **C.** Prototype code is shaped as a chat artifact, which can't be deployed as a product
+- **D.** It was written fast, before the evidence, with made-up data, so it becomes debt the MVP carries
 
 **8.** A founder's core interaction is "upload a receipt photo, see the expense recorded with its category". What is the least the prototype needs? *Choose one.*
 
@@ -175,8 +175,8 @@ Which reading is best? *Choose one.*
 **10.** A founder's prototype session was a long demo by the founder, after which each person gave feedback. What should change next time? *Choose one.*
 
 - **A.** Ask each person to score the demo out of ten, so that the feedback becomes measurable
-- **B.** Let each person use the prop on a task with little help, and record what they do, not what they say
-- **C.** Make the demo shorter, so that people have more time left at the end of the session to give their opinions
+- **B.** Have each person try the prop on a task with little help, and record what they do
+- **C.** Make the demo shorter, leaving more time at the end of the session for opinions
 - **D.** Show the demo to a larger group at once, so that many people can give feedback together
 
 ### Answers
@@ -186,17 +186,17 @@ Which reading is best? *Choose one.*
 
 **1. B.** A prop provokes behaviour in a conversation; one core interaction is enough. (A) slides record opinions, not behaviour with the core interaction; (C) that is building the product, before the evidence says it is worth building; (D) sign-ups measure interest, not whether the core interaction works. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** Behaviour over opinion: what someone did is stronger evidence than what they said. (A) each behaviour is evidence to record; the pattern comes from five; (B) praise is a compliment, not evidence of use; (D) doing and saying aren't equal evidence. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**2. C.** Behaviour over opinion: what someone did is stronger evidence than what they said. (A) asking for a preference collects opinion; what the second manager did is already evidence; (B) praise is a compliment, not evidence of use; (D) doing and saying aren't equal evidence. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**3. A.** Made-up data that looks real avoids exposing anyone's information in an Idea-stage prop. (B) hand-redaction misses details and still exposes the customer's data; (C) public doesn't mean free to reuse, and it still involves real people; (D) empty screens can't provoke the behaviour the prop exists to see. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**3. A.** Made-up data that looks real avoids exposing anyone's information in an Idea-stage prop. (B) hand-redaction misses details and still exposes the customer's data; (C) public doesn't mean free to reuse, and it still involves real people; (D) showing them still exposes the customer's data to everyone in the session. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **4. C, D.** Sign-in and a database are product work; the prop needs neither. Extra screens spend time not spent learning whether the core interaction works. (A) fast is fine; the risk is building beyond the core interaction; (B) that is exactly what a prop should be. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **5. B.** The point of the prop is to learn and change the concept from behaviour. (A) choosing easier testers hides the problem; (C) a video papers over a confusing core interaction; (D) the two who got stuck at the same point show something to fix. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** Actions and questions that cost the person something outrank compliments. (B) paying is strong, but asking to use real work is also a signal; (C) a price question usually shows interest in buying; (D) praise followed by leaving is a weak signal at best. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**6. A.** Actions and questions that cost the person something outrank compliments. (B) sessions with a prop produce behaviour, which is the evidence it exists to gather; (C) a price question usually shows interest in buying; (D) praise followed by leaving is a weak signal at best. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** Prop code isn't built to the MVP's standards and drags shortcuts into the product. (A) testers don't own the code; (B) hosting isn't the issue; its quality and assumptions are; (C) language isn't the problem; it was built to be thrown away. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
+**7. D.** Prop code isn't built to the MVP's standards and drags shortcuts into the product. (A) missing tests are one symptom; the deeper problem is code built fast, before the evidence, on made-up data; (B) MVP code is written with the agent too; the risk is that the prop was built to be thrown away; (C) its format isn't the issue; it was built before the evidence, to be thrown away. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** The prop needs only the core exchange to look real enough to provoke behaviour. (A) publishing an app is far more than the prop needs; (B) the prop can use a few made-up categories; (D) real recording is MVP work and needs permission and security. *Domain 2, Idea Validation and Customer Discovery (2.4 Customer Discovery and Prototypes).* Re-read: [Key concepts](#key-concepts)
 

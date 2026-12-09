@@ -131,21 +131,21 @@ Ask me five questions, one at a time, to check that I understand the agent loop,
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder's first agent loop keeps calling a search tool again and again on a confusing question, and a test run cost $40 overnight. What should the loop's own code include? *Choose one.*
 
 - **A.** A line in the system prompt asking the model to stop after five tool calls and to keep its costs low
-- **B.** A bigger model, since a smarter model would understand the question and would stop searching sooner
+- **B.** A bigger model: a smarter model would understand the question and would stop searching sooner
 - **C.** A larger context window, so the model can see every earlier search result and notice that it is repeating itself
 - **D.** A turn cap and a dollar cap that the code enforces, stopping the loop when either is reached
 
 **2.** A worker's loop receives a model response whose stop reason says the model wants a tool. What should the loop's code do next? *Choose one.*
 
-- **A.** Ask the model to repeat its answer without using tools, since a tool request means it is unsure of the answer
-- **B.** Treat the response as the final answer and show it to the user, since the model has stopped writing text
+- **A.** Send the request back to the model with a note asking it to confirm the tool is really needed
+- **B.** Treat the response as the final answer and show it to the user; the model has stopped writing text
 - **C.** Run the requested tool, send its result back to the model in the next call, and continue the loop
-- **D.** End the run and log an error, because a well-written prompt should never need any tool calls at all
+- **D.** Run the tool, then show the tool's result to the user as the run's final answer
 
 **3.** Exhibit: a trace from one run of a support worker.
 
@@ -158,21 +158,21 @@ Ask me five questions, one at a time, to check that I understand the agent loop,
 What does the trace show? *Choose one.*
 
 - **A.** Each call resends the conversation so far, so input tokens grow every turn, and the same tool ran twice
-- **B.** The worker should be moved to a bigger model, because three calls show that it can't do the job in one call
-- **C.** The run failed, because the last call requested no tool and therefore produced no answer for the customer
+- **B.** The worker should be moved to a bigger model: three calls show that it can't do the job in one call
+- **C.** The run failed; the last call requested no tool and therefore produced no answer for the customer
 - **D.** The model's output is the main cost of the run, so shorter answers would make the most difference to the cost
 
 **4.** A founder wants the worker's test suite to run in CI on every change, without an API key and without spending money. What makes that possible? *Choose one.*
 
 - **A.** Tests that call the cheapest model available, so each run costs only a few cents rather than nothing at all
 - **B.** Tests that run from recorded model answers, so the loop's logic is checked against saved responses
-- **C.** Tests that run only on the founder's laptop, where the key is kept safely in an environment variable
-- **D.** Tests that skip the model and only check that the code compiles, since model calls can't really be tested
+- **C.** Tests that call the model on a free tier, with the key held in the CI system's secret store
+- **D.** Tests that mock the whole loop function, so only the code around the loop is exercised
 
 **5.** Which TWO statements about an MCP server are accurate? *Choose two.*
 
 - **A.** It is a model that a company trains on its own data, so that the AI app can answer about that company
-- **B.** It replaces the agent loop, because the server decides which tool to call next and when the job is finished
+- **B.** It replaces the agent loop: the server decides which tool to call next and when the job is finished
 - **C.** It offers tools, resources and prompts in a standard way that different AI apps can use
 - **D.** One remote MCP server can be used from Claude, from ChatGPT and from the founder's own worker
 
@@ -186,13 +186,13 @@ What does the trace show? *Choose one.*
 **7.** A founder's teammate asks what makes an AI Worker different from a single agent loop. Which answer is best? *Choose one.*
 
 - **A.** A worker is a loop made dependable: it has a job, tools, memory, limits, a reviewer and a known cost per result
-- **B.** A worker runs without any tools, so it is cheaper and safer than an agent loop that calls tools all the time
+- **B.** A worker is an agent loop deployed on a server, so it keeps running while the founder's laptop is off
 - **C.** A worker uses a much larger model than a loop does, which lets it handle whole jobs instead of single questions
-- **D.** A worker never needs a person to review its output, because it checks its own answers before returning them
+- **D.** A worker is several agent loops working together, each with its own model and its own role in the job
 
 **8.** A founder's trace shows a run stopped at the turn cap with no answer. The question was simple. What should they look at first? *Choose one.*
 
-- **A.** The model's temperature setting, which should be set to zero so that the model always gives the same answer every time
+- **A.** The model choice; a stronger model would have answered a simple question like this in a single turn
 - **B.** The turn cap, which should be raised until simple questions like this one can finish without hitting it
 - **C.** The tool results in the trace, to see whether a tool returned something the model couldn't use and kept retrying
 - **D.** The system prompt, which should tell the model that the question is simple and it should answer at once
@@ -206,35 +206,44 @@ What does the trace show? *Choose one.*
 
 **10.** A founder compares the per-token prices of two models and picks the cheaper one for their worker. Why can this choice raise the cost of the business? *Choose one.*
 
-- **A.** The cheaper model may get more jobs wrong, and each wrong job costs review time and rework; cost per successful job is what counts
+- **A.** The cheaper model may get more jobs wrong, and rework costs money; cost per successful job counts
 - **B.** Cheaper models can't call tools at all, so the worker would need extra code that costs more to maintain
 - **C.** Per-token prices change every week, so a choice based on today's prices will be wrong within a month
-- **D.** Cheaper models always use more tokens per answer, which cancels out their lower price per token, so the saving never actually appears
+- **D.** A cheaper model has a smaller context window, so long jobs would have to be split into several runs
+
+**11.** A founder's worker has one tool, `lookup`, described as "Looks things up." The model often skips it and guesses a category instead. What should change first? *Choose one.*
+
+- **A.** Add a line to the system prompt telling the model to use its tools before it answers
+- **B.** Name and describe the tool for what it does and when to use it, with a typed input schema
+- **C.** Switch to a larger model that is better at judging when a tool would help with a question
+- **D.** Raise the turn cap, so the model gets more chances to decide to call the tool on its own
 
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. D.** Caps written in code stop a confused loop whatever the model decides, so a bad run can't run forever or spend without end. (A) a prompt asks; the model can ignore it when confused, which is exactly when the cap matters; (B) a bigger model may loop less, but nothing stops it when it does, and it costs more per call; (C) more context doesn't stop a loop; only a limit the code enforces does. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** A tool request means the turn isn't finished: the code runs the tool and returns the result so the model can continue. (A) tools are how the model gets facts it doesn't have; refusing them makes the answer worse; (B) the model hasn't answered yet; it has asked for a fact it needs; (D) tool use is the normal working of an agent loop, not an error. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**2. C.** A tool request means the turn isn't finished: the code runs the tool and returns the result so the model can continue. (A) asking for confirmation spends a call and adds nothing; the request is the model's decision, and running it is the code's job; (B) the model hasn't answered yet; it has asked for a fact it needs; (D) the tool result is raw data for the model, which still has to write the answer. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **3. A.** The input grows because each call includes everything before it; two lookup_order calls suggest a repeated lookup worth checking. (B) several calls are how a loop works; the trace doesn't show the model is too weak; (C) a call with no tool request is normally the model giving its final answer; (D) output here is a few hundred tokens against thousands of input tokens, so input dominates. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**4. B.** Recorded answers let tests check the loop's code exactly and repeatably, with no key and no cost. (A) it still needs a key in CI and costs money on every run, and answers vary between runs; (C) that keeps the key out of CI, but CI then checks nothing, and changes go untested; (D) compiling proves little; recorded answers let the loop's behaviour be tested properly. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**4. B.** Recorded answers let tests check the loop's code exactly and repeatably, with no key and no cost. (A) it still needs a key in CI and costs money on every run, and answers vary between runs; (C) it still needs a key in CI, free tiers are rate-limited, and answers vary between runs; (D) mocking the loop skips the very logic the tests should check; recorded answers replace only the model. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **5. C, D.** MCP is a standard: one server describes its tools, resources and prompts, and any MCP client can list and use them. Because it is a standard, the same server reaches several AI apps and the founder's own code. (A) MCP connects AI apps to tools and data; it isn't a model and involves no training; (B) the model and the loop decide; the server offers tools and runs them when asked. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **6. B.** 20,000 × $3 / 1,000,000 = $0.06, plus 1,000 × $15 / 1,000,000 = $0.015, so $0.075 a job. (A) this counts only the input tokens and leaves out the output; (C) this prices the input tokens at $3 and adds output as if it were 2,000 tokens; (D) this prices all 21,000 tokens at the $15 output rate. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
 
-**7. A.** An AI Worker, or Digital FTE, is an agent loop made into a dependable employee with a job, tools, limits, review and a cost per result. (B) workers use tools; tools are how they reach facts and act; (C) model size doesn't make a worker; dependability, limits and review do; (D) workers have a reviewer for exactly the cases they can't check themselves. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**7. A.** An AI Worker, or Digital FTE, is an agent loop made into a dependable employee with a job, tools, limits, review and a cost per result. (B) hosting isn't what makes a worker; its job, limits, review and cost per result do; (C) model size doesn't make a worker; dependability, limits and review do; (D) one loop can be a worker; several cooperating loops are a design choice, not the definition. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**8. C.** The trace shows what each call received; a confusing or failing tool result is a common cause of a loop that never finishes. (A) temperature doesn't explain a loop; the trace's tool results usually do; (B) raising the cap lets the same loop run longer and cost more without fixing why it loops; (D) the prompt doesn't fix a tool returning results the model can't use. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
+**8. C.** The trace shows what each call received; a confusing or failing tool result is a common cause of a loop that never finishes. (A) a stronger model may help, but the trace usually shows why it looped; check that before spending more per call; (B) raising the cap lets the same loop run longer and cost more without fixing why it loops; (D) the prompt doesn't fix a tool returning results the model can't use. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** The code calls the model with the conversation and tools, the model asks for a tool, the code runs it, and the result goes back in the next call. (A) running a tool before the model has asked for one skips the model's decision; (B) the model can't ask for a tool before the code has called it with the tool list; (C) the code runs a tool only after the model has asked for it. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [Key concepts](#key-concepts)
 
-**10. A.** Price per token ignores failures; a model that gets more jobs wrong can cost more per successful job once rework is counted. (B) many cheaper models call tools; the question is quality per job; (C) prices change, but measuring quality and cost per successful job is the lasting fix; (D) that isn't always true; the real risk is the cost of wrong answers. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+**10. A.** Price per token ignores failures; a model that gets more jobs wrong can cost more per successful job once rework is counted. (B) many cheaper models call tools; the question is quality per job; (C) prices change, but measuring quality and cost per successful job is the lasting fix; (D) some do, but that is a design detail; the lasting cost is wrong jobs and the rework they cause. *Domain 1, The AI-Native Founder's Toolkit (1.3 Measuring and Costing an AI Worker).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** The model chooses a tool from its name, description and schema, so those must say what it is for. (A) a general instruction still doesn't tell the model what this tool does or when it fits; (C) a bigger model can't know what "Looks things up" means either; (D) more turns don't help a model that doesn't know the tool fits the question. *Domain 4, Building Universal AI Applications (4.2 How AI Workers, Skills and MCP Work).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

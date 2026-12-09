@@ -126,12 +126,12 @@ Show me the three worst misses from the last eval run. For each, ask me whether 
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A model update makes an AI app stop choosing the startup's tool for common requests. The startup changed nothing. How would it find out first? *Choose one.*
 
 - **A.** The AI app's release notes, which list every behaviour change
-- **B.** A scheduled eval set that runs against production
+- **B.** A scheduled eval set that runs against production every day
 - **C.** Customer complaints, which usually arrive within a day
 - **D.** The startup's unit tests, which run on every commit
 
@@ -153,7 +153,7 @@ Show me the three worst misses from the last eval run. For each, ask me whether 
 
 - **A.** Testing only in the founder's favourite AI app, which most customers use anyway
 - **B.** A note in the release asking ChatGPT users to wait for a fix
-- **C.** Rolling back after the first complaint
+- **C.** A canary release to 10 percent of Claude users first
 - **D.** A release gate in CI that runs the cross-client checks and blocks the deploy
 
 **5.** Exhibit: eval scores in CI.
@@ -173,15 +173,15 @@ The gate blocks drops of more than 3 points. What happens? *Choose one.*
 **6.** How does the startup's eval set call the connector deployed on Cloudflare? *Choose one.*
 
 - **A.** Through a model API's MCP connector, as an AI app would
-- **B.** By reading the server logs to see which tools ran last week
+- **B.** By sending requests to the connector's /mcp URL with a scripted HTTP client
 - **C.** By asking a person to click through each AI app every day
 - **D.** By calling the tool functions directly in a unit test
 
 **7.** What is a regression? *Choose one.*
 
-- **A.** A bug that was never fixed
+- **A.** A bug that a release introduced in a brand-new feature
 - **B.** Something that used to work and no longer does
-- **C.** A slow drop in the number of customers
+- **C.** A slow drop in quality across every client over months
 - **D.** A statistical method for forecasting revenue
 
 **8.** An extension a screen depends on isn't supported in one AI app. What does the startup do? *Choose one.*
@@ -195,7 +195,7 @@ The gate blocks drops of more than 3 points. What happens? *Choose one.*
 
 - **A.** Manual testing is too slow to cover a fixed list of AI apps before each release
 - **B.** AI apps change without warning, so checks must run automatically and often
-- **C.** Manual testers can't sign in to the connector as a test company in each app
+- **C.** Manual testers see screens differently from the model, so they miss tool-choice errors
 - **D.** Manual tests can't check screens, only the text answers each app shows
 
 **10.** Put these in order for a release: (1) deploy to production; (2) run the eval set and cross-client checks in CI; (3) merge the change; (4) the gate passes. *Choose one.*
@@ -205,10 +205,17 @@ The gate blocks drops of more than 3 points. What happens? *Choose one.*
 - **C.** 3, 1, 2, 4
 - **D.** 2, 4, 1, 3
 
+**11.** After an AI app updates its model, the eval for "show this month's unpaid invoices" fails: the model now calls `list_invoices` without its status filter. The startup changed nothing. What is the likeliest fix? *Choose one.*
+
+- **A.** Rewrite the eval's expected answer to accept the unfiltered call
+- **B.** Sharpen the tool's description and schema so the filter's purpose is clear
+- **C.** Add a new tool for unpaid invoices only, and leave the failing eval in place
+- **D.** Accept the change and close the eval; clients' models are outside the founder's control
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. B.** Scheduled evals catch changes the founder didn't make. (A) release notes rarely list such changes; (C) customers find it after the harm, if they report it; (D) nothing was committed, and unit tests don't call the model. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
@@ -216,19 +223,21 @@ The gate blocks drops of more than 3 points. What happens? *Choose one.*
 
 **3. C.** The matrix shows where the product works and how it is checked. (A) the matrix is about the apps the startup supports and tests; (B) that is a customer list, not a client matrix; (D) that is a routing table. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** The gate blocks a release that fails in any client sold through. (A) other customers are left broken; (B) the customers are harmed first; (C) the gate prevents the harm. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**4. D.** The gate blocks a release that fails in any client sold through. (A) other customers are left broken; (B) the customers are harmed first; (C) a canary in one client never shows the ChatGPT break; the gate runs every client before deploy. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **5. C.** A regression in one client blocks the release. (A) averages hide a regression in one client; (B) every client sold through counts; (D) moving the threshold after the result defeats the gate. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** It tests the real connector with a real model. (B) logs show the past, not a test; (C) manual checks don't scale or run in CI; (D) that skips the model's choice. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**6. A.** It tests the real connector with a real model. (B) a script picks the tools itself, skipping the model's choice the eval measures; (C) manual checks don't scale or run in CI; (D) that skips the model's choice. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**7. B.** Release gates exist to catch them. (A) a regression worked before; (C) that is churn; (D) a different meaning of the word. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**7. B.** Release gates exist to catch them. (A) a regression used to work; a new feature's bug never did; (C) that is drift; a regression is a specific thing that broke; (D) a different meaning of the word. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **8. D.** The matrix records support; fallbacks keep the product working. (A) one missing extension doesn't justify dropping the app; (B) a fallback serves the one app without hurting the others; (C) private APIs break portability. *Domain 4, Building Universal AI Applications (4.8 The Product as an MCP Connector).* Re-read: [Key concepts](#key-concepts)
 
-**9. B.** Automated, scheduled checks keep up with changes. (A) speed matters, but the deeper reason is that apps change on their own; (C) they can; that isn't the reason; (D) they can check screens; apps changing is the reason. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**9. B.** Automated, scheduled checks keep up with changes. (A) speed matters, but the deeper reason is that apps change on their own; (C) tool choice can be watched by hand; the deeper reason is that apps change on their own; (D) they can check screens; apps changing is the reason. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **10. A.** Merge, run the checks, pass the gate, then deploy. (B) deploying first exposes customers before any check; (C) checks after deploy are too late; (D) the merged change is what the checks must test. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** When the model's choice changes, the tool's description is the first suspect: fix it and rerun the evals. (A) changing the expected answer hides the regression; (C) a near-duplicate tool adds confusion and leaves the gate failing; (D) a failing eval needs a decision with reasons, and here the fix is in the founder's hands. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

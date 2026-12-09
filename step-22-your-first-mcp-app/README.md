@@ -131,51 +131,51 @@ Use our review screen as a busy customer would, and tell me where you would hesi
 
 **1.** A startup's tool returns an interactive review screen built with `@modelcontextprotocol/ext-apps`. Some AI apps can't show screens. What must the tool also return? *Choose one.*
 
-- **A.** Nothing, because apps that can't show screens aren't worth supporting
+- **A.** A short note asking the user to open the connector in an app that shows screens
 - **B.** A complete text answer, so apps and people that use text get the same result
-- **C.** A link to a video showing what the screen would have looked like
-- **D.** An error telling the user to switch to an AI app that can show interactive screens
+- **C.** A link to the same screen in the startup's own web app, with the user signed in
+- **D.** A summary line such as "review ready", leaving the details for apps with screens
 
 **2.** A screen's "Approve" button calls a hidden tool that only the screen uses. What should the hidden tool do on every call? *Choose one.*
 
 - **A.** Ask the model whether the approval looks reasonable before acting on it
-- **B.** Trust the call, because only the screen can call a tool that the model itself can't see
-- **C.** Log the approval and act, because the screen already showed the details
-- **D.** Check the signed-in person's role and the company on the server, like any other tool
+- **B.** Trust the call; only the screen can call a tool that the model itself can't see
+- **C.** Log the approval and act: the screen already showed the details
+- **D.** Check the signed-in person's role and company on the server, like any tool
 
 **3.** A review screen shows a supplier's name taken from an invoice. One supplier's name contains HTML and script. What must the screen do? *Choose one.*
 
-- **A.** Run it, because the supplier chose that name and it is their choice
+- **A.** Strip anything inside angle brackets from the name before it is shown
 - **B.** Ask the model to rewrite the name in plain words before showing it
-- **C.** Show customer data as text, never run it as page code
-- **D.** Remove every supplier whose name contains unusual characters
+- **C.** Show customer data as text, and never run it as code in the page
+- **D.** Show the name only after the reviewer clicks to reveal it
 
 **4.** A screen is built with `@modelcontextprotocol/ext-apps`. Which TWO describe how an MCP App screen runs? *Choose two.*
 
 - **A.** In a sandbox the AI app provides, inside the conversation
-- **B.** It runs on the customer's computer as an installed program
+- **B.** It runs on the startup's own server, and the AI app shows it as an image
 - **C.** It reaches the server only through the host, as the signed-in person
 - **D.** It can read the rest of the conversation and the user's other chats
 
 **5.** A founder's MCP App review screen receives the whole month's 3,000 transactions as data. What should change? *Choose one.*
 
 - **A.** Move the data into the text answer, so the screen gets nothing at all
-- **B.** Send a small payload, such as the items needing review, and fetch more on request
-- **C.** Compress the 3,000 transactions, so the same data takes less space
-- **D.** Show all 3,000 in one long list, so the customer can scroll through every one of them
+- **B.** Send a small payload, such as the items to review, and fetch more on request
+- **C.** Compress the 3,000 transactions, so the same data takes up much less space
+- **D.** Split the 3,000 into pages of 500, all sent to the screen at once
 
 **6.** A screen looks fine in one AI app's light theme but unreadable in another's dark theme. What should the screen do? *Choose one.*
 
 - **A.** Follow the host's theme, so colours work in light and dark
-- **B.** Ask the customer to switch the AI app to light mode before using it
+- **B.** Pick colours with good contrast in light mode, and reuse them in dark mode
 - **C.** Force a white background everywhere, so it always looks the same
 - **D.** Use only black and white, which work in every theme by default
 
 **7.** Why might a founder build the review screen as an MCP App rather than a link to their own web app? *Choose one.*
 
-- **A.** MCP Apps don't need any security checks, so they are faster to build and ship
-- **B.** Web apps can't show interactive buttons, while MCP Apps can
-- **C.** MCP Apps are always free to run, while web apps cost money to host
+- **A.** MCP Apps can show more data at once than a web page can
+- **B.** MCP Apps can call the server directly, without the host in between
+- **C.** MCP Apps are listed in the AI apps' directories, which bring new customers
 - **D.** The review happens where customers already are, without leaving the chat
 
 **8.** Exhibit: a screen test log.
@@ -190,12 +190,12 @@ What must be fixed? *Choose one.*
 
 - **A.** The text answer, which is incomplete where no screen is shown
 - **B.** The screen in the text-only app, which should render like the others
-- **C.** The server checks, which should be skipped where screens render
-- **D.** Nothing, because two of three apps work fully
+- **C.** The ChatGPT screen, which should be tested in dark mode as well
+- **D.** Nothing yet; text-only apps are rare, so the fix can wait for a later release
 
 **9.** A founder wants the same screen to work in Claude and ChatGPT. What should the screen use? *Choose one.*
 
-- **A.** No API at all, so the screen is a static picture of the data
+- **A.** The standard API, plus ChatGPT's own calls wherever they work better
 - **B.** Each app's own private API, with a separate build for each AI app
 - **C.** Whichever app's API has the most features, and accept the other may break
 - **D.** The standard MCP Apps API only, with no client-specific calls
@@ -212,23 +212,23 @@ What must be fixed? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. B.** Every screen has a text answer behind it. (A) they are part of where customers work; (C) a video doesn't do the work; (D) it turns away customers for no reason. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**1. B.** Every screen has a text answer behind it. (A) a note isn't the result; every screen has a complete text answer behind it; (C) a link pulls the customer out of their app, and the result belongs in the answer; (D) a summary isn't the same result; people using text need the full answer. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
 **2. D.** Hidden from the model doesn't mean trusted; every call is checked. (A) the model isn't the authority on approvals; (B) anything that can call the server can call the tool; (C) showing details isn't checking rights. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**3. C.** Customer data is never run as code in the screen. (A) running it lets one company's data attack another's view; (B) a model rewrite is not a reliable defence; (D) removing records hides real data instead of displaying it safely. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
+**3. C.** Customer data is never run as code in the screen. (A) stripping misses other forms of code and mangles real names; show data as text; (B) a model rewrite is not a reliable defence; (D) hiding it until a click still runs the code once it is shown. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
 
-**4. A, C.** The host renders the screen in an isolated frame. The sandbox can't call the server directly; calls go through the host. (B) it is a page in a sandbox, not an installed program; (D) the sandbox can't see the rest of the conversation. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**4. A, C.** The host renders the screen in an isolated frame. The sandbox can't call the server directly; calls go through the host. (B) the host renders a live page in a sandbox; it isn't a server-side image; (D) the sandbox can't see the rest of the conversation. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**5. B.** A payload budget keeps screens fast and within limits. (A) the screen needs the data it shows; (C) compression helps a little, but the screen still loads everything; (D) one long list is slow and hard to review. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**5. B.** A payload budget keeps screens fast and within limits. (A) the screen needs the data it shows; (C) compression helps a little, but the screen still loads everything; (D) pages sent at once are still 3,000 rows in one payload. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** Screens respect host theming. (B) customers shouldn't change settings for one screen; (C) it clashes with dark themes and can still be unreadable; (D) black text on a dark background is unreadable. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**6. A.** Screens respect host theming. (B) light-mode colours can fail in dark mode; follow the host's theme; (C) it clashes with dark themes and can still be unreadable; (D) black text on a dark background is unreadable. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**7. D.** MCP Apps put the key moments inside Claude and ChatGPT. (A) every click still needs a server check; (B) web apps can; the reason is where the customer works; (C) both cost something to run. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**7. D.** MCP Apps put the key moments inside Claude and ChatGPT. (A) screens have a payload budget; the reason is where the customer works; (B) calls go through the host; the reason is that review happens in the chat; (C) listing is a channel, but the reason here is reviewing where the customer already works. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** Text-only apps depend on the text answer. (B) text-only apps don't render screens; (C) every call is checked everywhere; (D) customers in the third app get an incomplete answer. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**8. A.** Text-only apps depend on the text answer. (B) text-only apps don't render screens; (C) theming matters, but the log's only failure is the incomplete text answer; (D) customers in that app get an incomplete answer now. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** Standard APIs keep the screen portable. (A) a picture can't approve anything; (B) separate builds break the one core; (C) it gives up customers in the other app. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**9. D.** Standard APIs keep the screen portable. (A) client-specific calls break in the other app unless there is a standard fallback; (B) separate builds break the one core; (C) it gives up customers in the other app. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Click, the host relays it, the server checks, then it acts. (A) the host has nothing to pass before the click; (B) the server can't check before the host passes the call; (D) acting before the check is the failure the check prevents. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 

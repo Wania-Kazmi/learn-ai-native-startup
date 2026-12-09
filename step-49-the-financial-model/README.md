@@ -123,7 +123,7 @@ Challenge our financial model as an investor who has seen many. Ask which assump
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Twelve questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all twelve against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A startup's fixed costs are $9,000 a month. Each accepted job contributes $6. How many jobs a month does it need to break even? *Choose one.*
 
@@ -141,15 +141,15 @@ Challenge our financial model as an investor who has seen many. Ask which assump
 
 **3.** When does building your own worker platform pay, rather than renting a hosted one? *Choose one.*
 
-- **A.** When the numbers show the volume makes your own cheaper, running costs included
-- **B.** Always, because owning everything is cheaper than renting in every case, at any volume
-- **C.** As soon as the hosted platform's fees pass the cost of the servers
-- **D.** Never, because a hosted platform is cheaper at every volume
+- **A.** When the numbers show your own is cheaper at your volume, running costs included
+- **B.** Always: owning everything costs less than renting at any volume
+- **C.** As soon as the hosted platform's fees pass what the servers alone would cost
+- **D.** Never; a hosted platform is cheaper at every volume
 
 **4.** Which TWO should decide between bootstrapping and raising money? *Choose two.*
 
-- **A.** Whether the other founders in the cohort are raising money
-- **B.** Whether raising would sound more impressive at Demo Day
+- **A.** Whether a well-known investor has shown interest in the company
+- **B.** Whether raising would make the company look more credible to customers
 - **C.** Whether the company's own contribution can fund the growth it needs
 - **D.** What the founder gives up by raising, such as control and a target
 
@@ -163,37 +163,37 @@ Challenge our financial model as an investor who has seen many. Ask which assump
 
 What does the model show? *Choose one.*
 
-- **A.** The model is wrong, because revenue keeps growing
-- **B.** The company is profitable from month 6 onwards
-- **C.** The company runs out of cash at month 6, before break-even
+- **A.** Cash runs out between months 6 and 12, before break-even
+- **B.** The company must raise money before month 12 to survive
+- **C.** Break-even around month 6, when revenue first passes $9,000
 - **D.** Break-even around month 12, with about $20,000 of cash left
 
 **6.** A founder's financial model shows marketplace fees rising to 30 percent of revenue next year. How should the model inform the PPP strategy? *Choose one.*
 
-- **A.** Raise prices for marketplace customers only, so the higher fees are passed on and don't show up as a cost in the model
-- **B.** Ignore the fees, since marketplace customers always have the highest LTV
-- **C.** Model the cost of a direct channel against the fees, and set the threshold at which the pivot pays
-- **D.** Pivot immediately, since any marketplace fee above 20 percent is too high
+- **A.** Raise prices for marketplace customers only, so the fees are passed on
+- **B.** Leave fees out of the model: they are the marketplace's cost, not the startup's
+- **C.** Model a direct channel's cost against the fees, and set where the pivot pays
+- **D.** Pivot immediately; any marketplace fee above 20 percent of revenue is too high
 
 **7.** The founder assembles a First Reference Worker. What must the founder include with it? *Choose one.*
 
-- **A.** Its limits, stated honestly
-- **B.** The source code of every customer's worker
-- **C.** A claim that it can do any job in the industry
-- **D.** A promise of future features
+- **A.** Its limits, stated honestly beside what it does
+- **B.** A demo recorded on its best day, edited to show only successes
+- **C.** A guarantee of the results customers will see with it
+- **D.** Benchmark scores against the leading general-purpose model
 
 **8.** A founder's financial model assumes customers stay three years on average. Which evidence should that assumption rest on? *Choose one.*
 
 - **A.** The industry's average customer life, taken from a report about software firms
 - **B.** Retention so far, and the switching costs found in the integration audit
-- **C.** The founder's confidence that the product is better than rivals'
+- **C.** The pipeline's size: more deals mean customers stay longer
 - **D.** The length of the longest contract signed so far
 
 **9.** A founder's model assumes revenue doubles every month for a year. What should they do? *Choose one.*
 
 - **A.** Base growth on the measured channel, and show a slower case
-- **B.** Keep it, because ambitious models attract more investors' interest
-- **C.** Remove revenue from the model, since it is unpredictable
+- **B.** Keep it; ambitious models attract more investors' interest
+- **C.** Keep it, but start the doubling only after the next funding round
 - **D.** Keep it, but add a footnote that it is a stretch goal
 
 **10.** Put these in order: (1) choose bootstrapping or raising; (2) price the fleet and list fixed costs; (3) work out break-even and runway; (4) decide build or rent from the numbers. *Choose one.*
@@ -203,10 +203,24 @@ What does the model show? *Choose one.*
 - **C.** 2, 3, 4, 1
 - **D.** 3, 2, 4, 1
 
+**11.** A founder owns 100 percent of the company, sells 20 percent in a first round, then 25 percent in a second round. What share does the founder own after both? *Choose one.*
+
+- **A.** 55 percent
+- **B.** 60 percent
+- **C.** 64 percent
+- **D.** 75 percent
+
+**12.** A new AI-native firm plans its first year's income. In which order do its three earning routes usually start to pay? *Choose one.*
+
+- **A.** Recurring revenue first, then services, then training and enablement
+- **B.** Training first, then recurring revenue, then services once trust is built
+- **C.** Services first, then recurring revenue, then training and enablement
+- **D.** All three together from the first month, if the pricing is set up well
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all twelve</summary>
 
 **1. B.** $9,000 / $6 = 1,500 jobs. (A) it divides by $10 rather than $6; (C) it multiplies the wrong figures; (D) it multiplies $9,000 by $6. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
@@ -214,19 +228,23 @@ What does the model show? *Choose one.*
 
 **3. A.** Build or rent is decided by numbers. (B) running costs can make your own dearer; (C) the cost of running it must be counted too; (D) at high volume your own can pay. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**4. C, D.** The numbers show whether outside money is needed. Raising has costs beyond money. (A) their choices don't fit this company's numbers; (B) judges grade evidence, not impressions. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**4. C, D.** The numbers show whether outside money is needed. Raising has costs beyond money. (A) interest isn't a reason; the company's numbers and the trade-offs decide; (B) customers buy results; funding doesn't decide that. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**5. D.** Revenue meets costs at month 12. (A) growing revenue fits break-even at month 12; (B) break-even comes later; (C) cash stays positive. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**5. D.** Revenue meets costs at month 12. (A) cash is $20,000 at month 12; it doesn't run out; (B) the model ends month 12 at break-even with $20,000 left; no raise is needed on these numbers; (C) costs are $15,000 at month 6; break-even comes at month 12. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** Pivot triggers are measures with thresholds, and the model supplies the numbers. (A) it hides the dependence instead of measuring it; (B) fees reduce contribution and belong in the model; (D) there are no universal thresholds. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
+**6. C.** Pivot triggers are measures with thresholds, and the model supplies the numbers. (A) it hides the dependence instead of measuring it; (B) fees come out of the startup's revenue and belong in the model; (D) there are no universal thresholds. *Domain 3, Market Entry and Defensibility (3.1 Market Entry with the PPP Strategy).* Re-read: [Key concepts](#key-concepts)
 
-**7. A.** A reference worker is shown with what it can't do. (B) never share customers' work; (C) it overstates it; (D) it is shown as it is. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**7. A.** A reference worker is shown with what it can't do. (B) it is shown as it is, limits included; (C) it can't promise results; it is shown with its limits; (D) benchmarks aren't what customers rely on; its limits must be stated. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** The moat is what makes long customer lives believable. (A) another industry's average says nothing about this startup's moat; (C) confidence isn't evidence; (D) one contract isn't how long customers stay on average. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
+**8. B.** The moat is what makes long customer lives believable. (A) another industry's average says nothing about this startup's moat; (C) the pipeline says nothing about how long customers stay; (D) one contract isn't how long customers stay on average. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 
-**9. A.** Assumptions come from evidence, with sensitivity. (B) it isn't supported by evidence; (C) a model needs revenue; (D) a footnote doesn't fix an unsupported number. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+**9. A.** Assumptions come from evidence, with sensitivity. (B) it isn't supported by evidence; (C) shifting the start doesn't make the growth rate evidence-based; (D) a footnote doesn't fix an unsupported number. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Costs and prices, then break-even and runway, then build or rent, then the funding choice. (A) funding before runway is known decides blind; (B) choosing funding before the numbers decides blind; (D) break-even needs the costs first. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** Each round dilutes what is left: 100 × 0.8 × 0.75 = 60 percent. (A) subtracting both percentages ignores that the second round dilutes the first investors too; (C) it applies the 20 percent round twice; (D) it counts only the second round. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [What you will build](#what-you-will-build)
+
+**12. C.** Services pay soonest, recurring revenue builds as customers stay, and training follows deployments. (A) recurring revenue needs customers who have stayed; (B) training needs deployments to teach from; (D) they pay at different times, whatever the pricing. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [The three earning routes](#the-three-earning-routes)
 
 </details>
 

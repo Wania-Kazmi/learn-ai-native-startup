@@ -143,13 +143,13 @@ Ask me ten questions a customer of mine might ask, and show me which parts you w
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A customer asks "show me which suppliers cost us most this quarter". There is no screen for it. What does generative UI do? *Choose one.*
 
-- **A.** The founder builds a new screen within the day, then tells the customer when it is ready to use
+- **A.** The founder builds a new screen within the day and tells the customer
 - **B.** The model writes its own query for the data and passes the rows to a chart part
-- **C.** The model chooses and fills a layout from approved parts, and the server fetches the data
+- **C.** The model picks a layout from approved parts, and the server fetches the data
 - **D.** The model writes new screen code on the spot, and the AI app runs it in the chat
 
 **2.** In generative UI, what may the model decide? *Choose one.*
@@ -164,27 +164,27 @@ Ask me ten questions a customer of mine might ask, and show me which parts you w
 - **A.** The model names data from a fixed list; the server fetches it for the right company
 - **B.** Only parts the founder built and tested can be used
 - **C.** The model checks the customer's role before it shows any data on screen
-- **D.** Customers may upload their own screen parts for use in their company
+- **D.** Each screen is generated fresh as HTML and checked by a second model
 
 **4.** How does a founder test that the model picks the right parts for requests? *Choose one.*
 
-- **A.** A customer survey asking which screens they like best and which they never use
+- **A.** A customer survey asking which of the screens they like best
 - **B.** A unit test of each part's code
-- **C.** A visual check of each screen in one AI app
+- **C.** A snapshot test of each screen's layout in one AI app
 - **D.** An intent eval: requests with the parts each should produce
 
 **5.** A founder logs their choice of which data queries the dashboard may use before the co-founder argues for others. Why does the academy ask this? *Choose one.*
 
-- **A.** So the co-founder can't change the queries once they are logged
+- **A.** So the decision log has an entry before the build starts
 - **B.** So graders see the first choice made, not the one that was kept
 - **C.** The founder makes the design call first, so the decision is theirs
-- **D.** So the co-founder only has to check the queries, not think about them
+- **D.** So the co-founder's suggestions count only as tie-breakers
 
 **6.** A generative UI dashboard part, built on `@modelcontextprotocol/ext-apps`, shows "spend by supplier". Company A's admin asks for it. Where does the company come from? *Choose one.*
 
 - **A.** From the signed-in admin's token, applied by the server's fixed query
 - **B.** From the model, which reads the company's name from the person's request
-- **C.** From whichever company was last shown on screen
+- **C.** From the dashboard tool's input, which the model fills from the request
 - **D.** From the part's settings, which the model fills in
 
 **7.** Exhibit: an intent eval row.
@@ -195,24 +195,24 @@ Ask me ten questions a customer of mine might ask, and show me which parts you w
 
 What does this result mean? *Choose one.*
 
-- **A.** The comparison part itself is broken, and it must be rebuilt from scratch before release
-- **B.** The model chose the wrong parts for this request; check the parts' descriptions
-- **C.** Nothing, because any chart can answer a comparison request well
-- **D.** The customer worded the request badly and needs better instructions
+- **A.** The comparison part is broken, and must be rebuilt before release
+- **B.** The model chose the wrong parts; check how the parts are described
+- **C.** Nothing; any chart can answer a comparison request well
+- **D.** The customer worded the request badly and needs better instructions on asking
 
 **8.** Why does the academy include accessibility tests for screens? *Choose one.*
 
 - **A.** Screens must work for every customer, including those using assistive technology
 - **B.** Because accessible screens are smaller and load faster in the chat
-- **C.** Because AI apps refuse to show any screen that fails an automated accessibility check
+- **C.** Because AI app directories reject screens that fail accessibility checks
 - **D.** Because an accessible screen means the text answer is no longer needed
 
 **9.** A customer asks for a screen showing "every close for my three shops". The customer manages two shops in one company and one in another, each a Better Auth organization. What should the dashboard show? *Choose one.*
 
-- **A.** All three shops, because the customer has a role in both companies
+- **A.** All three shops: the customer has a role in both companies
 - **B.** Only the shops in the company the customer is signed in to for this call
 - **C.** All three shops, after asking the customer to confirm in a form
-- **D.** The two shops in the larger company, since that company holds most of the data
+- **D.** The two shops in the larger company; that company holds most of the data
 
 **10.** Put these in order to add generative UI: (1) the model fills a dashboard tool from approved parts; (2) build and test the approved parts; (3) define the fixed list of data queries; (4) run the intent eval. *Choose one.*
 
@@ -221,30 +221,39 @@ What does this result mean? *Choose one.*
 - **C.** 2, 3, 1, 4
 - **D.** 1, 2, 3, 4
 
+**11.** A generated dashboard shows overdue invoices, and the customer wants to approve a batch of reminders from it. What does the academy's design do? *Choose one.*
+
+- **A.** Adds approve buttons to the generated parts, which call the sending tools directly
+- **B.** Asks the model to draft the reminders and send them once the dashboard is closed
+- **C.** Rebuilds the review screen inside the dashboard, so both features share one bundle
+- **D.** Links the dashboard to the step 22 review screen, where the server checks each approval
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. C.** The model picks the layout; the server decides data and permissions. (A) generative UI answers now from approved parts; (B) the server fetches data, never a model-written query; (D) generated code isn't tested or governed. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
 **2. D.** The model chooses layout only. (A) only approved parts are used; (B) permissions are the server's; (C) queries come from a fixed list the server runs. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**3. A, B.** The model can't widen access. Approved parts are the only building blocks. (C) the server checks the role, not the model; (D) untested parts break the safety model. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**3. A, B.** The model can't widen access. Approved parts are the only building blocks. (C) the server checks the role, not the model; (D) generated code isn't tested, and a second model's check isn't a test. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** It measures the model's layout choices. (A) opinions don't measure the choice; (B) it tests the part, not the model's choice; (C) one app and one look don't test the choice. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**4. D.** It measures the model's layout choices. (A) opinions don't measure the choice; (B) it tests the part, not the model's choice; (C) one app and one look don't test the model's choice. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**5. C.** Founders decide; the AI challenges. (A) logging doesn't lock a decision; (B) the log shows who decided and why; (D) the co-founder still challenges the call. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**5. C.** Founders decide; the AI challenges. (A) the order matters for who decides, not for the log's sake; (B) the log shows who decided and why; (D) the co-founder challenges any choice; the founder still makes the call. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**6. A.** The company comes from the sign-in, never the model. (B) the model never decides the company; (C) the previous screen isn't identity; (D) parts don't decide the company. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**6. A.** The company comes from the sign-in, never the model. (B) the model never decides the company; (C) tools never take the company as input; (D) parts don't decide the company. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
 **7. B.** A miss in the intent eval points to how the parts are described. (A) the part works; it wasn't chosen; (C) the wrong part shows the data poorly; (D) customers ask in their own words; the parts must be chosen well. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
-**8. A.** Accessibility is part of a screen working. (B) speed isn't the reason; (C) that isn't why; every customer must be able to use them; (D) the text answer stays as the fallback. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+**8. A.** Accessibility is part of a screen working. (B) speed isn't the reason; (C) the reason is that every customer can use them, not a directory rule; (D) the text answer stays as the fallback. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
 **9. B.** One company per call; the dashboard never crosses companies. (A) one call serves one company only; (C) a confirmation can't cross companies; (D) the signed-in company decides, not the size. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Parts first, then the data list, then the dashboard, then measure the choices. (A) the model can't use parts that don't exist yet; (B) an eval needs something to evaluate; (D) the dashboard needs parts and data to choose from. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [Key concepts](#key-concepts)
+
+**11. D.** Generated screens link to the existing review screen and long work, so approvals keep one checked path. (A) generated parts show data, and actions go through the checked review path; (B) sending without a confirmation skips the person; (C) a second copy of the review screen splits its checks. *Domain 4, Building Universal AI Applications (4.9 MCP Apps and Generative UI).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

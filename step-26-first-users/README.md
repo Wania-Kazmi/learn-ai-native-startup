@@ -113,20 +113,20 @@ Run our weekly pilot review as my co-founder, from the anonymized feedback and t
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A founder starts a pilot with a logistics company. Who should be the named sponsor? *Choose one.*
 
-- **A.** The founder's contact at the company, whoever that happens to be
+- **A.** The founder's contact at the company, whoever that happens to be at the time
 - **B.** The company's IT contractor, who must approve any new software
-- **C.** The operations manager who wants the result and can approve paying after the pilot
-- **D.** The junior clerk who will use the product most, since they know the day-to-day work best
+- **C.** The operations manager who wants the result and can approve paying for it
+- **D.** The junior clerk who will use it most; they know the daily work best
 
 **2.** Which TWO belong in a pilot's contract of success? *Choose two.*
 
-- **A.** A promise that the product will never make a mistake
+- **A.** A list of every feature the pilot will include, with a date for each
 - **B.** The result, the date and how it will be measured
-- **C.** The founder's plan for the next three products
+- **C.** The number of support hours the founder will give each week
 - **D.** Who signs off, and the price after the pilot if it succeeds
 
 **3.** A pilot customer sends ten feedback messages in a week. How should the founder use them? *Choose one.*
@@ -146,7 +146,7 @@ Run our weekly pilot review as my co-founder, from the anonymized feedback and t
 **5.** Why does the academy want the first pilot to have at least two customer companies? *Choose one.*
 
 - **A.** So the walls between tenants are tested with real use
-- **B.** So one company can be dropped if it is difficult
+- **B.** So the founder can charge the second company a lower price as a test
 - **C.** So each company can compare its results with the other's
 - **D.** So the founder earns twice as much revenue in the pilot
 
@@ -155,7 +155,7 @@ Run our weekly pilot review as my co-founder, from the anonymized feedback and t
 - **A.** Straight to production, so the customer gets fixes faster
 - **B.** A staging copy of production, where it is checked first
 - **C.** A separate production for each customer, updated in turn
-- **D.** The founder's laptop only, until the end of the pilot
+- **D.** A preview deployment per change, shared with the customer to approve
 
 **7.** Exhibit: a pilot's iteration log.
 
@@ -167,13 +167,13 @@ Run our weekly pilot review as my co-founder, from the anonymized feedback and t
 What is missing from cycle 2? *Choose one.*
 
 - **A.** The customer's satisfaction score for cycle 2
-- **B.** Nothing, because a heard problem is enough for one cycle
+- **B.** Nothing: a heard problem is enough for one cycle
 - **C.** The change made and its measured effect
 - **D.** The name of the person who complained
 
 **8.** A pilot customer asks for a large feature outside the slice. The scope document's evidence rule isn't met. What should the founder do? *Choose one.*
 
-- **A.** Build it at once, because keeping a pilot customer happy matters more than scope
+- **A.** Build it at once; a pilot customer's request outweighs the scope rule
 - **B.** Build a smaller version of it now, so the customer sees progress without a full build
 - **C.** Promise it for next month, whether or not other customers have asked for it too
 - **D.** Log the request as evidence, explain the scope, and add it only when the rule is met
@@ -192,22 +192,29 @@ What is missing from cycle 2? *Choose one.*
 - **C.** 2, 3, 1, 4
 - **D.** 1, 2, 3, 4
 
+**11.** A new pilot company on a native-first product wants to bring in last year's bank statements and chart of accounts. How should onboarding do it? *Choose one.*
+
+- **A.** The founder loads the files straight into Neon with SQL, to save the customer the effort
+- **B.** The customer pastes each statement into the chat, and the worker records lines one by one
+- **C.** As an import of the export, validated and written through the governed door with its evidence
+- **D.** As a fresh start with no history, as imported records can't be trusted until a person re-checks them
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
 **1. C.** A sponsor wants the result and can say yes to paying. (A) a contact without authority can't make the pilot a sale; (B) IT can block, but doesn't own the result or the budget; (D) users matter, but they can't approve paying. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
 
-**2. B, D.** A contract of success names what success is and how it is measured. Sign-off and the post-pilot price turn success into a sale. (A) no one can promise that; the measure defines success; (C) other products aren't part of this pilot's agreement. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
+**2. B, D.** A contract of success names what success is and how it is measured. Sign-off and the post-pilot price turn success into a sale. (A) features aren't success; the result, its measure and the price after are; (C) support is a service term; the contract of success is result, measure, sign-off and price. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
 
 **3. A.** The founder reads first, then hear, change, measure in a logged cycle. (B) thanking isn't iterating; (C) acting on every message at once loses the measure and the founder's judgment; (D) feedback is for iterating during the pilot. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
 
 **4. D.** An iteration cycle is hear, change, measure, in one logged loop. (A) a meeting can be part of hearing, not the whole cycle; (B) a release without hearing and measuring isn't a cycle; (C) a week isn't a cycle unless it heard, changed and measured. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
 
-**5. A.** Two real companies test isolation for real. (B) dropping difficult customers isn't the reason; (C) companies must never see each other's results; (D) revenue isn't the reason. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
+**5. A.** Two real companies test isolation for real. (B) price tests aren't the reason; real use by two tenants tests the walls; (C) companies must never see each other's results; (D) revenue isn't the reason. *Domain 4, Building Universal AI Applications (4.7 Multi-Tenant Data on Neon and Better Auth).* Re-read: [Key concepts](#key-concepts)
 
-**6. B.** Staging catches problems before customers see them. (A) untested changes reach customers first; (C) separate productions break the one core; (D) a laptop isn't like production. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**6. B.** Staging catches problems before customers see them. (A) untested changes reach customers first; (C) separate productions break the one core; (D) customers shouldn't be the testers; staging is checked first. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **7. C.** A cycle is only complete when it changes something and measures it. (A) satisfaction isn't the cycle's measure; (B) hearing alone isn't a cycle; (D) personal details don't belong in the log. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
 
@@ -216,6 +223,8 @@ What is missing from cycle 2? *Choose one.*
 **9. A.** The repository holds no customer data, and case studies need permission. (B) a pilot isn't permission to publish data; (C) private branches still hold the data in history; (D) numbers can identify a customer and are still their data. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **10. C.** Agree success first, deploy, onboard, then start listening in a loop. (A) onboarding before production is deployed can't work; (B) agreeing success after onboarding risks moving the goalposts; (D) onboarding before deploying has nothing to onboard to. *Domain 6, Product-Market Fit (6.2 Pilots and the Product-Market Fit Verdict).* Re-read: [Key concepts](#key-concepts)
+
+**11. C.** Existing records enter through the same governed door as everything else, with their evidence. (A) a hand edit in the database skips validation and the record of where the data came from; (B) it is slow and error-prone for a year of records; (D) history is part of the product's value, and the door's checks are what make imported records trustworthy. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

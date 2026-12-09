@@ -124,7 +124,7 @@ Run a tabletop incident with me: invent a realistic outage at 2 a.m. in a custom
 **1.** A founder load-tests at ten times the pilot's volume. What are they looking for? *Choose one.*
 
 - **A.** What breaks first, so it is fixed before customers find it
-- **B.** Proof that the product can never go down
+- **B.** The most users the plan can hold, to quote in the sales deck
 - **C.** The cheapest cloud plan that can run the product
 - **D.** The exact number of customers the product will have next year
 
@@ -132,14 +132,14 @@ Run a tabletop incident with me: invent a realistic outage at 2 a.m. in a custom
 
 - **A.** "Any error was logged anywhere"
 - **B.** "Close jobs are finishing late for customers"
-- **C.** "A new version of a library we use was released"
+- **C.** "The error rate of the Workflow steps is above 1 percent"
 - **D.** "CPU on one server is above 70 percent"
 
 **3.** A startup has nightly backups but has never restored one. What does the academy require? *Choose one.*
 
 - **A.** A written promise from the database vendor that the nightly backups work
 - **B.** A second backup every night, in case the first is bad
-- **C.** Nothing; backups are made automatically, so they work
+- **C.** A nightly check that the backup file exists and isn't empty
 - **D.** A restore drill: restore a backup to a database branch and check it
 
 **4.** Which TWO make a runbook useful? *Choose two.*
@@ -153,13 +153,13 @@ Run a tabletop incident with me: invent a realistic outage at 2 a.m. in a custom
 
 - **A.** The number of servers the product runs on, by region
 - **B.** A measured promise about a job customers care about
-- **C.** The price plan a customer is on
-- **D.** The founder's working hours
+- **C.** The share of time the product's servers are switched on
+- **D.** A dashboard target the team aims for internally
 
 **6.** A job crosses a Worker, a Durable Object, a Workflow and AI Gateway. How do traces and logs help in an incident? *Choose one.*
 
-- **A.** They replace the runbook, since every step taken can be read back from the logs
-- **B.** They show every error as it happens, which prevents most incidents from starting in the first place
+- **A.** They replace the runbook: every step taken can be read back from the logs
+- **B.** They show every error as it happens, which prevents most incidents from starting
 - **C.** The correlation ID ties each job's logs and traces together, so one job can be followed
 - **D.** They alert the customer directly, so the customer can report the cause first
 
@@ -175,23 +175,23 @@ Run a tabletop incident with me: invent a realistic outage at 2 a.m. in a custom
 What should the founder do first? *Choose one.*
 
 - **A.** Fix the database connection limit, the first thing that broke
-- **B.** Nothing yet, because the pilot's real volume is far below the 6× point where things broke
+- **B.** Nothing yet; the pilot's volume is far below the 6× point
 - **C.** Lower the load test to 5×, so everything passes
 - **D.** Upgrade every component to the largest plan
 
 **8.** A status page is part of production readiness. Why? *Choose one.*
 
-- **A.** It replaces alerts, so the founder learns about problems from customers' reports instead of from noisy monitoring
-- **B.** It tells customers what is happening during an incident, without them having to ask
-- **C.** It shows customers the product's source code
+- **A.** It replaces noisy alerts: customers report problems on it themselves
+- **B.** It tells customers what is happening in an incident, without them asking
+- **C.** It lets customers check the founder's response times against those in the contract
 - **D.** It is required for the product to appear in AI app directories
 
 **9.** An incident drill takes the founder two hours, mostly searching for passwords and steps. What should change? *Choose one.*
 
 - **A.** Save all the passwords in the runbook itself, so they are found at once
-- **B.** Run drills less often, since each one takes up such a large part of the founder's day
-- **C.** Nothing, because two hours is an acceptable time for a first incident drill
-- **D.** Update the runbook with the missing steps and where access is kept, then drill again
+- **B.** Run drills less often; each one takes up so much of the founder's working day
+- **C.** Nothing: two hours is an acceptable time for a first incident drill
+- **D.** Add the missing steps and where access is kept to the runbook, then drill again
 
 **10.** Put these in order for production readiness: (1) alert on symptoms; (2) set service levels for the jobs customers care about; (3) run an incident drill with the runbook; (4) load-test at ten times volume. *Choose one.*
 
@@ -205,21 +205,21 @@ What should the founder do first? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. A.** A load test finds the first bottleneck. (B) nothing proves that; (C) cost is a side question; (D) a load test doesn't forecast sales. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**1. A.** A load test finds the first bottleneck. (B) it finds the first bottleneck; capacity claims come after fixing it; (C) cost is a side question; (D) a load test doesn't forecast sales. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**2. B.** Symptom alerts fire on what a customer would feel. (A) alerting on every error trains people to ignore alerts; (C) it isn't an incident; (D) internal signals fire often without customer harm. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**2. B.** Symptom alerts fire on what a customer would feel. (A) alerting on every error trains people to ignore alerts; (C) retries can absorb errors with no customer harm; alert on what customers feel; (D) internal signals fire often without customer harm. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**3. D.** A backup you haven't restored may not work. (A) the founder proves it; (B) an untested second backup is still untested; (C) automatic doesn't mean restorable. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**3. D.** A backup you haven't restored may not work. (A) the founder proves it; (B) an untested second backup is still untested; (C) a file that exists can still fail to restore. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **4. C, D.** A runbook works without the founder. A drill proves it works. (A) it makes the founder the bottleneck; (B) history doesn't tell anyone what to do. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**5. B.** For example, closes finished by the fifth working day. (A) a resource count isn't a promise; (C) plans aren't service levels; (D) hours aren't a measured promise. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**5. B.** For example, closes finished by the fifth working day. (A) a resource count isn't a promise; (C) servers being on isn't a promise about a job customers care about; (D) an internal target isn't a promise to customers. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **6. C.** One ID joins everything a job touched. (A) the runbook says what to do; traces say what happened; (B) logs record incidents; they don't prevent them; (D) customers don't read the startup's traces. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **7. A.** Fix the first bottleneck, then test again. (B) growth reaches the limit; fix it now; (C) moving the target hides the problem; (D) most components were fine. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** Clear communication is part of handling an incident. (A) it informs customers; alerts inform the founder; (C) it shows status; (D) it is for customers, not a directory rule. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
+**8. B.** Clear communication is part of handling an incident. (A) it informs customers; alerts inform the founder; (C) it informs customers during incidents; contract terms are checked elsewhere; (D) it is for customers, not a directory rule. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 
 **9. D.** Drills exist to find these gaps. (A) secrets belong in a store; the runbook says where access is kept; (B) less practice makes the real incident slower; (C) the time was lost to gaps the runbook can fix. *Domain 4, Building Universal AI Applications (4.14 Production Readiness and Release Gates).* Re-read: [Key concepts](#key-concepts)
 

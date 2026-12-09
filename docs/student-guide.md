@@ -12,7 +12,7 @@ You don't need to read this whole guide now. Do these five things, and come back
 4. **Before each class, do its reading.** It is listed at the end of the class before it. If you are short of time, read the lesson marked **If you read only one** first.
 5. **When you are stuck,** follow the steps in [If you get stuck or fall behind](#if-you-get-stuck-or-fall-behind): ask your AI in your session, then your study buddy, then the instructor.
 
-**Every class, in one line:** read at home, then in class write the step's main decision in your decision log with every AI app closed, plan the step with Claude Code or Codex, build or draft it, check it against its evidence and tests, let a classmate check it as a skeptic, and commit and push before you leave. At home, finish the step and the work only you can do with real people, answer the ten practice questions without AI, and write your reflection in `NOTES.md`.
+**Every class, in one line:** read at home, then in class write the step's main decision in your decision log with every AI app closed, plan the step with Claude Code or Codex, build or draft it, check it against its evidence and tests, let a classmate check it as a skeptic, and commit and push before you leave. At home, finish the step and the work only you can do with real people, answer the practice questions without AI, and write your reflection in `NOTES.md`.
 
 **Contents**
 
@@ -130,7 +130,7 @@ Build with AI. Think independently of AI. Prove value with real evidence. Togeth
 
 You won't learn to get a business plan out of an AI. You learn to **find a real problem, test it with real people, build the product with AI under your own decisions, price it from its real costs, and run the company so it works without you.** That is what customers, partners and investors judge, and it is exactly what the exam's scenarios test.
 
-The exam practice is still extensive. Every step from 1 to 51 ends with **ten practice questions** in the PCSF-F style, 510 in all, each with an explanation of why every wrong choice is wrong. Class 31 adds the exam's objectives mapped to your own evidence, revision by domain, and the academy's two full 105-question mocks. You prepare for the exam by building the company, and the questions show you whether you can explain what you did.
+The exam practice is still extensive. Every step from 1 to 51 ends with **ten to twelve practice questions** in the PCSF-F style, 540 in all, each with an explanation of why every wrong choice is wrong. Class 31 adds the exam's objectives mapped to your own evidence, revision by domain, and the academy's two full 105-question mocks. You prepare for the exam by building the company, and the questions show you whether you can explain what you did.
 
 **Which exam?** **PCSF-F** (Panaversity Certified Startup Founders Fundamentals) is Panaversity's own exam, because no Claude certification covers founding a company on AI Workers. It is **105 questions in 180 minutes**, across eight domains, and passes at **76 of 105 (72 percent)**. Domain 4, *Building Universal AI Applications*, is about half of it. The [PCSF-F exam guide](pcsf-f-exam-guide.md) has the details. The practice questions and mocks were written by Claude and checked against the academy and the book; an exam expert hasn't reviewed their keys yet.
 
@@ -322,13 +322,13 @@ Your work stays in your own fork. A founding pair opens pull requests only insid
 - **Peer check: a classmate checks your work as a skeptic.** You swap seats and look for a claim without its evidence file, a request made as another company, a side effect that could run twice, a real name in a note. Tell each other what you found before you commit.
 - **The class works through a few practice questions together.** The instructor picks homework questions that students find hard, and you argue them out in pairs before the answer is shown.
 - **Every class ends with a progress commit.** Nobody leaves until the work done in class is checked, committed and pushed in GitHub Desktop. That commit shows where you are; it doesn't finish the step. You tag `step-NN-done` later, when the step's checklist, tests and evidence are complete, often at home.
-- **The rest is done at home:** what the class didn't finish, the real-world work (interviews, sessions, the pilot, the channel), the step's ten practice questions without AI, the reflection in `NOTES.md`, and the reading for the next class.
+- **The rest is done at home:** what the class didn't finish, the real-world work (interviews, sessions, the pilot, the channel), the step's practice questions without AI, the reflection in `NOTES.md`, and the reading for the next class.
 - **Help fades as your skill grows.** In classes 1 to 4 the instructor runs the first prompt of each step and reviews the plan with you. In classes 5 to 15 you run the prompts and the instructor reviews your plans and your evidence. From class 16 you adapt the prompts to your own venture, and in classes 30 and 31 you work on your own, from a brief.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/class-rhythm-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/class-rhythm-light.png">
-  <img src="../assets/class-rhythm-light.png" alt="One class: read the Learn first lessons at home; in class, write the main decision with every AI app closed, plan and build with your AI, check the evidence, and let a classmate check it as a skeptic; nobody leaves until the work is committed and pushed; after class, finish the step and the work with real people, answer ten practice questions without AI and write the reflection. Four stage gates pass on honest evidence: Idea at step 15, MVP at step 27, Launch at step 42 and Scale at step 51." width="100%">
+  <img src="../assets/class-rhythm-light.png" alt="One class: read the Learn first lessons at home; in class, write the main decision with every AI app closed, plan and build with your AI, check the evidence, and let a classmate check it as a skeptic; nobody leaves until the work is committed and pushed; after class, finish the step and the work with real people, answer the practice questions without AI and write the reflection. Four stage gates pass on honest evidence: Idea at step 15, MVP at step 27, Launch at step 42 and Scale at step 51." width="100%">
 </picture>
 
 **Work in each class.** The class length is left open, but the total work is not. These are the academy's own estimates, including the reading, in class and at home together, plus the time real people take. Nobody has measured them in class yet, so record your own hours in `NOTES.md`.
@@ -367,7 +367,7 @@ Your work stays in your own fork. A founding pair opens pull requests only insid
 | 30 | 50, 51 | about 20 hours, plus Demo Day |
 | 31 | 52, 53, 54 | 26 to 34 hours, over at least two weeks |
 
-The table adds up to about **493 hours**. With about 17 hours of practice questions on top, done at home after each step, the academy comes to about **508 hours** of work, plus the weeks real people take. At ten hours a week, plan on about a year; at twenty, about six to eight months. Some classes carry weeks of waiting on people: class 7 (two to six weeks of interviews), class 16 (a pilot of three to eight weeks), class 24 (four to six weeks of channel experiments) and class 28 (a week away). You can start the next class's reading and work while you wait, but you can't tag a gate step until its evidence is in.
+The table adds up to about **493 hours**. With about 18 hours of practice questions on top, done at home after each step, the academy comes to about **511 hours** of work, plus the weeks real people take. At ten hours a week, plan on about a year; at twenty, about six to eight months. Some classes carry weeks of waiting on people: class 7 (two to six weeks of interviews), class 16 (a pilot of three to eight weeks), class 24 (four to six weeks of channel experiments) and class 28 (a week away). You can start the next class's reading and work while you wait, but you can't tag a gate step until its evidence is in.
 
 **Classes are not weeks.** The 31 classes are units of work, not a timetable. A class can take one meeting or more, and your class can spread the academy over as many weeks as it needs.
 
@@ -417,7 +417,7 @@ If two checkpoints in a row show the same gap, your instructor may suggest repea
 
 ### Normal track and fast track
 
-Most classes take the **normal track**: the 31 classes in this guide. If you arrive with a startup or a product behind you, or as an experienced engineer, your instructor may put you on the **fast track**, which covers the same 55 steps (Step 00 to step 54) in **17 fast classes**. It saves meetings, not work: every step, main decision, test, gate, defence, role-play and AI-free challenge stays, and so do the 508 hours and the weeks real people take. Plan on 15 to 20 hours a week.
+Most classes take the **normal track**: the 31 classes in this guide. If you arrive with a startup or a product behind you, or as an experienced engineer, your instructor may put you on the **fast track**, which covers the same 55 steps (Step 00 to step 54) in **17 fast classes**. It saves meetings, not work: every step, main decision, test, gate, defence, role-play and AI-free challenge stays, and so do the 511 hours and the weeks real people take. Plan on 15 to 20 hours a week.
 
 **Who it is for.** Before class 1, you pass all seven of Step 00's toolkit tests at the first try, you have finished its four founder checks, and you have a domain expert who has agreed to an hour in step 4. If you have an idea already tested with real people, you may start at F3 (step 7), as the academy allows. Your instructor decides, before class 1 or at the start of a milestone.
 
@@ -446,7 +446,7 @@ Most classes take the **normal track**: the 31 classes in this guide. If you arr
 **The rules that keep it honest:**
 
 - **Same gates.** A fast-track step is graded exactly like a normal one, with the three things the score can't buy, the stage gates, the defences and the automatic-fail list.
-- **The 80 percent rule.** After each step, answer its ten practice questions without AI. Each step needs 8 of 10 or better; if you score lower, re-read the sections your misses point to and retake before the next fast class.
+- **The 80 percent rule.** After each step, answer its practice questions without AI. Each step needs 80 percent or better (8 of 10, 9 of 11 or 10 of 12); if you score lower, re-read the sections your misses point to and retake before the next fast class.
 - **Nothing moves on unpushed.** A fast class starts only from your last step tagged and pushed, with its tests passing.
 - **People set the pace, not the track.** Interviews, sessions and the pilot take as long as they take. Don't squeeze them into a week to keep up: the gate will show it.
 - **Moving back is normal.** If a step is returned incomplete, or you score under 8 on two steps in a row, you move to the normal track at the next milestone. That is a pace decision, not a penalty: your steps and grades stay, and you join the class that comes next.
@@ -575,7 +575,7 @@ The academy's two mocks spread their 105 questions over the exam guide's eight d
 | 7. Unit Economics, Pricing and Growth | 9 |
 | 8. Scaling a Company That Runs Without Its Founder | 4 |
 
-**Every step has ten practice questions: do them at home.** Steps 1 to 51 each end with ten questions in this style, 510 in all. After finishing a step, answer all ten on your own, without AI, in under two minutes each. Then open the answers at the end of the section. Each answer says why every wrong choice is wrong, which domain and objective it tests, and which section to re-read for a miss. Record your score, and the domain of each miss and the section you re-read, in `NOTES.md`: the grader checks that record, never the score itself, and class 31 gathers them by domain.
+**Every step has practice questions: do them at home.** Steps 1 to 51 each end with ten to twelve questions in this style, 540 in all. After finishing a step, answer them all on your own, without AI, in under two minutes each. Then open the answers at the end of the section. Each answer says why every wrong choice is wrong, which domain and objective it tests, and which section to re-read for a miss. Record your score, and the domain of each miss and the section you re-read, in `NOTES.md`: the grader checks that record, never the score itself, and class 31 gathers them by domain.
 
 **In class,** the instructor works through a few of the harder homework questions with the class, and you argue them out in pairs before the answer is shown. The timed sittings come in class 31: a diagnostic, then the academy's two 105-question mocks, **Mock A** and **Mock B**, on different days, and a readiness gate set in advance before you book: Mock A at 75 percent or better (79 of 105), then Mock B at 80 percent or better (84 of 105) with no domain below 70 percent.
 
@@ -627,7 +627,7 @@ Every class uses Claude Code or Codex (or the free route). A defence mark means 
 | A founding pair has two forks | Each partner forked | Keep one fork, owned by one partner, and add the other as a collaborator |
 | Push is rejected because the fork is behind | The academy was updated since you cloned | **Sync fork** on GitHub, then **Fetch origin** and **Pull origin**, then push |
 
-**At home:** The toolkit tests you want to try, and Step 00's `NOTES.md`, tagged `step-00-done`; finish step 01: improve the bio in Dr. Gilsdorf rounds, read the whole diff and commit it, tag `step-01-done` and push; the ten practice questions without AI, with your score in `NOTES.md`; the three reflection lines; the reading for class 2.
+**At home:** The toolkit tests you want to try, and Step 00's `NOTES.md`, tagged `step-00-done`; finish step 01: improve the bio in Dr. Gilsdorf rounds, read the whole diff and commit it, tag `step-01-done` and push; the eleven practice questions without AI, with your score in `NOTES.md`; the three reflection lines; the reading for class 2.
 
 **Start now for later:** Find your domain expert (Step 00's fourth check) and ask them for an hour, ready for class 3 (step 4). Real people need weeks of notice; see [Real people take time](#real-people-take-time-start-early).
 
@@ -660,7 +660,7 @@ Every class uses Claude Code or Codex (or the free route). A defence mark means 
 
 **In class:** Part A: step 02 instructions 1 to 4: start the session, set the key and its spending limit first, decide the caps, build the loop and run it once for real. Part B: step 03 instructions 1 to 3: read the code first, then write your spec and failure tests yourself, with your edge cases as your decision.
 
-**At home:** Step 02's test with no key, the talk-through and the commit, tagged; step 03: let the AI write the code until your tests pass, review it with the checklist in `REVIEW.md`, talk it through and commit, tagged; the twenty practice questions (ten per step) without AI; the reflection lines; the reading for class 3.
+**At home:** Step 02's test with no key, the talk-through and the commit, tagged; step 03: let the AI write the code until your tests pass, review it with the checklist in `REVIEW.md`, talk it through and commit, tagged; the twenty-one practice questions (eleven for step 02, ten for step 03) without AI; the reflection lines; the reading for class 3.
 
 **AI plan:** Claude Pro or higher (Claude Code in the **Code** tab of Claude Desktop) or ChatGPT Plus or higher (Codex), plus a little model API credit in a workspace or project with a monthly spending limit (cents for this class). **Free route:** Codex on ChatGPT's free plan, and the worker on a free AI API that supports tool calling, through Cloudflare AI Gateway; write the provider's daily limit in `NOTES.md` in place of a spending limit.
 

@@ -102,30 +102,30 @@ Review the week-away log with me. For every stall, ask whether a worker, a rule 
 
 **1.** A founder maps everything that waits for them. What does the bottleneck map show? *Choose one.*
 
-- **A.** The slowest parts of the product's code
-- **B.** The founder's calendar for the next month
+- **A.** The hours the founder spends on each kind of task each week
+- **B.** The founder's calendar of meetings for the next month
 - **C.** Which customers wait longest for support
-- **D.** Each waiting item and what it blocks
+- **D.** Each waiting item, and the work it blocks
 
 **2.** A founder hands two internal operations to AI Workers on their own platform. Which TWO must each worker have? *Choose two.*
 
 - **A.** A role contract saying what it may do alone
-- **B.** Unlimited authority, so it never waits for anyone
+- **B.** Access to every company's data, so it can help any customer
 - **C.** An escalation path: who it hands a case to, and how fast
-- **D.** The founder's personal password, to act as the founder
+- **D.** A daily summary sent to the founder of everything it did
 
 **3.** What is an internal tenant? *Choose one.*
 
 - **A.** A test company filled with made-up data for demos
 - **B.** The startup's own company, as a tenant on its platform
-- **C.** An employee given an admin account across tenants
-- **D.** A customer who pays more than the others for priority
+- **C.** A staging copy of the platform used to test releases
+- **D.** A shared tenant where every customer's support tickets land
 
 **4.** A founder plans a week away but keeps answering messages "just in case". What does the academy say? *Choose one.*
 
-- **A.** The founder should stay reachable for anything above a set amount, and let the rest wait for their return
-- **B.** The week can be replaced by a written plan of what would happen
-- **C.** Answering a few messages is fine, as long as they are short
+- **A.** Check messages once a day, and handle only what looks urgent
+- **B.** Replace the week with a written plan of what would happen in each case
+- **C.** Answering a few messages is fine, as long as each one is short and quick
 - **D.** A week away planned but not taken proves nothing; take it and log what broke
 
 **5.** Exhibit: a week-away log.
@@ -138,29 +138,29 @@ Review the week-away log with me. For every stall, ask whether a worker, a rule 
 What does the log show? *Choose one.*
 
 - **A.** Refund escalations still went to the founder; add a second approver
-- **B.** The weekly brief should be dropped next time, since it ran fine on its own
+- **B.** Send the weekly brief to a second person too, in case it fails
 - **C.** The week failed and should be repeated without any change
 - **D.** Refunds should be paused whenever the founder is away
 
 **6.** Why does the academy want the startup to run its own operations on its own platform? *Choose one.*
 
-- **A.** Because the platform's usage numbers look larger with the startup's own jobs in them
-- **B.** The company proves its product by depending on it
+- **A.** Because the platform's usage numbers look larger with the startup's jobs in
+- **B.** The company proves its product by depending on it for real work
 - **C.** Because customers can then see how the startup runs its own internal work
 - **D.** Because it is cheaper than buying the operations tools other companies use
 
 **7.** A worker running the startup's invoicing reaches a case its role contract doesn't cover. What should it do? *Choose one.*
 
 - **A.** Stop all invoicing until the founder returns
-- **B.** Make its best guess, since invoicing must not stop
+- **B.** Make its best guess: invoicing must not stop
 - **C.** Escalate to the named person and record the case
-- **D.** Ask the customer what to do
+- **D.** Apply the rule from the most similar case in its memory
 
 **8.** Which operation is the best first candidate to hand to a worker? *Choose one.*
 
-- **A.** The task the founder spends the most time on each week, whatever it is, since it frees the most hours
-- **B.** A frequent, documented operation with clear rules, such as routine invoices
-- **C.** A task nobody has written down, so the worker can define it
+- **A.** The task the founder spends the most hours on each week, whatever it is
+- **B.** A frequent, documented operation with clear rules, like routine invoices
+- **C.** A task nobody has written down yet, so the worker can define it as it goes
 - **D.** A rare, high-stakes decision such as signing a new partner
 
 **9.** A founder's week away was five working days with the founder unreachable. Two things stalled. Has the step passed? *Choose one.*
@@ -182,19 +182,19 @@ What does the log show? *Choose one.*
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. D.** It shows where the company moves at the founder's speed. (A) code speed isn't the bottleneck here; (B) a calendar isn't a map of blocked work; (C) that is one symptom, not the map. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**1. D.** It shows where the company moves at the founder's speed. (A) a time audit shows hours; the map shows what is blocked, and by what; (B) a calendar isn't a map of blocked work; (C) that is one symptom, not the map. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**2. A, C.** Limits are explicit and enforced. Workers stop safely at their limits. (B) unlimited authority is the risk; (D) workers act under their own identity. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**2. A, C.** Limits are explicit and enforced. Workers stop safely at their limits. (B) workers get least privilege, in their own tenant; (D) a summary helps, but it isn't a limit or a way to stop safely. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**3. B.** The company proves its product by using it. (A) it runs the startup's real operations; (C) it is a tenant, not a user; (D) an internal tenant is the startup itself. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**3. B.** The company proves its product by using it. (A) it runs the startup's real operations; (C) an internal tenant runs real operations in production, not a test copy; (D) customer tickets belong in each customer's tenant; the internal tenant is the startup itself. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**4. D.** The test only counts if the founder is unreachable. (A) that is fine if it is the escalation path, logged; (B) a plan isn't evidence; (C) it hides what would have stalled. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**4. D.** The test only counts if the founder is unreachable. (A) a daily check keeps the founder in the path and hides what would stall; (B) a plan isn't evidence; (C) it hides what would have stalled. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**5. A.** The log finds the remaining founder dependencies. (B) the brief isn't the problem; (C) the log shows what to fix; (D) that keeps the founder as the bottleneck. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**5. A.** The log finds the remaining founder dependencies. (B) the brief ran fine; the stall was the refund escalation; (C) the log shows what to fix; (D) that keeps the founder as the bottleneck. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
 **6. B.** If it works for the company, it is credible to customers. (A) padding numbers isn't the reason; (C) internal data stays private; (D) cost isn't the main reason. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**7. C.** Escalation at the limit, with a record. (A) one case shouldn't stop everything; (B) guessing outside its contract is the risk; (D) the customer isn't the escalation path. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**7. C.** Escalation at the limit, with a record. (A) one case shouldn't stop everything; (B) guessing outside its contract is the risk; (D) a similar case is still a guess outside its contract. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
 **8. B.** Clear, repeated work hands off best. (A) time alone doesn't make a task suitable; (C) undocumented work has no rules to follow; (D) high-stakes decisions stay with people. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 

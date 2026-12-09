@@ -122,7 +122,7 @@ Pick the mechanism choice in my architecture decision you think is weakest, and 
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Twelve questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all twelve against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A monthly close must run its steps in order, survive restarts and happen once per company per month. What should run it? *Choose one.*
 
@@ -133,44 +133,44 @@ Pick the mechanism choice in my architecture decision you think is weakest, and 
 
 **2.** A worker starts the April close, a Cloudflare Workflow, for Company A twice, because two people asked. What makes the second start harmless? *Choose one.*
 
-- **A.** A rule in the worker's prompt telling it never to start a close twice
-- **B.** A random process ID for each start, so each request creates a fresh process of its own and the two never conflict with each other
-- **C.** A check of the time, so only starts before noon are accepted each day
+- **A.** A lock row in Neon that the first start sets and the second start checks
+- **B.** A random process ID for each start, so the two requests never conflict with each other
+- **C.** A check that the first close has finished before the second is allowed to start
 - **D.** The process ID is built from the company and the period, so the second start finds the first
 
 **3.** A change to an order in Neon and the event "order changed", bound for a Cloudflare Queue, must both happen or neither. What pattern ensures this? *Choose one.*
 
-- **A.** Send the event twice, so that at least one copy reaches every subscriber
+- **A.** Send the event from a database trigger that fires after the change commits
 - **B.** Send the event first, then make the change, so subscribers know in advance
 - **C.** An outbox: the event is recorded in the same transaction as the change
 - **D.** Make the change, then send the event in a separate call a moment later
 
 **4.** Events can arrive more than once. Which TWO make the consumer safe? *Choose two.*
 
-- **A.** Process events as fast as possible, so duplicates arrive after the work is done
+- **A.** Give each event a timestamp, and skip events older than the last one handled
 - **B.** Record each event's ID when handled, and skip IDs already seen
 - **C.** Make each handler's writes idempotent, so a repeat changes nothing
-- **D.** Delete the queue after each event, so no duplicate can remain in it
+- **D.** Acknowledge each event before handling it, so the queue never redelivers it
 
 **5.** A worker coordinates several jobs for one customer and must stop at once if its budget runs out. Its jobs run as Cloudflare Workflows. What does the academy use? *Choose one.*
 
 - **A.** A separate database row per job, each with its own budget that the job checks
-- **B.** A monthly report of the worker's spending, reviewed by the founder at the end of each month against the budget
+- **B.** A budget check in each job's Workflow, reading the month's spend from Neon each time
 - **C.** A budget line in the worker's prompt, which the model checks before each job
-- **D.** A coordinator Durable Object per worker that holds its budget, its locks and a stop switch
+- **D.** A coordinator Durable Object per worker, holding its budget, locks and a stop switch
 
 **6.** A case file records each step of a matter. A step's result later turns out wrong. How should the correction be recorded? *Choose one.*
 
 - **A.** By editing the wrong entry in place, so the case file shows only correct information
-- **B.** As a new entry that supersedes the wrong one and points to it
+- **B.** As a new entry that supersedes the wrong one and points back to it
 - **C.** By deleting the wrong entry, so nobody is misled by it in the future
 - **D.** By adding a comment in the worker's memory, so it knows to ignore the entry
 
 **7.** A case file entry in Neon says a supplier's bank details changed. Who should assign how far to trust it (observed, confirmed, reported or inferred)? *Choose one.*
 
 - **A.** The server, from where the claim came from, never the writer of the claim
-- **B.** The supplier, since they know whether their own bank details changed
-- **C.** The worker, since it read the email and knows how reliable the sender seemed
+- **B.** The reviewer who reads it, after checking the email's sender address
+- **C.** The worker: it read the email and knows how reliable the sender seemed
 - **D.** Whoever reads the case file later, depending on what they think
 
 **8.** Exhibit: a workflow's run history.
@@ -184,16 +184,16 @@ Pick the mechanism choice in my architecture decision you think is weakest, and 
 
 What does it show? *Choose one.*
 
-- **A.** The process failed, because matching took three attempts instead of one
-- **B.** The process must be restarted from the beginning, because a process that waits this long is stuck and won't resume
+- **A.** The process failed; matching took three attempts instead of one
+- **B.** The process must restart from the beginning: a process that waits this long is stuck
 - **C.** The process retried matching twice, then reached the review, where it waits without running
-- **D.** Closing the period started early, because the review step has no attempts yet
+- **D.** Closing the period started early; the review step has no attempts yet
 
 **9.** A bank sends web events to an endpoint on the startup's Cloudflare Worker, which starts Workflow steps. Which check comes first? *Choose one.*
 
 - **A.** Store the event and check it at the end of the day, with the others
 - **B.** Pass the event to the worker's model, so it can decide if the event looks real
-- **C.** Reply to the bank with a thank-you message, so it knows the event arrived
+- **C.** Check that the event came from the bank's published IP address range
 - **D.** Verify the event's signature, so only real events from the bank are accepted
 
 **10.** Put these in order for a decision recorded in the case file before an action: (1) the action runs through the governed door; (2) the decision is recorded with the knowledge versions relied on; (3) the evidence is referenced by ID; (4) the worker decides what to do. *Choose one.*
@@ -203,30 +203,48 @@ What does it show? *Choose one.*
 - **C.** 1, 4, 2, 3
 - **D.** 2, 4, 1, 3
 
+**11.** A Cron Trigger fires at 2 a.m. to start every customer company's nightly bank import. How should the work be started? *Choose one.*
+
+- **A.** Loop over every company inside the Cron handler and import all of them before it returns
+- **B.** Start one Workflow per company, carrying that company, with an ID per company per night
+- **C.** Let the first company's import run, then have it start the next company's when it ends
+- **D.** Import every company's lines in one Neon transaction, so the night fully works or not at all
+
+**12.** A month-end close Workflow needs an accountant's review before it posts the entries. How does the academy have the Workflow wait? *Choose one.*
+
+- **A.** The Workflow ends, and the approval page starts a new Workflow that posts the entries
+- **B.** A loop in the Workflow sleeps for a minute, then checks Neon for the approval each time
+- **C.** The worker holds the entries in its conversation and posts them when someone says yes
+- **D.** With `step.waitForEvent` and a timeout, the event sent when the accountant approves
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all twelve</summary>
 
 **1. A.** A workflow saves each step, and a stable ID makes a second start find the first. (B) nothing tracks the process or guarantees each step once; (C) a script with no saved state can repeat or skip steps; (D) a conversation is fragile and costly for a fixed process. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
-**2. D.** A stable ID turns a duplicate start into a lookup. (A) a prompt asks; the ID makes it impossible; (B) random IDs create two closes for the same month; (C) time windows don't identify duplicate processes. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
+**2. D.** A stable ID turns a duplicate start into a lookup. (A) a lock adds a race and a clean-up to get right; a stable ID makes the duplicate a lookup; (B) random IDs create two closes for the same month; (C) it would still run the close a second time after the first finishes. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
-**3. C.** Both are written together, so neither happens without the other. (A) duplicates don't solve the lost-event problem; (B) a failed change leaves an event for something that never happened; (D) a crash between the two loses the event. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
+**3. C.** Both are written together, so neither happens without the other. (A) a trigger can't reach a Queue, and a send after the commit can still be lost; the outbox records both together; (B) a failed change leaves an event for something that never happened; (D) a crash between the two loses the event. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
-**4. B, C.** It accepts each event once, however often it arrives. A repeat that changes nothing is harmless. (A) speed doesn't stop a duplicate from being processed again; (D) deleting the queue loses events, and doesn't stop redelivery. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
+**4. B, C.** It accepts each event once, however often it arrives. A repeat that changes nothing is harmless. (A) events can arrive out of order, so a timestamp skips real events; IDs identify repeats; (D) acknowledging first loses the event if the handler then fails. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
-**5. D.** One strongly consistent object holds the budget and can stop the worker. (A) per-job budgets can't stop the worker as a whole; (B) a report finds overspending after it happened; (C) the model can't enforce a budget. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
+**5. D.** One strongly consistent object holds the budget and can stop the worker. (A) per-job budgets can't stop the worker as a whole; (B) jobs reading spend separately can race past the limit; one consistent object holds the budget and the stop switch; (C) the model can't enforce a budget. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
 **6. B.** Append-only: corrections supersede, so the history shows how the case got here. (A) editing in place loses how the case reached its state; (C) deleting hides what happened and why; (D) memory isn't the record, and the case file stays wrong. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
-**7. A.** The origin is assigned by the server so a writer can't raise its own trust. (B) the supplier's message is a report; its origin is assigned by the server; (C) a writer choosing its own trust level is what the rule prevents; (D) trust must be fixed when recorded, not chosen by each reader. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
+**7. A.** The origin is assigned by the server so a writer can't raise its own trust. (B) a reviewer can add a confirming entry, but this entry's origin is set by the server from where it came; (C) a writer choosing its own trust level is what the rule prevents; (D) trust must be fixed when recorded, not chosen by each reader. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
 **8. C.** Saved steps, retries and a durable wait are what a workflow gives. (A) retries are normal; the step finished; (B) waiting for review is the design, not a fault; (D) close_period hasn't started. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
-**9. D.** A signed endpoint refuses events anyone else forges. (A) checking later lets forged events act first; (B) a model's view isn't verification; (C) a reply isn't a check, and forged events would be thanked too. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
+**9. D.** A signed endpoint refuses events anyone else forges. (A) checking later lets forged events act first; (B) a model's view isn't verification; (C) IP ranges change and can be shared; a signature proves the sender. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [Key concepts](#key-concepts)
 
 **10. A.** Decide, record the decision before acting, act through the door, then reference its evidence. (B) recording the decision after the action loses the reason if the action fails; (C) acting before deciding is backwards; (D) a decision can't be recorded before it is made. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
+
+**11. B.** The schedule only starts the work; each company's import is its own durable run, carrying its tenant, and its ID stops a second start. (A) one long handler can't resume, and a failure stops everyone after it; (C) a chain stops at the first failure; (D) one transaction across companies mixes tenants and fails for all of them together. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [What you will build](#what-you-will-build)
+
+**12. D.** The Workflow waits durably at no cost and resumes with its saved steps; the timeout is a path to escalate. (A) splitting it loses the process's saved state and its run-once guarantee; (B) polling builds the wait by hand; (C) the process, not the worker's chat, owns the posting. *Domain 4, Building Universal AI Applications (4.5 Business Processes on Workflows, Queues and Cron Triggers).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 

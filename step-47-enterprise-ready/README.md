@@ -115,21 +115,21 @@ Run a mock procurement call with me: be the buyer's security lead, then their la
 
 **1.** A startup hopes to sign a multi-year contract with a large distributor. What should the founder do first? *Choose one.*
 
-- **A.** Find out what the buyer's procurement, security and legal teams will ask for, and compare it with what the startup has
-- **B.** Build every enterprise feature the startup's competitors list on their websites, well before talking to the buyer at all
-- **C.** Ask the buyer's sales contact to skip procurement, since the startup is small and moves quickly
+- **A.** Find what the buyer's procurement, security and legal teams will ask, and compare with what it has
+- **B.** Build every enterprise feature competitors list on their sites before talking to the buyer
+- **C.** Ask the buyer's sales contact to skip procurement; the startup is small and moves quickly
 - **D.** Offer a large discount so that procurement is less likely to ask detailed questions about security
 
 **2.** An enterprise buyer asks for single sign-on through their identity provider. Where does it fit in the academy's stack? *Choose one.*
 
-- **A.** A shared password the customer's staff all use to sign in to the startup's product
-- **B.** The customer's AI app, which signs everyone in on the startup's behalf
+- **A.** Magic links sent to each staff member's work email address
+- **B.** A connector to the customer's identity provider, built from scratch for them
 - **C.** The sign-in library's single sign-on plugin, linked to the customer's company
 - **D.** A separate sign-in system built just for this customer, beside the existing one
 
 **3.** Which TWO make a service level agreement credible to a large buyer? *Choose two.*
 
-- **A.** Targets copied from the largest competitor's contract, whatever the startup has measured
+- **A.** Targets copied from the largest competitor's contract
 - **B.** Targets backed by the startup's measured service levels from production
 - **C.** A promise of 100 percent uptime, to show confidence in the product
 - **D.** A stated remedy, such as a credit, if a target is missed
@@ -151,30 +151,30 @@ Run a mock procurement call with me: be the buyer's security lead, then their la
 
 What should the founder build first? *Choose one.*
 
-- **A.** Data kept in one region, because it is a legal requirement for every business
-- **B.** Single sign-on, which all three accounts require
-- **C.** On-premises install, because it is the hardest and will impress all three accounts
+- **A.** Data kept in one region: it is a legal requirement for every business
+- **B.** Single sign-on, which all three target accounts require
+- **C.** On-premises install; the hardest feature impresses buyers most
 - **D.** All three at once, so that no account is kept waiting for anything it needs
 
 **6.** Why does the academy ask for product documentation a customer's team can use? *Choose one.*
 
-- **A.** So the coding agent has something to read before writing new code
-- **B.** So the founder can avoid answering any questions from customers ever again
-- **C.** So competitors can see how good the product is and give up competing
+- **A.** So procurement can tick a box, whether or not anyone reads it
+- **B.** So the support team can link to answers instead of writing them
+- **C.** So the documentation site ranks in search and brings in leads
 - **D.** So their staff can set up and use the product without the founder
 
 **7.** A support playbook sets response times. Which is most important to get right? *Choose one.*
 
-- **A.** The fastest possible times for every kind of request, so that the startup looks responsive
-- **B.** The same time for every request, so the playbook is simple to read
-- **C.** Times the startup can actually meet with the people and workers it has, by severity
+- **A.** The fastest possible times for every request, so the startup looks responsive
+- **B.** The same time for every kind of request, so the playbook is simple to read and follow
+- **C.** Times it can actually meet with the people and workers it has, by severity
 - **D.** Times set by the customer, whatever the startup can deliver
 
 **8.** An enterprise buyer asks for a list of every company that will process their data. What should the founder send? *Choose one.*
 
 - **A.** A statement that the startup processes all data itself, with no others
-- **B.** The list of the startup's investors, since they own part of the company
-- **C.** Only the cloud host, since the other companies are less important
+- **B.** The cloud host and database only: model calls store no data
+- **C.** A link to the security page, which says data is handled carefully
 - **D.** The subprocessor list, including the model providers, kept current
 
 **9.** A large buyer's contract would need features that only that buyer wants, taking three months. Which consideration is about the moat? *Choose one.*
@@ -198,7 +198,7 @@ What should the founder build first? *Choose one.*
 
 **1. A.** A gap analysis comes before building for enterprise. (B) competitors' lists aren't this buyer's requirements; (C) procurement can't be skipped for a contract like this; (D) discounts don't remove procurement's checks. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** SSO plugs into the same sign-in and company model. (A) shared passwords defeat the purpose of SSO; (B) the startup's own sign-in must link the customer's provider; (D) a second sign-in system splits identity and doubles the risk. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
+**2. C.** SSO plugs into the same sign-in and company model. (A) email links don't use the buyer's identity provider, which is what single sign-on means; (B) a one-off build splits identity; the plugin links the provider to the same company model; (D) a second sign-in system splits identity and doubles the risk. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
 **3. B, D.** A promise backed by measurement is one you can keep. A contract SLA says what happens when it is missed. (A) copied targets may be impossible to meet; (C) no service can promise that, and buyers know it. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
@@ -206,11 +206,11 @@ What should the founder build first? *Choose one.*
 
 **5. B.** The gap every target shares comes first. (A) only one account asked; legal needs vary; (C) only one account needs it, and it is costly; (D) building everything at once delays the shared need. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
-**6. D.** Documentation scales support and passes procurement. (A) it is for the customer's team; (B) documentation reduces questions; it doesn't end support; (C) documentation is for customers. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
+**6. D.** Documentation scales support and passes procurement. (A) it must be usable; staff set up and use the product with it; (B) that helps support, but the aim is the customer's staff working without the founder; (C) marketing is a side effect; it is for the customer's team. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
 **7. C.** A promise the company can't keep loses trust. (A) impossible promises are broken promises; (B) a password reset and an outage need different times; (D) targets must be agreed and achievable. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.2 Compliance and Enterprise Readiness).* Re-read: [Key concepts](#key-concepts)
 
-**8. D.** Buyers need to know everyone who touches their data. (A) false if model providers or hosts process it; (B) investors don't process customer data; (C) every processor counts. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
+**8. D.** Buyers need to know everyone who touches their data. (A) false if model providers or hosts process it; (B) model providers process the data in each call; they are subprocessors; (C) a general statement isn't the list the buyer asked for. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.3 Real People, Privacy and Honest Evidence).* Re-read: [Key concepts](#key-concepts)
 
 **9. A.** Work that grows shared edge cases and integrations adds to the moat; one-offs don't. (B) that is marketing, not the moat; (C) that is economics, not the moat; (D) a reference is sales evidence, not a moat. *Domain 3, Market Entry and Defensibility (3.2 The Moat).* Re-read: [Key concepts](#key-concepts)
 

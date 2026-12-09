@@ -134,22 +134,22 @@ Ask me which part of our expert's method is our real advantage, and whether ship
 **2.** A per-company skill, served over MCP, holds one customer's own rules. Which TWO protections apply? *Choose two.*
 
 - **A.** It is served only to that company
-- **B.** It is published to the AI app's directory for others to find
+- **B.** It is listed in the connector's public skill catalogue under Acme's name
 - **C.** Results that depend on the caller are cached privately
 - **D.** It can be edited by the customer's AI app directly
 
 **3.** A new version of a shared skill served over MCP is ready. What must happen before customers get it? *Choose one.*
 
 - **A.** It is sent to a few customers first without telling them
-- **B.** The model approves it after reading it
+- **B.** It passes the skill's own examples, run automatically in CI
 - **C.** Nothing; new versions should reach customers at once
-- **D.** A person approves the version
+- **D.** A person approves the version before it is served
 
 **4.** A customer's administrator wants to control which employees may connect the startup's connector. Who decides? *Choose one.*
 
 - **A.** The startup's founder, for every customer
-- **B.** Each employee, individually, with no oversight
-- **C.** The customer's administrator
+- **B.** Each employee, individually, with no oversight at all
+- **C.** The customer's administrator, for their company
 - **D.** The AI app, based on each employee's usage
 
 **5.** Exhibit: a skill list response.
@@ -162,7 +162,7 @@ Ask me which part of our expert's method is our real advantage, and whether ship
 What must be fixed? *Choose one.*
 
 - **A.** Acme's skill must be cached privately
-- **B.** Nothing, because the scope column protects Acme
+- **B.** Nothing: the scope column protects Acme
 - **C.** The shared skill must be cached privately
 - **D.** Acme's skill must become shared
 
@@ -170,7 +170,7 @@ What must be fixed? *Choose one.*
 
 - **A.** Skills are hidden from customers' view, which protects the expert's method
 - **B.** Skills are cheaper to run than server-side logic
-- **C.** Server-side logic can't be versioned
+- **C.** Server-side logic can't use the customer's own documents
 - **D.** The customer's own AI app can then do the work the firm's way
 
 **7.** Skills over MCP is still rolling out in some AI apps. What should the founder do? *Choose one.*
@@ -182,9 +182,9 @@ What must be fixed? *Choose one.*
 
 **8.** A skill names the knowledge record document and version it encodes. Why? *Choose one.*
 
-- **A.** So the skill can load the whole knowledge record on each call, keeping it current with the latest approved version
-- **B.** So the customer can see which rules apply and edit the skill to suit
-- **C.** So it can be traced to the approved rules it came from, and updated when they change
+- **A.** So the skill loads the whole knowledge record on each call to stay current
+- **B.** So the customer can see which rules apply, and edit the skill to suit their own firm
+- **C.** So it traces to the approved rules it came from, and is updated when they change
 - **D.** So the AI app ranks it higher when choosing which skill to load
 
 **9.** A customer's employee is removed from the company's Better Auth organization. What should happen to their access to per-company skills? *Choose one.*
@@ -192,7 +192,7 @@ What must be fixed? *Choose one.*
 - **A.** It ends only if the founder deletes the skills
 - **B.** It ends, because access is re-checked on every call
 - **C.** It continues until their token expires next year
-- **D.** It continues, because skills hold no sensitive data
+- **D.** It continues; skills hold no sensitive data
 
 **10.** Put these in order for a per-company skill: (1) a person approves the version; (2) the expert writes or approves the rules; (3) serve it only to that company, cached privately; (4) package the rules as a skill. *Choose one.*
 
@@ -208,15 +208,15 @@ What must be fixed? *Choose one.*
 
 **1. B.** The server ships skills to connected AI apps. (A) the customer keeps their AI app; (C) per-company skills stay with that company; (D) skills are instructions, not training. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
-**2. A, C.** Per-company skills stay inside their company. Private caching stops a shared cache handing it to someone else. (B) it is private; (D) approval controls changes. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
+**2. A, C.** Per-company skills stay inside their company. Private caching stops a shared cache handing it to someone else. (B) a public listing exposes it; it is private to Acme; (D) approval controls changes. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
-**3. D.** Skill approval comes before release. (A) changes to what customers rely on are approved first; (B) the model doesn't approve skills; (C) unapproved changes can break customers' work. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
+**3. D.** Skill approval comes before release. (A) changes to what customers rely on are approved first; (B) tests help, but a person approves what customers will rely on; (C) unapproved changes can break customers' work. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
 **4. C.** Each customer decides who in their company may connect. (A) the customer controls its own staff; (B) that removes the customer's control; (D) the administrator decides. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
 **5. A.** A per-company result cached publicly can reach another company. (B) the cache can bypass the scope; (C) a shared skill can be cached publicly; (D) it is Acme's own rules. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
-**6. D.** Skills reach the customer's AI app. (A) skills are read by the customer's AI app; (B) cost isn't the reason; (C) it can. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
+**6. D.** Skills reach the customer's AI app. (A) skills are read by the customer's AI app; (B) cost isn't the reason; (C) it can, through tools; the reason is that the customer's AI app does the work the firm's way. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 
 **7. B.** Support varies; record and plan for it. (A) waiting forfeits the apps that support it now; (C) private APIs break portability; (D) descriptions aren't skills, and they bloat every call. *Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution).* Re-read: [Key concepts](#key-concepts)
 

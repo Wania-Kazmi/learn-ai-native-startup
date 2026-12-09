@@ -133,7 +133,7 @@ Rehearse Demo Day with me. Play a panel of a customer, an investor and a Panaver
 - **A.** Replace it with a projected number for next quarter
 - **B.** Mention it only if a judge asks about retention directly
 - **C.** Lead with the evidence, including what went wrong and what changed
-- **D.** Hide it, because Demo Day is about showing the best of the company
+- **D.** Hide it; Demo Day is about showing the best of the company
 
 **3.** Which TWO belong in the evidence trail at Demo Day? *Choose two.*
 
@@ -151,10 +151,10 @@ Rehearse Demo Day with me. Play a panel of a customer, an investor and a Panaver
 
 **5.** What does the Scale gate test? *Choose one.*
 
-- **A.** The company has raised a funding round from outside investors
+- **A.** The company has raised a funding round from outside investors on good terms
 - **B.** It runs without its founder, the moat holds, and it earns more than it costs
-- **C.** That the company has more than 100 paying customers on its own platform, not a vendor's
-- **D.** The company has reached a valuation of $1 billion
+- **C.** That the company has more than 100 paying customers
+- **D.** The company has reached a valuation that investors confirm in writing
 
 **6.** Exhibit: Demo Day numbers.
 
@@ -167,30 +167,30 @@ Rehearse Demo Day with me. Play a panel of a customer, an investor and a Panaver
 Which claim does the evidence support? *Choose one.*
 
 - **A.** The company will reach 100 customers within a year at this growth rate
-- **B.** The worker no longer needs any human review, since its autonomy rose all the way to 78 percent
-- **C.** The company is profitable, because contribution per customer has doubled
-- **D.** The worker needs fewer corrections, and each customer contributes about twice as much
+- **B.** The worker no longer needs human review: its autonomy reached 78 percent
+- **C.** The company is profitable; contribution per customer has doubled
+- **D.** Fewer corrections are needed, and each customer contributes about twice as much
 
 **7.** How is the one-person unicorn presented at Demo Day? *Choose one.*
 
 - **A.** As a direction, shown honestly; judges grade skills and evidence
 - **B.** As the goal every founder must reach to pass the gate
-- **C.** As something to leave out, because it isn't realistic
+- **C.** As something to leave out: it isn't realistic
 - **D.** As proof that the company will one day be worth $1 billion or more
 
 **8.** A founder's next-ninety-days plan lists twenty projects. What would make it stronger? *Choose one.*
 
-- **A.** More projects, to show ambition
+- **A.** The full list of twenty, ordered by which is quickest to finish
 - **B.** A few priorities tied to the evidence, each with a measure
 - **C.** The coding agent's list of what it could build next, ranked by effort
-- **D.** No measures, so the plan stays flexible
+- **D.** A single project, with the other nineteen dropped for good
 
 **9.** Why is a Universal AI Application described as one product, not two? *Choose one.*
 
-- **A.** Because AI apps and standalone workers are really the same thing under a different name
-- **B.** Because the founder can sell only one product at a time
-- **C.** Both faces share one core and one deployment, so the second costs far less
-- **D.** Because each customer only ever uses one of the two faces
+- **A.** Because AI apps and standalone workers are the same thing by another name
+- **B.** Because both faces are sold under one price plan
+- **C.** Both faces share one core and deployment, so the second costs far less
+- **D.** Because each customer only ever uses one of the two faces, never both of them
 
 **10.** Put these in order for Demo Day: (1) the live demo of a real customer's job; (2) the three questions answered with evidence; (3) the next ninety days; (4) the evidence trail and the numbers. *Choose one.*
 
@@ -218,9 +218,9 @@ Which claim does the evidence support? *Choose one.*
 
 **7. A.** It is a direction, not a promise or a grade. (B) it is a direction, not a pass mark; (C) it is shown honestly, as a direction; (D) nothing proves a future valuation. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 
-**8. B.** Focused plans backed by evidence are credible. (A) more projects spread effort thinner; (C) the founder decides priorities; (D) without measures nobody knows what worked. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
+**8. B.** Focused plans backed by evidence are credible. (A) ease isn't priority; a few priorities tied to evidence, each with a measure; (C) the founder decides priorities; (D) one may be too few; the point is a few priorities tied to evidence, with measures. *Domain 8, Scaling a Company That Runs Without Its Founder (8.1 The Founder Bottleneck and Operations on Workers).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** One core is what makes it one product. (A) they are two faces, not one thing; (B) that isn't the reason; (D) customers may use both. *Domain 4, Building Universal AI Applications (4.1 The Universal AI Application).* Re-read: [Key concepts](#key-concepts)
+**9. C.** One core is what makes it one product. (A) they are two faces, not one thing; (B) pricing isn't the reason; the shared core and deployment are; (D) customers may use both. *Domain 4, Building Universal AI Applications (4.1 The Universal AI Application).* Re-read: [Key concepts](#key-concepts)
 
 **10. D.** The three questions open Demo Day, then the demo, the evidence and the plan. (A) the questions frame everything after them; (B) the plan before the evidence asks for trust first; (C) ending with the framing loses it. *Domain 7, Unit Economics, Pricing and Growth (7.4 The Financial Model and the Company Story).* Re-read: [Key concepts](#key-concepts)
 

@@ -151,21 +151,21 @@ I'll name the design choice in this worker I'm least sure of (for example how co
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Ten questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all ten against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
 
 **1.** A Pi Durable worker posts a payment to a supplier, then crashes before saving that it did. On restart it replays its turns. What prevents a second payment? *Choose one.*
 
-- **A.** A longer timeout on the payment call, so the call is less likely to be cut off
+- **A.** A check before the call that asks the bank whether this supplier was paid today
 - **B.** A check of the bank balance after restart, to see whether money has left
-- **C.** A message to the customer asking whether to pay again, sent on every restart
+- **C.** A flag saved after the payment call returns, which the replay checks first
 - **D.** An idempotency key saved with `api.memo()` and sent with the outside call
 
 **2.** A customer's approval for a worker's action may take five days. How should the worker wait? *Choose one.*
 
-- **A.** Ask the model to remember to check back later, and trust it to do so
-- **B.** Keep a request open for the five days, checking every minute or so whether the approval has arrived yet
+- **A.** Save a reminder in the case file and have a daily scheduled job check for the approval
+- **B.** Keep a request open for the five days, checking every minute whether the approval has come
 - **C.** Sleep in its durable object until a signed link brings the approval, costing nothing while it waits
-- **D.** Cancel the job and ask the customer to start it again once they approve
+- **D.** Save the job's state to KV and restart the job from it when the approval arrives
 
 **3.** Two messages from the same customer arrive at the same moment in one conversation. What does one durable object per conversation guarantee? *Choose one.*
 
@@ -177,30 +177,30 @@ I'll name the design choice in this worker I'm least sure of (for example how co
 **4.** Which TWO hard tests prove a Pi Durable worker in a Durable Object is ready? *Choose two.*
 
 - **A.** A crash right after a side effect, with no repeat on restart
-- **B.** A run with a very short message and a very short answer
-- **C.** A run where every tool succeeds on the first try
+- **B.** A run under heavy load, with a hundred conversations at once
+- **C.** A run with a recorded model answer, checked against a saved transcript
 - **D.** A rejection and a missed deadline, each handled as the spec says
 
 **5.** An approval link for a worker's action is sent by email. Which property matters most? *Choose one.*
 
-- **A.** It is short, so it fits on a phone screen in one line
-- **B.** It is signed, proves who may approve, and expires
+- **A.** It opens the worker's chat, so the reviewer sees the whole conversation first
+- **B.** It is signed, proves who may approve, and expires after a set time
 - **C.** It contains the action's full details, so no sign-in is needed
-- **D.** It never expires, so the reviewer can approve whenever they are free
+- **D.** It is unique to the action, so it can't be reused for a different one
 
 **6.** A worker records an expense from a receipt photo kept in R2. Which path should the action take? *Choose one.*
 
-- **A.** Into the model's memory first, and into the books at the end of the month
-- **B.** Into a spreadsheet the customer shares, which the worker edits directly
-- **C.** Through the governed door, which checks the person's authority and keeps the evidence before writing
-- **D.** Straight into the books table from the tool, since recording an expense is a simple insert with no side effects
+- **A.** Through a tool that writes to the books table after checking the person's role itself
+- **B.** Into the case file as a pending entry, which a nightly job copies into the books
+- **C.** Through the governed door, which checks authority and keeps the evidence before writing
+- **D.** Straight into the books table from the tool; recording an expense is a simple insert
 
 **7.** A founder runs fifty jobs on the durable worker and compares the cost with the earlier cost model. The real cost per job is 60 percent higher. What should happen? *Choose one.*
 
-- **A.** Find which line differs, update the cost model with the measurement, and revisit price or design
+- **A.** Find the line that differs, update the cost model with it, and revisit price or design
 - **B.** Raise the price by 60 percent at once, so the margin is the same as planned
-- **C.** Ignore it for now, because fifty jobs is too small a sample to trust a measured cost over the model built from prices
-- **D.** Switch to the cheapest model available, which will close the gap automatically
+- **C.** Wait for 500 jobs before trusting the measured cost over the model built from prices
+- **D.** Switch to a cheaper model: the model line is usually the largest cost
 
 **8.** Exhibit: a worker's tool call log after a crash.
 
@@ -211,14 +211,14 @@ I'll name the design choice in this worker I'm least sure of (for example how co
 
 What does the log show? *Choose one.*
 
-- **A.** The key should change on every replay, so that each call is treated as new
-- **B.** The worker failed, because a replay should never call any tool again
-- **C.** The invoice was sent twice, because the log shows the tool ran two separate times with the same idempotency key
-- **D.** The replay reused the saved key, so the outside system recognized the call and changed nothing
+- **A.** The key should change on every replay, so that each call is treated as a new one
+- **B.** The replay was a bug: a durable worker should skip tools it already called
+- **C.** The invoice was sent twice; the tool ran two separate times with the same key
+- **D.** The replay reused the saved key, so the outside system changed nothing
 
 **9.** Why does each customer conversation get its own durable object? *Choose one.*
 
-- **A.** So customers can see each other's conversations when they work as a team
+- **A.** So each conversation can be billed to the right customer at the end of the month
 - **B.** So that the founder pays only for conversations that are active right now
 - **C.** So no two conversations share state, and each survives a crash on its own
 - **D.** So each conversation can use a different model chosen by the customer
@@ -230,30 +230,39 @@ What does the log show? *Choose one.*
 - **C.** 3, 4, 1, 2
 - **D.** 4, 1, 2, 3
 
+**11.** A founder's worker and MCP connector each have their own copy of the `record_expense` tool, and a fix lands in only one of them. What does the academy's design use instead? *Choose one.*
+
+- **A.** A nightly job that compares the two copies and alerts the founder when they differ
+- **B.** A shared prompt telling both faces to follow the same rules when they record expenses
+- **C.** One tool registry in the product's code, used by the worker and exposed over MCP
+- **D.** A rule in `CLAUDE.md` that any change to one copy is made to the other the same day
+
 ### Answers
 
 <details>
-<summary>Open the answers only after you have answered all ten</summary>
+<summary>Open the answers only after you have answered all eleven</summary>
 
-**1. D.** Saving the key before the call makes the repeat recognizable, so it changes nothing. (A) timeouts don't stop a replay from paying again; (B) balances can't reliably show which payment happened; (C) asking every time pushes the problem onto the customer. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**1. D.** Saving the key before the call makes the repeat recognizable, so it changes nothing. (A) two real payments to one supplier in a day are possible, so "paid today" can't tell a repeat from a new one; the key can; (B) balances can't reliably show which payment happened; (C) the crash came before anything was saved, so the flag never exists; the key must be saved before the call. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
-**2. C.** Hibernation waits for free, and the signed link proves who approved. (A) the model doesn't run between calls; the waiting must be durable; (B) a request can't stay open that long, and polling costs money; (D) lost work and a worse experience for the customer. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**2. C.** Hibernation waits for free, and the signed link proves who approved. (A) it can work, but it polls daily and adds a moving part; the object can sleep until the signed link wakes it, at no cost; (B) a request can't stay open that long, and polling costs money; (D) it rebuilds by hand what a durable object already gives, and KV can serve a stale copy for up to a minute. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
 **3. B.** A durable object handles one request at a time, so state stays consistent. (A) messages aren't dropped; they wait their turn; (C) one conversation has one object; two copies would split the state; (D) they aren't merged; they are handled in order. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
-**4. A, D.** It proves side effects are replay-safe. It proves the unhappy paths of approvals work. (B) short inputs test nothing hard; (C) the happy path isn't a hard test. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**4. A, D.** It proves side effects are replay-safe. It proves the unhappy paths of approvals work. (B) load matters, but it doesn't prove replay safety or the unhappy approval paths; (C) recorded answers test the loop's logic, not crashes or rejections. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
-**5. B.** A signed, expiring link ties the approval to the named reviewer. (A) length is convenience, not security; (C) details in a link leak and don't prove who approved; (D) a link that never expires can be used by whoever finds it later. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
+**5. B.** A signed, expiring link ties the approval to the named reviewer. (A) context helps, but the link must prove who may approve, and expire; (C) details in a link leak and don't prove who approved; (D) binding it to one action is good, but without a signature and an expiry, anyone who finds it can approve. *Domain 5, Trust: Security, Compliance and Honest Evidence (5.1 Security Review and Threats).* Re-read: [Key concepts](#key-concepts)
 
-**6. C.** The door is the only way to the customer's records, checking before acting. (A) memory isn't the record, and the action has no evidence; (B) a shared spreadsheet has no authority checks or evidence; (D) bypassing the door skips the checks and the evidence. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
+**6. C.** The door is the only way to the customer's records, checking before acting. (A) a check inside each tool drifts, and the door also keeps the evidence before writing; (B) the case file tracks; the door acts, with its checks and evidence, when the write happens; (D) bypassing the door skips the checks and the evidence. *Domain 4, Building Universal AI Applications (4.6 The Three Governed Records).* Re-read: [Key concepts](#key-concepts)
 
-**7. A.** Measurements replace guesses in the model; the gap shows what to fix. (B) the gap may be fixable in design; the price needs evidence too; (C) fifty real jobs beat a paper estimate; (D) the gap may not be in the model line at all. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
+**7. A.** Measurements replace guesses in the model; the gap shows what to fix. (B) the gap may be fixable in design; the price needs evidence too; (C) fifty real jobs beat a paper estimate; (D) the gap may not be in the model line at all; find which line differs first. *Domain 7, Unit Economics, Pricing and Growth (7.2 Unit Economics).* Re-read: [Key concepts](#key-concepts)
 
-**8. D.** A saved key makes a repeated call harmless. (A) a new key would make the repeat look new and send again; (B) replays may call tools; the key makes them safe; (C) the second run did nothing, as the result shows. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**8. D.** A saved key makes a repeated call harmless. (A) a new key would make the repeat look new and send again; (B) replays may call tools again; the saved key is what makes them safe; (C) the second run did nothing, as the result shows. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
-**9. C.** One object per conversation keeps state separate and durable. (A) separate objects keep conversations apart, not shared; (B) cost is a side effect; separation and durability are the reasons; (D) model choice isn't what the object separates. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+**9. C.** One object per conversation keeps state separate and durable. (A) billing comes from usage records; separation and durability are the reasons; (B) cost is a side effect; separation and durability are the reasons; (D) model choice isn't what the object separates. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
 
 **10. B.** Decide, save the key, call, record; the key must exist before the call. (A) saving the key after the call leaves a crash window with no key; (C) a key saved before deciding the action has nothing to identify; (D) the key comes last, so a crash after the call repeats it. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [Key concepts](#key-concepts)
+
+**11. C.** Step 18 defines the tools once in a registry, and step 21 exposes the same layer over MCP, so one fix reaches both faces. (A) an alert finds drift only after it has happened; (B) a prompt doesn't make two code paths behave the same; (D) a rule people must remember still lets the copies drift. *Domain 4, Building Universal AI Applications (4.4 Durable Workers on Pi Durable and Durable Objects).* Re-read: [What you will build](#what-you-will-build)
 
 </details>
 
