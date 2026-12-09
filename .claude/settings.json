@@ -37,7 +37,11 @@
       "Bash(git * commit *)",
       "Bash(git * push)",
       "Bash(git * push *)",
-      "Bash(git * tag *)"
+      "Bash(git * tag *)",
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./.dev.vars)",
+      "Read(./**/.dev.vars)"
     ],
     "disableBypassPermissionsMode": "disable",
     "disableAutoMode": "disable"
