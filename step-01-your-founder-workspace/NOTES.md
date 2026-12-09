@@ -12,7 +12,8 @@ Set in `.claude/settings.json` (committed, so the rules travel with my fork):
 - **Tested:** Claude tried commands that change nothing, and Claude Code denied every one. With the first rules: `git commit --dry-run` (2026-12-07) and `git push --dry-run origin main` (2026-12-08). After I added the rules for `git tag` and options in front (2026-12-08): `git tag`, `git tag -l`, `git -C . tag -l`, `git -C . commit --dry-run` and `git -C . push --dry-run origin main`. `git status` still ran.
 - **Limits:** a rule matches how a command is typed, so it isn't a wall. A command typed another way, such as `sh -c "git push"`, doesn't match it ([docs](https://code.claude.com/docs/en/permissions#bash-rule-limits)), so Claude Code asks me instead of refusing. Tests are another gap: Claude may edit files and run tests without asking, so a command it writes into a test or an `npm` script, even `git push`, would run without being checked. My rule in `venture/CLAUDE.md` (never commit, tag or push) still applies.
 - **My local file:** Git ignores `.claude/settings.local.json`, so it never shows in a diff. Today it lets Claude also run `grep` and three read-only `awk` commands without asking.
-- **Bypass and auto mode are off:** `.claude/settings.json` turns off bypass permissions mode (which skips permission prompts) and auto mode (where a classifier approves some commands instead of me) for this project, so nothing on my "ask me first" list runs without my OK.
+- **Bypass and auto mode are off:** `.claude/settings.json` turns off bypass permissions mode (which skips permission prompts) and auto mode (where a classifier approves some commands instead of me) for this project, so nothing on my "ask me first" list runs without my OK (still to confirm in a new session: see "Still open").
+- **Key files:** Claude can't open `.env` or `.dev.vars`, in any folder. Claude added these deny rules on 2026-12-08, before step 2 brings my first key. Tested on files that don't exist yet, so nothing could leak: Claude's Read tool, `cat` and `grep` were all denied, and `.env.example` stayed readable. Limit: a search over a whole folder, such as `grep -r`, names only the folder, so the rule can't see a key file inside it; `venture/CLAUDE.md` tells Claude to leave those files out of every search.
 
 ## What I did
 
@@ -85,9 +86,10 @@ I ran the academy's end-of-step prompt. One auditor went through the step's test
 - My notes now link the docs for the rules' limits, name the test gap, say why my Step 00 notes still say 50 steps, and split the long "Tested" line.
 
 **Still open (each area is below 9.5, so the gaps are recorded here, as the method allows):**
-- Only I can do these: read every line of the diff (testing target 1), answer the practice questions, write "What I would do differently" and my reflection, and choose which email my commits show before I push. Then tag `step-01-done` and push.
-- Before step 2 brings my first key: my local settings let Claude run any `grep`, so it could print `.env` or `.dev.vars` into the chat without asking.
-- Not verified: that bypass and auto mode are really blocked (no session has tried to switch them on), and that `sh -c "git push"` isn't denied (testing it could push).
+- Only I can do these: read every line of the diff (testing target 1), and write "What I would do differently" and my reflection. The tag and the push come last, when I decide.
+- **Done (2026-12-08):** I answered the practice questions (above). My commits now show my private GitHub address, not my personal email, and GitHub blocks any push that would expose it.
+- Mostly closed (2026-12-08): Claude can no longer open `.env` or `.dev.vars`, even with `cat` or `grep` (see "Key files" above). Still open: a search over a whole folder could include them.
+- Not verified: that bypass and auto mode are really blocked, and that `sh -c "git push"` isn't denied (testing it could push). After I turned auto mode off (2026-12-08), Claude Code still told Claude that this session was in auto mode; later that day it said the session had left auto mode. To check that a new session starts without it: when step 2 starts. My deny rules held when tested in this same session.
 
 ## What I would do differently
 

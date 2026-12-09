@@ -10,7 +10,7 @@ All paths in this file start from the repo root, the folder that holds `venture/
 - Never write a real person's name, contact details or any other personal detail, or a customer's data, in any file. Refer to people by role (an interviewee, a pilot user, my accountant). Interview notes are anonymized; recordings, raw notes and contact lists stay outside the repo.
 - Never write a customer's or prospect's company name unless they agreed in writing. Refer to them by segment and size band, such as "an independent retailer, three shops".
 - My founder bio (`venture/founder-bio.md`) holds only what I choose to share about myself, and never my contact details: my fork is public.
-- Keys never go in files, prompts or chat: only in `.env` and `.dev.vars` (both git-ignored) and in `wrangler secret put`.
+- Keys never go in files, prompts or chat: only in `.env` and `.dev.vars` (both git-ignored) and in `wrangler secret put`. I put each key in myself. Never open or print those two files, and leave them out of every search over a folder (for example, `grep -r --exclude=.env --exclude=.dev.vars`).
 - Notes for each step go in that step's `NOTES.md`, for example `step-01-your-founder-workspace/NOTES.md`.
 - Don't edit the academy's own files: `README.md`, `AGENTS.md`, `SUBMITTING.md` and `docs/` at the repo root, and each step's `README.md`. Everything in `venture/` is mine to change.
 - Never invent evidence: no made-up interview, user, letter of intent, pilot or payment.
