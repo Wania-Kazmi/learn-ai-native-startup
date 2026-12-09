@@ -1,0 +1,27 @@
+{
+  "task": "Business ID: demo-builder. Suggest a category for the bank line \"SUNRISE CEMENT DEPOT 85,000.00 DR\" and say why.",
+  "stoppedBecause": "answered",
+  "totalCostUsd": 0.009452,
+  "calls": [
+    {
+      "call": 1,
+      "model": "claude-opus-5-5",
+      "inputTokens": 551,
+      "outputTokens": 56,
+      "costUsd": 0.003324,
+      "ms": 3413,
+      "stopReason": "tool_use",
+      "toolRequested": "lookupCategories"
+    },
+    {
+      "call": 2,
+      "model": "claude-opus-5-5",
+      "inputTokens": 1022,
+      "outputTokens": 102,
+      "costUsd": 0.006128,
+      "ms": 3369,
+      "stopReason": "end_turn",
+      "toolRequested": null
+    }
+  ]
+}

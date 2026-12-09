@@ -1,0 +1,6 @@
+{
+  "_note": "Handmade for the max_tokens test, not from a real run: the answer hit the output limit while writing a tool request, so the request may be incomplete and must not run.",
+  "responses": [
+    { "id": "msg_handmade_cut_off_1", "type": "message", "role": "assistant", "model": "claude-opus-5-5", "content": [{ "type": "tool_use", "id": "toolu_handmade_cut_off_1", "name": "lookupCategories", "input": {} }], "stop_reason": "max_tokens", "stop_sequence": null, "usage": { "input_tokens": 600, "output_tokens": 2000 } }
+  ]
+}

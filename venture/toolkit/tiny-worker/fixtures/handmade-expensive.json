@@ -1,0 +1,7 @@
+{
+  "_note": "Handmade for the dollar-cap test, not from a real run: the first call costs $0.06 (10,000 tokens in, 1,000 out), more than the five-cent cap. A second answer is here so that a broken cap would carry on.",
+  "responses": [
+    { "id": "msg_handmade_expensive_1", "type": "message", "role": "assistant", "model": "claude-opus-5-5", "content": [{ "type": "tool_use", "id": "toolu_handmade_expensive_1", "name": "lookupCategories", "input": { "businessId": "demo-builder" } }], "stop_reason": "tool_use", "stop_sequence": null, "usage": { "input_tokens": 10000, "output_tokens": 1000 } },
+    { "id": "msg_handmade_expensive_2", "type": "message", "role": "assistant", "model": "claude-opus-5-5", "content": [{ "type": "text", "text": "5010 Materials: cement and steel." }], "stop_reason": "end_turn", "stop_sequence": null, "usage": { "input_tokens": 11000, "output_tokens": 100 } }
+  ]
+}
