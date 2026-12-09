@@ -1,6 +1,7 @@
-// Tests added after the review of match.ts (9 December 2026), one per case C28 to C34
+// Tests added after the review of match.ts (9 December 2026), one per case from C28 on
 // in SPEC.md. They are in their own file, so match.test.ts stays exactly as it was
-// written before the code. C28 to C30 failed on the first match.ts, and C34 on the second: see REVIEW.md.
+// written before the code. C28 to C30 failed on the first match.ts, C34 on the second and
+// C36 on the third: see REVIEW.md. C37 and C38 passed at once: they pin limits no test covered.
 import { describe, expect, it } from "vitest";
 import { matchBankLine } from "./match.ts";
 import type { BankLine, MatchContext, RecordedTransaction } from "./types.ts";
@@ -66,5 +67,41 @@ describe("rules the first tests didn't reach", () => {
       HOME,
     );
     expect(result).toEqual({ result: "no_match" });
+  });
+});
+
+describe("found in a second review: a group total too big to hold exactly (rules 4 and 8)", () => {
+  it("C36 A group total too big to hold exactly", () => {
+    // Each amount can be held exactly, but together they make 9,007,199,254,740,993, which an
+    // ordinary JavaScript number stores as ...992. Counted exactly, the total is just over 1 percent off.
+    const result = matchBankLine(
+      line({ amountMinor: 8_917_127_262_193_583 }),
+      [
+        tx("T1", { amountMinor: 4_503_599_627_370_496, currency: "USD" }),
+        tx("T2", { amountMinor: 4_503_599_627_370_497, currency: "USD" }),
+      ],
+      { homeCurrency: "PKR", rates: { USD: "1" } },
+    );
+    expect(result).toEqual({ result: "no_match" });
+  });
+});
+
+describe("found in a second review: limits no test pinned (rules 2 and 8)", () => {
+  it("C37 Four days before", () => {
+    // Every other test has the transaction at most 3 days before the bank line. Without this
+    // test, dropping Math.abs from the date check in match.ts would still pass every test.
+    const result = matchBankLine(line(), [tx("T1", { date: "2026-03-06" })], HOME);
+    expect(result).toEqual({ result: "no_match" });
+  });
+
+  it("C38 Exactly 50 to search", () => {
+    // Rule 8 skips the group search only when MORE than 50 transactions are left to search.
+    const fifty = [
+      tx("T1", { amountMinor: -30_000_000 }),
+      tx("T2", { amountMinor: -20_000_000 }),
+      ...Array.from({ length: 48 }, (_, i) => tx(`T${i + 3}`, { amountMinor: -100 })),
+    ];
+    const result = matchBankLine(line({ amountMinor: -50_000_000 }), fifty, HOME);
+    expect(result).toEqual({ result: "matched", transactionIds: ["T1", "T2"] });
   });
 });

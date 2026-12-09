@@ -25,7 +25,7 @@ function checkDate(value: unknown, field: string): void {
 
 function checkLike(item: BankLine, name: string): void {
   // isSafeInteger, not isInteger: past 9,007,199,254,740,991 JavaScript can't hold
-  // a whole number exactly, so two different amounts could look equal (case C30).
+  // every whole number exactly, so two different amounts could look equal (case C30).
   if (!Number.isSafeInteger(item.amountMinor) || item.amountMinor === 0) {
     fail(`${name}.amountMinor`, "must be a whole number that is not zero, and small enough to hold exactly");
   }
@@ -58,9 +58,10 @@ function sameDirection(a: number, b: number): boolean {
   return a > 0 === b > 0;
 }
 
-// References agree when they match after keeping only letters and digits, ignoring capitals.
-// \p{L} is a letter and \p{N} a digit in any alphabet, not only A to Z and 0 to 9. \p{M} is a
-// mark written on a letter, such as a Hindi vowel sign, and is kept as part of the letter.
+// References agree when they match after keeping only letters, marks and number signs, ignoring capitals.
+// \p{L} is a letter in any alphabet, not only A to Z. \p{N} is a number sign: a digit in any
+// alphabet, not only 0 to 9, but also a sign such as ½ or ². \p{M} is any mark, such as a Hindi
+// vowel sign written on a letter (and also the hidden mark a phone adds after a symbol such as ✔).
 // So references written in another alphabet aren't wiped out (cases C28, C29 and C34).
 function cleanReference(reference: string | undefined): string {
   return (reference ?? "").replace(/[^\p{L}\p{M}\p{N}]/gu, "").toLowerCase();
@@ -98,11 +99,12 @@ export function matchBankLine(
   if (transactions.length === 0) return { result: "no_match" };
 
   // Rules 3 and 4: do these two amounts fit each other?
-  function amountsFit(amountA: number, currencyA: string, amountB: number, currencyB: string): boolean {
+  // Amounts come in as BigInt, so a group's total is exact too (case C36).
+  function amountsFit(amountA: bigint, currencyA: string, amountB: bigint, currencyB: string): boolean {
     if (currencyA === currencyB) return amountA === amountB; // same currency: exactly equal
     // Work out which side is in the home currency and which one needs converting.
-    let homeAmount: number;
-    let foreignAmount: number;
+    let homeAmount: bigint;
+    let foreignAmount: bigint;
     let foreignCurrency: string;
     if (currencyA === home) {
       homeAmount = amountA;
@@ -120,8 +122,8 @@ export function matchBankLine(
     // converted = foreignAmount * rate / RATE_SCALE. The two fit when the gap between
     // the home amount and the converted one, ignoring minus signs, is at most 1 percent
     // of the converted amount. Written without fractions (REVIEW.md works an example):
-    const converted = BigInt(foreignAmount) * rate; // scaled by RATE_SCALE
-    const difference = abs(BigInt(homeAmount) * RATE_SCALE - converted);
+    const converted = foreignAmount * rate; // scaled by RATE_SCALE
+    const difference = abs(homeAmount * RATE_SCALE - converted);
     return difference * 100n <= abs(converted);
   }
 
@@ -135,7 +137,9 @@ export function matchBankLine(
   );
 
   // Rule 7: single transactions that also pass the amount rule.
-  const fits = pool.filter((t) => amountsFit(line.amountMinor, line.currency, t.amountMinor, t.currency));
+  const fits = pool.filter((t) =>
+    amountsFit(BigInt(line.amountMinor), line.currency, BigInt(t.amountMinor), t.currency),
+  );
   const lineRef = cleanReference(line.reference);
   const refsAgree = (t: RecordedTransaction) => lineRef !== "" && cleanReference(t.reference) === lineRef;
   const refsDiffer = (t: RecordedTransaction) =>
@@ -160,8 +164,10 @@ export function matchBankLine(
   const groupFits = (members: RecordedTransaction[]): boolean => {
     const currency = members[0]!.currency;
     if (!members.every((m) => m.currency === currency)) return false; // all in one currency
-    const total = members.reduce((sum, m) => sum + m.amountMinor, 0);
-    return amountsFit(line.amountMinor, line.currency, total, currency);
+    // Added up as BigInt: two or three amounts that are each safe can add up past what an
+    // ordinary number holds exactly, and a rounded total could slip inside 1 percent (case C36).
+    const total = members.reduce((sum, m) => sum + BigInt(m.amountMinor), 0n);
+    return amountsFit(BigInt(line.amountMinor), line.currency, total, currency);
   };
   // Going through the pool in order gives groups ordered by first, second, then third id.
   for (let i = 0; i < pool.length; i++) {

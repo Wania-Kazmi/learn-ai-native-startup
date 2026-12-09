@@ -100,19 +100,21 @@ The home currency is PKR, and the rate is `{ USD: "280.00" }` unless a case says
 
 ## Added after the review (9 December 2026)
 
-The review of the first `match.ts` (see `REVIEW.md`) found two places where it passed every test above but broke this spec. It also found three rules that no test reached. A second review, of the fixed code, found a third such place (C34). Everything above this heading is unchanged. The tests for these cases are in `match.review.test.ts`, so `match.test.ts` stays exactly as it was written before the code.
+The review of the first `match.ts` (see `REVIEW.md`) found two places where it passed every test above but broke this spec. It also found three rules that no test reached. The grader's review of the fixed code found a third such place (C34). A later review of the whole step found a fourth (C36: a split payment's total was added up as an ordinary number, so a very large total was rounded), and two limits that no test pinned, which the code already handled (C37 and C38). C35 is kept for the test my co-founder suggested in `step-03-code-you-can-direct/NOTES.md`. Everything above this heading is unchanged. The tests for these cases are in `match.review.test.ts`, so `match.test.ts` stays exactly as it was written before the code.
 
 **Who wrote what here.** The readings of the two rules below are my co-founder's, made during its review, and I still have to confirm them. Four details in rules 4, 5, 8 and 9 were not among the four questions I answered (see the options in the decision log), so they are my co-founder's suggestions until I confirm them:
 
-- how a reference is cleaned (rule 5);
+- how a reference is cleaned (rule 5). Removing spaces, dashes and slashes also makes `PLOT 12-3` agree with `PLOT 1-23`, so such a line is matched with no person asked (question 9 in `REVIEW.md`);
 - that two different foreign currencies never fit (rule 4);
 - that a group must be in one currency (rule 8);
 - that a bank line in another currency with no rate goes to a person, not `no_match` (rule 9).
 
+Other parts came from my co-founder (some from the step's own example), not from my four answers, and aren't marked *default*: rules 1, 3, 6 and 10, the details of "What it takes and returns" (such as whole amounts in the smallest unit and rates written as text), the limits under "Not in this version", and the first sentence of rule 5, "A reference counts only when both sides have one" (case C4), which none of my dialog's options covered. I still have to confirm them too.
+
 **What two rules mean:**
 
-- **Rule 5:** "letters and digits" means letters and digits in any alphabet, not only A to Z and 0 to 9. It includes the marks that some alphabets write on a letter, such as the vowel signs of Hindi.
-- **Rule 10:** "a whole number" also means one small enough for JavaScript to hold exactly: between −9,007,199,254,740,991 and 9,007,199,254,740,991, because money out is a minus amount. In paisa, that is about 90 trillion PKR either way.
+- **Rule 5:** "letters and digits" means letters and digits in any alphabet, not only A to Z and 0 to 9. It includes the marks that some alphabets write on a letter, such as the vowel signs of Hindi. (The code keeps a little more than this reading says: every number sign, such as `½` or `²`, and every mark, such as the hidden one a phone adds after `✔`. Question 9 in `REVIEW.md` asks which I want.)
+- **Rule 10:** "a whole number" also means one in the range where JavaScript holds every whole number exactly: between −9,007,199,254,740,991 and 9,007,199,254,740,991, because money out is a minus amount. In paisa, that is about 90 trillion PKR either way.
 
 | Case | Bank line | Recorded transactions | Result |
 | --- | --- | --- | --- |
@@ -123,3 +125,6 @@ The review of the first `match.ts` (see `REVIEW.md`) found two places where it p
 | C32 A group never reuses an already-matched transaction | +500,000.00 | T1 +300,000.00, already matched; T2 +200,000.00 | no_match |
 | C33 A group never mixes money in and out | +500,000.00 | T1 +700,000.00; T2 −200,000.00 | no_match |
 | C34 References that differ only in a vowel sign differ | −85,000.00, reference `बिल-104` | T1 −85,000.00, reference `बाल-104` | needs_review reference_differs [[T1]] |
+| C36 A group total too big to hold exactly | amountMinor 8,917,127,262,193,583 (in PKR, the home currency); rates `{ USD: "1" }` | T1 USD amountMinor 4,503,599,627,370,496; T2 USD amountMinor 4,503,599,627,370,497 | no_match |
+| C37 Four days before | −85,000.00, 10 Mar | T1 the same, 6 Mar | no_match |
+| C38 Exactly 50 to search | −500,000.00 | T1 −300,000.00; T2 −200,000.00; T3 to T50 −1.00 each, all on the bank line's day | matched T1, T2 |
