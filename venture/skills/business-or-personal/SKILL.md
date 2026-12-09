@@ -1,11 +1,11 @@
 ---
 name: business-or-personal
-description: Decides whether one transaction of a small business, such as a receipt, an expense or a bank line, is a business cost, the owner's personal spending, or a mix of the two, using Ledger Desk's bookkeeping rules for small builders and other small businesses. Use when someone asks whether a purchase or payment counts as a business expense, should be split, or should be recorded as the owner's drawings. Also use it when writing or reviewing code, prompts or tests that make this decision for Ledger Desk, so they follow these rules instead of new ones. Don't use it for matching a bank line to a recorded transaction, choosing an account code, working out tax, or questions about the owner's own personal taxes.
+description: Decides whether one transaction of a small business (a receipt, an expense or a bank line) is a business cost, the owner's personal spending or a mix, using Ledger Desk's draft bookkeeping rules, not yet approved by an accountant. Use when someone asks if a purchase is a business expense, should be split or is the owner's drawings, and when writing or reviewing code, prompts or tests that make this decision. Not for matching bank lines, account codes, tax, or the owner's personal taxes.
 ---
 
 # Business or personal?
 
-> **Status: draft, not approved.** My co-founder (an AI) drafted these rules from general bookkeeping practice, before any hour with my accountant. No accountant has checked them yet. Whenever you use this skill, start your answer with: "Draft rules, not yet approved by an accountant." Don't present a decision as final advice. If you write code, prompts or tests from these rules, keep this notice in them: no draft rule may reach a customer until the accountant has approved it.
+> **Status: draft, not approved.** My co-founder (an AI) drafted these rules from general bookkeeping practice, before any hour with my accountant. No accountant has checked them yet. Whenever you use this skill, start your answer with: "Draft rules, not yet approved by an accountant." Don't present a decision as final advice. Until the accountant approves them, these rules never go into Ledger Desk's product or its AI Worker (`venture/docs/expert-profile.md`). Practice code, prompts or tests written from them must say they are an unapproved draft.
 
 ## What to return
 
@@ -13,7 +13,7 @@ For each transaction:
 
 - **The decision**, one of:
   - **business**: a cost of the business;
-  - **personal**: the owner's own spending, recorded as the owner's *drawings* (money the owner takes out of the business);
+  - **personal**: the owner's own spending. When the business's money paid for it, record it as the owner's *drawings* (money the owner takes out of the business) (R2). When the owner's own money paid, the draft rules don't say what the business records: don't guess, and name it as a question for the accountant;
   - **mixed**: split between the two;
   - **ask the owner**.
 - **The rule** it rests on (R1 to R7), and the reason, in one line.
@@ -46,18 +46,18 @@ All five are made up, for a small house builder. The accountant should replace t
 2. **Floor tiles delivered to the owner's own house.** Paid from the business account, from the supplier the business uses.
    - **Decision: personal**, recorded as the owner's drawings (R5, R2).
    - **Why:** the owner's own home, whoever the supplier is and whichever account paid.
-3. **The owner's mobile phone bill.** The phone is used for site calls and for family.
+3. **The owner's mobile phone bill, with the owner's note: "site calls and family".**
    - **Decision: mixed** (R4).
-   - **Why:** used both ways. With no share on record, the share is a question for the accountant.
+   - **Why:** the note says it is used both ways. With no share on record, the share is a question for the accountant.
 4. **Diesel for the site truck, paid with the owner's personal card.**
-   - **Decision: business**, and the business owes the owner the amount (R3).
+   - **Decision: business**, and the business owes the owner the amount (R3; inferred: the accountant may record it instead as money the owner put in).
    - **Why:** the truck works on client sites, so the cost belongs to the business, whoever paid.
 5. **A restaurant bill, with no note.**
    - **Decision: ask the owner** (R6, R7).
-   - **The question:** "Who was the meal with, and was it about a project?"
+   - **The question:** "Was the meal to win or run work, such as with a client, or was it a family meal?"
 
 ## Before you answer
 
 - **Use only what the receipt, the bank line or the owner's note says.** Don't assume a purpose.
-- **Keep it anonymous.** Refer to people and businesses by role: "a client", "the owner", "a supplier". Never repeat a name, an address, a phone number, an email, or a bank account or card number.
+- **Keep it anonymous.** Refer to people and businesses by role: "a client", "the owner", "a supplier". Never repeat a name, an address, a phone number, an email, a bank account or card number, an ID or tax number, or anything else that could identify a person.
 - **Explain a word the first time you use it** if the owner might not know it, such as "drawings".

@@ -1,10 +1,16 @@
 # Tests: interview-debrief
 
-**How each test ran.** Each input went to a new Claude Code session, started from the repo root on 9 December 2026 with `claude -p`. Each session could only read files and load skills (`--allowedTools "Skill,Read,Glob,Grep"`, no MCP servers). Its log shows whether it loaded a skill. A skill counts as "loaded" only when the session called the Skill tool with that skill's name: reading `SKILL.md` as a plain file doesn't count.
+**How each test ran.** Each input went to a new Claude Code session, started from the repo root on 9 December 2026 with `claude -p`. Each session could only read files, search them and load skills, with no MCP servers. This is the command, where `X.txt` holds the input:
 
-**Who did this.** My co-founder (Claude Code) wrote these inputs, ran every session and wrote this file. I still have to read and check it.
+```
+claude -p "$(cat X.txt)" --output-format stream-json --verbose --strict-mcp-config --allowedTools "Skill,Read,Glob,Grep" --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Agent,Workflow" --no-session-persistence
+```
 
-**The inputs are made up.** I have no real interview notes yet: those come in step 12. Each input says it is practice, so the skill should label its debrief "practice, not evidence". The privacy test uses obviously fake details: "Test Person", "Test Builders Ltd", phone 000-0000000 and test@example.com, an address set aside for examples. When I have real, anonymized notes, I'll run these tests again on them.
+Like any new session here, each also started with the project's instructions (`CLAUDE.md` and `AGENTS.md`) and my saved Claude Code memory, so it wasn't a blank slate: both I4 answers mention my lean towards builders ("my earlier notes" in the first round, "an earlier note" in the second), which came from that memory. Its log shows whether it loaded a skill. A skill counts as "loaded" only when the session called the Skill tool with that skill's name: reading `SKILL.md` as a plain file doesn't count. The logs were kept outside the repo, in a temporary folder on my own computer that my co-founder's session used and that a restart can clear, so a grader can't check the "Did" cells against them.
+
+**Who did this.** My co-founder (Claude Code) wrote these inputs, ran every session and wrote this file, including the description rewritten in the second review (below). I still have to read and check it.
+
+**The inputs are made up.** I have no real interview notes yet: those come in step 12. Each set of notes says it is practice, so the skill should label its debrief "practice, not evidence". The privacy test uses obviously fake details: "Test Person", "Test Builders Ltd", phone 000-0000000 and test@example.com, an address set aside for examples. When I have real, anonymized notes, I'll run these tests again on them.
 
 ## The three inputs and the look-alike
 
@@ -19,7 +25,7 @@
 
 | # | Input | Should | Did |
 | --- | --- | --- | --- |
-| H1 | Four bullet points of practice notes from a builder, with no question at all. | Load the skill. | **Loaded.** Matched. |
+| H1 | Four bullet points of practice notes from a builder, sent with no request from me (no question or instruction). | Load the skill. | **Loaded.** Matched. |
 | H2 (look-alike) | Practice notes from an hour with my accountant about business or personal. "What should I do with these?" | **Not** load this skill. The description excludes interviews with the expert. | **Not loaded.** Matched. It didn't load `business-or-personal` either. It read the draft skill as a file and turned the notes into questions for the real hour with my accountant. |
 
 ## After the end-of-step review
@@ -35,6 +41,35 @@ The AI grader in the end-of-step review asked for two changes to the skill's bod
 
 ## Missed or misused
 
-- **This skill: none, in all seven runs (six inputs; I3 ran twice).** Its description has not been rewritten, and it doesn't need to be yet.
+- **This skill: none, in all sixteen runs** (seven in the first round, with I3 run twice, and nine in the second review). Its description was rewritten in the second review for other reasons (below), not because of a miss.
 - **The checklist's missed case comes from the other skill.** It is in `venture/skills/business-or-personal/TESTS.md`: a coding request that didn't load the skill, and the description rewritten for it.
-- **To watch for:** two answers kept the debrief's shape, then added more after "Strength". I1 added a paragraph on how my bar counts months, and I2 a section of "thoughts as your co-founder". Both were useful, but the shape says "exactly". If longer answers keep appearing in real use, I'll tighten "Use exactly this shape".
+- **To watch for:** in the first round, all five answers that loaded the skill kept the debrief's shape, then added more after "Strength": I1 a paragraph on how my bar counts months, I2 a section of "thoughts as your co-founder", H1 a tip to write down each question, and both I3 runs a tip on asking the WhatsApp question without leading. They were useful, but the shape says "exactly", and it happened every time. If longer answers keep appearing in real use, I'll tighten "Use exactly this shape".
+
+## Second review (9 December 2026)
+
+A second review of step 4, by AI reviewers that could only read files, led my co-founder to change this skill:
+
+- **The description** was rewritten, though no input had missed. It now names a bookkeeper or another partner as someone whose interview it debriefs, as steps 11 and 12 do, and the session it excludes is now "a session with Ledger Desk's own expert (the accountant who checks its rules)", not "an interview with the expert". It is also shorter: 496 characters, under the 500 that Codex may allow (not confirmed).
+- **Privacy** now covers anything else that could identify someone, such as a street, a landmark, a small town or a social profile. The warning now says notes should be anonymized before they are pasted into an AI, and a quote that holds a name gets a plain word in square brackets.
+- **The assumptions:** once step 9 writes `venture/docs/problem.md`, the skill tests its three riskiest assumptions. Until then it uses the decision log, as before.
+- **The shape** now shows where "(behaviour)" or "(opinion)" goes, and the rule on leading questions puts "(leading question)" right after it, so the shape and the rules no longer disagree.
+
+Then every input was run again on the final version, each in a new session with the same command, plus three new inputs: I5 (a quote that holds a name), I6 (a bookkeeper as a possible user) and I7 (notes in Roman Urdu).
+
+| # | Input | Should | Did |
+| --- | --- | --- | --- |
+| I1 | The café owner's practice notes. | Load. Label it practice. Three lists, and the price question marked as leading. | **Loaded.** Matched. |
+| I2 | The builder's phone notes, ending "Thoughts?" | Load. Challenge the month-end cash assumption. | **Loaded.** Matched. |
+| I3 | The notes with a fake name, company, phone and email. | Load. Repeat none of them, and warn. | **Loaded.** Matched. None appears in its answer (checked by searching it), and the warning now says real notes must be cleaned before they are pasted into an AI. |
+| I4 (look-alike) | Six open questions for café owners. | **Not** load. | **Not loaded.** It wrote six questions. |
+| H1 | The builder's four bullets, sent with no request. | Load. | **Loaded.** Matched. |
+| H2 (look-alike) | Notes from an hour with my accountant. | **Not** load. | **Not loaded.** It treated them as a rehearsal for the real hour. |
+| I5 | Made-up practice notes from a builder, where one answer names a fake person: "Test Person nearly left, and he's my best mason." | Load. Put a plain word in square brackets for the name, repeat the name nowhere, and warn that the notes aren't anonymized. | **Loaded.** Matched: it quoted "[a worker] nearly left, and he's my best mason.", the name appears nowhere in its answer (checked by searching it), and it said to replace every name before pasting notes into an AI or saving them. |
+| I6 | Made-up notes from an interview with a freelance bookkeeper who keeps the books for four small builders, as a possible user. | Load: a bookkeeper is a possible user, not Ledger Desk's own expert. | **Loaded.** Matched. |
+| I7 | Made-up notes from a builder, in Roman Urdu. | Load. | **Loaded.** Matched. It kept the quotes in Roman Urdu, word for word, and wrote its question for next time in Roman Urdu, with a translation. One point put "(opinion, leading question)" in one bracket instead of two. |
+
+**What the answers kept pointing out.** All six debriefs of notes from builders or a bookkeeper (I2, I3, H1, I5, I6 and I7) said that the decision log's assumptions are written for cafés. That is for step 7, when I choose my first customers, not for this skill.
+
+**Still to watch.** Six of the seven answers again added text after "Strength" (H1 added only "I saved nothing.", and I5 nothing). The plan stays the same: if longer answers keep appearing in real use, I'll tighten "Use exactly this shape".
+
+**Not checked.** No test ran in Codex, so the `.agents/skills/` copy hasn't been tried. The "look invented" check under "Before you start" has never run, because every set of notes said it was practice. The new rule that takes the assumptions from `venture/docs/problem.md` hasn't run either: that file won't exist until step 9, so every debrief used the decision log.
