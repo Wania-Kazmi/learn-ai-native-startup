@@ -33,7 +33,7 @@ A pilot is where your product meets the mess of a real customer's work, and wher
 
 ## What you will build
 
-- A production deploy: your Worker as `<venture>-prod` with the `production` Neon branch, `<venture>-staging` in front of it, secrets set with `wrangler secret put`, and a deploy checklist in `venture/product/docs/deploy.md`.
+- A production deploy: your Worker as `<venture>-prod` with the `production` Neon branch, `<venture>-staging` in front of it, secrets set with `cf workers secrets update`, and a deploy checklist in `venture/product/docs/deploy.md`.
 - A pilot with **at least two customer companies** (proxy evidence is allowed only as the academy's rules say: a written pilot agreement counts, a verbal "sure" doesn't), each with a named sponsor (by role) and a signed contract of success. Redacted copies in `venture/evidence/pilots/`.
 - Onboarding: the steps a new company goes through (invitation, sign-in, data permission, bringing in their existing records, first job, connecting the MCP connector in Claude or ChatGPT if they use one), in `venture/docs/onboarding.md`. If you chose native first in step 7, bringing in their records is an import of what their current system exports (for Ledger Desk, the bank statements and the chart of accounts from the shop's accounting software), validated and written through the governed door with its evidence, never a hand edit in the database; if you chose piggyback first, it is connecting their own account to your adapter.
 - A feedback loop: an intake form or address that records bugs and requests as structured items (no personal details in Git), a weekly synthesis in `venture/evidence/pilots/week-NN.md` that you write first and Claude checks second, and an iteration log of at least three cycles (what you heard, what you changed, what happened).
@@ -75,7 +75,7 @@ You are my co-founder for this step. Read AGENTS.md, step-26-first-users/README.
 **2. Deploy to production.**
 
 ```text
-Read book lesson 33.7. Prepare a production deploy of venture/product/: a staging Worker [venture]-staging on the dev branch and a production Worker [venture]-prod on the production Neon branch, secrets set with wrangler secret put (list the commands; I run them), migrations run on production, and a deploy checklist in venture/product/docs/deploy.md that runs all tests and the cross-tenant suite first. Ask me before each deploy.
+Read book lesson 33.7. Prepare a production deploy of venture/product/: a staging Worker [venture]-staging on the dev branch and a production Worker [venture]-prod on the production Neon branch, secrets set with cf workers secrets update (list the commands; I run them), migrations run on production, and a deploy checklist in venture/product/docs/deploy.md that runs all tests and the cross-tenant suite first. Ask me before each deploy.
 ```
 
 **3. Agree the contracts of success.** With each sponsor, agree the one-page contract of success. Then:

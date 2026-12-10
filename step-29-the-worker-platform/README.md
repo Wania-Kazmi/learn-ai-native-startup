@@ -105,7 +105,7 @@ Read Chapter 35 and Lab 35, and my platform-policy.md. Write failing tests: a su
 **4. Build the platform.**
 
 ```text
-Build the control plane, the model router and governance in venture/product/ in the order Chapter 35 builds them, running the tests after each: a workers registry with versioned definitions and lifecycle; an assignment router; a model registry with prices, limits and allowed data classes; routing by activity and data class through my AI Gateway, with fallbacks inside the policy; role contracts from platform-policy.md checked on every tool call and Workflow start; and a context planner with a token budget per assignment. Keep my existing workers working; migrate them to definitions one at a time.
+Build the control plane, the model router and governance in venture/product/ in the order Chapter 35 builds them, running the tests after each: a workers registry with versioned definitions and lifecycle; an assignment router; a model registry with prices, limits and allowed data classes; routing by activity and data class through my AI Gateway (created with npx cf ai-gateway gateways create if I don't have one yet), with fallbacks inside the policy; role contracts from platform-policy.md checked on every tool call and Workflow start; and a context planner with a token budget per assignment. Keep my existing workers working; migrate them to definitions one at a time.
 ```
 
 **5. Route and report.**

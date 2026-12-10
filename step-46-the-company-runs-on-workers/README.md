@@ -11,6 +11,7 @@ The Scale stage's exit test is a company that keeps working without its founder 
 - [*The Founder's Playbook*](https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup), the Scale stage: delegating the operational layer, and handing off day-to-day tasks.
 - [35.3 The control plane](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/the-control-plane/) and [35.5 The role contract in code](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/the-role-contract-in-code/). Your own workers, registered and governed like your customers'.
 - [34.6 Approval at two levels](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/workers-delegate-workflows-execute/approval-at-two-levels/). Escalation to a person when a worker reaches its limit.
+- [Automating Repeatable Processes with AI](https://agentfactory.panaversity.org/automating-repeatable-processes/overview/), a case study for FDEs and AI-native startup founders. The Panaversity Process Automation Ladder: place each of your company's processes on it before you hand it to workers, keep a person at every judgement call and irreversible step, and relax a gate only on audit evidence.
 
 ## Why this step matters
 

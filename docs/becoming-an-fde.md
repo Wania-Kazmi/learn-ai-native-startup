@@ -237,3 +237,4 @@ I'm reading docs/becoming-an-fde.md. Coach me, and don't answer for me. Use simp
 - [For Forward Deployed Engineers](../README.md#for-forward-deployed-engineers), the steps that matter most for FDE work
 - [The Domain Switch Fork](domain-switch-fork.md#if-you-are-an-fde-solving-one-clients-problem), how to rewrite Ledger Desk for one client's problem
 - [The FDE 2027 Master Plan](https://agentfactory.panaversity.org/fde-2027-master-plan/), the book's plan for training FDEs
+- [Automating Repeatable Processes with AI](https://agentfactory.panaversity.org/automating-repeatable-processes/overview/), a case study for FDEs and AI-native startup founders: turning a client's process into one its own staff can run, with people in charge of the decisions that matter. Read it before client work

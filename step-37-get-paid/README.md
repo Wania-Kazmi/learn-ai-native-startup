@@ -101,7 +101,7 @@ Read venture/docs/unit-economics.md, my pilots' contracts of success and book le
 **3. Tests first, then billing.**
 
 ```text
-Read the Stripe usage-based billing docs. Write failing tests: a rejected result is never charged; the same usage report sent twice charges once; an unpaid company can read but can't start new work through the API, the MCP server or a schedule; one company's usage never appears on another's invoice; an upheld dispute issues a credit. Then build it in Stripe test mode: products and prices from pricing.md, a Stripe customer per company, usage reported per accepted result with an idempotency key, and the paid check in the tenant module. Keep Stripe keys in .dev.vars and Wrangler secrets only.
+Read the Stripe usage-based billing docs. Write failing tests: a rejected result is never charged; the same usage report sent twice charges once; an unpaid company can read but can't start new work through the API, the MCP server or a schedule; one company's usage never appears on another's invoice; an upheld dispute issues a credit. Then build it in Stripe test mode: products and prices from pricing.md, a Stripe customer per company, usage reported per accepted result with an idempotency key, and the paid check in the tenant module. Keep Stripe keys in .dev.vars and Worker secrets only.
 ```
 
 **4. Payment stays outside the AI.**

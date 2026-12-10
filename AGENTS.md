@@ -45,6 +45,8 @@ Guidance for AI coding agents (Claude Code, Codex, Cursor and others) working in
 
 The Panaversity AI Method, local first, with a human in the loop: a fork cloned with GitHub Desktop, opened in **Claude Code in Claude Desktop** (the Code tab) **or Codex in the Codex app** (Zia, 30 November 2026: the academy supports both equally; every prompt must work in both, and neither is called the default), one session per step, least access, and Dr. Gilsdorf rounds before each commit. **The learner's AI tool is their AI co-founder** (Zia, 30 November 2026): learners use it extensively, to discuss, challenge and decide as well as to build. Every step from 2 on has a "Talk it through with your co-founder" instruction before "Improve, check and commit", with a discussion prompt for the step's most important decision (questions one at a time, role-play of a customer, investor, competitor or attacker where it helps, disagreement stated plainly, no file changes unless asked, decisions recorded in `venture/docs/decision-log.md`). Keep adding such prompts wherever a founder would benefit from thinking out loud. The co-founder never invents evidence, never contacts a real person, and never makes a decision for the founder. **The AI never commits or pushes.** Instructions live in `AGENTS.md` (read by Codex) with `CLAUDE.md` importing it (for Claude Code); the learner's `venture/CLAUDE.md` has a `venture/AGENTS.md` pointer for Codex; skills go in both `.claude/skills/` and `.agents/skills/`. The second AI review uses the other company's tool. A founding pair shares one fork; each partner works on a branch and opens a pull request inside the fork, and the fork's owner reviews and merges. The root README's "How we work" section and `docs/panaversity-ai-method.md` are the learner-facing versions; keep them in sync with the book's [How the Panaversity team works](https://agentfactory.panaversity.org/claude-and-chatgpt-2/new-way-of-working/how-the-panaversity-team-works/) page.
 
+**The agent runs the Cloudflare CLI, the learner doesn't.** Learners never type `cf` or `wrangler` commands: prompts ask Claude Code or Codex to run them, and the learner approves each one and asks for an explanation. The exception is a secret value: the agent writes the `cf workers secrets update <NAME>` command, and the learner runs it in their own terminal and pastes the value, so no key enters a chat. `docs/cloudflare-cli-with-your-agent.md` is the learner-facing guide (agent rules for Claude Code, Codex and OpenCode, and prompts that teach each command).
+
 ## Tech stack
 
 | Area | Choice |
@@ -241,5 +243,5 @@ Students fork, work in their fork, tag each finished step `step-NN-done`, and su
 ## Git
 
 - Small, focused commits with descriptive messages, for example `step-18: add the durable worker`.
-- Never commit build output, `node_modules/`, `.wrangler/`, `.dev.vars`, `.env` or secrets.
+- Never commit build output, `node_modules/`, `.cloudflare/`, `.wrangler/`, `.dev.vars`, `.env` or secrets.
 - Don't rewrite published history.

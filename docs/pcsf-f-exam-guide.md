@@ -131,7 +131,7 @@ This domain names the academy's reference stack. Questions ask what each part is
 **4.3 Foundation, Architecture and Scope on the Reference Stack** (steps 5, 16, 17, 28, 31)
 - Say which part of the stack does which job: Cloudflare Workers for code that keeps nothing in memory between requests, Durable Objects for per-key state, Workflows, Queues and Cron Triggers for background work, Neon for business records, R2 for files, Workers AI and AI Gateway for models, Better Auth for sign-in
 - Choose a foundation for AI Workers with numbers (Pi Durable against the OpenAI Agents SDK and Claude Managed Agents), pin its versions, and separate a reference stack from a production stack
-- Keep secrets in `.dev.vars` and `wrangler secret put`, never in the repo; define a complete slice and write architecture decisions where every coding session reads them
+- Keep secrets in `.dev.vars` and Worker secrets (`cf workers secrets update`), never in the repo; define a complete slice and write architecture decisions where every coding session reads them
 
 **4.4 Durable Workers on Pi Durable and Durable Objects** (steps 16, 18)
 - Run each conversation's worker in its own Durable Object, named from the verified company, so no two share state and messages are handled one at a time

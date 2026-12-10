@@ -6,7 +6,7 @@ Unlike the other Panaversity bootcamps, this one costs real money once real user
 
 Before the first deploy or the first model call:
 
-- **Model provider:** a workspace or project for your company with a **monthly spending limit**, and a key that lives only in `.env`, `.dev.vars` and Wrangler secrets (step 2).
+- **Model provider:** a workspace or project for your company with a **monthly spending limit**, and a key that lives only in `.env`, `.dev.vars` and Worker secrets (step 2).
 - **Cloudflare:** a **billing notification** (step 5).
 - **Neon:** know your plan's limits for compute and storage, and turn on any spending notification your plan offers (step 5).
 - **Stripe:** **test mode** until step 37 is reviewed.

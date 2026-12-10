@@ -14,7 +14,7 @@ Your product will run on Cloudflare and keep its records in Neon, so in this ste
 
 **Official docs:**
 
-- [Cloudflare Workers: get started](https://developers.cloudflare.com/workers/get-started/guide/). Your first Worker, with Wrangler.
+- [Cloudflare CLI: deploy your first Worker](https://developers.cloudflare.com/cf/get-started/first-worker/). Your first Worker, with `cf` and a typed `cloudflare.config.ts`.
 - [Durable Objects](https://developers.cloudflare.com/durable-objects/). Small, strongly consistent state with a name.
 - [Neon: sign up and get started](https://neon.com/docs/get-started/signing-up). A serverless Postgres database.
 - [Neon: row-level security](https://neon.com/docs/guides/row-level-security). Policies that filter rows by company.
@@ -35,7 +35,7 @@ The cloud is where a founder's money leaks first: a forgotten resource, a missin
 ## What you will learn
 
 - Create a Cloudflare account with a billing notification set first
-- Deploy a Worker with Wrangler, and keep its secrets out of Git
+- Deploy a Worker with the Cloudflare CLI (`cf`), and keep its secrets out of Git
 - Use a Durable Object, and see why its name decides whose state it is
 - Create a Neon table with row-level security forced on, and set the company once per transaction
 - Prove with a test that one company can't read another's rows
@@ -51,7 +51,7 @@ The cloud is where a founder's money leaks first: a forgotten resource, a missin
 - **Durable Object**: A named object with its own storage; the name decides whose state it holds.
 - **Row-level security (RLS)**: A Postgres rule that filters every query by company, forced on even for the table's owner.
 - **Tenant**: One customer company on a shared platform.
-- **Secret**: A key or connection string, kept in `.dev.vars` locally and `wrangler secret put` when deployed, never in Git.
+- **Secret**: A key or connection string, kept in `.dev.vars` locally and in Worker secrets (`cf workers secrets update`) when deployed, never in Git.
 
 ## Outline
 
@@ -80,12 +80,12 @@ The cloud is where a founder's money leaks first: a forgotten resource, a missin
 You are my co-founder for this step. Read AGENTS.md, step-05-the-cloud-in-an-afternoon/README.md, venture/CLAUDE.md and my NOTES.md from the previous step. Tell me in a few lines what this step asks of me and of you, what you need from me first, and which commands you will need my permission to run. Don't change any files yet.
 ```
 
-**2. Set the notification first.** In the Cloudflare dashboard, turn on a billing notification. In Neon, note your plan's limits. Write both in `NOTES.md`. Nothing is deployed until these are set.
+**2. Set the notification first.** Ask the agent to turn on a Cloudflare billing notification with cf (`npx cf alerting policies create`, alert type `billing_usage_alert`), and read the command before you approve it. In Neon, note your plan's limits. Write both in `NOTES.md`. Nothing is deployed until these are set.
 
 **3. Deploy a Worker and a Durable Object.**
 
 ```text
-Read the Workers get-started guide and the Durable Objects docs. In venture/toolkit/cloud-afternoon/, create a TypeScript Worker named [venture]-toolkit with a /hello route and a /count/<company> route that increments a Durable Object named "company:<company>". Set compatibility_date to today. Explain why the object's name decides whose counter it is. Then run it locally with wrangler dev and show me two companies' counters staying apart. Ask me before you deploy.
+Read the Cloudflare CLI's first-Worker guide and the Durable Objects docs. In venture/toolkit/cloud-afternoon/, create a TypeScript Worker with cf init (Cloudflare's CLI; if it asks a question you can't answer, stop and ask me) named [venture]-toolkit with a /hello route and a /count/<company> route that increments a Durable Object named "company:<company>". Set compatibilityDate in cloudflare.config.ts to today's date in UTC, and declare the Durable Object there with exports.durableObject({ storage: "sqlite" }). Explain why the object's name decides whose counter it is. Then run it locally with cf dev and show me two companies' counters staying apart. Ask me before you deploy.
 ```
 
 **4. Add Neon with row-level security.**
@@ -235,7 +235,7 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] This step's work is committed in `venture/`, with your notes in `step-05-the-cloud-in-an-afternoon/NOTES.md`
 - [ ] No secrets, no real person's personal details and no customer data are committed
 - [ ] A billing notification was set before the first deploy, and `NOTES.md` says so
-- [ ] The connection string is only in a git-ignored `.dev.vars` and in Wrangler secrets
+- [ ] The connection string is only in a git-ignored `.dev.vars` and in Worker secrets
 - [ ] Tenant isolation: a query as one company can't see the other company's rows, even when it asks for them, and a query with no company set sees nothing; tests prove both
 - [ ] `cloud.png` shows the deployed `/rows` route, and `CLEANUP.md` records each resource deleted
 - [ ] `NOTES.md` starts with your "Done when" sentence, and records what you did, your Gilsdorf grades with their evidence, and what you would do differently

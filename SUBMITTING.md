@@ -94,7 +94,7 @@ Tags are final. To fix something after tagging, commit the fix and add a new tag
 
 ## 7. Keep secrets and people out of Git
 
-- **Secrets.** Keep local values in `.env` (Node scripts) and `.dev.vars` (Workers), and deployed values in `wrangler secret put`. The `.gitignore` keeps them out of Git. Commit `.env.example` and `.dev.vars.example` with placeholders. If you commit a secret by accident, **rotate it right away**: deleting the commit isn't enough, because a public fork may already have been copied, and a private repository's collaborators may have pulled it.
+- **Secrets.** Keep local values in `.env` (Node scripts) and `.dev.vars` (Workers), and deployed values in Worker secrets (`cf workers secrets update`). The `.gitignore` keeps them out of Git. Commit `.env.example` and `.dev.vars.example` with placeholders. If you commit a secret by accident, **rotate it right away**: deleting the commit isn't enough, because a public fork may already have been copied, and a private repository's collaborators may have pulled it.
 - **People.** From step 11 you work with real people. Never commit a real person's name, email, phone number or any other personal detail, or a customer company's name unless they agreed in writing. Interview notes are anonymized (role, segment, size band, date). Recordings, raw notes and contact lists stay **outside the repo**.
 - **Customers' data.** Never commit a customer's data. Pilot data stays in production. Tests use synthetic data and recorded model answers.
 - **Agreements and invoices.** Commit only redacted copies.

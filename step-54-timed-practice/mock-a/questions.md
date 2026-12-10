@@ -415,7 +415,7 @@ What is model Q's expected cost per successful job, to the nearest cent? *Choose
 - **C.** $0.18
 - **D.** $0.30
 
-**46.** A founder wants three things from Claude Code: run the tests and the type check after every edit, never run `wrangler deploy`, and follow the team's procedure for writing database migrations when one is needed. Which setup gives each job the right tool? *Choose one.*
+**46.** A founder wants three things from Claude Code: run the tests and the type check after every edit, never run `cf deploy`, and follow the team's procedure for writing database migrations when one is needed. Which setup gives each job the right tool? *Choose one.*
 
 - **A.** A hook runs the checks; a permission rule blocks deploy; a skill holds the migration procedure
 - **B.** A skill runs the checks; a hook asks before deploy; `CLAUDE.md` holds the migration procedure
@@ -633,10 +633,10 @@ What does this output tell the founder? *Choose one.*
 - **C.** Applied, the fee is right, but not at 30 days; the day check is the likeliest fault
 - **D.** The test is out of date and should now expect 100.00, matching the newer code
 
-**69.** A founder finds the Neon connection string in `wrangler.jsonc` under `vars`, committed to their public fork two weeks ago. Three pilot customers are live, and rotating the password means about five minutes of downtime. What should they do? *Choose one.*
+**69.** A founder finds the Neon connection string in `cloudflare.config.ts` as a text binding, committed to their public fork two weeks ago. Three pilot customers are live, and rotating the password means about five minutes of downtime. What should they do? *Choose one.*
 
 - **A.** Rewrite the history and force-push, so the string no longer exists anywhere in the repository
-- **B.** Rotate the password now, accepting the downtime, then keep it with `wrangler secret put` and `.dev.vars`
+- **B.** Rotate the password now, accepting the downtime, then keep it with `cf workers secrets update` and `.dev.vars`
 - **C.** Make the fork private today and rotate the password tonight after hours, when no pilot is active
 - **D.** Delete the line in a new commit and turn on secret scanning, so any further leak is caught at once in review
 
