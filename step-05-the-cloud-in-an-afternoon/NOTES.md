@@ -4,6 +4,7 @@
 
 - **Who wrote what.** My co-founder (Claude Code) drafted these notes in my voice, from the official docs it checked on 10 December 2026. The parts only I can see are marked *(mine to fill in)*.
 - **Session.** Step 5 started in the same session as the second review of steps 3 and 4, not in a new one, so step 1's new-session check is still open.
+- **Where it stands** (10 December 2026): the Worker was deployed, checked and deleted. The toolkit then moved to `cf`, with nothing deployed again. All 21 tests pass. What's left is mine, in **Still open** at the end.
 
 ## Before anything is deployed
 
@@ -11,7 +12,7 @@ The step says nothing is deployed until a billing notification is set and the Ne
 
 ### Cloudflare
 
-- **Billing alert:** none, and none needed. I use Cloudflare's free plan and haven't set up billing, so there's nothing to charge (my answer on 10 December 2026). Cloudflare's budget alerts are "available to Pay-as-you-go accounts only" ([budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/)), and its Usage Based Billing notification needs a Professional plan or higher ([available notifications](https://developers.cloudflare.com/notifications/notification-available/)). So a free account offers neither. The free plan's hard limits, below, protect me instead.
+- **Billing alert:** none, and none needed. I use Cloudflare's free plan and haven't set up billing, so there's nothing to charge (my answer on 10 December 2026). Cloudflare's budget alerts are "available to Pay-as-you-go accounts only" ([budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/)), and its Usage Based Billing notification needs a Professional plan or higher ([available notifications](https://developers.cloudflare.com/notifications/notification-available/)). So a free account offers neither. The free plan's hard limits, below, protect me instead. On 10 December 2026 the academy changed this instruction to set the alert with cf (`npx cf alerting policies create`, alert type `billing_usage_alert`). That alert type is the same usage-based billing notification: `npx cf docs search` returned Cloudflare's page saying it needs "a Professional plan or higher" ([usage-based billing notifications](https://developers.cloudflare.com/billing/understand/usage-based-billing/#usage-based-billing-notifications)), and cf's own help says some alert types "depend on entitlements or account type". So nothing changes for me. Checking my own account's list of alert types would need a cf sign-in; I didn't make one.
 - **What protects me on the Workers Free plan instead:**
   - I add no payment method to the account.
   - Past 100,000 requests a day, Cloudflare returns Error 1027 instead of charging ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
@@ -38,10 +39,10 @@ The step says nothing is deployed until a billing notification is set and the Ne
 
 - The Worker is `ledger-desk-toolkit`, and the two made-up companies are two shops, `shop-a` and `shop-b`, as the step's README suggests.
 - The Worker reaches Neon with Neon's serverless driver over HTTP, through the pooled connection string, as [Neon's Cloudflare guide](https://neon.com/docs/guides/cloudflare-workers) does. The book's lab uses Hyperdrive with node-postgres instead, which adds one more Cloudflare resource to create and delete. Neon's own agent skill (`neon-postgres`, checked on 10 December 2026) now says "On Cloudflare, use `node-postgres` with Cloudflare Hyperdrive", and also says to keep a project's existing driver. My co-founder kept the serverless driver; switching is my call.
-- The Durable Object is declared with `exports` in `wrangler.jsonc`, the way Cloudflare's docs now recommend for new Workers, not with the older `migrations` list.
-- `compatibility_date` is today's date in UTC, because Cloudflare rejects a date later than today's UTC date.
+- The Durable Object is declared with `exports` in `wrangler.jsonc`, the way Cloudflare's docs now recommend for new Workers, not with the older `migrations` list. Since the move to cf, it is declared the same way in `cloudflare.config.ts`.
+- `compatibility_date` (now `compatibilityDate` in `cloudflare.config.ts`) is today's date in UTC, because Cloudflare rejects a date later than today's UTC date.
 - Table changes (making the roles, and the migration) go through Neon's direct connection, and the Worker through the pooled one, as Neon's agent skill recommends.
-- `.env.local`, which Neon's CLI writes, holds Neon's admin connection (`neondb_owner`). Only `npm run db:roles` uses it, to make the two roles. Wrangler ignores it while `.dev.vars` exists.
+- `.env.local`, which Neon's CLI writes, holds Neon's admin connection (`neondb_owner`). Only `npm run db:roles` uses it, to make the two roles. Wrangler, and `cf dev`, which runs through Wrangler, ignore it while `.dev.vars` exists.
 
 **Required by the step, not a choice:** the Worker and the tests never connect as `neondb_owner` or as any role made in Neon's Console. On Neon those roles have BYPASSRLS, so they skip row-level security even when it is forced ([Neon](https://neon.com/docs/guides/rls-query-execution)). The roles are made with SQL instead, as in the book's lab.
 
@@ -118,7 +119,7 @@ I made the project `ledger-desk-toolkit` in Neon's Console, then gave my co-foun
   - `shop-a` asking for `shop-b`'s rows got an empty list;
   - with no company, it was refused with 400;
   - the Worker loaded only `.dev.vars`, never `.env.local`.
-- **A limit, in the toolkit only:** on my Mac, `wrangler dev` also gives the Worker `OWNER_DATABASE_URL`, because the wall tests read it from `.dev.vars`. The code never reads it, and the deployed Worker gets only `DATABASE_URL`.
+- **A limit, in the toolkit only:** on my Mac, `wrangler dev` also gives the Worker `OWNER_DATABASE_URL`, because the wall tests read it from `.dev.vars`. The code never reads it, and the deployed Worker gets only `DATABASE_URL`. The move to cf fixed this: with `cf dev`, the Worker gets only `DATABASE_URL` (see below).
 
 ### Before the deploy: an independent security check (10 December 2026)
 
@@ -132,7 +133,7 @@ They only read files, and never opened the key files. Each angle's findings then
 
 - **13 findings; 12 held up, and none blocked the deploy.** The one rejected: anyone can create new counters through `/count/<anything>`. That's the toolkit's design, and the free plan's limits stop it from costing anything.
 - **Two were worth fixing before the deploy,** both in my co-founder's own plan:
-  - Only the deploy was pinned to my account, not the command that adds the secret or the delete. Now every Wrangler command is pinned. The secret goes in with one command that never shows the value and can only pick up the Worker's line (in `wrangler.jsonc`).
+  - Only the deploy was pinned to my account, not the command that adds the secret or the delete. Now every Wrangler command is pinned. The secret goes in with one command that never shows the value and can only pick up the Worker's line (in `wrangler.jsonc` then; in `cloudflare.config.ts` since the move to cf).
   - After the clean-up, the wall tests can't run, but the end-of-step review reruns every check. Now the clean-up has two parts: the public Worker goes right after the checks, and the Neon project goes at the very end, after a last recorded run of all the tests.
 - **Smaller fixes:**
   - ten broken patterns restored in the folder's `.gitignore` (for example `_.log` instead of `*.log`), which came from Cloudflare's project template, `create-cloudflare` 2.75.6;
@@ -197,6 +198,13 @@ The academy moved its steps from Wrangler to `cf` 1.0, Cloudflare's new command-
   - **All 21 tests**, the 12 wall tests included, against my Neon database.
 - **Signing in:** cf keeps its own sign-in, separate from Wrangler's. I'm not signed in to cf (`npx cf auth whoami` says "Not logged in"), and none of these checks needed it. A deployed Worker would now get its key with `npx cf workers secrets update`. The pinned line is in `cloudflare.config.ts`'s comment.
 - **Optional:** cf sends Cloudflare anonymous usage data, separately from Wrangler. `npx cf cli telemetry disable` turns that off.
+- **My agent's command rules** (`.claude/settings.json`, from the academy's new [Cloudflare CLI guide](../docs/cloudflare-cli-with-your-agent.md), 10 December 2026). The old rules named only Wrangler, so after the move a deploy through `cf` no longer made Claude Code ask first. My co-founder added the `cf` rules next to Wrangler's:
+  - **Run without asking:** `npm run dev` and `npx cf dev`, as well as the tests.
+  - **Ask me first:** every deploy, rollback, delete and remote D1 migration, with `cf`, Wrangler or `npm run deploy`. The rules start with `*`, so they also catch a command with `CLOUDFLARE_ACCOUNT_ID=...` in front.
+  - **Always refused:** setting a secret with `cf` or Wrangler. I set each key myself.
+  - **Proof:** `npx cf workers secrets update TEST_ONLY` was refused, with and without `CLOUDFLARE_ACCOUNT_ID=...` in front. `npx cf build`, then `npx cf deploy --prebuilt --dry-run`, ran (upload 203.36 KiB, nothing sent). Claude Code's docs say an "ask" rule still stops a command in bypass mode, and that deny and ask rules see past a `NAME=value` in front ([permissions](https://code.claude.com/docs/en/permissions)). Did a prompt appear for that dry run? *(mine to fill in: yes or no)*
+  - **Not covered:** a command I type myself with `!` may skip these rules. I set secrets that way, or in my own terminal.
+- **Fork synced** with the academy on 10 December 2026, after committing the move. Its four new changes merged with no clash. They move the whole academy to `cf`, add the [Cloudflare CLI guide](../docs/cloudflare-cli-with-your-agent.md) and change step 5's billing alert to a `cf` command (see **Billing alert** above).
 
 ### Instruction 7: what we deployed, what it would cost, what breaks first (10 December 2026)
 
@@ -245,6 +253,45 @@ Neon's 100 compute hours a month are shared by every branch in the project, so m
 
 - *(mine to fill in)*
 
+## Gilsdorf grades (instruction 8, 10 December 2026)
+
+My co-founder ran the academy's end-of-step prompt: the tests, the submission checklist item by item, then grades out of 10 with evidence, improved in rounds. Nothing was committed or pushed.
+
+**Checks**
+
+- Both type checks: clean.
+- All 21 tests passed, the 12 wall tests against Neon included (10 December 2026, 21:02 my time).
+- A scan of the step's 26 committed text files (the toolkit, these notes, the decision log, the agent's rules) found no connection string, Neon password or host, account ID, email address, token or workers.dev address.
+
+**The checklist**
+
+| Item | Where it stands |
+| --- | --- |
+| Fork synced | Done, 10 December 2026 |
+| Work in `venture/`, notes here | Done once I commit these notes |
+| No secrets, personal details or customer data | The scan above found none |
+| Billing notification before the first deploy | Not possible on a free account. **Billing alert**, at the top, explains why and links Cloudflare's pages |
+| Connection string only in `.dev.vars` and Worker secrets | Yes. The Worker is deleted, so now only `.dev.vars` holds it |
+| Tenant isolation, proven by tests | Yes: instruction 5, with FORCE removed and put back, and in the cloud in instruction 6 |
+| `cloud.png` and `CLEANUP.md` | `cloud.png` is saved. Rows 1 and 2 are done or need nothing; rows 3 to 7 wait for the very end |
+| "Done when", what I did, grades, what I'd do differently | "Done when" is mine to confirm. What I'd do differently is mine, below |
+| Practice questions, decision log, reflection | Mine |
+| Tag | Only when I say so |
+
+**Grades**
+
+| Area | Before | After round 1 | Evidence |
+| --- | --- | --- | --- |
+| Correctness | 9 | 9.5 | Tests, type checks and the build pass. Instruction 7's figures were checked twice against official pages. Five lines still described Wrangler after the move; round 1 updated them |
+| Safety, tenant isolation, privacy | 9 | 9.5 | The wall was proven red, then green, and held in the cloud. A deploy can't take the owner's key. The agent can't set a secret, proven by test. The scan is clean. The `cf` rules filled the gap the move had made |
+| Clarity | 8.5 | 9.5 | Round 1 added **Where it stands** at the top, this section and the missing checklist parts, and marked what changed with the move. The notes are long because they keep the step's history; **Still open** lists what's left |
+
+**Still not checked:** whether my own Cloudflare account can create a billing alert (it needs a `cf` sign-in), and the dashboard's Durable Objects page (mine).
+
+## What I would do differently
+
+- *(mine to fill in)*
+
 ## Still open
 
 - **Fill in** two-step sign-in above *(mine: on or not)*. Cloudflare recommends it, but the deploy doesn't wait for it.
@@ -253,7 +300,8 @@ Neon's 100 compute hours a month are shared by every branch in the project, so m
 - **Instruction 6** (deployed, checked, `cloud.png` saved, Worker deleted). One check left, mine: in the Cloudflare dashboard, the Durable Objects page no longer lists `CompanyCounter`.
 - **The move to cf:** confirm or change my co-founder's two choices (the counter through `ctx.exports`; the owner's key only in `vitest.config.mts`), and write my *Why* in `venture/docs/decision-log.md`.
 - **Instruction 7:** my explanation of the row-level security policy, in its section above. Then my co-founder corrects it.
-- **Then** instruction 8, the practice questions and my reflection.
+- **The dry run:** did a prompt appear? *(mine: yes or no, in the command rules above)*
+- **Then** the ten practice questions on my own, without AI (score and missed domains here), what I would do differently, and my reflection.
 - **At the very end,** after the review rounds:
   - a last run of all the tests, recorded here;
   - the rest of `CLEANUP.md` (rows 3 to 7).
