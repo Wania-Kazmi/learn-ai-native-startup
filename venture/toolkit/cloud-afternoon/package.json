@@ -1,0 +1,31 @@
+{
+  "name": "cloud-afternoon",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run typecheck && wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "test": "vitest",
+    "cf-typegen": "wrangler types",
+    "db:roles": "node --env-file=.env.local scripts/setup-roles.mjs",
+    "db:check": "node --env-file=.dev.vars scripts/db.mjs check",
+    "db:migrate": "node --env-file=.dev.vars scripts/db.mjs migrate",
+    "db:force": "node --env-file=.dev.vars scripts/db.mjs force",
+    "db:unforce": "node --env-file=.dev.vars scripts/db.mjs unforce"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.3",
+    "@types/node": "^26.6.11",
+    "typescript": "^5.5.2",
+    "vitest": "~5.0.3",
+    "wrangler": "^4.172.1"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}

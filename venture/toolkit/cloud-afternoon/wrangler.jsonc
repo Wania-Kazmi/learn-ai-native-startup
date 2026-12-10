@@ -1,0 +1,27 @@
+// Step 5's practice Worker. Only made-up data ever goes through it,
+// and everything it creates is deleted at the end of the step (CLEANUP.md).
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ledger-desk-toolkit",
+	"main": "src/index.ts",
+	// Today's date in UTC when the project was made: Cloudflare refuses a date later than today in UTC.
+	"compatibility_date": "2026-12-09",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	// The Worker gets one public address, <name>.<subdomain>.workers.dev, for the step's checks.
+	// Preview addresses for each version are turned off, so there is only one address to delete.
+	"workers_dev": true,
+	"preview_urls": false,
+	// One counter object per company. env.COUNTER reaches them; the object's name picks the company.
+	"durable_objects": {
+		"bindings": [{ "name": "COUNTER", "class_name": "CompanyCounter" }]
+	},
+	// SQLite storage is the only kind the Workers Free plan allows.
+	"exports": {
+		"CompanyCounter": { "type": "durable-object", "storage": "sqlite" }
+	}
+	// DATABASE_URL is a secret: in .dev.vars on this Mac (git-ignored), and set with
+	// `npx wrangler secret put DATABASE_URL` for the deployed Worker. Never put it in this file.
+}

@@ -1,0 +1,14 @@
+# The Worker's secrets on this Mac. `npm run db:roles` writes the real .dev.vars for you
+# (git-ignored), with new random passwords that are never shown. Never paste the values anywhere.
+#
+# DATABASE_URL: the Worker's own role, toolkit_worker, made with SQL. It can only read notes, and
+# row-level security always applies to it. The deployed Worker gets the same value with
+# `npx wrangler secret put DATABASE_URL`.
+DATABASE_URL=postgresql://toolkit_worker:<password>@<endpoint-id>-pooler.<region>.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+# OWNER_DATABASE_URL: the table owner's role, toolkit_owner. For migrations and the wall tests
+# on this Mac only. Never deployed. Direct, not pooled: Neon recommends that for schema changes.
+OWNER_DATABASE_URL=postgresql://toolkit_owner:<password>@<endpoint-id>.<region>.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+#
+# Not here: .env.local, which `neon init` and `neon deploy` write, holds Neon's admin connection
+# (neondb_owner). That role skips row-level security, so only `npm run db:roles` uses it.
+# Wrangler ignores .env.local while .dev.vars exists.
