@@ -6,8 +6,9 @@
 // and never by the Worker or the tests:
 //   toolkit_owner   owns the notes table. Used on this Mac only, for migrations and the wall tests.
 //   toolkit_worker  the Worker's role. It can only read notes, and the wall always applies to it.
-// Both passwords are made here at random and never printed. Wrangler reads .dev.vars and, while
-// .dev.vars exists, ignores .env.local, so the Worker never sees Neon's admin connection.
+// Both passwords are made here at random and never printed. cf dev (through Wrangler) and the
+// tests read .dev.vars and, while .dev.vars exists, ignore .env.local, so neither the Worker nor
+// the tests see Neon's admin connection. The wall test on the Worker's role would catch it.
 //
 // .dev.vars is never overwritten by accident: to give both roles new passwords and rewrite it,
 // run `npm run db:roles -- --replace`.

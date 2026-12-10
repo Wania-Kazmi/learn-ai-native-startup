@@ -11,6 +11,8 @@ import { readNotes } from "./notes";
 // One object per company. The object's name ("company:<company>") decides which object a
 // request reaches, so it decides whose counter changes: the same name always reaches the
 // same object, and no other object can read its storage.
+// cloudflare.config.ts declares this class (SQLite storage), and the Worker reaches it as
+// ctx.exports.CompanyCounter.
 export class CompanyCounter extends DurableObject<Env> {
 	async increment(): Promise<number> {
 		// Kept in storage, not in a field: an idle object leaves memory and its fields are lost.
@@ -29,7 +31,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 export default {
-	async fetch(request, env): Promise<Response> {
+	async fetch(request, env, ctx): Promise<Response> {
 		const url = new URL(request.url);
 
 		if (url.pathname === "/hello") {
@@ -47,7 +49,7 @@ export default {
 			if (!COMPANY_ID.test(company)) {
 				return json({ error: "bad company id" }, 400);
 			}
-			const count = await env.COUNTER.getByName(`company:${company}`).increment();
+			const count = await ctx.exports.CompanyCounter.getByName(`company:${company}`).increment();
 			return json({ company, count });
 		}
 

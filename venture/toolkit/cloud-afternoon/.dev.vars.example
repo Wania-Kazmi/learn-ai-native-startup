@@ -2,9 +2,8 @@
 # (git-ignored), with new random passwords that are never shown. Never paste the values anywhere.
 #
 # DATABASE_URL: the Worker's own role, toolkit_worker, made with SQL. It can only read notes, and
-# row-level security always applies to it. The deployed Worker gets the same value once, after
-# the first deploy, from the founder's pinned command in wrangler.jsonc's last comment, which
-# never shows the value and can only pick up this line.
+# row-level security always applies to it. cloudflare.config.ts declares it by name, and its
+# comment there says how the founder gives a deployed Worker the same value, by hand.
 DATABASE_URL=postgresql://toolkit_worker:<password>@<endpoint-id>-pooler.<region>.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 # OWNER_DATABASE_URL: the table owner's role, toolkit_owner. For migrations and the wall tests
 # on this Mac only. Never deployed. Direct, not pooled: Neon recommends that for schema changes.
@@ -12,4 +11,5 @@ OWNER_DATABASE_URL=postgresql://toolkit_owner:<password>@<endpoint-id>.<region>.
 #
 # Not here: .env.local, which `neon init` and `neon deploy` write, holds Neon's admin connection
 # (neondb_owner). That role skips row-level security, so only `npm run db:roles` uses it.
-# Wrangler ignores .env.local while .dev.vars exists.
+# cf dev (which runs the Worker through Wrangler) and the tests take DATABASE_URL from .dev.vars,
+# never from .env.local: the wall test on the Worker's role would fail with the admin connection.

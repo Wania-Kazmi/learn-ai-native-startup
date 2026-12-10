@@ -165,4 +165,6 @@ dist
 .env*
 !.env.example
 .wrangler/
+# cf's generated types, build output and local state
+.cloudflare/
 .neon

@@ -1,3 +1,9 @@
+// NOT USED ANY MORE. Since 10 December 2026 this Worker is built with the Cloudflare CLI (cf),
+// which reads only cloudflare.config.ts (made from this file by `npx cf migrate`), and the tests
+// read that file too. Cloudflare's advice is to keep the Wrangler file until the Worker has been
+// deployed with cf; until then it stays as it was when the Worker was deployed with Wrangler.
+// Change cloudflare.config.ts, never this file.
+//
 // Step 5's practice Worker. Only made-up data ever goes through it,
 // and everything it creates is deleted at the end of the step (CLEANUP.md).
 {

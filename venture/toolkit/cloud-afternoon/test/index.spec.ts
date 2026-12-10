@@ -2,7 +2,9 @@
 // and the checks /rows makes before it touches Neon.
 // They run inside the Workers runtime on this Mac, with a local Durable Object,
 // so they need no Cloudflare account and no key.
-import { env, exports } from "cloudflare:workers";
+// exports holds the Worker's own exports: exports.default is the Worker, and
+// exports.CompanyCounter reaches the counter objects, as ctx.exports does inside the Worker.
+import { exports } from "cloudflare:workers";
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 
@@ -47,7 +49,7 @@ describe("/count/<company>", () => {
 		const a = fresh("shop-a");
 		await count(a);
 		await count(a);
-		const stub = env.COUNTER.getByName(`company:${a}`);
+		const stub = exports.CompanyCounter.getByName(`company:${a}`);
 		await runInDurableObject(stub, async (_instance, state) => {
 			expect(await state.storage.get("count")).toBe(2);
 		});
@@ -56,7 +58,7 @@ describe("/count/<company>", () => {
 	it("keeps the count in storage, so it survives the object leaving memory", async () => {
 		const a = fresh("shop-a");
 		expect(await count(a)).toBe(1);
-		await evictDurableObject(env.COUNTER.getByName(`company:${a}`));
+		await evictDurableObject(exports.CompanyCounter.getByName(`company:${a}`));
 		expect(await count(a)).toBe(2);
 	});
 

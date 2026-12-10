@@ -162,13 +162,98 @@ They only read files, and never opened the key files. Each angle's findings then
   - **Checks:** the address now answers 404, and Wrangler, pinned to my account, says the Worker doesn't exist and finds no secret for it.
   - **Still mine:** the dashboard's Durable Objects page should no longer list `CompanyCounter`.
 
+### Moving to the Cloudflare CLI, cf (10 December 2026)
+
+The academy moved its steps from Wrangler to `cf` 1.0, Cloudflare's new command-line tool, and asked developers to move their own steps too. Step 5's Worker had already been deployed and deleted with Wrangler, so nothing was deployed again.
+
+- **What changed** (all in `venture/toolkit/cloud-afternoon/`):
+  - **cf itself:** `cf` 1.0.0 is a dev package of this folder, run with `npx cf`. It needs Node 24.22 or later, so I updated Node from 24.18 to 24.24 with the official installer.
+  - **The settings:** `npx cf migrate --dry-run` showed the plan, then `npx cf migrate` made `cloudflare.config.ts` (cf's settings, in TypeScript) and `wrangler.config.ts` (Wrangler's build settings: source maps). It left no TODO items. cf reads only `cloudflare.config.ts` now. `wrangler.jsonc` stays, marked unused, until a deploy with cf, as Cloudflare advises.
+  - **Why `--force`:** `cf migrate` refuses to run while anything in the fork is uncommitted. The only other change was the bypass line in `.claude/settings.json`, which the migration doesn't touch.
+  - **The counter:** the Worker now reaches its counter objects as `ctx.exports.CompanyCounter`, and the tests as `exports.CompanyCounter`. The `env.COUNTER` binding that `cf migrate` wrote failed the type check, a known Cloudflare issue. Cloudflare's docs say a Worker reaches its own class through `ctx.exports`, which is typed. The class is still SQLite.
+  - **The keys:** `cloudflare.config.ts` declares `DATABASE_URL` by name only. It doesn't declare the owner's key, `OWNER_DATABASE_URL`, so a deploy can't take it. `vitest.config.mts` hands it to the wall tests from `.dev.vars` instead.
+  - **Scripts:**
+    - `dev` and `start` run `cf dev`;
+    - `build` runs the type checks, then `cf build`;
+    - `deploy` runs `cf deploy`;
+    - `cf-typegen` runs `cf workers types`.
+    - `package.json` now says `"type": "module"`, as cf asks.
+  - **Types:** `cf workers types` writes them into `.cloudflare/types`, from `cloudflare.config.ts`. They replace `worker-configuration.d.ts` (made by `wrangler types`) and `src/env.d.ts`, both deleted. `.cloudflare/` is git-ignored.
+  - **CI:** my fork has no CI workflow, so none calls Wrangler.
+- **Checks** (all passed, with nothing deployed and no sign-in):
+  - **Both type checks.**
+  - **A type probe** in my co-founder's scratch folder: the counter's `increment()` is typed and a wrong method fails; the old `COUNTER` binding is gone; the owner's key isn't in the Worker's types.
+  - **`npx cf build`.** The build's settings show:
+    - `CompanyCounter` as a SQLite Durable Object;
+    - `DATABASE_URL` as a secret with no value;
+    - previews off and source maps on.
+  - **The bundle** holds no connection string, no Neon host and no `OWNER_DATABASE_URL`. One look-alike match is the Neon driver's own code, which builds an address at run time.
+  - **`npx cf deploy --prebuilt --dry-run`** said "Dry run" and uploaded nothing.
+  - **`cf dev`** on my Mac:
+    - `/hello` answered;
+    - shop-a's counter went 1, 2, 3 while shop-b's was 1;
+    - a bad company name got a 400.
+    - In local runs the Worker now gets only `DATABASE_URL`. Wrangler used to hand it every line of `.dev.vars`.
+  - **All 21 tests**, the 12 wall tests included, against my Neon database.
+- **Signing in:** cf keeps its own sign-in, separate from Wrangler's. I'm not signed in to cf (`npx cf auth whoami` says "Not logged in"), and none of these checks needed it. A deployed Worker would now get its key with `npx cf workers secrets update`. The pinned line is in `cloudflare.config.ts`'s comment.
+- **Optional:** cf sends Cloudflare anonymous usage data, separately from Wrangler. `npx cf cli telemetry disable` turns that off.
+
+### Instruction 7: what we deployed, what it would cost, what breaks first (10 December 2026)
+
+My co-founder researched this from Cloudflare's and Neon's official pages on 10 December 2026, and two separate reviewers checked every figure against the pages again. Prices change: these are that day's.
+
+**Where each piece runs**
+
+- **The Worker:** on Cloudflare's network, in whichever data center receives each request, usually one near the shop. There is no server of mine.
+- **The counters:** each company's object lives in one Cloudflare data center, picked on its first use, and never moves. Later calls, from anywhere, are sent there.
+- **The key (`DATABASE_URL`):** Cloudflare holds it, encrypted and tied to this one Worker. Nobody can read it back once it's set. Where Cloudflare stores it isn't documented.
+- **Neon:** in the one region I picked when I made the project, which can't change. Its compute sleeps after 5 quiet minutes. Every `/rows` call travels from the Worker to that region.
+- **The logs:** Cloudflare keeps them 7 days. With no data-location setting, they may be stored in any of Cloudflare's core data centers.
+
+**What it would cost.** Each customer is a small shop making 100 requests a day: 50 to `/count` and 50 to `/rows`.
+
+| | 10 shops, in business hours | 1,000 shops, round the clock |
+| --- | --- | --- |
+| Free plans | $0 a month, with room to spare. The tightest is Neon: about 75 of its 100 compute hours | $0, but it doesn't hold. 100,000 requests a day is exactly Cloudflare's Free daily limit, and Neon runs out of compute hours on about day 17 |
+| Cheapest paid plans | About $13 a month ($5 Workers Paid and about $8 on Neon Launch). It buys nothing this size needs | About $24 a month ($5 Workers Paid and about $19 on Neon Launch): about 2.4 cents a shop |
+
+Neon's 100 compute hours a month are shared by every branch in the project, so my own tests and dev work use the same hours.
+
+**What would break first**, with the step that fixes it:
+
+1. **Any caller picks the company.** `/rows` trusts the `x-company-id` header and `/count` trusts the URL. Anyone who guesses `shop-a` reads shop-a's notes: a cross-tenant leak from day one. Step 20 takes the company from the sign-in, and step 30 proves it.
+2. **A public address with no sign-in and no limit.** Steps 20, 24 and 29 fix these:
+   - one script sending about 1.2 requests a second uses the account's whole Free day, and every Worker on the account stops until midnight UTC;
+   - each new name on `/count` makes an object that stays stored, so a script could fill the Free plan's 5 GB in about four days, and that doesn't reset;
+   - one `/rows` call every 5 minutes keeps Neon awake and uses up its month.
+3. **Neon waking up.** After 5 quiet minutes Neon sleeps, and the next query waits a few hundred milliseconds. It's worst with 2 or 3 pilot shops: about 4 queries in 10. It means a slow answer, not an error.
+4. **Neon Free's compute hours.** They run out once the database is busy more than about 13 hours a day. Then every `/rows` fails until next month. Step 26 expects a paid Neon plan.
+5. **Cloudflare Free's daily limit.** It's 100,000 requests a day for the whole account, reached at 1,000 shops, or sooner with bots or tests. Workers Paid ($5) removes it, from step 26 or launch.
+6. **`/count` doesn't catch errors.** If a counter call fails, the shop sees Cloudflare's error page 1101. Step 35.
+7. **Later, as data grows:**
+   - there's no index on `notes.company_id`, so every `/rows` reads every company's rows (step 28);
+   - `/rows` returns all of a shop's rows, with no paging.
+
+**Not documented, so these are guesses:**
+
+- how many rows one counter read or write counts as;
+- whether counter calls count toward Cloudflare's Free daily limit (if they do, it comes at 667 shops);
+- the size of one log event;
+- what a route does by default when the Free limit is reached.
+
+**My turn:** I explain the row-level security policy back, in my own words, and my co-founder corrects me.
+
+- *(mine to fill in)*
+
 ## Still open
 
 - **Fill in** two-step sign-in above *(mine: on or not)*. Cloudflare recommends it, but the deploy doesn't wait for it.
 - **Confirm or change** the "Done when" sentence. It was reworded for my choice B.
 - **Write** my *Why* and *What would change it* for choice B in `venture/docs/decision-log.md`.
 - **Instruction 6** (deployed, checked, `cloud.png` saved, Worker deleted). One check left, mine: in the Cloudflare dashboard, the Durable Objects page no longer lists `CompanyCounter`.
-- **Then** instructions 7 and 8, the practice questions and my reflection.
+- **The move to cf:** confirm or change my co-founder's two choices (the counter through `ctx.exports`; the owner's key only in `vitest.config.mts`), and write my *Why* in `venture/docs/decision-log.md`.
+- **Instruction 7:** my explanation of the row-level security policy, in its section above. Then my co-founder corrects it.
+- **Then** instruction 8, the practice questions and my reflection.
 - **At the very end,** after the review rounds:
   - a last run of all the tests, recorded here;
   - the rest of `CLEANUP.md` (rows 3 to 7).
