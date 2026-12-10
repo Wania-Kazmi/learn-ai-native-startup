@@ -11,25 +11,26 @@ The step says nothing is deployed until a billing notification is set and the Ne
 
 ### Cloudflare
 
-- **Billing alert:** *(mine to fill in: whether my account offers one, and what I set)*. Cloudflare's budget alerts are "available to Pay-as-you-go accounts only" ([budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/)), and its Usage Based Billing notification needs a Professional plan or higher ([available notifications](https://developers.cloudflare.com/notifications/notification-available/)). So a new free account may offer neither. Where to look: **Manage Account → Billing → Billable Usage → Create budget alert**, and **Notifications** (called **Alerts** in newer dashboards) **→ Add**.
+- **Billing alert:** none, and none needed. I use Cloudflare's free plan and haven't set up billing, so there's nothing to charge (my answer on 10 December 2026). Cloudflare's budget alerts are "available to Pay-as-you-go accounts only" ([budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/)), and its Usage Based Billing notification needs a Professional plan or higher ([available notifications](https://developers.cloudflare.com/notifications/notification-available/)). So a free account offers neither. The free plan's hard limits, below, protect me instead.
 - **What protects me on the Workers Free plan instead:**
   - I add no payment method to the account.
   - Past 100,000 requests a day, Cloudflare returns Error 1027 instead of charging ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
   - Past any Durable Objects free limit, "further operations of that type will fail with an error" ([Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)).
 - **Workers Free limits:** 100,000 requests a day, reset at midnight UTC, and 10 ms of CPU time per request (time spent waiting for Neon doesn't count). Durable Objects, which are SQLite-backed only on this plan: 100,000 requests, 13,000 GB-s, 5 million rows read and 100,000 rows written a day, and 5 GB stored in total.
+- **Which account:** my Wrangler sign-in reaches four Cloudflare accounts. The one named after the email I sign in with is the one this step uses. The other three are named after other emails. The deploy goes only to the first one: my co-founder pins its account ID for the deploy command and checks it first. This was checked on 10 December 2026.
 - **Two-step sign-in:** *(mine to fill in: on or not)*. Cloudflare recommends it for every account ([two-factor authentication](https://developers.cloudflare.com/fundamentals/user-profiles/2fa/)).
 
 ### Neon
 
 - **Spending notification:** none on the Free plan. Neon offers them only on its paid Launch and Scale plans ([spending notifications](https://neon.com/docs/introduction/spending-notifications)).
-- **Free plan limits** ([plans](https://neon.com/docs/introduction/plans), [pricing](https://neon.com/pricing)), *(mine to check against the Console's Billing page)*:
+- **Free plan limits** ([plans](https://neon.com/docs/introduction/plans), [pricing](https://neon.com/pricing)). On 10 December 2026 my co-founder checked through Neon's API that my organization is on the Free plan (`free_v3`), with 10 branches per project:
   - 1 GB of storage per project, and 20 GB across all projects. Going over blocks writes.
   - 100 CU-hours of compute per project a month. When they run out, the project's compute is suspended until the next month.
   - 5 GB of data transfer out per project a month, with the same suspension.
   - 10 branches per project, and 100 projects.
   - The compute sleeps after 5 idle minutes, and the first query after that waits a moment while it wakes.
   - No card is needed, and none of these limits deletes data.
-- **My project:** `ledger-desk-toolkit`, default branch `production`, as `neon init` showed on 10 December 2026.
+- **My project:** `ledger-desk-toolkit`, Postgres 18, default branch `production`, as `neon init` and Neon's API showed on 10 December 2026.
 
 ## Choices
 
@@ -119,19 +120,58 @@ I made the project `ledger-desk-toolkit` in Neon's Console, then gave my co-foun
   - the Worker loaded only `.dev.vars`, never `.env.local`.
 - **A limit, in the toolkit only:** on my Mac, `wrangler dev` also gives the Worker `OWNER_DATABASE_URL`, because the wall tests read it from `.dev.vars`. The code never reads it, and the deployed Worker gets only `DATABASE_URL`.
 
+### Before the deploy: an independent security check (10 December 2026)
+
+My co-founder had four reviewers read the code from four angles:
+- secrets;
+- the database wall;
+- what anyone on the internet could do once it's deployed;
+- the deploy and the clean-up.
+
+They only read files, and never opened the key files. Each angle's findings then went to a skeptic, who tried to disprove them.
+
+- **13 findings; 12 held up, and none blocked the deploy.** The one rejected: anyone can create new counters through `/count/<anything>`. That's the toolkit's design, and the free plan's limits stop it from costing anything.
+- **Two were worth fixing before the deploy,** both in my co-founder's own plan:
+  - Only the deploy was pinned to my account, not the command that adds the secret or the delete. Now every Wrangler command is pinned. The secret goes in with one command that never shows the value and can only pick up the Worker's line (in `wrangler.jsonc`).
+  - After the clean-up, the wall tests can't run, but the end-of-step review reruns every check. Now the clean-up has two parts: the public Worker goes right after the checks, and the Neon project goes at the very end, after a last recorded run of all the tests.
+- **Smaller fixes:**
+  - ten broken patterns restored in the folder's `.gitignore` (for example `_.log` instead of `*.log`), which came from Cloudflare's project template, `create-cloudflare` 2.75.6;
+  - the key files are now emptied from the Trash, not just moved there;
+  - the Worker's logs and my workers.dev subdomain are listed in `CLEANUP.md`;
+  - I check the address in `cloud.png` before committing it.
+- **Two new tests:**
+  - the only policy on `notes` is exactly the one in the migration, so a change that let an unset company through would fail;
+  - the Worker's role can only read `notes`: it can't empty the table (TRUNCATE, which row-level security doesn't cover), it has no rights on the schema, and it belongs to no other role.
+- **All 21 tests passed.**
+
+### Instruction 6: deployed (10 December 2026)
+
+- **The deploy.** My co-founder deployed `ledger-desk-toolkit` with Wrangler 4.172.1, pinned to my own Cloudflare account. Wrangler created the `CompanyCounter` Durable Object namespace with it, and the Worker's only binding is `env.COUNTER`. Version `3fa665ee-4b45-40cf-bb4f-834956f21766`, on its workers.dev address.
+- **The first minute.** `/hello` answered at once. For under a minute, `/count` returned Cloudflare's error 1042 and `/rows` a 404. Both came from Cloudflare, not from my code: some of Cloudflare's servers didn't know the new Worker yet. After the delete, the address gave the same 1042, so it means "no Worker here". A minute after the deploy, every route answered as it should.
+- **The counters, in the cloud.** Each company kept its own count: over three rounds, shop-a went from 1 to 6 while shop-b went from 1 to 3.
+- **`/rows` before the Worker had its key:** a 500 with only "the database query failed". It named no host and no role, and didn't fall back to showing any rows.
+- **The key.** I put `DATABASE_URL` in myself with the pinned one-line command. It first checked that the line names `toolkit_worker`, and it never showed the value. Wrangler answered "Success! Uploaded secret DATABASE_URL". `wrangler secret list` shows that one name and nothing else (it never shows values), so `OWNER_DATABASE_URL` never left my Mac.
+- **The wall, in the cloud** (three rounds, all the same):
+  - shop-a got only its own two rows, and shop-b only its own two;
+  - shop-a asking for shop-b's rows got an empty list;
+  - with no company header, `/rows` refused with a 400.
+- **`cloud.png`** (in this folder) shows the three `/rows` calls on the deployed Worker, which I ran myself: shop-a, shop-b, and shop-a asking for shop-b's rows. My co-founder checked it before saving it here. The only part of the address that comes from my account is its workers.dev name, `translator`, a plain word, so there was nothing to crop or blur.
+- **Deleted** (`CLEANUP.md` row 1, 10 December 2026). I ran the pinned delete myself.
+  - Under `!` there's no terminal to answer "Are you sure?", so Wrangler answered yes itself, then said "Successfully deleted ledger-desk-toolkit".
+  - It also warned that it couldn't check for Cloudflare Containers, because its sign-in isn't allowed to look at them. This Worker never had any: `wrangler.jsonc` declares none, and the deploy listed only the Durable Object.
+  - **Checks:** the address now answers 404, and Wrangler, pinned to my account, says the Worker doesn't exist and finds no secret for it.
+  - **Still mine:** the dashboard's Durable Objects page should no longer list `CompanyCounter`.
+
 ## Still open
 
-- **Fill in** every *(mine to fill in)* above: the billing alert and two-step sign-in. Check Neon's limits against the Console's Billing page.
+- **Fill in** two-step sign-in above *(mine: on or not)*. Cloudflare recommends it, but the deploy doesn't wait for it.
 - **Confirm or change** the "Done when" sentence. It was reworded for my choice B.
 - **Write** my *Why* and *What would change it* for choice B in `venture/docs/decision-log.md`.
-- **Instruction 6:**
-  - sign Wrangler out and back in to my academy Cloudflare account only;
-  - deploy, once I approve it;
-  - put the Worker's `DATABASE_URL` in myself with `wrangler secret put`;
-  - call the three routes;
-  - save a screenshot of `/rows` as `cloud.png`;
-  - finish `venture/toolkit/cloud-afternoon/CLEANUP.md`, then delete everything myself.
-- Then instructions 7 and 8, the practice questions and my reflection.
+- **Instruction 6** (deployed, checked, `cloud.png` saved, Worker deleted). One check left, mine: in the Cloudflare dashboard, the Durable Objects page no longer lists `CompanyCounter`.
+- **Then** instructions 7 and 8, the practice questions and my reflection.
+- **At the very end,** after the review rounds:
+  - a last run of all the tests, recorded here;
+  - the rest of `CLEANUP.md` (rows 3 to 7).
 
 ## Reflection
 

@@ -22,6 +22,9 @@
 	"exports": {
 		"CompanyCounter": { "type": "durable-object", "storage": "sqlite" }
 	}
-	// DATABASE_URL is a secret: in .dev.vars on this Mac (git-ignored), and set with
-	// `npx wrangler secret put DATABASE_URL` for the deployed Worker. Never put it in this file.
+	// DATABASE_URL is a secret: in .dev.vars on this Mac (git-ignored). The deployed Worker gets it
+	// once, after the first deploy: the founder runs this from this folder, pinned to the same
+	// account as the deploy. It never shows the value, and it can only pick up the Worker's line:
+	//   grep -m1 '^DATABASE_URL=' .dev.vars | cut -d= -f2- | CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler secret put DATABASE_URL
+	// OWNER_DATABASE_URL is never deployed. Never put either value in this file.
 }

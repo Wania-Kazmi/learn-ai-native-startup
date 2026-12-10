@@ -2,19 +2,32 @@
 
 This is everything step 5 created, with how to delete each item. My co-founder never deletes anything: I delete each item myself and write the date in the last column. Step 5 is done only when every row has a date.
 
-My co-founder started this list on 10 December 2026, before the deploy. The Cloudflare rows are filled in when we deploy (instruction 6).
+- **Order** (my co-founder's default, which I can change): the public part goes first, right after the checks in instruction 6. The private parts go last, after the end-of-step review in instruction 8, so the wall tests can still run during the review rounds.
+- **The same account every time.** My Wrangler sign-in reaches four Cloudflare accounts. Every Wrangler command here runs from `venture/toolkit/cloud-afternoon/` and starts with `CLOUDFLARE_ACCOUNT_ID=<my account ID>`, the account named after my own sign-in email, the same one the deploy used. My co-founder gives me each command with the ID filled in when it's time. The ID isn't written in this file, because my fork is public.
+- **Running a command:** in Claude Code, I type `!` in front of it. In Terminal, I run it as it is.
+
+## First: right after the checks (instruction 6)
 
 | # | What | Where | How I delete it | How I check it's gone | Deleted on |
 | --- | --- | --- | --- | --- | --- |
-| 1 | The Neon project `ledger-desk-toolkit`, with everything in it: the `production` branch, the `neondb` database, the roles `toolkit_owner` and `toolkit_worker`, and the `notes` table with its four made-up rows | Neon | In Neon's Console, open the project's **Settings** page and choose **Delete project**. Neon keeps a deleted project for 7 days, so I can still restore it until then | The project is no longer in the Console's list of projects | |
-| 2 | The Neon CLI's sign-in (the profile `DEFAULT`), which can manage every project in my Neon account | `~/.config/neon/credentials.json` on my Mac | `! npx neon@latest profile remove DEFAULT` | `! npx neon@latest profile list` shows no signed-in account | |
-| 3 | The three files that hold keys or point at my account: `.dev.vars` (the two roles' connection strings), `.env.local` (Neon's admin connection) and `.neon` (which project this folder is linked to) | `venture/toolkit/cloud-afternoon/`, all three git-ignored | Delete them in Finder. Command-Shift-Period shows hidden files | They no longer appear in the folder, with hidden files shown | |
-| 4 | Local data from `wrangler dev` and the tests (`.wrangler/`), and the build's bundle (`dist/`) | `venture/toolkit/cloud-afternoon/`, both git-ignored | Delete both folders in Finder | They no longer appear in the folder | |
-| 5 | Cloudflare: the Worker `ledger-desk-toolkit`, its Durable Object namespace and its `DATABASE_URL` secret | Cloudflare *(added when we deploy)* | `! npx wrangler delete` removes the Worker, its Durable Objects and its secrets | *(added when we deploy)* | |
-| 6 | Wrangler's sign-in to my Cloudflare account | My Mac | `! npx wrangler logout` | `! npx wrangler whoami` says I'm not signed in | |
+| 1 | The Worker `ledger-desk-toolkit`, its Durable Object namespace (`CompanyCounter`, with the counters in it) and its `DATABASE_URL` secret | My own Cloudflare account | `CLOUDFLARE_ACCOUNT_ID=<my account ID> npx wrangler delete`, from this folder, only once `cloud.png` is saved. Run with `!`, Wrangler answers its own "Are you sure?" with yes. The secret goes with the Worker, and Cloudflare's API docs say a Worker's own Durable Object namespaces do too ([Delete Worker](https://developers.cloudflare.com/api/resources/workers/subresources/beta/subresources/workers/methods/delete/)). The check confirms it | Its `/hello` address no longer answers. `CLOUDFLARE_ACCOUNT_ID=<my account ID> npx wrangler deployments list` says the Worker doesn't exist. The dashboard's **Workers & Pages** list no longer shows it, and its **Durable Objects** page no longer shows `CompanyCounter` | 10 December 2026. My co-founder checked the address (404) and Wrangler (the Worker doesn't exist). The dashboard check is mine: *(to do)* |
+| 2 | The Worker's logs (observability is on) | Cloudflare | Nothing to delete: Workers Logs expire on their own after the Free plan's retention period (3 days) | They stop appearing in the dashboard after that | *(expires on its own)* |
 
-**Kept on purpose:**
+## Last: after the end-of-step review (instruction 8)
 
-- **Neon's plugin for Claude Code** (Neon's skills and MCP server, installed for my user account), for later steps.
+**Before row 3:** I run all the tests once more and write the date and the result in `step-05-the-cloud-in-an-afternoon/NOTES.md`. After row 3, the 12 wall tests can't run any more, so that recorded run is the wall's evidence. The 9 local tests, the type checks and the build still run.
+
+| # | What | Where | How I delete it | How I check it's gone | Deleted on |
+| --- | --- | --- | --- | --- | --- |
+| 3 | The Neon project `ledger-desk-toolkit`, with everything in it: the `production` branch, the `neondb` database, the roles `toolkit_owner` and `toolkit_worker`, and the `notes` table with its four made-up rows | Neon | In Neon's Console, open the project's **Settings** page and choose **Delete project**. Neon keeps a deleted project for 7 days, so I can still restore it until then | It's no longer in the Console's list of projects | |
+| 4 | The Neon CLI's sign-in (the profile `DEFAULT`), which can manage every project in my Neon account | `~/.config/neon/credentials.json` on my Mac | `npx neon@latest profile remove DEFAULT` | `npx neon@latest profile list` shows no signed-in account | |
+| 5 | The three files that hold keys or point at my account: `.dev.vars` (the two roles' connection strings), `.env.local` (Neon's admin connection) and `.neon` (which project this folder is linked to) | This folder, all three git-ignored | Delete them in Finder, then empty the Trash. Or select them and press Option-Command-Delete to delete them at once. Command-Shift-Period shows hidden files | They're not in the folder, and not in the Trash | |
+| 6 | Local data from `wrangler dev` and the tests (`.wrangler/`), and the build's bundle (`dist/`) | This folder, both git-ignored | Delete both folders, then empty the Trash | They're not in the folder | |
+| 7 | Wrangler's sign-in, which reaches four Cloudflare accounts | My Mac | `npx wrangler logout` | `npx wrangler whoami` says I'm not signed in | |
+
+## Kept on purpose
+
+- **Neon's plugin for Claude Code** (Neon's skills and its MCP server, installed for my user account), for later steps.
+- **My account's workers.dev subdomain:** it belongs to the whole account, not to this Worker, and stays after row 1.
 - **The code in this folder,** which I commit.
 - **`node_modules/`,** which is git-ignored.
