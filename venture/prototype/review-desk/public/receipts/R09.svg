@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<title>Pump slip from Quickfuel Station (made-up sample)</title>
+<defs>
+<radialGradient id="R09-desk" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#726d64"/><stop offset="1" stop-color="#56524a"/></radialGradient>
+<linearGradient id="R09-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.07"/></linearGradient>
+<filter id="R09-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="R09-smudge" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#R09-desk)"/>
+<g transform="translate(300 390) rotate(0.6) translate(-300 -390)">
+<polygon points="125.5,131.4 473.2,128.9 475,650 465,645 455,650 445,645 435,650 425,645 415,650 405,645 395,650 385,645 375,650 365,645 355,650 345,645 335,650 325,645 315,650 305,645 295,650 285,645 275,650 265,645 255,650 245,645 235,650 225,645 215,650 205,645 195,650 185,645 175,650 165,645 155,650 145,645 135,650 125,645" transform="translate(5 8)" fill="#000" opacity="0.4" filter="url(#R09-soft)"/>
+<polygon points="125.5,131.4 473.2,128.9 475,650 465,645 455,650 445,645 435,650 425,645 415,650 405,645 395,650 385,645 375,650 365,645 355,650 345,645 335,650 325,645 315,650 305,645 295,650 285,645 275,650 265,645 255,650 245,645 235,650 225,645 215,650 205,645 195,650 185,645 175,650 165,645 155,650 145,645 135,650 125,645" fill="#f1f0ec"/>
+<polygon points="125.5,131.4 473.2,128.9 475,650 465,645 455,650 445,645 435,650 425,645 415,650 405,645 395,650 385,645 375,650 365,645 355,650 345,645 335,650 325,645 315,650 305,645 295,650 285,645 275,650 265,645 255,650 245,645 235,650 225,645 215,650 205,645 195,650 185,645 175,650 165,645 155,650 145,645 135,650 125,645" fill="url(#R09-shade)"/>
+<text x="300" y="200" font-family="'Courier New', Courier, monospace" font-size="24" text-anchor="middle" fill="#6b6862" font-weight="bold">Quickfuel Station</text>
+<text x="300" y="234" font-family="'Courier New', Courier, monospace" font-size="21" text-anchor="middle" fill="#6b6862">Pump slip</text>
+<line x1="150" y1="258" x2="450" y2="258" stroke="#6b6862" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="150" y="300" font-family="'Courier New', Courier, monospace" font-size="21" text-anchor="start" fill="#6b6862">25 Nov 2026</text>
+<text x="150" y="356" font-family="'Courier New', Courier, monospace" font-size="24" text-anchor="start" fill="#3d3b37" font-weight="bold">Diesel</text>
+<text x="164" y="396" font-family="'Courier New', Courier, monospace" font-size="20" text-anchor="start" fill="#a29e96">Litres</text>
+<g fill="#a29e96" opacity="0.55" filter="url(#R09-smudge)"><ellipse cx="357" cy="389.2" rx="14.8" ry="7.3"/><ellipse cx="389.1" cy="389.1" rx="11.4" ry="6.3"/><ellipse cx="423.6" cy="387.3" rx="14.7" ry="5.6"/></g>
+<text x="164" y="436" font-family="'Courier New', Courier, monospace" font-size="20" text-anchor="start" fill="#a29e96">Rate</text>
+<g fill="#a29e96" opacity="0.55" filter="url(#R09-smudge)"><ellipse cx="357.9" cy="430.9" rx="10.6" ry="7.5"/><ellipse cx="388.3" cy="428.7" rx="17.3" ry="4.2"/><ellipse cx="418.3" cy="428.9" rx="12.4" ry="4.8"/></g>
+<line x1="150" y1="466" x2="450" y2="466" stroke="#6b6862" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="150" y="514" font-family="'Courier New', Courier, monospace" font-size="25" text-anchor="start" fill="#3d3b37" font-weight="bold">Total</text>
+<text x="450" y="514" font-family="'Courier New', Courier, monospace" font-size="25" text-anchor="end" fill="#3d3b37" font-weight="bold">1,850.00</text>
+</g>
+<text x="300" y="785" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#f3efe6">Sample: made-up data</text>
+</svg>

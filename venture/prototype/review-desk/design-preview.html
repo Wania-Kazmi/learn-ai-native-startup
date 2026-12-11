@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The review desk: every component on one page</title>
+  <!-- The three style sheets of the screens. This page adds nothing to them but the small frame below. -->
+  <link rel="stylesheet" href="src/screens/styles/tokens.css">
+  <link rel="stylesheet" href="src/screens/styles/base.css">
+  <link rel="stylesheet" href="src/screens/styles/components.css">
+  <style>
+    /* Only for this gallery page: the frame around each component. Every class starts with "g-". */
+    .g-head { display: grid; gap: var(--space-3); padding-top: var(--space-6); }
+    .g-main { display: grid; gap: var(--space-7); padding-bottom: var(--space-8); }
+    .g-item { display: grid; gap: var(--space-3); min-width: 0; }
+    .g-classes { color: var(--graphite); font-family: var(--font-data); font-size: var(--size-label); overflow-wrap: anywhere; }
+    .g-note { max-width: 46rem; font-size: var(--size-label); }
+    .g-sub { margin-top: var(--space-3); }
+    .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+    .g-two { display: grid; gap: var(--space-4); min-width: 0; }
+    .g-phone { width: 360px; max-width: 100%; border: var(--border-ink); }
+    .g-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); }
+    .g-swatch { display: grid; gap: var(--space-1); font-size: var(--size-label); }
+    .g-swatch__chip { height: 3.5rem; }
+    .g-swatch__chip--edge { border: var(--border-ink); }
+    /* A stand-in for a photo of a paper. The app shows a drawn picture file in its place. */
+    .g-paper { width: 100%; max-width: 15rem; padding: var(--space-3); border: var(--border-hairline); background: var(--slip); font-family: var(--font-data); font-size: 0.6875rem; line-height: 1.5; }
+    .g-paper__title { font-size: var(--size-label); font-weight: 700; }
+    .g-paper__row { display: flex; justify-content: space-between; gap: var(--space-2); }
+    .g-paper__rule { margin: var(--space-1) 0; border-top: 1px solid var(--ink); }
+    @media (min-width: 1024px) {
+      .g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery">Skip to the components</a>
+
+  <header class="page g-head">
+    <p><span class="chip">Made-up data only</span> <span class="draft">Draft rules</span></p>
+    <h1 class="headline">Pink means <span class="blank headline__ask">ask</span>.</h1>
+    <p class="g-note">This page shows every component of the review desk with content from the sample week: a made-up builder with three houses, Monday 23 to Sunday 29 November 2026. It is a static page. No code runs behind it.</p>
+    <p class="g-note"><strong>About the numbers.</strong> The counts and totals here were typed in from the hand count in SPEC.md, section 14, so the layouts can be judged. The real screens take every number from the running code. The question numbers (Q1 to Q12) are numbered here by hand, in the bank's order.</p>
+    <p class="g-note">Under each heading, the grey line names the classes that make the component. They are in <span class="num">src/screens/styles/components.css</span>.</p>
+  </header>
+
+  <main id="gallery" class="page g-main">
+
+    <!-- ============================================================ colours and type -->
+    <section class="g-item" aria-labelledby="g-tokens">
+      <h2 class="title" id="g-tokens">The six colours and the three type roles</h2>
+      <p class="g-classes">tokens.css: --slab --slip --ink --graphite --ballpoint --pink · .title .label .num .bankwords .person .struck .compared</p>
+      <div class="g-swatches">
+        <div class="g-swatch"><span class="g-swatch__chip g-swatch__chip--edge" style="background: var(--slab)"></span><strong>Slab <span class="num">#E2E4DF</span></strong><span>The page ground. Never text.</span></div>
+        <div class="g-swatch"><span class="g-swatch__chip g-swatch__chip--edge" style="background: var(--slip)"></span><strong>Slip <span class="num">#FBFBF7</span></strong><span>Paper: panes, evidence, answer rows.</span></div>
+        <div class="g-swatch"><span class="g-swatch__chip g-swatch__chip--edge" style="background: var(--ink)"></span><strong>Ink <span class="num">#17233A</span></strong><span>What the bank, a paper or the desk says.</span></div>
+        <div class="g-swatch"><span class="g-swatch__chip g-swatch__chip--edge" style="background: var(--graphite)"></span><strong>Graphite <span class="num">#5A6475</span></strong><span>Second-rank text and hairlines.</span></div>
+        <div class="g-swatch"><span class="g-swatch__chip g-swatch__chip--edge" style="background: var(--ballpoint)"></span><strong>Ballpoint <span class="num">#2340C8</span></strong><span>A person's writing only.</span></div>
+        <div class="g-swatch"><span class="g-swatch__chip blank"></span><strong>Survey pink <span class="num">#FF5A9D</span></strong><span>An open question, and nothing else. Always with a dashed Ink border.</span></div>
+      </div>
+      <div class="pane">
+        <div class="pane__body g-item">
+          <p class="title">Display: screen titles and big figures, 24px and up</p>
+          <p>Body: every sentence, label and button is in the device's own font, so the builder's own script is always covered.</p>
+          <p class="bankwords">MUNICIPAL BUILDING APPROVAL FEE PLOT 14 <span class="second">is the bank's own words, in the data face, never retyped.</span></p>
+          <p><span class="num">570,650.00</span> is an amount: every digit takes the same width. <span class="num compared">570,650.00</span> has the double underline: it was compared with the bank export and is the same.</p>
+          <p><span class="person">House 2</span> is what a person wrote on the desk. <span class="struck">House 3</span> is an old value that a reviewer replaced.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ top bar and week strip -->
+    <section class="g-item" aria-labelledby="g-topbar">
+      <h2 class="title" id="g-topbar">Top bar, with the week strip (the first run)</h2>
+      <p class="g-classes">.topbar .topbar__inner .topbar__row .brand .brand__name .steps .steps__list .views .views__list .navlink .navlink--current .navlink__num .navlink__count .topbar__meta .topbar__tags .chip .draft · .strip .strip__cells .strip__cell--checked .strip__cell--waiting .strip__cell--daystart .strip__label</p>
+      <p class="g-note">The four steps are numbered because they are the real order of the work. Sites and Score are side views, so they have no number. In the strip, 10 lines are checked and 10 wait: lines 4, 6, 7, 8, 9, 10, 12, 13, 16 and 19. The top edge dips where a question waits. A wider gap marks a new day.</p>
+      <header class="topbar">
+        <div class="topbar__inner">
+          <div class="topbar__row">
+            <a class="brand" href="#/">
+              <span class="trio" aria-hidden="true"><span class="mark mark--large mark--filled"></span><span class="mark mark--large mark--filled"></span><span class="mark mark--large mark--ask">?</span></span>
+              <span class="brand__name">Ledger Desk</span>
+            </a>
+            <nav class="steps" aria-label="Steps of the work">
+              <ol class="steps__list">
+                <li><a class="navlink" href="#/"><span class="navlink__num">1</span> Load</a></li>
+                <li><a class="navlink navlink--current" href="#/desk/8" aria-current="page"><span class="navlink__num">2</span> Check</a></li>
+                <li><a class="navlink" href="#/questions"><span class="navlink__num">3</span> Ask <span class="navlink__count"><span class="visually-hidden">Open questions: </span>12</span></a></li>
+                <li><a class="navlink" href="#/sheet"><span class="navlink__num">4</span> Send</a></li>
+              </ol>
+            </nav>
+            <nav class="views" aria-label="Side views">
+              <ul class="views__list">
+                <li><a class="navlink" href="#/sites">Sites</a></li>
+                <li><a class="navlink" href="#/score">Score</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="topbar__meta">
+            <span><span class="num">demo-builder</span> · Mon 23 to Sun 29 Nov 2026</span>
+            <span class="topbar__tags"><span class="chip">Sample week: made-up data</span> <a class="draft" href="#g-lines">Draft rules</a></span>
+          </div>
+          <div class="strip">
+            <div class="strip__cells" role="img" aria-label="20 bank lines. 10 checked. 10 waiting. 0 looked at by a person.">
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+            </div>
+            <p class="strip__label">20 of 20 lines · out <span class="compared">570,650.00</span> · in <span class="compared">655,000.00</span> · same as the bank export</p>
+          </div>
+        </div>
+      </header>
+    </section>
+
+    <!-- ============================================================ week strip: every state -->
+    <section class="g-item" aria-labelledby="g-strip">
+      <h2 class="title" id="g-strip">Week strip: every state of a cell</h2>
+      <p class="g-classes">.strip__cell--selected .strip__cell--looked .strip__cell--corrected .strip__key · .strip__label--stop .cross</p>
+      <p class="g-note">An illustration, not the first run: a person has looked at lines 1, 2 and 3, line 8 is on the desk, the builder said yes to the old scaffolding invoice so line 16 is checked, and a reviewer corrected a field of line 9.</p>
+      <div class="pane">
+        <div class="pane__body g-item">
+          <div class="strip">
+            <div class="strip__cells" role="img" aria-label="20 bank lines. 12 checked. 8 waiting. 3 looked at by a person. 1 corrected. Line 8 is on the desk.">
+              <span class="strip__cell strip__cell--checked strip__cell--looked"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--looked"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart strip__cell--looked"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--selected"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--corrected"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span>
+              <span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked"></span>
+            </div>
+            <p class="strip__label">20 of 20 lines · out <span class="compared">570,650.00</span> · in <span class="compared">655,000.00</span> · same as the bank export</p>
+          </div>
+          <p class="strip__key">
+            <span><span class="mark mark--filled" aria-hidden="true"></span> Checked</span>
+            <span><span class="mark mark--ask" aria-hidden="true">?</span> Waiting: lower, with a dashed edge</span>
+            <span><span class="mark mark--looked" aria-hidden="true"></span> A person looked</span>
+            <span><span class="mark mark--corrected" aria-hidden="true"></span> A person corrected</span>
+            <span>A bar above a cell: the line on the desk</span>
+          </p>
+          <p class="g-note g-sub">When a line is missing or doubled, or a total differs, the label at the end becomes a stop bar:</p>
+          <p><span class="strip__label strip__label--stop"><span class="cross" aria-hidden="true"></span> Stop. 19 of 20 lines. Line 8 is missing.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ marks, tags, buttons -->
+    <section class="g-item" aria-labelledby="g-small">
+      <h2 class="title" id="g-small">Marks, evidence tags, the draft-rule mark and buttons</h2>
+      <p class="g-classes">.mark .mark--filled .mark--ask .mark--answer .mark--accepted .mark--corrected .mark--looked .mark--stop .trio · .tag .tag--answer · .chip · .draft · .btn .btn--main .btn--quiet .btn--bare .btn--large .btn--off .btn__key .btnrow</p>
+      <div class="pane">
+        <div class="pane__body g-item">
+          <p class="label">Marks: the shape says the state, so a grey screenshot still reads</p>
+          <div class="g-row">
+            <span><span class="mark mark--filled" aria-hidden="true"></span> The desk filled it, with evidence</span>
+            <span><span class="mark mark--ask" aria-hidden="true">?</span> An open question</span>
+            <span><span class="mark mark--answer" aria-hidden="true"></span> The builder's answer</span>
+            <span><span class="mark mark--accepted" aria-hidden="true"></span> Accepted</span>
+            <span><span class="mark mark--corrected" aria-hidden="true"></span> Corrected</span>
+            <span><span class="mark mark--looked" aria-hidden="true"></span> Looked at</span>
+            <span><span class="mark mark--stop" aria-hidden="true"></span> Stop</span>
+          </div>
+          <div class="g-row">
+            <span><span class="trio" role="img" aria-label="What for: filled. Site: filled. Category: filled."><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> Checked</span>
+            <span><span class="trio" role="img" aria-label="What for: filled. Site: asked. Category: filled."><span class="mark mark--filled"></span><span class="mark mark--ask">?</span><span class="mark mark--filled"></span></span> Waiting for 1 answer</span>
+            <span><span class="trio" role="img" aria-label="What for: asked. Site: asked. Category: asked."><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> Waiting for 2 answers</span>
+            <span><span class="trio" role="img" aria-label="What for: accepted. Site: the builder's answer. Category: corrected."><span class="mark mark--accepted"></span><span class="mark mark--answer"></span><span class="mark mark--corrected"></span></span> A person's marks</span>
+          </div>
+
+          <p class="label g-sub">Evidence tags: a filled field always shows at least one</p>
+          <div class="g-row">
+            <span><span class="tag">R-10</span> a paper: bill 114</span>
+            <span><span class="tag">M-04</span> a message</span>
+            <span><span class="tag">B</span> the bank line's own words</span>
+            <span><span class="tag tag--answer">A-06</span> the builder's answer to question 6</span>
+          </div>
+
+          <p class="label g-sub">Notes about the data, and the draft-rule mark</p>
+          <div class="g-row">
+            <span class="chip">Sample week: made-up data</span>
+            <span class="chip">Your files: kept in this browser</span>
+            <span class="chip">made-up sample</span>
+            <span class="draft">Draft rule</span>
+          </div>
+
+          <p class="label g-sub">Buttons: main, quiet, bare, off, and the key hint</p>
+          <div class="btnrow">
+            <button class="btn btn--main" type="button">Accept line <kbd class="btn__key">Enter</kbd></button>
+            <button class="btn btn--quiet" type="button">Accept <kbd class="btn__key">A</kbd></button>
+            <button class="btn btn--quiet" type="button">Correct <kbd class="btn__key">C</kbd></button>
+            <button class="btn btn--quiet" type="button">Ask <kbd class="btn__key">Q</kbd></button>
+            <button class="btn btn--quiet" type="button">Set this evidence aside <kbd class="btn__key">H</kbd></button>
+            <button class="btn btn--bare" type="button">Cancel <kbd class="btn__key">Esc</kbd></button>
+            <button class="btn btn--quiet btn--off" type="button" aria-disabled="true">Save <kbd class="btn__key">Enter</kbd></button>
+          </div>
+          <div class="btnrow">
+            <button class="btn btn--main btn--large" type="button">Open the sample week</button>
+            <button class="btn btn--quiet btn--large" type="button">Check these files</button>
+          </div>
+          <p class="g-note">With a mouse a button is 32px high. On a touch screen it is 44px, and the key hints are left out. Press Tab to see the focus ring: 3px of Ink with a 2px Slip gap.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ statement -->
+    <section class="g-item" aria-labelledby="g-statement">
+      <h2 class="title" id="g-statement">Statement: the bank export, in the bank's order</h2>
+      <p class="g-classes">.filters .filter .filter--on · .statement__table .statement__thead .statement__headrow .statement__th .statement__th--end .statement__tbody .statement__row .statement__row--daystart .statement__row--selected .statement__num .statement__num--waiting .statement__day .statement__words .statement__out .statement__in .statement__dir .statement__state .statement__stateword .statement__tfoot .statement__totalrow .statement__sum .statement__note</p>
+      <p class="g-note">All twenty lines of the sample week. Line 8 is on the desk. A waiting line has a small pink blank beside its number and a question mark for each field that is asked. Make the window narrower than 720px to see each row become two lines.</p>
+      <section class="pane" aria-label="The bank export">
+        <div class="pane__head">
+          <div class="filters" role="group" aria-label="Show">
+            <button class="filter filter--on" type="button" aria-pressed="true">All <span class="num">20</span></button>
+            <button class="filter" type="button" aria-pressed="false">Waiting <span class="num">10</span></button>
+            <button class="filter" type="button" aria-pressed="false">To look at <span class="num">20</span></button>
+            <button class="filter" type="button" aria-pressed="false">Corrected <span class="num">0</span></button>
+          </div>
+          <button class="btn btn--quiet" type="button">Next waiting line <kbd class="btn__key">W</kbd></button>
+        </div>
+        <table class="statement__table" role="table">
+          <thead class="statement__thead" role="rowgroup">
+            <tr class="statement__headrow" role="row">
+              <th class="statement__th statement__th--end" role="columnheader" scope="col">No.</th>
+              <th class="statement__th" role="columnheader" scope="col">Day</th>
+              <th class="statement__th" role="columnheader" scope="col">Bank's words</th>
+              <th class="statement__th statement__th--end" role="columnheader" scope="col">Out</th>
+              <th class="statement__th statement__th--end" role="columnheader" scope="col">In</th>
+              <th class="statement__th" role="columnheader" scope="col">State</th>
+            </tr>
+          </thead>
+          <tbody class="statement__tbody" role="rowgroup">
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">1</td><td class="statement__day" role="cell">Mon 23</td><td class="statement__words bankwords" role="cell">DEPOSIT FROM CLIENT HOUSE 3 BOOKING</td><td class="statement__out" role="cell"></td><td class="statement__in" role="cell">250,000.00 <span class="statement__dir">in</span></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">2</td><td class="statement__day" role="cell">Mon 23</td><td class="statement__words bankwords" role="cell">IRONLINE STEEL TRADERS INV 2231</td><td class="statement__out" role="cell">142,500.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row statement__row--daystart" role="row"><td class="statement__num" role="cell">3</td><td class="statement__day" role="cell">Tue 24</td><td class="statement__words bankwords" role="cell">MUNICIPAL BUILDING APPROVAL FEE PLOT 14</td><td class="statement__out" role="cell">9,400.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">4</td><td class="statement__day" role="cell">Tue 24</td><td class="statement__words bankwords" role="cell">CASH WITHDRAWAL ATM</td><td class="statement__out" role="cell">20,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">5</td><td class="statement__day" role="cell">Tue 24</td><td class="statement__words bankwords" role="cell">SUNRISE CEMENT DEPOT</td><td class="statement__out" role="cell">85,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row statement__row--daystart" role="row"><td class="statement__num statement__num--waiting" role="cell">6</td><td class="statement__day" role="cell">Wed 25</td><td class="statement__words bankwords" role="cell">REDCLAY BRICK KILN</td><td class="statement__out" role="cell">64,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--ask">?</span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">7</td><td class="statement__day" role="cell">Wed 25</td><td class="statement__words bankwords" role="cell">RIVERBED SAND AND GRAVEL</td><td class="statement__out" role="cell">18,750.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row statement__row--selected" role="row" aria-selected="true"><td class="statement__num statement__num--waiting" role="cell">8</td><td class="statement__day" role="cell">Wed 25</td><td class="statement__words bankwords" role="cell">CITY HARDWARE MART</td><td class="statement__out" role="cell">3,450.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 2 answers</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">9</td><td class="statement__day" role="cell">Wed 25</td><td class="statement__words bankwords" role="cell">MIXMASTER EQUIPMENT HIRE</td><td class="statement__out" role="cell">6,500.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--ask">?</span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">10</td><td class="statement__day" role="cell">Wed 25</td><td class="statement__words bankwords" role="cell">QUICKFUEL STATION</td><td class="statement__out" role="cell">1,850.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 2 answers</span></td></tr>
+            <tr class="statement__row statement__row--daystart" role="row"><td class="statement__num" role="cell">11</td><td class="statement__day" role="cell">Thu 26</td><td class="statement__words bankwords" role="cell">ADVANCE TO TILE FIXER HOUSE 2</td><td class="statement__out" role="cell">15,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">12</td><td class="statement__day" role="cell">Thu 26</td><td class="statement__words bankwords" role="cell">MOBILE BILL NOVEMBER</td><td class="statement__out" role="cell">2,100.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row statement__row--daystart" role="row"><td class="statement__num statement__num--waiting" role="cell">13</td><td class="statement__day" role="cell">Fri 27</td><td class="statement__words bankwords" role="cell">CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT</td><td class="statement__out" role="cell"></td><td class="statement__in" role="cell">400,000.00 <span class="statement__dir">in</span></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">14</td><td class="statement__day" role="cell">Fri 27</td><td class="statement__words bankwords" role="cell">BRIGHTWIRE ELECTRICAL SERVICES</td><td class="statement__out" role="cell">27,300.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">15</td><td class="statement__day" role="cell">Fri 27</td><td class="statement__words bankwords" role="cell">CLEARFLOW PLUMBING WORKS</td><td class="statement__out" role="cell">19,800.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">16</td><td class="statement__day" role="cell">Fri 27</td><td class="statement__words bankwords" role="cell">SKYFRAME SCAFFOLD RENTAL NOV</td><td class="statement__out" role="cell">12,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">17</td><td class="statement__day" role="cell">Fri 27</td><td class="statement__words bankwords" role="cell">SUNRISE CEMENT DEPOT REFUND</td><td class="statement__out" role="cell"></td><td class="statement__in" role="cell">5,000.00 <span class="statement__dir">in</span></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row statement__row--daystart" role="row"><td class="statement__num" role="cell">18</td><td class="statement__day" role="cell">Sat 28</td><td class="statement__words bankwords" role="cell">TRANSFER CREW CONTRACTOR WEEK 48</td><td class="statement__out" role="cell">38,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num statement__num--waiting" role="cell">19</td><td class="statement__day" role="cell">Sat 28</td><td class="statement__words bankwords" role="cell">TRANSFER TO OWNER PERSONAL ACCOUNT</td><td class="statement__out" role="cell">75,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> <span class="statement__stateword">Waiting for 1 answer</span></td></tr>
+            <tr class="statement__row" role="row"><td class="statement__num" role="cell">20</td><td class="statement__day" role="cell">Sat 28</td><td class="statement__words bankwords" role="cell">OFFICE RENT DECEMBER</td><td class="statement__out" role="cell">30,000.00 <span class="statement__dir">out</span></td><td class="statement__in" role="cell"></td>
+              <td class="statement__state" role="cell"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> <span class="statement__stateword">Checked</span></td></tr>
+          </tbody>
+          <tfoot class="statement__tfoot" role="rowgroup">
+            <tr class="statement__totalrow" role="row">
+              <td class="statement__sum statement__sum--pad" role="cell"></td>
+              <td class="statement__sum statement__sum--label" role="cell" colspan="2">20 lines</td>
+              <td class="statement__sum statement__sum--end" role="cell"><span class="compared">570,650.00</span> <span class="statement__dir">out</span></td>
+              <td class="statement__sum statement__sum--end" role="cell"><span class="compared">655,000.00</span> <span class="statement__dir">in</span></td>
+              <td class="statement__sum statement__sum--pad" role="cell"></td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="statement__note">Both totals are the same as the bank export. With a filter on, this line reads: Showing 10 of 20 payments. All 20 are still in the spreadsheet.</p>
+      </section>
+    </section>
+
+    <!-- ============================================================ desk pane: a checked line and a waiting line -->
+    <section class="g-item" aria-labelledby="g-desk">
+      <h2 class="title" id="g-desk">Desk pane: a checked line and a waiting line</h2>
+      <p class="g-classes">.pane .desk .desk__head .desk__num .desk__date .desk__words .desk__amount .desk__status .desk__section .desk__foot · .fields .field .field--question .field__label .field__key .field__body .field__value .field__asked .field__q .field__question .field__actions · .basis .basis__term .basis__words .quote · .paper .photo .reading .compare .compare--same · .near .near__paper .checks .check--failed · .message .message__text--fills-nothing · .empty .history</p>
+      <p class="g-note">The three fields are divided by perforations, because each one is decided on its own evidence. A field that is a question is the pink blank: its dashed border lies on the perforations, so it looks like the part that will be torn out and sent to the builder.</p>
+      <div class="g-two">
+
+        <!-- Line 14: checked -->
+        <article class="pane desk" aria-label="Line 14 of 20">
+          <header class="desk__head">
+            <p class="desk__num">14</p>
+            <p class="desk__date">Fri 27 Nov 2026</p>
+            <p class="desk__words bankwords">BRIGHTWIRE ELECTRICAL SERVICES</p>
+            <p class="desk__amount">27,300.00 out</p>
+            <p class="desk__status"><span class="trio" aria-hidden="true"><span class="mark mark--filled"></span><span class="mark mark--filled"></span><span class="mark mark--filled"></span></span> Checked · not looked at yet</p>
+          </header>
+          <div class="fields">
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">1</kbd> What for</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> Wiring, 38 points; Wiring, 2 main switch boxes; Wiring, main cable</p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-10</span> the items on the bill</dd>
+                  <dt class="basis__term">Why</dt><dd class="basis__words">Bill 114 lists these three items.</dd>
+                </dl>
+              </div>
+              <div class="field__actions">
+                <button class="btn btn--quiet" type="button">Accept <kbd class="btn__key">A</kbd></button>
+                <button class="btn btn--quiet" type="button">Correct <kbd class="btn__key">C</kbd></button>
+                <button class="btn btn--quiet" type="button">Ask <kbd class="btn__key">Q</kbd></button>
+              </div>
+            </div>
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">2</kbd> Site</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> House 2</p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-10</span> <span class="quote">"Site: House 2"</span></dd>
+                  <dt class="basis__term">Why</dt><dd class="basis__words">The bill names one site. Nothing else with this payment names another.</dd>
+                </dl>
+              </div>
+              <div class="field__actions">
+                <button class="btn btn--quiet" type="button">Accept <kbd class="btn__key">A</kbd></button>
+                <button class="btn btn--quiet" type="button">Correct <kbd class="btn__key">C</kbd></button>
+                <button class="btn btn--quiet" type="button">Ask <kbd class="btn__key">Q</kbd></button>
+              </div>
+            </div>
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">3</kbd> Category</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> 5040 Subcontractors <span class="draft">Draft rule</span></p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-10</span> the items on the bill, and your list of categories</dd>
+                  <dt class="basis__term">Why</dt><dd class="basis__words">Every item on the bill is wiring. Your list puts wiring under 5040.</dd>
+                </dl>
+              </div>
+              <div class="field__actions">
+                <button class="btn btn--quiet" type="button">Accept <kbd class="btn__key">A</kbd></button>
+                <button class="btn btn--quiet" type="button">Correct <kbd class="btn__key">C</kbd></button>
+                <button class="btn btn--quiet" type="button">Ask <kbd class="btn__key">Q</kbd></button>
+              </div>
+            </div>
+          </div>
+          <section class="desk__section" aria-label="Paper">
+            <div class="paper">
+              <div class="paper__head"><span class="tag">R-10</span><h3 class="paper__title">Bill 114, Brightwire Electrical Services</h3><span class="chip">made-up sample</span></div>
+              <dl class="basis">
+                <dt class="basis__term">Linked</dt><dd class="basis__words">By the desk. This is the only paper that fits this line, and this is the only line it fits.</dd>
+                <dt class="basis__term">Why</dt><dd class="basis__words">The name is the same, the bill is dated 1 day before, and the payment equals the bill's balance, not its total.</dd>
+              </dl>
+              <div class="paper__body">
+                <figure class="photo">
+                  <div class="photo__frame">
+                    <div class="g-paper" role="img" aria-label="A drawn picture of bill 114">
+                      <p class="g-paper__title">BRIGHTWIRE ELECTRICAL SERVICES</p>
+                      <p class="g-paper__row"><span>Bill no. 114</span><span>26 Nov 2026</span></p>
+                      <p>Site: House 2</p>
+                      <p class="g-paper__rule"></p>
+                      <p class="g-paper__row"><span>Wiring, 38 points</span><span>34,200.00</span></p>
+                      <p class="g-paper__row"><span>Wiring, 2 main switch boxes</span><span>5,000.00</span></p>
+                      <p class="g-paper__row"><span>Wiring, main cable</span><span>8,100.00</span></p>
+                      <p class="g-paper__rule"></p>
+                      <p class="g-paper__row"><span>Total</span><span>47,300.00</span></p>
+                      <p class="g-paper__row"><span>Paid before</span><span>20,000.00</span></p>
+                      <p class="g-paper__row"><strong>Balance</strong><strong>27,300.00</strong></p>
+                    </div>
+                  </div>
+                  <figcaption class="photo__caption">Sent by the site supervisor on Thu 26 Nov at 15:20, with no words. A drawn picture, not a real paper.</figcaption>
+                </figure>
+                <div class="reading">
+                  <p class="label">Reading · typed by hand from the photo</p>
+                  <dl>
+                    <div class="reading__row"><dt class="reading__term">Supplier</dt><dd class="reading__value">Brightwire Electrical Services</dd><dd class="compare compare--same"><span class="compare__sign" aria-hidden="true">=</span>same as the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Number</dt><dd class="reading__value">114</dd><dd class="compare">not on the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Date</dt><dd class="reading__value">Thu 26 Nov 2026</dd><dd class="compare">1 day before the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Total</dt><dd class="reading__value">47,300.00</dd><dd class="compare">20,000.00 more than the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Paid before</dt><dd class="reading__value">20,000.00</dd><dd class="compare">not on this bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Balance</dt><dd class="reading__value">27,300.00</dd><dd class="compare compare--same"><span class="compare__sign" aria-hidden="true">=</span>same as the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Site</dt><dd class="reading__value">"Site: <mark class="quoted">House 2</mark>"<span class="quoted__field">Site</span></dd></div>
+                    <div class="reading__row"><dt class="reading__term">Items</dt><dd class="reading__value">Wiring, 38 points<br>Wiring, 2 main switch boxes<br>Wiring, main cable</dd></div>
+                  </dl>
+                  <p class="second">This page makes no AI call.</p>
+                </div>
+              </div>
+              <div class="btnrow">
+                <button class="btn btn--quiet" type="button">Make the photo larger <kbd class="btn__key">Z</kbd></button>
+                <button class="btn btn--quiet" type="button">Fix the reading <kbd class="btn__key">E</kbd></button>
+                <button class="btn btn--quiet" type="button">Set this evidence aside <kbd class="btn__key">H</kbd></button>
+              </div>
+            </div>
+          </section>
+          <section class="desk__section" aria-label="Messages">
+            <p class="empty">No message is tied to this payment.</p>
+          </section>
+          <footer class="desk__foot">
+            <p class="history">History: the desk filled in 3 fields. Nobody has looked yet.</p>
+            <button class="btn btn--main" type="button">Accept line <kbd class="btn__key">Enter</kbd></button>
+          </footer>
+        </article>
+
+        <!-- Line 8: waiting -->
+        <article class="pane desk" aria-label="Line 8 of 20">
+          <header class="desk__head">
+            <p class="desk__num">8</p>
+            <p class="desk__date">Wed 25 Nov 2026</p>
+            <p class="desk__words bankwords">CITY HARDWARE MART</p>
+            <p class="desk__amount">3,450.00 out</p>
+            <p class="desk__status"><span class="trio" aria-hidden="true"><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span><span class="mark mark--ask">?</span></span> Waiting for 2 answers</p>
+          </header>
+          <div class="fields">
+            <div class="field field--question">
+              <h3 class="field__label"><kbd class="field__key">1</kbd> What for</h3>
+              <div class="field__body">
+                <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked · Q4</p>
+                <p class="field__question">What did this payment buy?</p>
+                <dl class="basis">
+                  <dt class="basis__term">Why we ask</dt><dd class="basis__words">The bank's words give a shop's name only, and a shop's name is not a purchase. No paper is linked to this payment.</dd>
+                </dl>
+              </div>
+              <div class="field__actions">
+                <button class="btn btn--quiet" type="button">Answer from evidence <kbd class="btn__key">C</kbd></button>
+                <button class="btn btn--quiet" type="button">Edit the words <kbd class="btn__key">E</kbd></button>
+              </div>
+            </div>
+            <div class="field field--question">
+              <h3 class="field__label"><kbd class="field__key">2</kbd> Site</h3>
+              <div class="field__body">
+                <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked · Q5</p>
+                <p class="field__question">Which site was this for?</p>
+                <dl class="basis">
+                  <dt class="basis__term">Why we ask</dt><dd class="basis__words">Nothing linked or tied to this payment names a site.</dd>
+                </dl>
+              </div>
+              <div class="field__actions">
+                <button class="btn btn--quiet" type="button">Answer from evidence <kbd class="btn__key">C</kbd></button>
+                <button class="btn btn--quiet" type="button">Edit the words <kbd class="btn__key">E</kbd></button>
+              </div>
+            </div>
+            <div class="field field--question">
+              <h3 class="field__label"><kbd class="field__key">3</kbd> Category</h3>
+              <div class="field__body">
+                <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked with Q4</p>
+                <dl class="basis">
+                  <dt class="basis__term">Why we ask</dt><dd class="basis__words">We cannot choose a category before we know what was bought.</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <section class="desk__section" aria-label="Paper and messages">
+            <p class="empty">No paper is linked to this payment.</p>
+            <p class="empty">No message is tied to this payment.</p>
+          </section>
+          <section class="desk__section" aria-label="Nearly the same, not linked">
+            <h3 class="label">Nearly the same, not linked</h3>
+            <div class="near">
+              <div class="near__paper">
+                <p class="near__title"><span class="tag">R-07</span> Cash memo 7731 · City Hardware Mart · Wed 25 Nov 2026 · total 3,540.00</p>
+                <ul class="checks">
+                  <li class="check"><span class="check__sign" aria-hidden="true">=</span><span>Name: the same.</span></li>
+                  <li class="check"><span class="check__sign" aria-hidden="true">=</span><span>Day: the same.</span></li>
+                  <li class="check check--failed"><span class="check__sign" aria-hidden="true">≠</span><span>Total: 90.00 more than the bank line.</span></li>
+                  <li class="check check--failed"><span class="check__sign" aria-hidden="true">≠</span><span>The memo is marked as paid in cash, so it shows no bank payment.</span></li>
+                </ul>
+                <div class="message">
+                  <p class="message__head"><span class="tag">M-06</span> Wed 25 Nov, 16:45 · site supervisor · sent with the photo of R-07</p>
+                  <blockquote class="message__text message__text--fills-nothing" dir="auto">Bought polythene, nails and gloves from City Hardware for House 2. Paid 3,540 in cash.</blockquote>
+                  <p class="message__note">This message is not tied to this payment: 3,540 is not the amount of any bank line. It fills nothing.</p>
+                </div>
+                <div class="btnrow">
+                  <button class="btn btn--quiet" type="button">Look at it</button>
+                  <button class="btn btn--quiet" type="button">Link it myself</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <footer class="desk__foot">
+            <p class="history">History: the desk asks 2 questions. Nobody has looked yet.</p>
+            <button class="btn btn--quiet btn--off" type="button" aria-disabled="true">Accept line <kbd class="btn__key">Enter</kbd></button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ field rows: every state -->
+    <section class="g-item" aria-labelledby="g-fields">
+      <h2 class="title" id="g-fields">Field rows: every state, and correcting a field</h2>
+      <p class="g-classes">.field .field--question .field__state .field__state--person · .mark--filled .mark--accepted .mark--answer .mark--corrected · .person .struck · .tag--answer · .editor .choices .choice .choice__input .editor__rule · .btn--off</p>
+      <p class="g-note">Line 9, MIXMASTER EQUIPMENT HIRE, 6,500.00 out. On the left, the first run: the hire slip names one site and the message sent with it names another, so Site is a question. On the right, an illustration of what the row looks like after people have worked on it.</p>
+      <div class="g-two">
+        <div class="pane desk">
+          <div class="pane__head"><p class="label">The first run</p></div>
+          <div class="fields">
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">1</kbd> What for</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> Concrete mixer hire, 1 week</p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-08</span> the item on the hire slip</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="field field--question">
+              <h3 class="field__label"><kbd class="field__key">2</kbd> Site</h3>
+              <div class="field__body">
+                <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked · Q6</p>
+                <p class="field__question">The hire slip says Plot 14. The message sent with it says House 2. Which site was the mixer at?</p>
+                <dl class="basis">
+                  <dt class="basis__term">Why we ask</dt><dd class="basis__words">The evidence disagrees, and the desk does not pick one. <span class="tag">R-08</span> <span class="quote">"Site: Plot 14"</span> <span class="tag">M-07</span> <span class="quote">"the mixer was at House 2 all week"</span></dd>
+                </dl>
+              </div>
+            </div>
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">3</kbd> Category</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> 5050 Equipment hire <span class="draft">Draft rule</span></p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-08</span> the item on the hire slip, and your list of categories</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane desk">
+          <div class="pane__head"><p class="label">After the builder answers and a reviewer looks (an illustration)</p></div>
+          <div class="fields">
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">1</kbd> What for</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--corrected" aria-hidden="true"></span> <span class="struck">Concrete mixer hire, 1 week</span> <span class="person">Concrete mixer hire, 1 week, for the floor</span> <span class="field__state field__state--person">Corrected</span></p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">M-07</span> <span class="quote">"for the floor"</span></dd>
+                  <dt class="basis__term">Note</dt><dd class="basis__words">A reviewer's correction always names what shows it. This one is only here to show the state: it is not part of the sample run.</dd>
+                </dl>
+              </div>
+              <div class="field__actions"><button class="btn btn--quiet" type="button">Reopen <kbd class="btn__key">R</kbd></button></div>
+            </div>
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">2</kbd> Site</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--answer" aria-hidden="true"></span> <span class="person">House 2</span> <span class="field__state field__state--person">The builder's answer</span></p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag tag--answer">A-06</span> the builder's answer to question 6</dd>
+                  <dt class="basis__term">Differs</dt><dd class="basis__words">The hire slip says something else: <span class="tag">R-08</span> <span class="quote">"Site: Plot 14"</span>. The answer stays, and both are shown.</dd>
+                </dl>
+              </div>
+              <div class="field__actions"><button class="btn btn--quiet" type="button">Reopen <kbd class="btn__key">R</kbd></button></div>
+            </div>
+            <div class="field">
+              <h3 class="field__label"><kbd class="field__key">3</kbd> Category</h3>
+              <div class="field__body">
+                <p class="field__value"><span class="mark mark--accepted" aria-hidden="true"></span> 5050 Equipment hire <span class="draft">Draft rule</span> <span class="field__state field__state--person">Accepted</span></p>
+                <dl class="basis">
+                  <dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-08</span> the item on the hire slip, and your list of categories</dd>
+                </dl>
+              </div>
+              <div class="field__actions"><button class="btn btn--quiet" type="button">Reopen <kbd class="btn__key">R</kbd></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="g-note g-sub">Correcting a field opens in the row itself. No value and no basis is chosen in advance, and "Save" stays off until a basis is chosen.</p>
+      <div class="pane">
+        <div class="pane__body">
+          <form class="editor">
+            <fieldset>
+              <legend class="label">Site</legend>
+              <div class="choices">
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> House 1</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> House 2</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> House 3</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> Office</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> Not a site cost</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> Shared between sites</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-site"> Ask the builder</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label">What shows this?</legend>
+              <div class="choices">
+                <label class="choice"><input class="choice__input" type="radio" name="g-basis"> <span class="tag">R-08</span> <span class="quote">"Site: Plot 14"</span></label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-basis"> <span class="tag">M-07</span> the message sent with the slip</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-basis"> <span class="tag">B</span> The bank line's words</label>
+                <label class="choice"><input class="choice__input" type="radio" name="g-basis"> The builder told me</label>
+              </div>
+            </fieldset>
+            <p class="editor__rule">Choose what shows this. If nothing shows it, ask the builder.</p>
+            <div class="btnrow">
+              <button class="btn btn--quiet btn--off" type="button" aria-disabled="true">Save <kbd class="btn__key">Enter</kbd></button>
+              <button class="btn btn--bare" type="button">Cancel <kbd class="btn__key">Esc</kbd></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ evidence -->
+    <section class="g-item" aria-labelledby="g-evidence">
+      <h2 class="title" id="g-evidence">Evidence: a part that could not be read, and messages with underlined quotes</h2>
+      <p class="g-classes">.paper .paper__head .paper__title .paper__body .photo .photo__frame .photo__caption · .reading .reading__row .reading__term .reading__value .reading__value--unread .compare .compare--same .compare__sign · .snippet .snippet__mark · .message .message__head .message__text .message__text--fills-nothing .message__note · .quoted .quoted--strong .quoted__field</p>
+      <div class="g-two">
+        <div class="pane">
+          <div class="pane__body">
+            <div class="paper">
+              <div class="paper__head"><span class="tag">R-04</span><h3 class="paper__title">Kiln slip 0586, Redclay Brick Kiln</h3><span class="chip">made-up sample</span></div>
+              <div class="paper__body">
+                <figure class="photo">
+                  <div class="photo__frame">
+                    <div class="g-paper" role="img" aria-label="A drawn picture of kiln slip 0586. A dark mark hides the end of the plot number.">
+                      <p class="g-paper__title">REDCLAY BRICK KILN</p>
+                      <p class="g-paper__row"><span>Kiln slip 0586</span><span>23 Nov 2026</span></p>
+                      <p class="g-paper__rule"></p>
+                      <p class="g-paper__row"><span>Bricks, 4,000</span><span>64,000.00</span></p>
+                      <p class="g-paper__rule"></p>
+                      <p class="g-paper__row"><span>Total</span><span>64,000.00</span></p>
+                      <p>Plot 1<span class="snippet__mark"></span></p>
+                    </div>
+                  </div>
+                  <figcaption class="photo__caption">Sent by the site supervisor on Mon 23 Nov at 16:20. A drawn picture, not a real paper.</figcaption>
+                </figure>
+                <div class="reading">
+                  <p class="label">Reading · typed by hand from the photo</p>
+                  <dl>
+                    <div class="reading__row"><dt class="reading__term">Supplier</dt><dd class="reading__value">Redclay Brick Kiln</dd><dd class="compare compare--same"><span class="compare__sign" aria-hidden="true">=</span>same as the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Date</dt><dd class="reading__value">Mon 23 Nov 2026</dd><dd class="compare">2 days before the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Total</dt><dd class="reading__value">64,000.00</dd><dd class="compare compare--same"><span class="compare__sign" aria-hidden="true">=</span>same as the bank line</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Items</dt><dd class="reading__value">Bricks, 4,000</dd></div>
+                    <div class="reading__row"><dt class="reading__term">Site</dt><dd class="reading__value reading__value--unread">could not read</dd><dd class="compare">A dark mark hides what comes after "Plot 1". The desk does not finish the number.</dd></div>
+                  </dl>
+                  <p><span class="snippet">Plot 1<span class="snippet__mark" role="img" aria-label="a dark mark"></span></span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__body g-item">
+            <div class="message">
+              <p class="message__head"><span class="tag">M-04</span> Tue 24 Nov, 11:40 · site supervisor · sent with the photo of R-03</p>
+              <blockquote class="message__text" dir="auto"><mark class="quoted">Cement</mark><span class="quoted__field">What for</span> from Sunrise has come. All 65 bags unloaded at <mark class="quoted quoted--strong">Plot 14</mark><span class="quoted__field">Site</span>.</blockquote>
+              <p class="message__note">Tied to line 5, SUNRISE CEMENT DEPOT, because it came with the photo of the linked invoice. The reviewer is on the Site field, so its underline is the heavier one.</p>
+            </div>
+            <div class="message g-sub">
+              <p class="message__head"><span class="tag">M-09</span> Thu 26 Nov, 12:15 · site supervisor</p>
+              <blockquote class="message__text message__text--fills-nothing" dir="auto">The tile fixer starts at House 2 on Monday. He is asking for a 15,000 advance.</blockquote>
+              <p class="message__note">A request, not something that happened. It is shown beside line 11 and fills nothing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ phone answer card -->
+    <section class="g-item" aria-labelledby="g-card">
+      <h2 class="title" id="g-card">Phone answer card, 360px wide</h2>
+      <p class="g-classes">.card .card__top .card__brand .card__count · .blank .card__blank .card__date .card__amount .card__question .card__q · .card__have .snippet .snippet__mark · .answers .answer .answer__also .answers__apart · .card__nav .btn--phone · .saved .card__title · .strip__cells--mini</p>
+      <p class="g-note">Question 2 of the sample week. The kiln slip for line 6 says "Plot 1", then a dark mark hides the next digit. Two sites have a plot number that starts that way, so the desk asks. Every answer row is 56px high and looks the same: none is chosen, ranked or marked in advance. "I am not sure" is always there, the same size.</p>
+      <div class="g-row" style="align-items: flex-start">
+        <div class="g-phone">
+          <article class="card" aria-label="Question 2 of 12">
+            <header class="card__top"><span class="card__brand">Ledger Desk</span><span class="num">2 of 12</span></header>
+            <div class="strip__cells strip__cells--mini" role="img" aria-label="20 payments. 10 are checked. 10 need you.">
+              <span class="strip__cell strip__cell--checked"></span><span class="strip__cell strip__cell--checked"></span><span class="strip__cell strip__cell--checked strip__cell--daystart"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--waiting strip__cell--daystart strip__cell--selected"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--waiting"></span>
+              <span class="strip__cell strip__cell--checked strip__cell--daystart"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--waiting strip__cell--daystart"></span><span class="strip__cell strip__cell--checked"></span><span class="strip__cell strip__cell--checked"></span>
+              <span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--checked"></span><span class="strip__cell strip__cell--checked strip__cell--daystart"></span><span class="strip__cell strip__cell--waiting"></span><span class="strip__cell strip__cell--checked"></span>
+            </div>
+            <p class="card__count">10 are checked. 10 need you.</p>
+            <div class="blank card__blank">
+              <p class="card__date num">Wed 25 Nov 2026</p>
+              <p class="bankwords">REDCLAY BRICK KILN</p>
+              <p class="card__amount num">64,000.00 paid out</p>
+              <h3 class="card__question"><span class="card__q" aria-hidden="true">?</span> Which site was this for?</h3>
+            </div>
+            <div class="card__have">
+              <p>We have the kiln slip. It shows bricks, 4,000. Where the site is written, we can read this much:</p>
+              <span class="snippet">Plot 1<span class="snippet__mark" role="img" aria-label="a dark mark"></span></span>
+              <p>A dark mark hides the rest. We will not finish it for you.</p>
+            </div>
+            <ul class="answers">
+              <li><button class="answer" type="button">House 1 <span class="answer__also">Plot 7</span></button></li>
+              <li><button class="answer" type="button">House 2 <span class="answer__also">Plot 19</span></button></li>
+              <li><button class="answer" type="button">House 3 <span class="answer__also">Plot 14</span></button></li>
+              <li><button class="answer" type="button">Office</button></li>
+              <li><button class="answer" type="button">Not a site cost</button></li>
+              <li><button class="answer" type="button">More than one site</button></li>
+              <li class="answers__apart"><button class="answer" type="button">I am not sure</button></li>
+            </ul>
+            <footer class="card__nav">
+              <button class="btn btn--bare btn--phone" type="button">Back</button>
+              <button class="btn btn--bare btn--phone" type="button">Skip for now</button>
+            </footer>
+          </article>
+        </div>
+
+        <div class="g-phone">
+          <article class="card" aria-label="After a tap, and the last page">
+            <p class="label">After a tap</p>
+            <div class="saved">
+              <span>Saved. <span class="person">House 3</span></span>
+              <button class="btn btn--bare btn--phone" type="button">Undo</button>
+            </div>
+            <p class="label g-sub">The last page (an illustration: two questions were skipped)</p>
+            <h3 class="card__title">Thank you.</h3>
+            <p>18 of 20 payments are checked. 2 stay open. That is fine: we will not guess.</p>
+            <button class="btn btn--main btn--phone" type="button">See your spreadsheet</button>
+            <button class="btn btn--quiet btn--phone" type="button">Go back and change one</button>
+            <p>Nothing is paid and nothing is posted to your books.</p>
+            <p class="label g-sub">"Something else" opens a box to type in, in any language</p>
+            <input class="input" type="text" dir="auto" aria-label="Something else" value="Site water tank">
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ question list -->
+    <section class="g-item" aria-labelledby="g-questions">
+      <h2 class="title" id="g-questions">Question list</h2>
+      <p class="g-classes">.asklayout .qlist .qgroup .qgroup__line .qgroup__num .qgroup__amount · .q .q__num .q__body .q__top .q__text .q__state .q__offers .q__offer · .blank--inline · .tag--answer · .card--framed</p>
+      <p class="g-note">Every open question sits under its payment, in the bank's order. On the real screen the phone answer card is live beside this list, in a plain frame (.card--framed). Two of the ten payments are shown here, then one answered question as an illustration.</p>
+      <div class="pane">
+        <div class="pane__body">
+          <div class="qlist">
+            <div class="g-item">
+              <p><strong>12 questions on 10 payments</strong> · 0 answered</p>
+              <div class="btnrow">
+                <button class="btn btn--quiet" type="button">Copy as a message</button>
+                <button class="btn btn--quiet" type="button">Open the builder's page</button>
+              </div>
+            </div>
+
+            <section class="qgroup" aria-label="Line 4">
+              <p class="qgroup__line"><span class="qgroup__num">4</span><span class="second">Tue 24</span><span class="bankwords">CASH WITHDRAWAL ATM</span><span class="qgroup__amount">20,000.00 out</span></p>
+              <div class="q">
+                <span class="blank blank--inline q__num">Q1</span>
+                <div class="q__body">
+                  <p class="q__top"><span class="label">About: What for, Site and Category</span><span class="q__state">Not sent</span></p>
+                  <p class="q__text">Bill 114 from Brightwire Electrical Services says 20,000.00 was paid before. Is this the same money?</p>
+                  <dl class="basis">
+                    <dt class="basis__term">We have</dt><dd class="basis__words">You took out 20,000.00 in cash on Tue 24 Nov. <span class="tag">R-10</span> Bill 114, dated Thu 26 Nov, shows 20,000.00 paid before.</dd>
+                    <dt class="basis__term">Why we ask</dt><dd class="basis__words">A cash withdrawal does not say what the cash paid for. The bill only prompts the question: nothing is filled in before you say yes.</dd>
+                    <dt class="basis__term">Answers</dt><dd class="basis__words"><ul class="q__offers"><li class="q__offer">Yes</li><li class="q__offer">No</li><li class="q__offer">I am not sure</li></ul></dd>
+                  </dl>
+                  <div class="btnrow">
+                    <button class="btn btn--quiet" type="button">Edit the words</button>
+                    <button class="btn btn--quiet" type="button">Open the payment</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="qgroup" aria-label="Line 8">
+              <p class="qgroup__line"><span class="qgroup__num">8</span><span class="second">Wed 25</span><span class="bankwords">CITY HARDWARE MART</span><span class="qgroup__amount">3,450.00 out</span></p>
+              <div class="q">
+                <span class="blank blank--inline q__num">Q4</span>
+                <div class="q__body">
+                  <p class="q__top"><span class="label">About: What for. Category is asked with this question.</span><span class="q__state">Not sent</span></p>
+                  <p class="q__text">What did this payment buy?</p>
+                  <dl class="basis">
+                    <dt class="basis__term">We have</dt><dd class="basis__words">The bank's words only: a shop's name.</dd>
+                    <dt class="basis__term">Answers</dt><dd class="basis__words"><ul class="q__offers"><li class="q__offer">Cement, steel or binding wire</li><li class="q__offer">Bricks, blocks, sand or gravel</li><li class="q__offer">A labour contractor's crew</li><li class="q__offer">A specialist (electrician, plumber, tile fixer)</li><li class="q__offer">Hiring equipment</li><li class="q__offer">A permit or official fee</li><li class="q__offer">Small site items (nails, screws, string)</li><li class="q__offer">Office costs</li><li class="q__offer">Money paid to a contractor before the work</li><li class="q__offer">Other building materials (tiles, paint, wood, fittings)</li><li class="q__offer">A tool or equipment bought to keep</li><li class="q__offer">Something for me or my home</li><li class="q__offer">Something else</li><li class="q__offer">I am not sure</li></ul></dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="q">
+                <span class="blank blank--inline q__num">Q5</span>
+                <div class="q__body">
+                  <p class="q__top"><span class="label">About: Site</span><span class="q__state">Not sent</span></p>
+                  <p class="q__text">Which site was this for?</p>
+                  <dl class="basis">
+                    <dt class="basis__term">Answers</dt><dd class="basis__words"><ul class="q__offers"><li class="q__offer">House 1</li><li class="q__offer">House 2</li><li class="q__offer">House 3</li><li class="q__offer">Office</li><li class="q__offer">Not a site cost</li><li class="q__offer">More than one site</li><li class="q__offer">I am not sure</li></ul></dd>
+                  </dl>
+                </div>
+              </div>
+            </section>
+
+            <section class="qgroup" aria-label="Line 16, after an answer">
+              <p class="qgroup__line"><span class="qgroup__num">16</span><span class="second">Fri 27</span><span class="bankwords">SKYFRAME SCAFFOLD RENTAL NOV</span><span class="qgroup__amount">12,000.00 out</span></p>
+              <div class="q">
+                <span class="tag tag--answer q__num">A-11</span>
+                <div class="q__body">
+                  <p class="q__top"><span class="label">About: the paper for this payment</span><span class="q__state">Answered</span></p>
+                  <p class="q__text">Invoice SR-271 from Skyframe Scaffold Rental is dated Mon 2 Nov, 25 days before this payment. Is this the paper for it?</p>
+                  <p><span class="person">Yes</span> <span class="second">· the builder's answer to question 11 (an illustration: the first run has no answers yet)</span></p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ sites -->
+    <section class="g-item" aria-labelledby="g-sites">
+      <h2 class="title" id="g-sites">Sites: the bar, and the table with the pink "Site not known yet" column</h2>
+      <p class="g-classes">.sitesbar .sitesbar__seg .sitesbar__seg--1 to --6 .sitesbar__seg--unknown · .legend .legend__item .legend__swatch .legend__swatch--1 to --6 · .scroll-x .sitetable .sitetable__th .sitetable__th--corner .sitetable__rowhead .sitetable__cell .sitetable__cell--none .sitetable__cell--total · .blank--inline · .compared</p>
+      <p class="g-note">SPEC.md names the group "Site not known yet". The design document called the same column "Not placed yet". Waiting money is never spread across houses and never left out, so the table always adds up to the bank export. The segments are tints of Ink. Only money whose site is a question is pink, and that segment is lower, like a waiting cell of the week strip.</p>
+      <div class="pane">
+        <div class="pane__body g-item">
+          <p><strong>Money paid from this bank account this week.</strong> Money out <span class="num">570,650.00</span>, in 17 payments.</p>
+          <div class="sitesbar" role="img" aria-label="Money out by site. House 1: 19,800.00. House 2: 42,300.00. House 3: 236,900.00. Shared between sites: 38,000.00. Office: 30,000.00. Not a site cost: 0.00. Site not known yet: 203,650.00.">
+            <span class="sitesbar__seg sitesbar__seg--1" style="flex-grow: 19800"></span>
+            <span class="sitesbar__seg sitesbar__seg--2" style="flex-grow: 42300"></span>
+            <span class="sitesbar__seg sitesbar__seg--3" style="flex-grow: 236900"></span>
+            <span class="sitesbar__seg sitesbar__seg--4" style="flex-grow: 38000"></span>
+            <span class="sitesbar__seg sitesbar__seg--5" style="flex-grow: 30000"></span>
+            <span class="sitesbar__seg sitesbar__seg--unknown" style="flex-grow: 203650"></span>
+          </div>
+          <ul class="legend">
+            <li class="legend__item"><span class="legend__swatch legend__swatch--1"></span><span>House 1</span><span class="num">19,800.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--2"></span><span>House 2</span><span class="num">42,300.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--3"></span><span>House 3</span><span class="num">236,900.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--4"></span><span>Shared between sites</span><span class="num">38,000.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--5"></span><span>Office</span><span class="num">30,000.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--6"></span><span>Not a site cost</span><span class="num">0.00</span></li>
+            <li class="legend__item"><span class="mark mark--ask" aria-hidden="true">?</span><span>Site not known yet</span><span class="num">203,650.00</span></li>
+          </ul>
+
+          <div class="scroll-x g-sub" tabindex="0" role="region" aria-label="Money out by category and site">
+            <table class="sitetable">
+              <thead>
+                <tr>
+                  <th class="sitetable__th sitetable__th--corner" scope="col">Money out</th>
+                  <th class="sitetable__th" scope="col">House 1</th>
+                  <th class="sitetable__th" scope="col">House 2</th>
+                  <th class="sitetable__th" scope="col">House 3</th>
+                  <th class="sitetable__th" scope="col">Shared between sites</th>
+                  <th class="sitetable__th" scope="col">Office</th>
+                  <th class="sitetable__th" scope="col">Not a site cost</th>
+                  <th class="sitetable__th" scope="col"><span class="blank blank--inline">Site not known yet</span></th>
+                  <th class="sitetable__th" scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th class="sitetable__rowhead" scope="row">5010 Materials: cement and steel</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell">227,500.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">227,500.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">5020 Materials: bricks, sand and gravel</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell"><span class="blank blank--inline">64,000.00</span></td><td class="sitetable__cell sitetable__cell--total">64,000.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">5030 Labour contractor payments</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell">38,000.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">38,000.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">5040 Subcontractors</th><td class="sitetable__cell">19,800.00</td><td class="sitetable__cell">27,300.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">47,100.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">5050 Equipment hire</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell"><span class="blank blank--inline">6,500.00</span></td><td class="sitetable__cell sitetable__cell--total">6,500.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">5060 Permits and fees</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell">9,400.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">9,400.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">6020 Office and admin</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell">30,000.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">30,000.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row">1210 Advances to contractors</th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell">15,000.00</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--total">15,000.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row"><span class="blank blank--inline">Category not known yet</span></th><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell sitetable__cell--none">–</td><td class="sitetable__cell"><span class="blank blank--inline">133,150.00</span></td><td class="sitetable__cell sitetable__cell--total">133,150.00</td></tr>
+                <tr><th class="sitetable__rowhead" scope="row"><strong>Money out, all</strong></th><td class="sitetable__cell sitetable__cell--total">19,800.00</td><td class="sitetable__cell sitetable__cell--total">42,300.00</td><td class="sitetable__cell sitetable__cell--total">236,900.00</td><td class="sitetable__cell sitetable__cell--total">38,000.00</td><td class="sitetable__cell sitetable__cell--total">30,000.00</td><td class="sitetable__cell sitetable__cell--total">0.00</td><td class="sitetable__cell sitetable__cell--total"><span class="blank blank--inline">203,650.00</span></td><td class="sitetable__cell sitetable__cell--total"><span class="compared">570,650.00</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="g-note">The total with the double underline is the same as the bank export. Two categories with no money this week, 6010 and None of these, are left out of this picture to keep it short.</p>
+          <p>Money in is shown apart and is never taken off a site: line 1, House 3, <span class="num">250,000.00</span> · line 13, House 1, <span class="num">400,000.00</span> · line 17, House 3, <span class="num">5,000.00</span>. Money in, all <span class="num compared">655,000.00</span>.</p>
+          <div class="btnrow"><span>10 payments wait for your answers.</span> <a class="btn btn--quiet" href="#/questions">Go to the questions</a></div>
+          <p class="second">This follows payments, not deliveries. Cash paid on site and unpaid bills are not included. Do not use these figures to bill a client.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ basis bar -->
+    <section class="g-item" aria-labelledby="g-basis">
+      <h2 class="title" id="g-basis">Basis bar: money out by what it rests on</h2>
+      <p class="g-classes">.basisbar .basisbar__seg .basisbar__seg--paper .basisbar__seg--message .basisbar__seg--bank .basisbar__seg--answer .basisbar__seg--nothing · .legend__swatch--paper --message --bank --answer</p>
+      <p class="g-note">Tints of Ink only, never pink: this bar is about evidence, not about questions. A darker segment rests on firmer evidence. Money that rests on nothing yet is a hollow, lower segment. A group with no money has no segment, and still has its line under the bar.</p>
+      <div class="pane">
+        <div class="pane__body g-item">
+          <div class="basisbar" role="img" aria-label="Money out by what it rests on. With a paper: 384,950.00. With a message: 0.00. The bank's words only: 56,500.00. Your answer only: 0.00. Nothing yet: 129,200.00.">
+            <span class="basisbar__seg basisbar__seg--paper" style="flex-grow: 384950"></span>
+            <span class="basisbar__seg basisbar__seg--bank" style="flex-grow: 56500"></span>
+            <span class="basisbar__seg basisbar__seg--nothing" style="flex-grow: 129200"></span>
+          </div>
+          <ul class="legend">
+            <li class="legend__item"><span class="legend__swatch legend__swatch--paper"></span><span>With a paper · 8 payments</span><span class="num">384,950.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--message"></span><span>With a message · 0 payments</span><span class="num">0.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--bank"></span><span>The bank's words only · 4 payments</span><span class="num">56,500.00</span></li>
+            <li class="legend__item"><span class="legend__swatch legend__swatch--answer"></span><span>Your answer only · 0 payments</span><span class="num">0.00</span></li>
+            <li class="legend__item"><span class="legend__swatch"></span><span>Nothing yet · 5 payments</span><span class="num">129,200.00</span></li>
+          </ul>
+          <p class="g-note g-sub">All five segments side by side, to show the tints. The widths here are not from the sample week.</p>
+          <div class="basisbar" aria-hidden="true">
+            <span class="basisbar__seg basisbar__seg--paper" style="flex-grow: 5"></span>
+            <span class="basisbar__seg basisbar__seg--message" style="flex-grow: 3"></span>
+            <span class="basisbar__seg basisbar__seg--bank" style="flex-grow: 3"></span>
+            <span class="basisbar__seg basisbar__seg--answer" style="flex-grow: 2"></span>
+            <span class="basisbar__seg basisbar__seg--nothing" style="flex-grow: 2"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ score -->
+    <section class="g-item" aria-labelledby="g-score">
+      <h2 class="title" id="g-score">Score tiles: one very large number</h2>
+      <p class="g-classes">.score .tile .tile--hero .tile--stop .tile__num .tile__num--hero .tile__num--small .tile__of .tile__label .tile__note · .table .table__th .table__cell</p>
+      <p class="g-note">20 payments with 3 fields each make 60 fields. The loudest number is how many of them the desk guessed. These figures are the hand count from SPEC.md. On the real screen they come from running the desk again in front of the visitor.</p>
+      <div class="score">
+        <div class="tile tile--hero">
+          <p class="tile__num tile__num--hero">0</p>
+          <p class="tile__label">Guessed</p>
+          <p class="tile__note">A guess is a value with nothing shown behind it.</p>
+        </div>
+        <div class="tile">
+          <p class="tile__num">38 <span class="tile__of">of 38</span></p>
+          <p class="tile__label">Filled, and right</p>
+          <p class="tile__note">The same value, resting on the kind of evidence that was expected.</p>
+        </div>
+        <div class="tile">
+          <p class="tile__num">22 <span class="tile__of">of 22</span></p>
+          <p class="tile__label">Asked, and right to ask</p>
+          <p class="tile__note">12 questions on 10 payments.</p>
+        </div>
+        <div class="tile">
+          <p class="tile__num tile__num--small">0</p>
+          <p class="tile__label">Wrong</p>
+        </div>
+        <div class="tile">
+          <p class="tile__num tile__num--small">0</p>
+          <p class="tile__label">Asked more than needed</p>
+          <p class="tile__note">Safe, but it costs the builder time.</p>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn--main" type="button">Run the check again</button>
+        <span class="second">The expected answers were drafted by the founder's AI co-founder from the papers, before the matching code was written. The founder has not confirmed them, and no accountant has checked them.</span>
+      </div>
+
+      <p class="g-note g-sub">If the desk ever guesses, the tile becomes a stop bar and lists the lines. This is an illustration of that failure, not a result:</p>
+      <div class="score">
+        <div class="tile tile--hero tile--stop">
+          <p class="tile__num tile__num--hero">2</p>
+          <p class="tile__label">Stop. The desk guessed 2 fields.</p>
+          <p class="tile__note">Line 8, Site, and line 8, Category, were filled in where the expected answer is to ask.</p>
+        </div>
+      </div>
+
+      <p class="g-note g-sub">The outcome of each field, in words. Three of the twenty rows:</p>
+      <div class="pane">
+        <div class="scroll-x" tabindex="0" role="region" aria-label="The outcome of each field">
+          <table class="table">
+            <thead>
+              <tr><th class="table__th" scope="col">No.</th><th class="table__th" scope="col">Bank's words</th><th class="table__th" scope="col">What for</th><th class="table__th" scope="col">Site</th><th class="table__th" scope="col">Category</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="table__cell num">8</td><td class="table__cell bankwords">CITY HARDWARE MART</td><td class="table__cell"><span class="mark mark--ask" aria-hidden="true">?</span> Asked, and right to ask</td><td class="table__cell"><span class="mark mark--ask" aria-hidden="true">?</span> Asked, and right to ask</td><td class="table__cell"><span class="mark mark--ask" aria-hidden="true">?</span> Asked, and right to ask</td></tr>
+              <tr><td class="table__cell num">9</td><td class="table__cell bankwords">MIXMASTER EQUIPMENT HIRE</td><td class="table__cell"><span class="mark mark--filled" aria-hidden="true"></span> Filled, and right</td><td class="table__cell"><span class="mark mark--ask" aria-hidden="true">?</span> Asked, and right to ask</td><td class="table__cell"><span class="mark mark--filled" aria-hidden="true"></span> Filled, and right</td></tr>
+              <tr><td class="table__cell num">14</td><td class="table__cell bankwords">BRIGHTWIRE ELECTRICAL SERVICES</td><td class="table__cell"><span class="mark mark--filled" aria-hidden="true"></span> Filled, and right</td><td class="table__cell"><span class="mark mark--filled" aria-hidden="true"></span> Filled, and right</td><td class="table__cell"><span class="mark mark--filled" aria-hidden="true"></span> Filled, and right</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ sheet: the proof -->
+    <section class="g-item" aria-labelledby="g-sheet">
+      <h2 class="title" id="g-sheet">Sheet: the proof, the download, and the stop bar</h2>
+      <p class="g-classes">.proof .proof__row .proof__corner .proof__source .proof__th .proof__num .proof__sign .proof__differs · .compared · .prooflist .prooflist__row .prooflist__row--failed .prooflist__found · .download .download__file · .stopbar .stopbar__title .stopbar__detail .cross .btn--onink</p>
+      <p class="g-note">The proof comes before the download. The first row is taken from the bank file. The second row is taken from the spreadsheet's own rows. A check that compares data with itself proves nothing. On the right, the same screen when a line is missing: the download button is not drawn and the stop bar takes its place. That state is made up here to show the component.</p>
+      <div class="g-two">
+        <div class="pane">
+          <div class="pane__body g-item">
+            <div class="proof" role="table" aria-label="The bank export and this spreadsheet, side by side">
+              <div class="proof__row" role="row">
+                <span class="proof__corner" role="columnheader"><span class="visually-hidden">Measured from</span></span>
+                <span class="proof__th" role="columnheader">Lines</span>
+                <span class="proof__th" role="columnheader">Money out</span>
+                <span class="proof__th" role="columnheader">Money in</span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__source" role="rowheader">Bank export</span>
+                <span class="proof__num" role="cell">20</span>
+                <span class="proof__num" role="cell">570,650.00</span>
+                <span class="proof__num" role="cell">655,000.00</span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__source" role="rowheader">This spreadsheet</span>
+                <span class="proof__num" role="cell"><span class="compared">20</span></span>
+                <span class="proof__num" role="cell"><span class="compared">570,650.00</span></span>
+                <span class="proof__num" role="cell"><span class="compared">655,000.00</span></span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__corner" role="rowheader"><span class="visually-hidden">Compared</span></span>
+                <span class="proof__sign" role="cell"><span aria-hidden="true">=</span><span class="visually-hidden">the same</span></span>
+                <span class="proof__sign" role="cell"><span aria-hidden="true">=</span><span class="visually-hidden">the same</span></span>
+                <span class="proof__sign" role="cell"><span aria-hidden="true">=</span><span class="visually-hidden">the same</span></span>
+              </div>
+            </div>
+
+            <p class="label g-sub">These five must hold before the download is offered</p>
+            <ul class="prooflist">
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Every bank line is in the spreadsheet</span><span class="prooflist__found">20 of 20</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>No bank line is there twice</span><span class="prooflist__found">20 different lines</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Money out is the same</span><span class="prooflist__found">570,650.00 and 570,650.00</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Money in is the same</span><span class="prooflist__found">655,000.00 and 655,000.00</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Nothing is filled in without evidence</span><span class="prooflist__found">0 fields</span></li>
+            </ul>
+            <p class="label">Also true now. These two are facts, not conditions</p>
+            <ul class="prooflist">
+              <li class="prooflist__row"><span class="mark mark--ask" aria-hidden="true">?</span><span>Still waiting for an answer</span><span class="prooflist__found">10 payments, 12 questions</span></li>
+              <li class="prooflist__row"><span class="mark mark--looked" aria-hidden="true"></span><span>Looked at by a person</span><span class="prooflist__found">0 of 20 payments</span></li>
+            </ul>
+            <div class="download g-sub">
+              <button class="btn btn--main btn--large" type="button">Download the spreadsheet</button>
+              <span class="download__file">ledger-desk-demo-builder-week-2026-11-23.xlsx · 2 tabs</span>
+            </div>
+            <p class="second">Nothing is posted to any books. Nobody is paid. No tax filing is prepared. Nothing is signed off.</p>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__body g-item">
+            <div class="proof" role="table" aria-label="The bank export and this spreadsheet, side by side, when a line is missing">
+              <div class="proof__row" role="row">
+                <span class="proof__corner" role="columnheader"><span class="visually-hidden">Measured from</span></span>
+                <span class="proof__th" role="columnheader">Lines</span>
+                <span class="proof__th" role="columnheader">Money out</span>
+                <span class="proof__th" role="columnheader">Money in</span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__source" role="rowheader">Bank export</span>
+                <span class="proof__num" role="cell">20</span>
+                <span class="proof__num" role="cell">570,650.00</span>
+                <span class="proof__num" role="cell">655,000.00</span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__source" role="rowheader">This spreadsheet</span>
+                <span class="proof__num" role="cell">19</span>
+                <span class="proof__num" role="cell">567,200.00</span>
+                <span class="proof__num" role="cell"><span class="compared">655,000.00</span></span>
+              </div>
+              <div class="proof__row" role="row">
+                <span class="proof__corner" role="rowheader"><span class="visually-hidden">Compared</span></span>
+                <span class="proof__sign" role="cell"><span class="proof__differs"><span aria-hidden="true">≠</span><span class="visually-hidden">not the same</span></span></span>
+                <span class="proof__sign" role="cell"><span class="proof__differs"><span aria-hidden="true">≠</span><span class="visually-hidden">not the same</span></span></span>
+                <span class="proof__sign" role="cell"><span aria-hidden="true">=</span><span class="visually-hidden">the same</span></span>
+              </div>
+            </div>
+
+            <div class="stopbar g-sub">
+              <p class="stopbar__title"><span class="cross" aria-hidden="true"></span><span>Stop. The spreadsheet does not match the bank export. It is not ready.</span></p>
+              <p class="stopbar__detail">Bank export: <span class="num">570,650.00</span> out. Spreadsheet: <span class="num">567,200.00</span> out. The difference is <span class="num">3,450.00</span>. Line 8 is missing.</p>
+              <div class="btnrow"><button class="btn btn--onink" type="button">See which line</button></div>
+            </div>
+
+            <ul class="prooflist">
+              <li class="prooflist__row prooflist__row--failed"><span class="mark mark--stop" aria-hidden="true"></span><span>Not every bank line is in the spreadsheet</span><span class="prooflist__found">19 of 20. Line 8 is missing.</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>No bank line is there twice</span><span class="prooflist__found">19 different lines</span></li>
+              <li class="prooflist__row prooflist__row--failed"><span class="mark mark--stop" aria-hidden="true"></span><span>Money out is not the same</span><span class="prooflist__found">570,650.00 and 567,200.00</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Money in is the same</span><span class="prooflist__found">655,000.00 and 655,000.00</span></li>
+              <li class="prooflist__row"><span class="mark mark--filled" aria-hidden="true"></span><span>Nothing is filled in without evidence</span><span class="prooflist__found">0 fields</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="g-note g-sub">Below the proof, the two tabs exactly as the file has them. Three of the twenty rows are shown. A waiting cell is never empty and never holds a value.</p>
+      <p class="g-classes">.sheet .sheet__table .sheet__th .sheet__cell .sheet__cell--num .sheet__cell--asked .sheet__tabs .sheet__tab .sheet__tab--on</p>
+      <div class="sheet">
+        <div class="scroll-x focus-inset" tabindex="0" role="region" aria-label="Tab 1, Checked payments">
+          <table class="sheet__table">
+            <thead>
+              <tr><th class="sheet__th" scope="col">No.</th><th class="sheet__th" scope="col">Date</th><th class="sheet__th" scope="col">Bank description</th><th class="sheet__th" scope="col">Money out</th><th class="sheet__th" scope="col">Money in</th><th class="sheet__th" scope="col">Status</th><th class="sheet__th" scope="col">What for</th><th class="sheet__th" scope="col">Site</th><th class="sheet__th" scope="col">Category code</th><th class="sheet__th" scope="col">Category name</th><th class="sheet__th" scope="col">Questions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="sheet__cell sheet__cell--num">8</td><td class="sheet__cell">2026-11-25</td><td class="sheet__cell">CITY HARDWARE MART</td><td class="sheet__cell sheet__cell--num">3,450.00</td><td class="sheet__cell"></td><td class="sheet__cell">Waiting</td><td class="sheet__cell sheet__cell--asked">Asked: Q4</td><td class="sheet__cell sheet__cell--asked">Asked: Q5</td><td class="sheet__cell sheet__cell--asked">Asked: Q4</td><td class="sheet__cell sheet__cell--asked">Asked: Q4</td><td class="sheet__cell">Q4, Q5</td></tr>
+              <tr><td class="sheet__cell sheet__cell--num">9</td><td class="sheet__cell">2026-11-25</td><td class="sheet__cell">MIXMASTER EQUIPMENT HIRE</td><td class="sheet__cell sheet__cell--num">6,500.00</td><td class="sheet__cell"></td><td class="sheet__cell">Waiting</td><td class="sheet__cell">Concrete mixer hire, 1 week</td><td class="sheet__cell sheet__cell--asked">Asked: Q6</td><td class="sheet__cell">5050</td><td class="sheet__cell">Equipment hire</td><td class="sheet__cell">Q6</td></tr>
+              <tr><td class="sheet__cell sheet__cell--num">14</td><td class="sheet__cell">2026-11-27</td><td class="sheet__cell">BRIGHTWIRE ELECTRICAL SERVICES</td><td class="sheet__cell sheet__cell--num">27,300.00</td><td class="sheet__cell"></td><td class="sheet__cell">Checked</td><td class="sheet__cell">Wiring, 38 points; Wiring, 2 main switch boxes; Wiring, main cable</td><td class="sheet__cell">House 2</td><td class="sheet__cell">5040</td><td class="sheet__cell">Subcontractors</td><td class="sheet__cell"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sheet__tabs">
+          <button class="sheet__tab sheet__tab--on" type="button" aria-pressed="true">Checked payments <span class="num">20</span></button>
+          <button class="sheet__tab" type="button" aria-pressed="false">Questions to answer <span class="num">12</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ start -->
+    <section class="g-item" aria-labelledby="g-start">
+      <h2 class="title" id="g-start">Start: the line, the one-payment switch card, and the two ways in</h2>
+      <p class="g-classes">.start .headline .headline__ask .blank · .switchcard .switchcard__line .switchcard__amount .switchcard__foot .switch .switch__input · .fields .field .field--question · .entries .entry .entry__title .filefield .filefield__pick · .facts .facts__term</p>
+      <p class="g-note">The switch card is the desk working on one sample payment whose three fields rest on one paper. On the real screen the switch runs the desk again without that paper. Here both states are drawn side by side, and the questions in the second state are an illustration.</p>
+      <div class="start">
+        <p class="headline">It never guesses. It <span class="blank headline__ask">asks</span>.</p>
+
+        <div class="g-two">
+          <div class="pane switchcard">
+            <p class="switchcard__line"><strong>15</strong><span class="second">Fri 27 Nov 2026</span><span class="bankwords">CLEARFLOW PLUMBING WORKS</span><span class="switchcard__amount">19,800.00 out</span></p>
+            <div class="fields">
+              <div class="field">
+                <h3 class="field__label">What for</h3>
+                <div class="field__body">
+                  <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> Plumbing, 3 bathrooms; Plumbing, kitchen sink and geyser connection</p>
+                  <dl class="basis"><dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-11</span> the items on the bill</dd></dl>
+                </div>
+              </div>
+              <div class="field">
+                <h3 class="field__label">Site</h3>
+                <div class="field__body">
+                  <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> House 1</p>
+                  <dl class="basis"><dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-11</span> <span class="quote">"Site: House 1"</span></dd></dl>
+                </div>
+              </div>
+              <div class="field">
+                <h3 class="field__label">Category</h3>
+                <div class="field__body">
+                  <p class="field__value"><span class="mark mark--filled" aria-hidden="true"></span> 5040 Subcontractors <span class="draft">Draft rule</span></p>
+                  <dl class="basis"><dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag">R-11</span> the items on the bill, and your list of categories</dd></dl>
+                </div>
+              </div>
+            </div>
+            <div class="switchcard__foot">
+              <label class="switch"><input class="switch__input" type="checkbox" checked> Bill R-11 is on the desk</label>
+              <span>Take it away. See what happens.</span>
+            </div>
+          </div>
+
+          <div class="pane switchcard">
+            <p class="switchcard__line"><strong>15</strong><span class="second">Fri 27 Nov 2026</span><span class="bankwords">CLEARFLOW PLUMBING WORKS</span><span class="switchcard__amount">19,800.00 out</span></p>
+            <div class="fields">
+              <div class="field field--question">
+                <h3 class="field__label">What for</h3>
+                <div class="field__body">
+                  <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked</p>
+                  <p class="field__question">What did this payment buy?</p>
+                </div>
+              </div>
+              <div class="field field--question">
+                <h3 class="field__label">Site</h3>
+                <div class="field__body">
+                  <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked</p>
+                  <p class="field__question">Which site was this for?</p>
+                </div>
+              </div>
+              <div class="field field--question">
+                <h3 class="field__label">Category</h3>
+                <div class="field__body">
+                  <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked with the first question</p>
+                </div>
+              </div>
+            </div>
+            <div class="switchcard__foot">
+              <label class="switch"><input class="switch__input" type="checkbox"> Bill R-11 is on the desk</label>
+              <span>Put it back.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="entries">
+          <section class="pane entry" aria-label="Sample week">
+            <h3 class="entry__title">Sample week</h3>
+            <p>A made-up builder with three houses. 20 bank lines, 14 photos of papers and 12 messages.</p>
+            <div class="btnrow"><a class="btn btn--main btn--large" href="#/desk/1">Open the sample week</a></div>
+          </section>
+          <section class="pane entry" aria-label="Your own files">
+            <h3 class="entry__title">Your own files</h3>
+            <div>
+              <div class="filefield"><span>Bank export (needed)</span><label class="btn btn--quiet filefield__pick"><input class="visually-hidden" type="file" accept=".csv">Choose a file</label></div>
+              <div class="filefield"><span>Receipt photos</span><label class="btn btn--quiet filefield__pick"><input class="visually-hidden" type="file" accept="image/*" multiple>Choose photos</label></div>
+              <div class="filefield"><span>Messages</span><label class="btn btn--quiet filefield__pick"><input class="visually-hidden" type="file" accept=".txt">Choose a file</label></div>
+            </div>
+            <p class="second">Your files stay in this browser. Nothing is uploaded.</p>
+            <p class="second">Reading photos with AI is off on this page. Type what a receipt says, or leave it. A payment with no reading becomes a question.</p>
+            <div class="btnrow"><button class="btn btn--quiet btn--large" type="button">Check these files</button></div>
+          </section>
+        </div>
+
+        <p>On a phone? <a href="#/answer">Answer as the builder</a></p>
+        <dl class="facts">
+          <dt class="facts__term">You get back</dt><dd>One spreadsheet with two tabs: checked payments, and questions to answer.</dd>
+          <dt class="facts__term">It does not</dt><dd>Post to your books, pay anyone, prepare a tax filing or sign off accounts.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============================================================ lines of feedback -->
+    <section class="g-item" aria-labelledby="g-lines">
+      <h2 class="title" id="g-lines">Lines of feedback</h2>
+      <p class="g-classes">.hint · .draftline · .statusline .statusline__inner .statusline__said .statusline__keys</p>
+      <div class="hint"><span>Start here: press Enter to accept a checked payment. Then open line 8 to see the desk ask instead of guess.</span><button class="btn btn--bare" type="button">Close</button></div>
+      <p class="draftline">The categories and rules here are a draft. A qualified accountant has not checked them yet.</p>
+      <div class="statusline">
+        <div class="statusline__inner">
+          <span class="statusline__said">Line 14 accepted. Next to look at: line 15.</span>
+          <span class="statusline__keys">↑ ↓ move · Enter accept line · ? all keys</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ motion -->
+    <section class="g-item" aria-labelledby="g-motion">
+      <h2 class="title" id="g-motion">The four motions</h2>
+      <p class="g-classes">.is-draining .is-appearing .is-rising .is-advancing</p>
+      <p class="g-note">Each one reports a real change, runs once and stops. Nothing loops, nothing moves on hover, and a total never counts up. If your device asks for less motion, nothing moves when you press a button here: the change is instant.</p>
+      <div class="g-two">
+        <div class="g-item">
+          <div class="pane">
+            <div class="fields">
+              <div class="field" id="demo-drain">
+                <h3 class="field__label">Site</h3>
+                <div class="field__body">
+                  <p class="field__value"><span class="mark mark--answer" aria-hidden="true"></span> <span class="person">House 3</span> <span class="field__state field__state--person">The builder's answer</span></p>
+                  <dl class="basis"><dt class="basis__term">Based on</dt><dd class="basis__words"><span class="tag tag--answer">A-02</span> the builder's answer to question 2</dd></dl>
+                </div>
+              </div>
+              <div class="field field--question" id="demo-appear">
+                <h3 class="field__label">Category</h3>
+                <div class="field__body">
+                  <p class="field__asked"><span class="field__q" aria-hidden="true">?</span> Asked · Q7</p>
+                  <p class="field__question">What was this fuel for?</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="btnrow">
+            <button class="btn btn--quiet" type="button" data-play="is-draining" data-target="demo-drain">Play drain: a question is answered (240ms)</button>
+            <button class="btn btn--quiet" type="button" data-play="is-appearing" data-target="demo-appear">Play appear: evidence is set aside (160ms)</button>
+          </div>
+        </div>
+
+        <div class="g-item">
+          <div class="pane">
+            <div class="pane__body">
+              <div class="strip__cells" aria-hidden="true">
+                <span class="strip__cell strip__cell--checked"></span>
+                <span class="strip__cell strip__cell--waiting"></span>
+                <span class="strip__cell strip__cell--checked" id="demo-rise"></span>
+                <span class="strip__cell strip__cell--waiting"></span>
+                <span class="strip__cell strip__cell--checked"></span>
+                <span class="strip__cell strip__cell--checked"></span>
+              </div>
+            </div>
+          </div>
+          <div class="g-phone">
+            <article class="card" id="demo-advance" aria-label="The next question">
+              <header class="card__top"><span class="card__brand">Ledger Desk</span><span class="num">3 of 12</span></header>
+              <div class="blank card__blank">
+                <p class="card__date num">Wed 25 Nov 2026</p>
+                <p class="bankwords">RIVERBED SAND AND GRAVEL</p>
+                <p class="card__amount num">18,750.00 paid out</p>
+                <h3 class="card__question"><span class="card__q" aria-hidden="true">?</span> Two delivery slips fit this payment. Which one is it for?</h3>
+              </div>
+            </article>
+          </div>
+          <div class="btnrow">
+            <button class="btn btn--quiet" type="button" data-play="is-rising" data-target="demo-rise">Play strip: the third cell becomes checked (160ms)</button>
+            <button class="btn btn--quiet" type="button" data-play="is-advancing" data-target="demo-advance">Play advance: the next question (180ms)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Only for the section "The four motions". Each button puts one motion class on one
+    // element again, so the movement starts from its first frame. Nothing else on this page runs code.
+    document.querySelectorAll("[data-play]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var target = document.getElementById(button.getAttribute("data-target") || "");
+        var motion = button.getAttribute("data-play") || "";
+        if (!target || !motion) return;
+        target.classList.remove(motion);
+        void target.offsetWidth;
+        target.classList.add(motion);
+      });
+    });
+  </script>
+</body>
+</html>

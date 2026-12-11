@@ -1,0 +1,178 @@
+/*
+  The review desk: design tokens. "Pink means ask."
+
+  This file holds names for every colour, type size, space and timing the
+  screens use, and nothing else. base.css and components.css only ever read
+  these names. If the founder later approves font files, this is the only
+  style sheet that changes.
+
+  Two things cannot be tokens, because a media query cannot read a custom
+  property. They are written as plain numbers in components.css:
+    720px   under this width the desk is one column and statement rows are two lines
+    1024px  from this width the statement and the desk pane sit side by side
+
+  Contrast, worked out by hand from the hex values below (WCAG 2 formula).
+  Nobody has measured these with a tool yet, so treat them as estimates:
+    Ink on Slip          about 15.1 to 1
+    Ink on Slab          about 12.3 to 1
+    Ink on Survey pink   about 5.4 to 1
+    Graphite on Slip     about 5.8 to 1
+    Graphite on Slab     about 4.7 to 1   (the closest pair to the 4.5 limit)
+    Ballpoint on Slip    about 7.7 to 1
+    Ballpoint on Slab    about 6.2 to 1
+    Slip on Ink          about 15.1 to 1  (the main button and the stop bar)
+  Pairs that fail and are never used for text:
+    Graphite on Survey pink  about 2.0 to 1
+    Ballpoint on Survey pink about 2.7 to 1
+  So every word on pink is Ink. Pink against Slip is about 2.8 to 1, which is
+  why pink never carries a meaning alone: it always has a dashed Ink border
+  and a word or a question mark with it.
+*/
+
+:root {
+  /* One light theme. The desk has no dark theme in version 1. */
+  color-scheme: light;
+
+  /* ---------------------------------------------------------------- the six colours */
+
+  /* Slab: the page ground. Cured concrete, cool and flat. Never text, never a state. */
+  --slab: #E2E4DF;
+  /* Slip: paper. The statement, panes, evidence and answer buttons. */
+  --slip: #FBFBF7;
+  /* Ink: everything the bank, a paper or the desk says. Rules, filled marks, the main button, the focus ring. */
+  --ink: #17233A;
+  /* Graphite: second-rank text, hairlines and old values that were struck through. Never a state. */
+  --graphite: #5A6475;
+  /* Ballpoint: a person's writing only. A reviewer's ticks and corrections, the builder's answers. Never a button or a link. */
+  --ballpoint: #2340C8;
+  /* Survey pink: an open question and nothing else. Always a fill behind Ink text, with a dashed Ink border. */
+  --pink: #FF5A9D;
+
+  /* ---------------------------------------------------------------- lines made from the six */
+
+  /* Graphite at 35%: the thin line between rows and around panes. */
+  --hairline: rgba(90, 100, 117, 0.35);
+  /* Ink at 40%: the perforation between the three fields. */
+  --perforation: rgba(23, 35, 58, 0.4);
+
+  --border-hairline: 1px solid var(--hairline);
+  --border-ink: 1px solid var(--ink);
+  --border-perforation: 2px dashed var(--perforation);
+  /* The border of the pink blank. A pink fill never appears without it. */
+  --border-blank: 2px dashed var(--ink);
+  /* The same border for very small pink shapes, such as a cell of the week strip. */
+  --border-blank-small: 1px dashed var(--ink);
+  /* Under a total that was compared with the bank export and is the same. */
+  --border-compared: 3px double var(--ink);
+
+  /* ---------------------------------------------------------------- tints of Ink, for bars only */
+
+  /* Ink mixed with Slip. Used for the bars on Sites and for money by what it rests on. Never for text. */
+  --ink-tint-1: #17233A; /* 100% */
+  --ink-tint-2: #454E60; /*  80% */
+  --ink-tint-3: #6E7582; /*  62% */
+  --ink-tint-4: #949AA2; /*  45% */
+  --ink-tint-5: #B7BABE; /*  30% */
+  --ink-tint-6: #D7D8D9; /*  16% */
+
+  /* ---------------------------------------------------------------- roles */
+
+  /* Components read these roles. An area with another ground (pink, or the
+     inverted stop bar) changes the role once, and every word inside follows. */
+  --ground: var(--slab);
+  --paper: var(--slip);
+  --text: var(--ink);
+  --text-second: var(--graphite);
+  --text-person: var(--ballpoint);
+
+  /* ---------------------------------------------------------------- type */
+
+  /* Display: titles and big figures, 24px and up only. Fallbacks only: no font file is loaded. */
+  --font-display: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  /* Body: the device's own font, on purpose. It already covers the script the builder writes in. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  /* Data: the bank's words, amounts, dates, tags, codes and field values. */
+  --font-data: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --weight-display: 700;
+
+  /* Sizes in rem, so they follow the reader's own text size. 1rem is 16px by default. */
+  --size-tag: 0.75rem;        /* 12px: evidence tags and key hints */
+  --size-label: 0.8125rem;    /* 13px: labels */
+  --size-data: 0.875rem;      /* 14px: data in statement rows */
+  --size-desk: 0.9375rem;     /* 15px: sentences on the desk */
+  --size-body: 1rem;          /* 16px: sentences elsewhere, and field values */
+  --size-phone: 1.125rem;     /* 18px: the phone page */
+  --size-question: 1.375rem;  /* 22px: the question on the phone page */
+  --size-title: 1.5rem;       /* 24px: screen titles */
+  --size-figure: 2.5rem;      /* 40px: the second-rank figures on Score and Sheet */
+  /* The one very large number on Score: 72px on a phone, 104px on a wide screen.
+     The design wrote clamp(40px, 7vw, 104px). On a phone that gives 40px, the
+     same as the second-rank figures, so the smallest size is raised here. */
+  --size-hero: clamp(4.5rem, 18vw, 6.5rem);
+  /* The line on Start: 44px on a 360px phone, 96px on a wide screen. */
+  --size-headline: clamp(2.75rem, 12vw, 6rem);
+  /* The totals in the proof on Sheet: they must fit three across on a 360px phone. */
+  --size-proof: clamp(1.125rem, 5.4vw, 2rem);
+
+  --line-tight: 1.1;
+  --line-snug: 1.3;
+  --line-body: 1.5;
+
+  /* The height of one statement row on a wide screen. */
+  --row: 2rem;
+
+  /* ---------------------------------------------------------------- space */
+
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  /* The widest the page grows, and the widest the phone answer card grows. */
+  --page-max: 85rem;
+  --card-max: 30rem;
+
+  /* ---------------------------------------------------------------- corners */
+
+  /* Panes and buttons. */
+  --radius: 4px;
+  /* Tags and small marks. */
+  --radius-small: 2px;
+  /* A pink blank has square corners, like a blank on a printed form. */
+  --radius-blank: 0;
+
+  /* ---------------------------------------------------------------- things to press */
+
+  /* The smallest height of a button when a finger may press it. */
+  --target-touch: 2.75rem;  /* 44px */
+  /* The smallest height of an answer row on the phone page. */
+  --target-phone: 3.5rem;   /* 56px */
+  /* The height of a button when a mouse is the pointer. */
+  --target-fine: 2rem;      /* 32px */
+
+  /* ---------------------------------------------------------------- the focus ring */
+
+  /* A 3px Ink ring with a 2px Slip gap, on every ground. Never pink.
+     The stop bar swaps the two colours, because its ground is Ink. */
+  --focus-ring-width: 3px;
+  --focus-gap-width: 2px;
+  --focus-ring-color: var(--ink);
+  --focus-gap-color: var(--slip);
+
+  /* ---------------------------------------------------------------- motion */
+
+  /* Four movements, each for a real change. All are off when the reader asks for less motion. */
+  --motion-drain: 240ms;    /* a question is answered: pink wipes off, left to right */
+  --motion-appear: 160ms;   /* evidence is set aside: pink fills in */
+  --motion-strip: 160ms;    /* a line becomes checked: its cell rises to full height */
+  --motion-advance: 180ms;  /* the phone card moves to the next question */
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}

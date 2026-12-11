@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<title>Kiln slip 0586 from Redclay Brick Kiln (made-up sample)</title>
+<defs>
+<radialGradient id="R04-desk" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#726d64"/><stop offset="1" stop-color="#56524a"/></radialGradient>
+<linearGradient id="R04-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.07"/></linearGradient>
+<filter id="R04-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="R04-smudge" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#R04-desk)"/>
+<g transform="translate(300 390) rotate(1.4) translate(-300 -390)">
+<polygon points="69.2,108.2 529.9,108.9 529.4,668.7 69.8,671" transform="translate(5 8)" fill="#000" opacity="0.4" filter="url(#R04-soft)"/>
+<polygon points="69.2,108.2 529.9,108.9 529.4,668.7 69.8,671" fill="#f6f3e8"/>
+<polygon points="69.2,108.2 529.9,108.9 529.4,668.7 69.8,671" fill="url(#R04-shade)"/>
+<text x="100" y="175" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="30" text-anchor="start" fill="#2340C8" transform="rotate(2 100 175)">Redclay Brick Kiln</text>
+<path d="M100 188 Q219.8 187.8 339.6 185.9" fill="none" stroke="#2340C8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="100" y="232.5" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="start" fill="#2340C8" transform="rotate(-1.7 100 232.5)">Kiln slip</text>
+<text x="500" y="234.1" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="end" fill="#2340C8" transform="rotate(-1.2 500 234.1)">No. 0586</text>
+<text x="100" y="281.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="start" fill="#2340C8" transform="rotate(1.7 100 281.3)">23 Nov 2026</text>
+<text x="181.3" y="336" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="26" text-anchor="end" fill="#2340C8" transform="rotate(0.1 181.3 336)">Plot 1</text><polygon points="215.5,325.2 211.9,331.4 208.4,338.3 200,340.5 192.6,336.9 186.8,332.1 185.5,325.2 187.6,318.6 192.6,313.4 200,310.8 208.8,311.4 215.7,316.9" fill="#141a33" stroke="#141a33" stroke-width="5" stroke-linejoin="round"/><circle cx="226.8" cy="316.3" r="1.6" fill="#141a33"/><circle cx="230.1" cy="322" r="2.1" fill="#141a33"/><circle cx="220.5" cy="318.8" r="2.6" fill="#141a33"/>
+<text x="100" y="395.9" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="start" fill="#2340C8" transform="rotate(1.3 100 395.9)">Bricks, 4,000</text>
+<text x="500" y="392.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="end" fill="#2340C8" transform="rotate(-0.6 500 392.3)">64,000.00</text>
+<path d="M360 414 Q430 414.8 500 411.8" fill="none" stroke="#2340C8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="344" y="452.8" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="end" fill="#2340C8" transform="rotate(-0.5 344 452.8)">Total</text>
+<text x="500" y="452.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="24" text-anchor="end" fill="#2340C8" transform="rotate(-0.6 500 452.3)">64,000.00</text>
+</g>
+<text x="300" y="785" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#f3efe6">Sample: made-up data</text>
+</svg>

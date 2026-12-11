@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<title>Bill 58 from Clearflow Plumbing Works (made-up sample)</title>
+<defs>
+<radialGradient id="R11-desk" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#726d64"/><stop offset="1" stop-color="#56524a"/></radialGradient>
+<linearGradient id="R11-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.07"/></linearGradient>
+<filter id="R11-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="R11-smudge" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#R11-desk)"/>
+<g transform="translate(300 390) rotate(0.8) translate(-300 -390)">
+<polygon points="45.3,34.9 554.8,36.5 555.7,744.6 44,744.5" transform="translate(5 8)" fill="#000" opacity="0.4" filter="url(#R11-soft)"/>
+<polygon points="45.3,34.9 554.8,36.5 555.7,744.6 44,744.5" fill="#eef2f5"/>
+<polygon points="45.3,34.9 554.8,36.5 555.7,744.6 44,744.5" fill="url(#R11-shade)"/>
+<text x="300" y="92" font-family="Helvetica, Arial, sans-serif" font-size="28" text-anchor="middle" fill="#222326" font-weight="bold">Clearflow Plumbing Works</text>
+<text x="300" y="122" font-family="Helvetica, Arial, sans-serif" font-size="21" text-anchor="middle" fill="#222326">Bill</text>
+<line x1="74" y1="138" x2="526" y2="138" stroke="#222326" stroke-width="2"/>
+<text x="74" y="182" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" fill="#222326">No.</text><line x1="110.1" y1="188" x2="284" y2="188" stroke="#222326" stroke-width="1" stroke-dasharray="2 4"/><text x="116.1" y="181.9" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(0.3 116.1 181.9)">58</text>
+<text x="300" y="182" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" fill="#222326">Date</text><line x1="346.2" y1="188" x2="526" y2="188" stroke="#222326" stroke-width="1" stroke-dasharray="2 4"/><text x="352.2" y="180.1" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(0.9 352.2 180.1)">24 Nov 2026</text>
+<text x="80" y="226.9" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-0.6 80 226.9)">Site: House 1</text>
+<line x1="74" y1="293" x2="526" y2="293" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="285.7" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-2.2 80 285.7)">Plumbing, 3 bathrooms</text>
+<text x="520" y="286" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(0 520 286)">16,500.00</text>
+<line x1="74" y1="337" x2="526" y2="337" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="326.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(0.6 80 326.3)">Plumbing, kitchen sink</text>
+<text x="520" y="326.8" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-1.4 520 326.8)">3,300.00</text>
+<line x1="74" y1="381" x2="526" y2="381" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="372.5" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-0.8 80 372.5)">and geyser connection</text>
+<path d="M395 391 Q457.5 388.7 520 389.8" fill="none" stroke="#2340C8" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="74" y1="425" x2="526" y2="425" stroke="#b9c3cf" stroke-width="1"/>
+<text x="380" y="416.6" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(1.1 380 416.6)">Total</text>
+<text x="520" y="416.9" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(1 520 416.9)">19,800.00</text>
+<line x1="74" y1="469" x2="526" y2="469" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="513" x2="526" y2="513" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="557" x2="526" y2="557" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="601" x2="526" y2="601" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="645" x2="526" y2="645" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="689" x2="526" y2="689" stroke="#b9c3cf" stroke-width="1"/>
+</g>
+<text x="300" y="785" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#f3efe6">Sample: made-up data</text>
+</svg>

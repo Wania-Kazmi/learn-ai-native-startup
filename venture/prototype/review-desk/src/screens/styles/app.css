@@ -1,0 +1,112 @@
+/*
+  The review desk: small additions made while putting the screens together.
+  Every value comes from tokens.css. Anything here that proves its worth moves
+  into components.css.
+*/
+
+/* Space between the blocks of a screen or a pane. */
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+
+/* The line above the payment on the desk: back to the list, where we are, previous and next. */
+.desk__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+
+/* The row number in the statement is a link to that payment. */
+.statement__link {
+  text-decoration: none;
+}
+
+/* On a phone the list and the payment take turns. Wider, they sit side by side. */
+@media (min-width: 720px) {
+  .narrow-only {
+    display: none;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .narrow-hide {
+    display: none;
+  }
+}
+
+/* A photo opened large, over the page. A click or Escape closes it. */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgba(23, 35, 58, 0.88);
+}
+
+.zoom__img {
+  max-width: min(100%, 44rem);
+  max-height: 82vh;
+  border-radius: var(--radius);
+}
+
+/* The builder's page: the note under the card stays as narrow as the card. */
+.card.second {
+  background: none;
+  font-size: var(--size-label);
+}
+
+/* The rule book and the score use plain lists. */
+.pane__body ul:not([class]) {
+  padding-left: var(--space-5);
+  list-style: disc;
+}
+
+/* The card's one column never grows wider than the card: a wide photo shrinks instead. */
+.card {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A question's number is a small blank at the top of its row, not a bar down its side. */
+.q__num {
+  align-self: start;
+}
+
+/* On a wide screen the builder's card stays in view while the list scrolls. */
+@media (min-width: 1024px) {
+  .asklayout > aside {
+    position: sticky;
+    top: var(--space-3);
+    max-height: calc(100vh - 2 * var(--space-3));
+    overflow-y: auto;
+  }
+}
+
+/* The heading rows of a spreadsheet tab, above its table. */
+.sheet__notes {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* A check that failed: its title keeps its width and what was found goes on the line below. */
+@media (min-width: 720px) {
+  .prooflist__row--failed {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+  }
+
+  .prooflist__row--failed .prooflist__found {
+    grid-column: 2;
+    text-align: start;
+  }
+}
+
+/* On the builder's card the photo stays short, so the answers are near the top of a phone. */
+.card .photo__frame img {
+  width: auto;
+  max-height: 38vh;
+  margin: 0 auto;
+}

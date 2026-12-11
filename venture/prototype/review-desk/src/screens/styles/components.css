@@ -1,0 +1,2614 @@
+/*
+  The review desk: components. "Pink means ask."
+
+  How to read this file
+  - One block per component, in the order of the list below.
+  - A class is "block", "block__part" or "block--kind": .field is a field row,
+    .field__value is the value inside it, .field--question is the kind of row
+    that is a question.
+  - Every rule is one class, so no rule quietly beats another. The order of
+    the rules in this file decides a tie: a "--kind" class comes after its block.
+  - Styles are written for a 360px phone first. Wider screens are added with
+    two media queries: 720px and 1024px.
+  - Pink (--pink) is used for an open question and for nothing else. Search
+    this file for "var(--pink)": every hit also sets a dashed Ink border.
+
+  The components
+   1. Page frame            .shell .page .workspace .pane
+   2. Marks                 .mark .trio .cross
+   3. Tags, chips, draft    .tag .chip .draft
+   4. Buttons               .btn .btnrow
+   5. Top bar               .topbar .brand .steps .views .navlink
+   6. Week strip            .strip
+   7. Statement             .workspace__pane .filters .filter .statement__*
+   8. Desk pane, fields     .desk .fields .field .basis .quote .quoted
+   9. The pink blank        .blank
+  10. Evidence              .paper .photo .reading .compare .snippet .message .near .checks .history .empty
+  11. Correcting a field    .editor .choices .choice .input
+  12. Phone answer card     .card .answers .answer .saved
+  13. Question list         .asklayout .qlist .qgroup .q
+  14. Sites and basis bars  .sitesbar .basisbar .legend .sitetable
+  15. Score                 .score .tile .table
+  16. Sheet                 .proof .prooflist .stopbar .download .sheet
+  17. Start                 .start .headline .switchcard .switch .entries .entry .filefield .facts
+  18. Lines of feedback     .statusline .hint .draftline
+  19. Motion                .is-draining .is-appearing .is-rising .is-advancing
+*/
+
+/* ================================================================== 1. Page frame */
+
+/* The whole screen: the top bar, the work, and the line of feedback at the bottom. */
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* A centred column that holds one screen. */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+/* The statement and the desk pane. One column on a phone. */
+.workspace {
+  display: grid;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+/* A sheet of paper on the concrete. */
+.pane {
+  min-width: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.pane__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+
+.pane__body {
+  padding: var(--space-4);
+}
+
+@media (min-width: 720px) {
+  .page {
+    padding: var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Side by side: the statement takes 54 parts, the desk pane 46. Each scrolls on its own. */
+  .workspace {
+    grid-template-columns: 54fr 46fr;
+    align-items: start;
+  }
+}
+
+/* ================================================================== 2. Marks */
+
+/*
+  One small mark per field. The shape says the state, so a grey screenshot still reads:
+    --filled     a solid Ink square         the desk filled it, with evidence
+    --ask        a dashed box with "?"      an open question (the only pink mark)
+    --answer     a solid Ballpoint square   the builder's answer
+    --accepted   a tick in a box            a person accepted it
+    --corrected  a caret                    a person corrected it
+    --looked     a tick with no box         a person looked at the line
+    --stop       a cross in an Ink square   a check failed
+  Write the "?" as real text inside the --ask mark. The others are drawn here.
+*/
+.mark {
+  --mark: 0.875rem;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: calc(var(--mark) * 0.8);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+.mark--large {
+  --mark: 1.25rem;
+}
+
+.mark--filled {
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.mark--ask {
+  border: var(--border-blank-small);
+  background: var(--pink);
+}
+
+.mark--answer {
+  border-radius: 1px;
+  background: var(--ballpoint);
+}
+
+.mark--accepted {
+  border: 1.5px solid var(--ballpoint);
+  border-radius: 1px;
+}
+
+.mark--accepted::after,
+.mark--looked::after {
+  content: "";
+  width: calc(var(--mark) * 0.3);
+  height: calc(var(--mark) * 0.55);
+  margin-top: calc(var(--mark) * -0.12);
+  border-right: calc(var(--mark) * 0.13) solid var(--ballpoint);
+  border-bottom: calc(var(--mark) * 0.13) solid var(--ballpoint);
+  transform: rotate(45deg);
+}
+
+.mark--corrected::after {
+  content: "";
+  width: calc(var(--mark) * 0.5);
+  height: calc(var(--mark) * 0.5);
+  margin-top: calc(var(--mark) * 0.3);
+  border-top: calc(var(--mark) * 0.14) solid var(--ballpoint);
+  border-left: calc(var(--mark) * 0.14) solid var(--ballpoint);
+  transform: rotate(45deg);
+}
+
+.mark--stop {
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.mark--stop::before,
+.mark--stop::after {
+  content: "";
+  position: absolute;
+  top: 15%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 70%;
+  background: var(--slip);
+  transform: rotate(45deg);
+}
+
+.mark--stop::after {
+  transform: rotate(-45deg);
+}
+
+/* Three marks in a row: What for, Site, Category, always in that order. */
+.trio {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  vertical-align: -0.125em;
+}
+
+/* A cross drawn with two bars. It takes the colour of the words around it. */
+.cross {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.cross::after {
+  transform: rotate(-45deg);
+}
+
+/* ================================================================== 3. Tags, chips, draft */
+
+/* An evidence tag: R-02 a receipt, M-03 a message, B the bank line's own words.
+   A filled field always shows at least one. No tag, no value. */
+.tag {
+  display: inline-block;
+  padding: 0 0.3125rem;
+  border: var(--border-ink);
+  border-radius: var(--radius-small);
+  background: var(--slip);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--size-tag);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-strong);
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* A-03: the builder's answer to question 3. A person's, so it is Ballpoint. */
+.tag--answer {
+  border-color: var(--ballpoint);
+  color: var(--ballpoint);
+}
+
+/* A plain note about the data on screen, such as "Sample week: made-up data". */
+.chip {
+  display: inline-block;
+  padding: 0.0625rem var(--space-2);
+  border: 1px solid var(--graphite);
+  border-radius: var(--radius-small);
+  background: var(--slip);
+  color: var(--ink);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The draft-rule mark: square brackets around the words "Draft rule".
+   It sits wherever a field rests on a rule that no accountant has checked. */
+.draft {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.5rem;
+  color: var(--text-second);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.draft::before,
+.draft::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.25rem;
+  border: 1.5px solid currentColor;
+}
+
+.draft::before {
+  left: 0;
+  border-right: 0;
+}
+
+.draft::after {
+  right: 0;
+  border-left: 0;
+}
+
+/* ================================================================== 4. Buttons */
+
+/* Every button is .btn plus one kind: --main, --quiet or --bare.
+   Buttons are Ink and Slip only. Never Ballpoint, never pink. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-touch);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--size-desk);
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* With a mouse a button can be lower. A finger always gets 44px. */
+@media (hover: hover) and (pointer: fine) {
+  .btn {
+    min-height: var(--target-fine);
+    padding: 0 var(--space-3);
+  }
+}
+
+/* The one main action of a screen: solid Ink. */
+.btn--main {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--slip);
+}
+
+/* Every other action: paper with an Ink edge. */
+.btn--quiet {
+  border-color: var(--ink);
+  background: var(--slip);
+  color: var(--ink);
+}
+
+/* A small way out, such as "Back", "Undo" or "Cancel": underlined words. */
+.btn--bare {
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-weight: var(--weight-regular);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* For the first action on Start and for the download. */
+.btn--large {
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  font-size: var(--size-body);
+}
+
+/* A button that cannot be used yet. Say why in a sentence beside it. */
+.btn--off {
+  border-color: var(--graphite);
+  background: transparent;
+  color: var(--graphite);
+  cursor: not-allowed;
+}
+
+/* The key that does the same as the button, such as "A" on "Accept". */
+.btn__key {
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  font-family: var(--font-data);
+  font-size: var(--size-tag);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* A finger has no keys, so the hints are left out on a touch screen. */
+@media (hover: none) and (pointer: coarse) {
+  .btn__key {
+    display: none;
+  }
+}
+
+.btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ================================================================== 5. Top bar */
+
+.topbar {
+  border-bottom: var(--border-hairline);
+  background: var(--paper);
+}
+
+.topbar__inner {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+/* On a phone: the mark and the two side views on the first row, the four steps on the second. */
+.topbar__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "brand views"
+    "steps steps";
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+/* The mark: three squares for the three fields, the third a pink blank. */
+.brand {
+  display: inline-flex;
+  grid-area: brand;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-touch);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: 1;
+}
+
+/* 1 Load, 2 Check, 3 Ask, 4 Send: the real order of the work, so these are numbered. */
+.steps {
+  grid-area: steps;
+  min-width: 0;
+}
+
+.steps__list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Sites and Score are side views, not steps, so they carry no number. */
+.views {
+  grid-area: views;
+}
+
+.views__list {
+  display: flex;
+}
+
+.navlink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--target-touch);
+  padding: 0 var(--space-2);
+  border-bottom: 3px solid transparent;
+  font-size: var(--size-desk);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The screen that is open: a 3px Ink bar and heavier words. */
+.navlink--current {
+  border-bottom-color: var(--ink);
+  font-weight: var(--weight-strong);
+}
+
+.navlink__num {
+  color: var(--text-second);
+  font-family: var(--font-data);
+  font-size: var(--size-label);
+  font-weight: var(--weight-medium);
+}
+
+/* How many questions are open. It is about open questions, so it is a small pink blank. */
+.navlink__count {
+  min-width: 1.375rem;
+  padding: 0 0.25rem;
+  border: var(--border-blank-small);
+  background: var(--pink);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--size-tag);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-display);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* The builder and the week on the left, the notes about the data on the right. */
+.topbar__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--size-label);
+}
+
+.topbar__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (min-width: 720px) {
+  .topbar__inner {
+    padding: var(--space-2) var(--space-5) var(--space-3);
+  }
+
+  .topbar__row {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand steps views";
+    gap: 0 var(--space-5);
+  }
+
+  .steps__list,
+  .views__list {
+    display: flex;
+    gap: var(--space-2);
+  }
+}
+
+/* ================================================================== 6. Week strip */
+
+/*
+  One cell per bank line, in the bank's order, never filtered.
+    --checked    a full-height solid Ink cell
+    --waiting    a pink cell with a dashed edge, 60% as high, so the top edge
+                 of the strip dips where a question waits
+    --selected   a 3px Ink bar above the cell: the line that is on the desk
+    --looked     a small tick under the cell: a person looked at the line
+    --corrected  a small triangle under the cell: a person corrected a field
+    --daystart   a wider gap before the first line of a new day
+  The heavy bars at both ends are the first and last moment of the bank export.
+*/
+.strip {
+  display: grid;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.strip__cells {
+  --strip-bar: 1.75rem;
+  --strip-dip: 1.0625rem;
+  --strip-under: 0.625rem;
+  display: flex;
+  gap: 2px;
+  height: calc(6px + var(--strip-bar) + var(--strip-under));
+  padding: 0 3px;
+  border-right: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+}
+
+/* The small strip on the phone page: no row for a person's marks. */
+.strip__cells--mini {
+  --strip-bar: 1rem;
+  --strip-dip: 0.625rem;
+  --strip-under: 0px;
+}
+
+.strip__cell {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-top: 3px solid transparent;
+}
+
+.strip__cell::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: var(--strip-under);
+  left: 0;
+}
+
+.strip__cell::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+}
+
+.strip__cell--checked::before {
+  height: var(--strip-bar);
+  background: var(--ink);
+}
+
+.strip__cell--waiting::before {
+  height: var(--strip-dip);
+  border: var(--border-blank-small);
+  background: var(--pink);
+}
+
+.strip__cell--selected {
+  border-top-color: var(--ink);
+}
+
+.strip__cell--daystart {
+  margin-left: 4px;
+}
+
+.strip__cell--looked::after {
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-right: 1.5px solid var(--ballpoint);
+  border-bottom: 1.5px solid var(--ballpoint);
+  transform: rotate(45deg);
+}
+
+.strip__cell--corrected::after {
+  bottom: 1px;
+  width: 0;
+  height: 0;
+  margin-left: -4px;
+  border-top: 0;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid var(--ballpoint);
+  border-left: 4px solid transparent;
+  transform: none;
+}
+
+/* "20 of 20 lines · out 570,650.00 · in 655,000.00 · same as the bank export" */
+.strip__label {
+  font-family: var(--font-data);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-snug);
+}
+
+/* When a line is missing or doubled, or a total differs, the label becomes a stop bar. */
+.strip__label--stop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--ink);
+  color: var(--slip);
+  font-weight: var(--weight-strong);
+}
+
+/* The key to the marks under the strip. */
+.strip__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+@media (min-width: 720px) {
+  .strip {
+    grid-template-columns: 26rem 1fr;
+  }
+}
+
+/* ================================================================== 7. Statement */
+
+/*
+  The whole bank export, in the bank's order. It is a real table.
+  From 720px: a table with rows 32px high. Under 720px: each row becomes two
+  lines, the bank's words and the amount, then the day and the state.
+  This one component is written wide first, because a table is its natural
+  shape and the two-line row is the change.
+
+  A row can be:
+    --daystart   the first line of a new day: a firmer rule above it
+    --selected   the line on the desk: a 3px Ink bar at its left, on Slab
+  A line number can be:
+    --waiting    a small pink blank at the row's edge: this line has a question
+*/
+
+/* On a wide screen each pane keeps its place and scrolls on its own. */
+@media (min-width: 1024px) {
+  .workspace__pane {
+    position: sticky;
+    top: var(--space-3);
+    max-height: calc(100vh - 2 * var(--space-3));
+    overflow-y: auto;
+  }
+}
+
+/* Between 720px and 1023px the statement sits on top and takes 40% of the height. */
+@media (min-width: 720px) and (max-width: 1023.98px) {
+  .workspace__pane--statement {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* A filter hides rows and changes nothing else. */
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--target-touch);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--size-label);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter {
+    min-height: var(--target-fine);
+  }
+}
+
+.filter--on {
+  border-color: var(--ink);
+  font-weight: var(--weight-strong);
+}
+
+/* "Showing 10 of 20 payments. All 20 are still in the spreadsheet." */
+.statement__note {
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-hairline);
+  font-size: var(--size-label);
+}
+
+.statement__table {
+  width: 100%;
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.statement__headrow,
+.statement__row,
+.statement__totalrow {
+  border-left: 3px solid transparent;
+}
+
+.statement__th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: var(--row);
+  padding: 0 var(--space-2);
+  background: var(--paper);
+  /* An inset line, not a shadow: a border does not stay with a header that sticks. */
+  box-shadow: inset 0 -1px 0 var(--ink);
+  color: var(--text-second);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.statement__th--end {
+  text-align: end;
+}
+
+.statement__row {
+  border-top: var(--border-hairline);
+  cursor: pointer;
+}
+
+.statement__row--daystart {
+  border-top-color: var(--graphite);
+}
+
+.statement__row--selected {
+  border-left-color: var(--ink);
+  background: var(--slab);
+}
+
+.statement__num,
+.statement__day,
+.statement__words,
+.statement__out,
+.statement__in,
+.statement__state,
+.statement__sum {
+  height: var(--row);
+  padding: 0 var(--space-2);
+  vertical-align: middle;
+}
+
+/* The line number: the row's place in the bank export. The same number is in the address and the spreadsheet. */
+.statement__num {
+  position: relative;
+  width: 2.75rem;
+  padding-left: 0.875rem;
+  font-weight: var(--weight-medium);
+  text-align: end;
+}
+
+.statement__num--waiting::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 1px;
+  width: 7px;
+  border: var(--border-blank-small);
+  background: var(--pink);
+}
+
+.statement__day {
+  width: 4.75rem;
+  color: var(--text-second);
+  white-space: nowrap;
+}
+
+/* The bank's words keep to one line here. The desk pane beside the table shows them in full. */
+.statement__words {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Out and In are two columns. No minus signs and no brackets. */
+.statement__out,
+.statement__in {
+  width: 7rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.statement__state {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* The words "out" and "in" after an amount, and the state in words. On a wide
+   screen the column headings and the marks say it, so these are for screen readers only. */
+.statement__dir,
+.statement__stateword {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.statement__totalrow {
+  border-top: var(--border-ink);
+  font-weight: var(--weight-strong);
+}
+
+.statement__sum--end {
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (max-width: 719.98px) {
+  .statement__table,
+  .statement__tbody,
+  .statement__tfoot {
+    display: block;
+  }
+
+  /* The column headings stay for screen readers and leave the screen. */
+  .statement__thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .statement__row {
+    display: grid;
+    grid-template-columns: 2.75rem auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num words words money"
+      "num day   state state";
+    gap: 0 var(--space-2);
+    min-height: var(--target-touch);
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  }
+
+  .statement__num,
+  .statement__day,
+  .statement__words,
+  .statement__out,
+  .statement__in,
+  .statement__state,
+  .statement__sum {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    padding: 0;
+  }
+
+  .statement__num {
+    grid-area: num;
+    padding-right: var(--space-1);
+    padding-left: 0.875rem;
+  }
+
+  .statement__num--waiting::before {
+    top: 0;
+    bottom: 0;
+  }
+
+  .statement__day {
+    grid-area: day;
+  }
+
+  /* With no pane beside it, the bank's words are shown in full and may wrap. */
+  .statement__words {
+    grid-area: words;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .statement__out,
+  .statement__in {
+    grid-area: money;
+  }
+
+  .statement__state {
+    grid-area: state;
+    white-space: normal;
+  }
+
+  .statement__dir,
+  .statement__stateword {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .statement__stateword {
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+  }
+
+  .statement__totalrow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--space-4);
+    padding: var(--space-3);
+  }
+
+  .statement__sum--label {
+    flex: 1 0 100%;
+  }
+
+  .statement__sum--pad {
+    display: none;
+  }
+}
+
+/* ================================================================== 8. Desk pane and its three fields */
+
+/* Everything about one payment, in fixed places. Sentences here are 15px. */
+.desk {
+  font-size: var(--size-desk);
+}
+
+/* The stub: the bank line as the bank printed it. Nothing in it can be changed. */
+.desk__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "num date"
+    "num words"
+    "num amount"
+    "num status";
+  gap: 0 var(--space-3);
+  padding: var(--space-4);
+}
+
+.desk__num {
+  grid-area: num;
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: var(--size-figure);
+  font-stretch: condensed;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-display);
+  line-height: 1;
+}
+
+.desk__date {
+  grid-area: date;
+  color: var(--text-second);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+}
+
+.desk__words {
+  grid-area: words;
+  font-size: var(--size-phone);
+  line-height: var(--line-snug);
+}
+
+.desk__amount {
+  grid-area: amount;
+  font-family: var(--font-data);
+  font-size: var(--size-phone);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.desk__status {
+  display: flex;
+  grid-area: status;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+}
+
+.desk__section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+.desk__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+@media (min-width: 720px) {
+  .desk__head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num date  status"
+      "num words amount";
+  }
+
+  .desk__status {
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  .desk__amount {
+    text-align: end;
+  }
+}
+
+/*
+  The three fields: What for, Site, Category. They are decided one by one, on
+  separate evidence, so they are three rows divided by perforations (a dashed
+  rule, Ink at 40%). The rule above the first row tears the fields off the stub.
+
+  A row that is a question is the pink blank: the same row, with the same
+  words, is what the builder sees on the phone. Its dashed Ink border lies
+  exactly on the perforations above and below it, so a pink row looks like
+  the copy that is about to be torn out.
+*/
+.fields {
+  position: relative;
+}
+
+.field {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-perforation);
+}
+
+/* The pink blank. It has no value, no likely value and no answer chosen in advance. */
+.field--question {
+  --text-second: var(--ink);
+  z-index: 1;
+  color: var(--ink);
+}
+
+.field--question::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: var(--space-1);
+  bottom: -2px;
+  left: var(--space-1);
+  z-index: -1;
+  border: var(--border-blank);
+  background: var(--pink);
+}
+
+.field__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+}
+
+/* 1, 2 or 3: the field's place, and the key that moves to it. */
+.field__key {
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  font-family: var(--font-data);
+  font-size: var(--size-tag);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.field__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The value, with its mark before it. Upright Ink is a paper or the desk speaking. */
+.field__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-family: var(--font-data);
+  font-size: var(--size-body);
+  line-height: var(--line-snug);
+}
+
+/* The state in a word: "Accepted", "Corrected", "The builder's answer". */
+.field__state {
+  color: var(--text-second);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+}
+
+/* A person's mark is Ballpoint. */
+.field__state--person {
+  color: var(--text-person);
+}
+
+/* "? Asked · Q4" at the top of a pink blank. */
+.field__asked {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-data);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+}
+
+/* The large question mark. */
+.field__q {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: 1;
+}
+
+/* The question in plain words. */
+.field__question {
+  font-size: var(--size-body);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+}
+
+.field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 720px) {
+  .field {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .field__label {
+    align-items: flex-start;
+    padding-top: 0.125rem;
+  }
+
+  .field__actions {
+    grid-column: 2;
+  }
+}
+
+/* "Based on", "Why" and "Why we ask": a short label, then the words. */
+.basis {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0.125rem var(--space-2);
+  font-size: var(--size-desk);
+  line-height: var(--line-snug);
+}
+
+.basis__term {
+  padding-top: 0.0625rem;
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+.basis__words {
+  min-width: 0;
+}
+
+/* The exact words a field rests on, copied letter for letter from the paper, the message or the bank line. */
+.quote {
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  overflow-wrap: anywhere;
+}
+
+/* The same words, underlined where they stand in the evidence. */
+.quoted {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* When the reviewer moves to a field, its underlines become heavier. */
+.quoted--strong {
+  text-decoration-thickness: 3px;
+}
+
+/* The small label after an underline that names the field it supports. */
+.quoted__field {
+  margin-left: 0.25rem;
+  padding: 0 0.25rem;
+  border-left: 1px solid currentColor;
+  color: var(--text-second);
+  font-family: var(--font-body);
+  font-size: var(--size-tag);
+  font-style: normal;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+/* ================================================================== 9. The pink blank */
+
+/*
+  The one loud thing on the screen: what the desk does not know.
+  Use it for an open question only. It always has the dashed Ink border, Ink
+  words and a "?" or the word "Asked", so it reads without colour too.
+  (A field row has its own version above: .field--question.)
+*/
+.blank {
+  --text-second: var(--ink);
+  border: var(--border-blank);
+  border-radius: var(--radius-blank);
+  background: var(--pink);
+  color: var(--ink);
+}
+
+/* A blank inside a line of text or a table cell, such as "Asked: Q4". */
+.blank--inline {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: var(--border-blank-small);
+  font-family: var(--font-data);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ================================================================== 10. Evidence */
+
+/* A paper (a receipt, a bill, a slip): its photo beside what was read from it. */
+.paper {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.paper__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.paper__title {
+  font-size: var(--size-desk);
+  font-weight: var(--weight-strong);
+}
+
+.paper__body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 720px) {
+  .paper__body {
+    grid-template-columns: minmax(8rem, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+/* The photo sits on Slab, like a paper put down on the concrete. */
+.photo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.photo__frame {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border: var(--border-hairline);
+  background: var(--slab);
+}
+
+.photo__caption {
+  color: var(--text-second);
+  font-size: var(--size-label);
+  line-height: var(--line-snug);
+}
+
+/* The reading: each part of the paper, and how it compares with the bank line. */
+.reading {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reading__row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding: 0.3125rem 0;
+  border-top: var(--border-hairline);
+}
+
+.reading__term {
+  padding-top: 0.0625rem;
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+.reading__value {
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* A part that could not be read. It says so in words, sits on a dotted line and is never filled in.
+   It is not pink: a part nobody could read is not a question by itself. */
+.reading__value--unread {
+  justify-self: start;
+  border-bottom: 2px dotted var(--graphite);
+  color: var(--text-second);
+  font-family: var(--font-body);
+  font-style: italic;
+}
+
+/* A comparison with the bank line, in words: "same as the bank line", "1 day before the bank line". */
+.compare {
+  grid-column: 2;
+  color: var(--text-second);
+  font-size: var(--size-label);
+  line-height: var(--line-snug);
+}
+
+/* The parts that are the same carry an equals sign and heavier words. */
+.compare--same {
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+
+.compare__sign {
+  display: inline-block;
+  width: 1.125rem;
+  font-family: var(--font-data);
+  font-weight: var(--weight-display);
+}
+
+/* A piece of a paper shown as it is written, such as the words beside a dark mark. */
+.snippet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  background: var(--slip);
+  color: var(--ink);
+  font-family: var(--font-data);
+  line-height: 1.2;
+}
+
+/* The dark mark on the paper: we cannot see what is under it, and we do not finish it. */
+.snippet__mark {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.2em;
+  border-radius: 42% 58% 46% 54% / 56% 44% 58% 42%;
+  background: var(--ink);
+}
+
+/* A message from the chat export. People appear by role only. */
+.message {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.message__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+/* A solid Ink bar: this message can support a field. */
+.message__text {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--ink);
+  font-size: var(--size-body);
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+
+/* A dotted Graphite bar: shown beside the payment, and it fills nothing (a plan, a request, a promise, or not from the builder's side). */
+.message__text--fills-nothing {
+  border-left: 2px dotted var(--graphite);
+}
+
+.message__note {
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+/* "Nearly the same, not linked": papers that look close. The desk never links them. */
+.near {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.near__paper {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 2px dotted var(--graphite);
+}
+
+.near__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each check between a paper and a bank line, in words. */
+.checks {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+}
+
+.check__sign {
+  font-family: var(--font-data);
+  font-weight: var(--weight-display);
+}
+
+/* The check that failed is the heavier line. There is no red. */
+.check--failed {
+  font-weight: var(--weight-strong);
+}
+
+.history {
+  color: var(--text-second);
+  font-size: var(--size-label);
+}
+
+/* An empty place keeps its place and says why in one sentence. */
+.empty {
+  color: var(--text-second);
+}
+
+/* ================================================================== 11. Correcting a field */
+
+/* The editor opens in the field's own row. "Save" stays off until a basis is chosen. */
+.editor {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  background: var(--slip);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+/* One radio button with its words. Nothing is ever chosen in advance. */
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-touch);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choice {
+    min-height: var(--target-fine);
+  }
+}
+
+.choice__input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--ink);
+}
+
+/* The sentence that says why "Save" is off. */
+.editor__rule {
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+}
+
+/* A box to type in. What a person types is Ballpoint. 16px, so a phone does not zoom in. */
+.input {
+  width: 100%;
+  min-height: var(--target-touch);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  background: var(--slip);
+  color: var(--text-person);
+  font-size: var(--size-body);
+}
+
+/* ================================================================== 12. Phone answer card */
+
+/*
+  The builder's page: one question on the screen. Made for 360px, never wider than 480px.
+  The only place where pink fills the top of the view. It loads no font and no picture.
+*/
+.card {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--card-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+  background: var(--ground);
+  font-size: var(--size-phone);
+  line-height: var(--line-snug);
+}
+
+/* The same card inside the Questions screen: a plain frame, not a drawing of a phone. */
+.card--framed {
+  border: var(--border-hairline);
+  border-radius: var(--radius);
+}
+
+.card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--size-body);
+}
+
+.card__brand {
+  font-weight: var(--weight-strong);
+}
+
+.card__count {
+  font-size: var(--size-body);
+}
+
+/* The pink blank at the top: the payment as the bank printed it, then the question. Use with .blank. */
+.card__blank {
+  display: grid;
+  gap: 0.125rem;
+  padding: var(--space-4);
+}
+
+.card__date {
+  font-size: var(--size-data);
+}
+
+.card__amount {
+  font-weight: var(--weight-medium);
+}
+
+.card__question {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: var(--size-question);
+  font-weight: var(--weight-strong);
+  line-height: 1.25;
+}
+
+.card__q {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: 0.85;
+}
+
+/* What the desk already has, in plain words. */
+.card__have {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: var(--line-tight);
+}
+
+.answers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* One answer: a large row to tap. Every row looks the same. None is chosen,
+   ranked or marked in advance, because a ranking is a soft guess. */
+.answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-phone);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  background: var(--slip);
+  color: var(--ink);
+  font-size: var(--size-phone);
+  line-height: var(--line-snug);
+  text-align: start;
+}
+
+/* Another name people use for the same site, such as "Plot 7" beside "House 1". */
+.answer__also {
+  color: var(--graphite);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  white-space: nowrap;
+}
+
+/* "I am not sure" is on every question, the same size as the rest, under a dashed rule. */
+.answers__apart {
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--border-perforation);
+}
+
+/* After a tap: "Saved.", the answer in the builder's own hand, and "Undo". */
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  background: var(--slip);
+}
+
+.card__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* A button on the phone page: 56px high, 18px words. Add it to .btn. */
+.btn--phone {
+  min-height: var(--target-phone);
+  font-size: var(--size-phone);
+}
+
+/* ================================================================== 13. Question list */
+
+/* The list on the left, the builder's real page on the right (from 1024px). */
+.asklayout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .asklayout {
+    grid-template-columns: minmax(0, 1fr) 24.375rem;
+    align-items: start;
+  }
+}
+
+.qlist {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* One payment and its questions. A payment never shows more than two at once. */
+.qgroup {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-ink);
+}
+
+.qgroup__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.qgroup__num {
+  font-weight: var(--weight-display);
+}
+
+.qgroup__amount {
+  margin-left: auto;
+}
+
+.q {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hairline);
+}
+
+.q__num {
+  justify-self: start;
+}
+
+.q__body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.q__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* The question in plain words. */
+.q__text {
+  font-size: var(--size-body);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+}
+
+/* "Not sent", "Sent", "Answered", "The builder is not sure": always a word. */
+.q__state {
+  color: var(--text-second);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+/* The answers offered, in their fixed order. */
+.q__offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.q__offer {
+  padding: 0 var(--space-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-small);
+  background: var(--slip);
+  font-size: var(--size-label);
+  line-height: 1.6;
+}
+
+/* ================================================================== 14. Sites and basis bars */
+
+/*
+  Two bars of money out. Each is one row of segments. The screen sets the
+  width of a segment with an inline style: style="flex-grow: 19800" (the
+  amount). A segment is never narrower than 6px, so a small group stays in view.
+
+  .sitesbar   money out by site. Segments --1 to --6 are tints of Ink, in the
+              fixed order of the groups. --unknown is "Site not known yet":
+              the one pink segment, dashed and lower, like a waiting cell of
+              the week strip. It shrinks when an answer places a payment.
+  .basisbar   money out by what it rests on: --paper, --message, --bank,
+              --answer, --nothing. Tints of Ink only, never pink: this bar is
+              about evidence, not about questions. "Nothing yet" is a hollow,
+              lower segment.
+
+  A tint never carries a meaning alone. Every segment is named, with its
+  amount, in the .legend under the bar.
+*/
+.sitesbar,
+.basisbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 2.5rem;
+}
+
+.sitesbar__seg,
+.basisbar__seg {
+  --seg: var(--slip);
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 100%;
+  border: var(--border-ink);
+  background: var(--seg);
+}
+
+.sitesbar__seg--1,
+.legend__swatch--1,
+.basisbar__seg--paper,
+.legend__swatch--paper {
+  --seg: var(--ink-tint-1);
+}
+
+.sitesbar__seg--2,
+.legend__swatch--2 {
+  --seg: var(--ink-tint-2);
+}
+
+.sitesbar__seg--3,
+.legend__swatch--3,
+.basisbar__seg--message,
+.legend__swatch--message {
+  --seg: var(--ink-tint-3);
+}
+
+.sitesbar__seg--4,
+.legend__swatch--4 {
+  --seg: var(--ink-tint-4);
+}
+
+.sitesbar__seg--5,
+.legend__swatch--5,
+.basisbar__seg--bank,
+.legend__swatch--bank {
+  --seg: var(--ink-tint-5);
+}
+
+.sitesbar__seg--6,
+.legend__swatch--6,
+.basisbar__seg--answer,
+.legend__swatch--answer {
+  --seg: var(--ink-tint-6);
+}
+
+/* Money that rests on nothing yet: hollow and lower. Not pink. */
+.basisbar__seg--nothing {
+  height: 60%;
+}
+
+/* Money whose site is a question: the pink blank, lower, so the bar dips there. */
+.sitesbar__seg--unknown {
+  --seg: var(--pink);
+  height: 60%;
+  border: var(--border-blank);
+}
+
+/* The names and amounts under a bar, in the same order as its segments. */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 var(--space-5);
+  font-size: var(--size-label);
+}
+
+.legend__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3125rem 0;
+  border-top: var(--border-hairline);
+}
+
+.legend__swatch {
+  --seg: var(--slip);
+  width: 0.875rem;
+  height: 0.875rem;
+  border: var(--border-ink);
+  background: var(--seg);
+}
+
+/* The table of money out by category and site. On a phone it scrolls sideways
+   inside .scroll-x and its first column stays in place. An amount whose site or
+   category is a question sits in a small pink blank: <span class="blank blank--inline">. */
+.sitetable {
+  width: 100%;
+  min-width: 50rem;
+  border-collapse: separate;
+  font-size: var(--size-data);
+}
+
+.sitetable__th {
+  padding: var(--space-2);
+  border-bottom: var(--border-ink);
+  color: var(--text-second);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+  text-align: end;
+  vertical-align: bottom;
+}
+
+/* The first heading, above the names of the categories. It stays in place with them. */
+.sitetable__th--corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+  text-align: start;
+}
+
+.sitetable__rowhead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 11rem;
+  padding: var(--space-2);
+  border-bottom: var(--border-hairline);
+  background: var(--paper);
+  font-weight: var(--weight-regular);
+  text-align: start;
+}
+
+.sitetable__cell {
+  padding: var(--space-2);
+  border-bottom: var(--border-hairline);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* A dash: no money here. */
+.sitetable__cell--none {
+  color: var(--text-second);
+}
+
+/* The last row and the last column: the totals. */
+.sitetable__cell--total {
+  font-weight: var(--weight-strong);
+}
+
+/* ================================================================== 15. Score */
+
+/* Five tiles. One number is very large: how many fields the desk guessed. */
+.score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.tile {
+  display: grid;
+  align-content: end;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.tile--hero {
+  grid-column: 1 / -1;
+}
+
+/* If the desk ever guesses, the hero tile becomes a stop bar that lists the lines. */
+.tile--stop {
+  --text-second: var(--slip);
+  --focus-ring-color: var(--slip);
+  --focus-gap-color: var(--ink);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--slip);
+}
+
+.tile__num {
+  font-family: var(--font-display);
+  font-size: var(--size-figure);
+  font-stretch: condensed;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-display);
+  line-height: 0.9;
+}
+
+.tile__num--hero {
+  font-size: var(--size-hero);
+  line-height: 0.8;
+}
+
+.tile__num--small {
+  font-size: var(--size-title);
+  line-height: 1;
+}
+
+/* "of 38" after a number. */
+.tile__of {
+  font-size: 0.5em;
+  font-weight: var(--weight-strong);
+}
+
+.tile__label {
+  font-size: var(--size-desk);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+}
+
+.tile__note {
+  color: var(--text-second);
+  font-size: var(--size-label);
+  line-height: var(--line-snug);
+}
+
+@media (min-width: 720px) {
+  .score {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .tile--hero {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    padding: var(--space-5);
+  }
+}
+
+/* A plain table for lists of facts: the outcome of each field on Score, the
+   keys, receipts with no bank payment, messages that were not used. */
+.table {
+  width: 100%;
+  font-size: var(--size-data);
+}
+
+.table__th {
+  padding: var(--space-2);
+  border-bottom: var(--border-ink);
+  color: var(--text-second);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.table__cell {
+  padding: var(--space-2);
+  border-bottom: var(--border-hairline);
+  vertical-align: top;
+}
+
+/* ================================================================== 16. Sheet */
+
+/*
+  The proof comes first, then the download. Two rows of totals, measured in two
+  places, and one equals sign under each column. The total in the second row
+  has the double underline (.compared) when it is the same as the bank export.
+  Build it with role="table", "row", "columnheader", "rowheader" and "cell":
+  on a phone each source sits on its own line above its three numbers.
+*/
+.proof {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.proof__row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 var(--space-3);
+}
+
+/* The empty corner above the names of the two sources. It has no place on a phone. */
+.proof__corner {
+  display: none;
+}
+
+/* "Bank export" and "This spreadsheet". */
+.proof__source {
+  grid-column: 1 / -1;
+  font-size: var(--size-desk);
+  font-weight: var(--weight-strong);
+}
+
+.proof__th {
+  color: var(--text-second);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  text-align: end;
+}
+
+.proof__num {
+  font-family: var(--font-display);
+  font-size: var(--size-proof);
+  font-stretch: condensed;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* The equals sign under a column: the two totals are the same. */
+.proof__sign {
+  font-family: var(--font-data);
+  font-size: var(--size-figure);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  text-align: end;
+}
+
+/* The sign for two totals that differ: inverted, like the stop bar. Put it inside .proof__sign. */
+.proof__differs {
+  display: inline-block;
+  padding: 0 0.15em;
+  background: var(--ink);
+  color: var(--slip);
+}
+
+@media (min-width: 720px) {
+  .proof__row {
+    grid-template-columns: 11rem 5rem minmax(0, 13rem) minmax(0, 13rem);
+  }
+
+  .proof__corner {
+    display: block;
+  }
+
+  .proof__source {
+    grid-column: auto;
+  }
+}
+
+/* The proof, line by line: a mark, a sentence, and what was found. */
+.prooflist__row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: var(--border-hairline);
+}
+
+.prooflist__found {
+  grid-column: 2;
+  color: var(--text-second);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A line that does not hold is the heavier line, with the cross mark. */
+.prooflist__row--failed {
+  font-weight: var(--weight-strong);
+}
+
+@media (min-width: 720px) {
+  .prooflist__row {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  }
+
+  .prooflist__found {
+    grid-column: auto;
+    text-align: end;
+  }
+}
+
+/* The stop bar: inverted Ink, a cross and the word "Stop." with a full sentence.
+   It takes the place of the download button. There is no red on this screen. */
+.stopbar {
+  --text-second: var(--slip);
+  --focus-ring-color: var(--slip);
+  --focus-gap-color: var(--ink);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--ink);
+  color: var(--slip);
+}
+
+.stopbar__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+}
+
+.stopbar__detail {
+  font-size: var(--size-desk);
+}
+
+/* A button that sits on the stop bar. Add it to .btn. */
+.btn--onink {
+  border-color: var(--slip);
+  background: var(--ink);
+  color: var(--slip);
+}
+
+.download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.download__file {
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  overflow-wrap: anywhere;
+}
+
+/* The two tabs, drawn from the same rows the file is written from. */
+.sheet {
+  border: var(--border-ink);
+  background: var(--slip);
+}
+
+.sheet__table {
+  width: 100%;
+  min-width: 56rem;
+  border-collapse: separate;
+  font-family: var(--font-data);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet__th {
+  padding: 0.3125rem var(--space-2);
+  border-right: var(--border-hairline);
+  border-bottom: var(--border-ink);
+  background: var(--slab);
+  font-weight: var(--weight-display);
+  white-space: nowrap;
+}
+
+.sheet__cell {
+  padding: 0.3125rem var(--space-2);
+  border-right: var(--border-hairline);
+  border-bottom: var(--border-hairline);
+  white-space: nowrap;
+}
+
+.sheet__cell--num {
+  text-align: end;
+}
+
+/* A waiting cell is never empty and never holds a value. It reads "Asked: Q4",
+   so a printed or unstyled sheet still says it. */
+.sheet__cell--asked {
+  outline: var(--border-blank-small);
+  outline-offset: -1px;
+  background: var(--pink);
+  font-weight: var(--weight-strong);
+}
+
+/* The tabs sit at the bottom, as in a spreadsheet. */
+.sheet__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+  border-top: var(--border-ink);
+  background: var(--slab);
+}
+
+.sheet__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--target-touch);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-top: 0;
+  font-size: var(--size-label);
+}
+
+.sheet__tab--on {
+  border-color: var(--ink);
+  background: var(--slip);
+  font-weight: var(--weight-strong);
+}
+
+/* ================================================================== 17. Start */
+
+.start {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* "It never guesses. It asks." */
+.headline {
+  font-family: var(--font-display);
+  font-size: var(--size-headline);
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: 1;
+}
+
+/* The word "asks" stands in a pink blank: the page shows what pink means before any screen uses it. Use with .blank. */
+.headline__ask {
+  display: inline-block;
+  padding: 0 0.14em 0.05em;
+  border-width: 3px;
+}
+
+/* One real payment with a switch. The three rows inside are the desk's own .fields. */
+.switchcard {
+  max-width: 46rem;
+}
+
+.switchcard__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-data);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.switchcard__amount {
+  margin-left: auto;
+  font-weight: var(--weight-medium);
+}
+
+.switchcard__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-ink);
+}
+
+/* A real checkbox: "Invoice R-01 is on the desk". Taking it away runs the desk again without that paper. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-touch);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+
+.switch__input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--ink);
+}
+
+/* The two ways in: the sample week, or your own files. */
+.entries {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.entry {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+}
+
+.entry__title {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: var(--line-tight);
+}
+
+@media (min-width: 720px) {
+  .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One file to choose: its name on the left, the button on the right. */
+.filefield {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-top: var(--border-hairline);
+}
+
+/* The button is a <label class="btn btn--quiet filefield__pick"> around the real file input,
+   which has the class .visually-hidden. The ring shows on the label when the input has focus. */
+.filefield__pick:focus-within {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-gap-width);
+  box-shadow: 0 0 0 var(--focus-gap-width) var(--focus-gap-color);
+}
+
+/* "You get back" and "It does not": a short label, then the words. */
+.facts {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+}
+
+.facts__term {
+  color: var(--text-second);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  line-height: 1.85;
+}
+
+/* ================================================================== 18. Lines of feedback */
+
+/* The bottom line of the desk: what just happened on the left, the keys on the right. */
+.statusline {
+  border-top: var(--border-hairline);
+  background: var(--paper);
+}
+
+.statusline__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--size-label);
+}
+
+/* The one place for feedback. Give it aria-live="polite". */
+.statusline__said {
+  font-weight: var(--weight-strong);
+}
+
+.statusline__keys {
+  color: var(--text-second);
+}
+
+/* One line that can be closed, shown on the first visit. */
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  background: var(--slip);
+  font-size: var(--size-desk);
+}
+
+/* The line that opens under the top bar when "Draft rules" is pressed. It is a line, not a pop-up. */
+.draftline {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--graphite);
+  background: var(--slip);
+  font-size: var(--size-label);
+}
+
+/* ================================================================== 19. Motion */
+
+/*
+  Four movements. Each one reports a real change, runs once and then stops.
+  Nothing loops, nothing spins, nothing moves on hover, and a total never
+  counts up: a money figure that moves looks unsure.
+
+  Add the class when the change happens and take it off afterwards:
+    .is-draining   on a .field that was just answered: the pink blank wipes
+                   off from left to right in 240ms and the value is under it
+    .is-appearing  on a .field--question that was just made: pink fills in
+                   from the left in 160ms
+    .is-rising     on a .strip__cell--checked that was waiting: the cell rises
+                   from the dip to full height in 160ms
+    .is-advancing  on the .card when the next question is shown: it slides in, 180ms
+
+  All four sit inside "no-preference", so a reader who asks for less motion
+  gets none of them: every change is instant.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .is-draining {
+    z-index: 1;
+  }
+
+  .is-draining::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: var(--space-1);
+    bottom: -2px;
+    left: var(--space-1);
+    z-index: 2;
+    border: var(--border-blank);
+    background: var(--pink);
+    pointer-events: none;
+    animation: drain var(--motion-drain) var(--motion-ease) both;
+  }
+
+  .is-appearing::before {
+    animation: appear var(--motion-appear) var(--motion-ease) both;
+  }
+
+  .is-rising::before {
+    transform-origin: 50% 100%;
+    animation: rise var(--motion-strip) var(--motion-ease) both;
+  }
+
+  .is-advancing {
+    animation: advance var(--motion-advance) var(--motion-ease) both;
+  }
+}
+
+/* The pink leaves from the left edge to the right edge. */
+@keyframes drain {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+/* The pink arrives from the left edge to the right edge. */
+@keyframes appear {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* From the height of a waiting cell (60%) to full height. */
+@keyframes rise {
+  from {
+    transform: scaleY(0.6);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes advance {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

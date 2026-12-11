@@ -1,0 +1,276 @@
+/*
+  The review desk: base styles.
+
+  What is here: a small reset, the page ground, the type roles, links, the
+  focus ring, the rule for readers who ask for less motion, and the few helper
+  classes that every screen shares. Components live in components.css.
+  Every value comes from tokens.css.
+*/
+
+/* ------------------------------------------------------------------ reset */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* A phone must not make the text larger on its own when it is turned on its side. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* A browser paints <mark> yellow. The desk has no yellow: a quote is underlined instead. */
+mark {
+  background: none;
+  color: inherit;
+}
+
+kbd {
+  font-family: var(--font-data);
+}
+
+/* An element with the "hidden" attribute stays hidden, whatever class it has. */
+[hidden] {
+  display: none !important;
+}
+
+/* Selected text is inverted Ink, never pink. */
+::selection {
+  background: var(--ink);
+  color: var(--slip);
+}
+
+/* ------------------------------------------------------------------ links */
+
+/* A link is Ink with an underline. It is never Ballpoint (a person's writing) and never pink (a question). */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* ------------------------------------------------------------------ the focus ring */
+
+/* A 3px Ink ring with a 2px Slip gap. The box-shadow is not a drop shadow:
+   it only paints the gap, so the ring reads on Slab, on Slip and on pink. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-gap-width);
+  box-shadow: 0 0 0 var(--focus-gap-width) var(--focus-gap-color);
+}
+
+/* For something inside a scrolling box, where a ring outside the edge would be cut off:
+   the same ring, drawn just inside the edge. */
+.focus-inset:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  box-shadow: inset 0 0 0 calc(var(--focus-ring-width) + var(--focus-gap-width)) var(--focus-gap-color);
+}
+
+/* ------------------------------------------------------------------ less motion */
+
+/* When the reader asks for less motion, every change is instant.
+   components.css also keeps its four motions inside a "no-preference" query,
+   so this rule is a second lock on the same door. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ type roles */
+
+/* Display: screen titles and big figures. 24px and up only. */
+.title {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-stretch: condensed;
+  font-weight: var(--weight-display);
+  line-height: var(--line-tight);
+}
+
+/* A small label above or beside a value. */
+.label {
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-snug);
+}
+
+/* Second-rank text. It is Graphite on paper, and Ink inside a pink blank. */
+.second {
+  color: var(--text-second);
+}
+
+/* An amount, a date, a code or a count: every digit takes the same width, so columns line up. */
+.num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The bank's own words, exactly as the bank printed them. Never retyped and never changed in case. */
+.bankwords {
+  font-family: var(--font-data);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* What a person wrote on the desk: the builder's answer or a reviewer's correction. */
+.person {
+  color: var(--text-person);
+  font-family: var(--font-data);
+  font-style: italic;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* An old value that a reviewer replaced. */
+.struck {
+  color: var(--text-second);
+  font-family: var(--font-data);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* The double underline: this total was compared with the bank export and is the same.
+   A total that was not compared never gets it. */
+.compared {
+  display: inline-block;
+  padding-bottom: 1px;
+  border-bottom: var(--border-compared);
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+/* Words for a screen reader that are not drawn on the screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* "Skip to the payments": the first stop of the Tab key. It is off the screen until it has focus. */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--slip);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* A wide table on a narrow screen scrolls sideways inside this box. The page itself never does. */
+.scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

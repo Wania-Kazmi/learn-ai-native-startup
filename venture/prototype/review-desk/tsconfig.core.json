@@ -1,0 +1,10 @@
+{
+  // The core must run anywhere (a browser, a test, later a Cloudflare Worker), so it is
+  // checked a second time with no browser types: using `document` in src/core is an error.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023"],
+    "types": []
+  },
+  "include": ["src/core"]
+}

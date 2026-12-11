@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<title>Bill 114 from Brightwire Electrical Services (made-up sample)</title>
+<defs>
+<radialGradient id="R10-desk" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#726d64"/><stop offset="1" stop-color="#56524a"/></radialGradient>
+<linearGradient id="R10-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.07"/></linearGradient>
+<filter id="R10-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="R10-smudge" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#R10-desk)"/>
+<g transform="translate(300 390) rotate(-1) translate(-300 -390)">
+<polygon points="43.4,34.5 554.6,35.8 557.5,745.6 43.6,745.4" transform="translate(5 8)" fill="#000" opacity="0.4" filter="url(#R10-soft)"/>
+<polygon points="43.4,34.5 554.6,35.8 557.5,745.6 43.6,745.4" fill="#faf7ee"/>
+<polygon points="43.4,34.5 554.6,35.8 557.5,745.6 43.6,745.4" fill="url(#R10-shade)"/>
+<text x="300" y="92" font-family="Helvetica, Arial, sans-serif" font-size="28" text-anchor="middle" fill="#222326" font-weight="bold">Brightwire Electrical Services</text>
+<text x="300" y="122" font-family="Helvetica, Arial, sans-serif" font-size="21" text-anchor="middle" fill="#222326">Bill</text>
+<line x1="74" y1="138" x2="526" y2="138" stroke="#222326" stroke-width="2"/>
+<text x="74" y="182" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" fill="#222326">No.</text><line x1="110.1" y1="188" x2="284" y2="188" stroke="#222326" stroke-width="1" stroke-dasharray="2 4"/><text x="116.1" y="183.5" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-2 116.1 183.5)">114</text>
+<text x="300" y="182" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" fill="#222326">Date</text><line x1="346.2" y1="188" x2="526" y2="188" stroke="#222326" stroke-width="1" stroke-dasharray="2 4"/><text x="352.2" y="184.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(1.5 352.2 184.3)">26 Nov 2026</text>
+<text x="80" y="227.2" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-1.6 80 227.2)">Site: House 2</text>
+<line x1="74" y1="293" x2="526" y2="293" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="281.8" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(1.3 80 281.8)">Wiring, 38 points</text>
+<text x="520" y="281.8" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-0.9 520 281.8)">34,200.00</text>
+<line x1="74" y1="337" x2="526" y2="337" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="327.2" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(-0.1 80 327.2)">Wiring, 2 main switch</text>
+<text x="520" y="325.6" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-0.6 520 325.6)">5,000.00</text>
+<line x1="74" y1="381" x2="526" y2="381" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="369.9" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(1.4 80 369.9)">boxes</text>
+<line x1="74" y1="425" x2="526" y2="425" stroke="#b9c3cf" stroke-width="1"/>
+<text x="80" y="417.4" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="start" fill="#2340C8" transform="rotate(1 80 417.4)">Wiring, main cable</text>
+<text x="520" y="413.6" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-0.6 520 413.6)">8,100.00</text>
+<path d="M395 435 Q457.5 434.4 520 434.8" fill="none" stroke="#2340C8" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="74" y1="469" x2="526" y2="469" stroke="#b9c3cf" stroke-width="1"/>
+<text x="380" y="461.1" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-0.5 380 461.1)">Total</text>
+<text x="520" y="462.3" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(0.6 520 462.3)">47,300.00</text>
+<line x1="74" y1="513" x2="526" y2="513" stroke="#b9c3cf" stroke-width="1"/>
+<text x="380" y="504" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(-1.5 380 504)">Advance received (cash)</text>
+<text x="520" y="502" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(1.6 520 502)">20,000.00</text>
+<line x1="74" y1="557" x2="526" y2="557" stroke="#b9c3cf" stroke-width="1"/>
+<text x="380" y="546.2" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(1 380 546.2)">Balance</text>
+<text x="520" y="550.2" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="23" text-anchor="end" fill="#2340C8" transform="rotate(1.2 520 550.2)">27,300.00</text>
+<line x1="74" y1="601" x2="526" y2="601" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="645" x2="526" y2="645" stroke="#b9c3cf" stroke-width="1"/>
+<line x1="74" y1="689" x2="526" y2="689" stroke="#b9c3cf" stroke-width="1"/>
+</g>
+<text x="300" y="785" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#f3efe6">Sample: made-up data</text>
+</svg>
