@@ -25,10 +25,10 @@ export const lookupCategoriesTool: Anthropic.Beta.Messages.BetaTool = {
   },
 };
 
-type Category = { code: string; name: string; use: string };
+export type Category = { code: string; name: string; use: string };
 
 // One made-up small house builder, with three houses being built.
-const CHARTS: Record<string, Category[]> = {
+export const CHARTS: Record<string, Category[]> = {
   "demo-builder": [
     { code: "5010", name: "Materials: cement and steel", use: "Cement, steel bars and binding wire bought for a house" },
     { code: "5020", name: "Materials: bricks, sand and gravel", use: "Bricks, blocks, sand, gravel and crush" },

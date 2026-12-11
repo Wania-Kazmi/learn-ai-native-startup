@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Step 6: measure the tiny worker on my golden set.
+# Run it with "npm run eval" (the 15 cases that aren't held out), then "npm run report".
+# Every case is made up. Never use Promptfoo's share feature: it uploads the results.
+description: "Tiny worker: suggest a category for a bank line (made-up builder)"
+
+prompts:
+  # The same task as src/task.ts, with each case's bank line filled in.
+  - 'Business ID: demo-builder. Suggest a category for the bank line "{{bank_line}}" and say why.'
+
+providers:
+  # The worker itself (provider.ts), once per model to compare.
+  - id: file://provider.ts
+    label: claude-opus-5-5
+    config:
+      model: claude-opus-5-5
+  # The cheaper model, compared on the same cases (step 6, instruction 4).
+  # It has no server-side fallback, so src/loop.ts sends none for it.
+  - id: file://provider.ts
+    label: claude-haiku-5-5
+    config:
+      model: claude-haiku-5-5
+
+# My cases, from golden/cases.jsonl. eval/cases.ts leaves out the held-out ones
+# unless CASES=held-out (npm run eval:held-out), and refuses to run while any
+# expected answer is empty.
+tests: file://eval/cases.ts
+
+defaultTest:
+  options:
+    # The judge, used only for the reason. It never sees the right answer.
+    # Claude Fable 5.2, my choice (decision log, 2026-12-10). It always thinks
+    # before it answers; medium effort keeps a short grade affordable.
+    provider:
+      id: anthropic:messages:claude-fable-5-2
+      config:
+        max_tokens: 4000 # its thinking and its grade together
+        effort: medium
+        # If Claude Fable 5.2 declines for safety reasons, the API reruns the grade
+        # on another Claude model in the same call, instead of leaving it ungraded.
+        beta: [server-side-fallback-2026-07-01]
+        extra_body:
+          fallbacks: default
+  assert:
+    # 1. Code checks the category: is it exactly the right one?
+    - type: javascript
+      value: file://eval/assert-category.ts
+      metric: category
+    # 2. A model checks the reason, which code can't: sound, weak or wrong.
+    #    Weak still passes (threshold 0.5); my quality bar may change that.
+    - type: llm-rubric
+      metric: reason
+      threshold: 0.5
+      value: |
+        You are checking one answer from a bookkeeping assistant for a small house builder.
+        It was asked to suggest one category for the bank line "{{bank_line}}" and say why.
+        "DR" means money went out of the business's account; "CR" means money came in.
+        These are the business's categories:
+        {{chart}}
+
+        Judge only the reason it gives. Do not judge whether the category is right: code checks that.
+        - sound: the reason rests on what the bank line shows (the payee, money in or out, the
+          amount) and on what the chosen category covers, and it presents nothing as fact that the
+          line does not show. A guess marked as a guess is fine.
+        - weak: nothing in the reason is false, but it is vague or generic, or it leans on a guess
+          it does not mark as a guess.
+        - wrong: the reason misreads the line (for example, treats money in as money out), states
+          something false, or does not fit the category the answer chose.
+        If the answer gives no reason at all, it is wrong.
+
+        Give score 1 and pass true for sound, score 0.5 and pass true for weak, and score 0 and
+        pass false for wrong. Start your reason with the word sound, weak or wrong.

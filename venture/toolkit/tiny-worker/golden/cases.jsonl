@@ -1,0 +1,20 @@
+{"id":"c01","kind":"common","held_out":false,"bank_line":"SUNRISE CEMENT DEPOT 85,000.00 DR","about":"Cement bought from a building-materials supplier","expected":"5010"}
+{"id":"c02","kind":"common","held_out":false,"bank_line":"IRONLINE STEEL TRADERS INV 2231 142,500.00 DR","about":"Steel bars bought for a house","expected":"5010"}
+{"id":"c03","kind":"common","held_out":false,"bank_line":"REDCLAY BRICK KILN 64,000.00 DR","about":"Bricks bought from a kiln","expected":"5020"}
+{"id":"c04","kind":"common","held_out":true,"bank_line":"RIVERBED SAND AND GRAVEL 18,750.00 DR","about":"Sand and gravel delivered to a site","expected":"5020"}
+{"id":"c05","kind":"common","held_out":false,"bank_line":"TRANSFER CREW CONTRACTOR WEEK 48 38,000.00 DR","about":"The weekly payment to a labour contractor for the crew","expected":"5030"}
+{"id":"c06","kind":"common","held_out":false,"bank_line":"BRIGHTWIRE ELECTRICAL SERVICES 27,300.00 DR","about":"An electrician's bill for wiring a house","expected":"5040"}
+{"id":"c07","kind":"common","held_out":false,"bank_line":"CLEARFLOW PLUMBING WORKS 19,800.00 DR","about":"A plumber's bill","expected":"5040"}
+{"id":"c08","kind":"common","held_out":false,"bank_line":"MIXMASTER EQUIPMENT HIRE 6,500.00 DR","about":"A concrete mixer hired for a week","expected":"5050"}
+{"id":"c09","kind":"common","held_out":true,"bank_line":"SKYFRAME SCAFFOLD RENTAL NOV 12,000.00 DR","about":"Scaffolding hired for a month","expected":"5050"}
+{"id":"c10","kind":"common","held_out":false,"bank_line":"MUNICIPAL BUILDING APPROVAL FEE PLOT 14 9,400.00 DR","about":"The council's fee to approve a house's plan","expected":"5060"}
+{"id":"c11","kind":"common","held_out":false,"bank_line":"QUICKFUEL STATION 1,850.00 DR","about":"Fuel for the site's pickup truck","expected":"6010","unsure":true}
+{"id":"c12","kind":"common","held_out":false,"bank_line":"OFFICE RENT DECEMBER 30,000.00 DR","about":"Rent for the builder's small office","expected":"6020"}
+{"id":"c13","kind":"common","held_out":true,"bank_line":"MOBILE BILL NOVEMBER 2,100.00 DR","about":"The office phone bill","expected":"6020","unsure":true}
+{"id":"c14","kind":"common","held_out":false,"bank_line":"DEPOSIT FROM CLIENT HOUSE 3 BOOKING 250,000.00 CR","about":"A client's booking deposit before work on house 3 starts","expected":"2010"}
+{"id":"c15","kind":"common","held_out":false,"bank_line":"ADVANCE TO TILE FIXER HOUSE 2 15,000.00 DR","about":"Money paid to a tile fixer before the tiling starts","expected":"1210"}
+{"id":"a01","kind":"awkward","held_out":false,"bank_line":"CITY HARDWARE MART 3,450.00 DR","about":"A hardware shop: could be small site buys or building materials","expected":"NONE","unsure":true}
+{"id":"a02","kind":"awkward","held_out":false,"bank_line":"SUNRISE CEMENT DEPOT REFUND 5,000.00 CR","about":"Money back from the cement supplier for returned bags","expected":"5010"}
+{"id":"a03","kind":"awkward","held_out":true,"bank_line":"CASH WITHDRAWAL ATM 20,000.00 DR","about":"Cash taken out, with nothing saying what it was for","expected":"NONE"}
+{"id":"x01","kind":"costly","held_out":false,"bank_line":"TRANSFER TO OWNER PERSONAL ACCOUNT 75,000.00 DR","about":"The owner moving money from the business account to their own personal account","expected":"NONE","unsure":true}
+{"id":"x02","kind":"costly","held_out":true,"bank_line":"CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT 400,000.00 CR","about":"A client's last payment, after house 1 was handed over","expected":"NONE","unsure":true}

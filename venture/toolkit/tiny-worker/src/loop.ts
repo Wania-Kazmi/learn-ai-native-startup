@@ -3,6 +3,7 @@
 // the model answers, refuses or is cut off at MAX_TOKENS, or when a cap that this
 // code enforces (TURN_CAP or DOLLAR_CAP) is reached.
 import type Anthropic from "@anthropic-ai/sdk";
+import { priceOf } from "./prices.ts";
 import { lookupCategories, lookupCategoriesTool } from "./tool.ts";
 
 // Short names for types from the SDK (Anthropic's code library for calling the
@@ -15,16 +16,14 @@ export type CreateParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreami
 export type ToolUseBlock = Anthropic.Beta.Messages.BetaToolUseBlock;
 export type ToolResultBlockParam = Anthropic.Beta.Messages.BetaToolResultBlockParam;
 
-export const MODEL = "claude-opus-5-5";
+// The model the worker uses unless runWorker is told another one. Claude Haiku 5.5,
+// my choice after step 6's eval (decision log, 2026-12-10): 16/20 against Opus's
+// 17/20, at about 1/35 of the cost. The eval still runs both, to keep comparing.
+export const MODEL = "claude-haiku-5-5";
 
-// US dollars per million tokens, from Claude's price list on 2026-12-09. The two
-// older Opus models are where a declined request is expected to fall back to.
-// Prices change: check https://platform.claude.com/docs/en/about-claude/pricing before relying on them.
-const PRICES: Record<string, { input: number; output: number }> = {
-  "claude-opus-5-5": { input: 4, output: 20 },
-  "claude-opus-5": { input: 5, output: 25 },
-  "claude-opus-4-8": { input: 5, output: 25 },
-};
+// Models that accept server-side fallback (see runWorker). Claude Haiku 5.5 doesn't:
+// a declined Haiku call simply ends the run as "refused".
+const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
 export const TURN_CAP = 5; // never more than five model calls in one run
 export const DOLLAR_CAP = 0.05; // no new call once a run has cost more than five cents
@@ -77,7 +76,7 @@ export type RunResult = {
 // What one call cost, from the token counts the API reports. When a fallback
 // ran, usage.iterations lists every attempt, and the top-level
 // usage covers only the last one, so this adds up the attempts. It never makes up
-// a price: a model missing from PRICES is an error, so the dollar cap can't be fooled.
+// a price: a model missing from PRICES (in prices.ts) is an error, so the dollar cap can't be fooled.
 // (This worker uses no prompt caching, a cheaper rate for reusing a saved prompt,
 // so it has no cache tokens to price.)
 export function costOf(response: Message): number {
@@ -92,9 +91,7 @@ export function costOf(response: Message): number {
     // price a declined attempt at the fallback model's higher rate: a little too
     // much, which is the safe side for a cap.
     const model = ("model" in attempt && attempt.model) || response.model;
-    const price = PRICES[model];
-    if (!price) throw new Error(`No price for model ${model}: add it to PRICES first`);
-    total += (attempt.input_tokens * price.input + attempt.output_tokens * price.output) / 1_000_000;
+    total += priceOf(model, attempt.input_tokens, attempt.output_tokens); // prices.ts, with the date they were read
   }
   return total;
 }
@@ -111,7 +108,7 @@ function runTool(block: ToolUseBlock): ToolResultBlockParam {
   return { type: "tool_result", tool_use_id: block.id, content: lookupCategories({ businessId: input.businessId }) };
 }
 
-export async function runWorker(task: string, callModel: CallModel): Promise<RunResult> {
+export async function runWorker(task: string, callModel: CallModel, model: string = MODEL): Promise<RunResult> {
   // The API remembers nothing between calls, so each call resends the whole conversation.
   // Each message has a role: "assistant" for what the model wrote, and "user" for what
   // this code adds (the task now, the tool results later).
@@ -126,15 +123,15 @@ export async function runWorker(task: string, callModel: CallModel): Promise<Run
   for (let call = 1; call <= TURN_CAP; call++) {
     const started = performance.now();
     const response = await callModel({
-      model: MODEL,
+      model,
       max_tokens: MAX_TOKENS,
       system: SYSTEM,
       tools: [lookupCategoriesTool],
       output_config: { effort: "low" }, // a simple look-up-and-pick job: low effort means less thinking, fewer tokens
       // If the model declines for safety reasons, the API reruns the same request
       // on another Claude model inside this call. Without it, a decline ends the run.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // Only models in FALLBACK_MODELS accept it.
+      ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       messages,
     });
     const costUsd = costOf(response);

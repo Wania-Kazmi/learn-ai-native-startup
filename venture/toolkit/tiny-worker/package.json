@@ -2,20 +2,26 @@
   "name": "tiny-worker",
   "version": "0.1.0",
   "private": true,
-  "description": "Step 2: a tiny AI worker for Ledger Desk, with one tool, one loop, two caps and a trace",
+  "description": "Steps 2 and 6: a tiny AI worker for Ledger Desk, with one tool, one loop, two caps and a trace, measured on a golden set",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "test": "tsc --noEmit && vitest run",
-    "worker": "node --env-file-if-exists=.env src/run.ts"
+    "worker": "node --env-file-if-exists=.env src/run.ts",
+    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -o results/main.json",
+    "eval:held-out": "CASES=held-out PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -o results/held-out.json",
+    "eval:main-haiku": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval --filter-providers claude-haiku-5-5 -o results/main-haiku.json",
+    "report": "node eval/write-report.ts",
+    "view": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo view"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "promptfoo": "^0.127.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

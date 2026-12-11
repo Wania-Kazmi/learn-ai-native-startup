@@ -36,22 +36,26 @@ function replay(file: string) {
 }
 
 describe("a real run, replayed from fixtures/recorded-run.json", () => {
+  // The recording was made with Claude Opus 5.5, so it replays with that model,
+  // whatever the worker's default is now.
+  const RECORDED_MODEL = "claude-opus-5-5";
+
   it("asks for the tool once, with the business ID from the task", async () => {
     const { callModel } = replay("recorded-run.json");
-    const result = await runWorker(TASK, callModel);
+    const result = await runWorker(TASK, callModel, RECORDED_MODEL);
     expect(result.toolCalls).toEqual([{ name: "lookupCategories", input: { businessId: "demo-builder" } }]);
   });
 
   it("stops because the model answered, and the answer names the cement category", async () => {
     const { callModel } = replay("recorded-run.json");
-    const result = await runWorker(TASK, callModel);
+    const result = await runWorker(TASK, callModel, RECORDED_MODEL);
     expect(result.stoppedBecause).toBe("answered");
     expect(result.answer).toMatch(/5010|cement and steel/i);
   });
 
   it("sends the tool's result back to the model, matched to its request", async () => {
     const { callModel, requests, responses } = replay("recorded-run.json");
-    await runWorker(TASK, callModel);
+    await runWorker(TASK, callModel, RECORDED_MODEL);
     const toolUse = responses[0]!.content.find((b): b is ToolUseBlock => b.type === "tool_use")!;
     const lastMessage = requests[1]!.messages.at(-1)!;
     expect(lastMessage.role).toBe("user");
@@ -63,7 +67,7 @@ describe("a real run, replayed from fixtures/recorded-run.json", () => {
 
   it("traces every call with its tokens, cost, stop reason and tool, and stays under the dollar cap", async () => {
     const { callModel, responses } = replay("recorded-run.json");
-    const result = await runWorker(TASK, callModel);
+    const result = await runWorker(TASK, callModel, RECORDED_MODEL);
     expect(result.trace).toHaveLength(responses.length);
     result.trace.forEach((entry, i) => {
       expect(entry.inputTokens).toBe(responses[i]!.usage.input_tokens);
@@ -80,10 +84,20 @@ describe("a real run, replayed from fixtures/recorded-run.json", () => {
 
   it("asks for a fallback model on every call, in case the model declines", async () => {
     const { callModel, requests } = replay("recorded-run.json");
-    await runWorker(TASK, callModel);
+    await runWorker(TASK, callModel, RECORDED_MODEL);
     for (const request of requests) {
       expect(request.fallbacks).toBe("default");
       expect(request.betas).toContain("server-side-fallback-2026-07-01");
+    }
+  });
+
+  it("sends no fallback for Claude Haiku 5.5, which doesn't accept one", async () => {
+    const { callModel, requests } = replay("recorded-run.json");
+    await runWorker(TASK, callModel, "claude-haiku-5-5");
+    for (const request of requests) {
+      expect(request.model).toBe("claude-haiku-5-5");
+      expect(request.fallbacks).toBeUndefined();
+      expect(request.betas ?? []).not.toContain("server-side-fallback-2026-07-01");
     }
   });
 });
