@@ -28,7 +28,7 @@ A separate AI agent wrote `match.ts` from `SPEC.md`, `types.ts` and `match.test.
   - exactly 50 transactions to search (with no test, searching only below 50 would have passed).
 
   The code handled both correctly. They are now cases C37 and C38. My co-founder broke a copy of the code each way on purpose, outside the repo, and each new test failed on its break.
-- **Still untested, and checked by hand only** (each behaves as the spec says):
+- **Checked by hand only, until 11 December 2026** (each behaves as the spec says). Since that day, all but the first and the third have tests in `match.review.test.ts`; those two still have none, because each waits for my decision:
   - a bank line in rupees against a transaction recorded in dollars (it matches inside 1 percent, and not at 2 percent);
   - a bad rate, a lower-case `currency` field, a zero amount and a date written as `10/03/2026` (each throws an error that names the field);
   - a group in another currency (USD −100.00 against PKR −18,000.00 and −10,100.00 matches, 0.36 percent off);
@@ -98,6 +98,8 @@ After those three fixes, all 34 tests passed.
 
 After all four fixes, all 37 tests pass (C37 and C38 pin the two limits above). `match.test.ts` is unchanged, and the new tests are in `match.review.test.ts`.
 
+**11 December 2026:** 18 more tests in `match.review.test.ts` now pin behaviour that SPEC.md states and that was checked by hand only, or not at all (found in the review of steps 0 to 6). All 55 pass, and `match.ts` didn't change. Still without a test, because each waits for my decision: the proposed C35 (a rupee bank line against a dollar transaction) and a group in another currency (question 6). The 18 pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, three sit on SPEC.md's open questions 1 to 3 (the 1 percent margin, calendar or working days, and split-payment references), and one pins my co-founder's reading of "Order" (question 12 below). Their comments say which, so I know which tests change with each answer.
+
 ## For me to decide
 
 These change what the spec says, so they are mine. Nothing has been changed for them.
@@ -122,3 +124,4 @@ These change what the spec says, so they are mine. Nothing has been changed for 
     - **How many groups a person can be shown:** the limit of 50 keeps the search fast, but with 50 equal amounts, 19,600 groups fit, and all are listed. Should there be a limit on how many groups are listed, and what happens past it?
     - **One line at a time:** the function sees one bank line. Say the books hold two equal wage payments, the statement shows both, and it also shows one payment of their total whose own transaction isn't recorded yet. That payment is matched to the two wage transactions with no person asked. If that match is saved first, the two wage lines then find nothing. Should a group whose transactions also fit other lines one for one go to a person? And should the spec say each match is saved before the next line is matched?
 11. **A year before 0100:** `0026-03-10`, almost surely a typing mistake for 2026, throws "must be a date that exists". That is the wrong reason: the date exists, but JavaScript reads the years 0 to 99 as 1900 to 1999. Should a year before 0100 be bad input with its own message, or should the code accept it, as rule 10 is written?
+12. **The order of ids and candidates** (added 11 December 2026): SPEC.md says candidates are "ordered by their first id, then their second, then their third". My co-founder read that as the order the transactions come in the list, which is what the code does, and a test pins it since 11 December 2026. It could also mean sorted by the ids' values, which would put T1 before T2 whatever the list's order. Which do I mean?

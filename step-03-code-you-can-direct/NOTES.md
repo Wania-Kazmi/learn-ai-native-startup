@@ -49,7 +49,8 @@
 - **Three more tests** (C31 to C33) pin down rules the first tests never reached: a month end, a group with an already-matched transaction, and a group mixing money in and out. The code already handled all three correctly.
 - **Two more** (C37 and C38) pin limits no test covered: a transaction 4 days *before* the bank line, and exactly 50 transactions to search. The code already handled both. Breaking a copy of the code on purpose showed that each test catches its mistake.
 - **Where the new tests are:** all ten are in `match.review.test.ts`, so `match.test.ts` is exactly as it was before the code.
-- **Now:** 37 tests pass.
+- **On 9 December 2026:** 37 tests pass.
+- **11 December 2026:** 55 tests pass. From the review of steps 0 to 6, my co-founder added 18 tests to `match.review.test.ts` for behaviour SPEC.md states but no test pinned (six spec statements, the hand-checked behaviours, and bad values on a transaction). They pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, three sit on SPEC.md's open questions 1 to 3, and one pins my co-founder's reading of "Order" (question 12 in `REVIEW.md`). Their comments say which. `match.test.ts` is unchanged: its fingerprint, and that of `types.ts`, still match the ones above. Two hand-checked behaviours got no test because they wait for my decision: a bank line in rupees against a transaction in dollars (the proposed C35), and a group in another currency (open question 6).
 
 ## The test I'm still missing
 
@@ -93,7 +94,7 @@ My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.
 - **Clarity 9.3.** Every hard term is explained where it first appears. `REVIEW.md` is long and full of very large numbers.
 - **The gap.** Correctness and clarity stayed under 9.5 after the three rounds the academy's prompt allows. Round 3's last fixes were made but not graded again: question 7 in `REVIEW.md`, a narrower claim about C35, the full range of a safe amount, and who "it" is in checklist question 1.
 - **Tests:** at round 3, 34 of 34 passed. `types.ts` and `match.test.ts` are still unchanged since before the code.
-- **Since round 3:** the second review (below) found that a very large split payment's total could be rounded before the 1 percent check ran (mistake 4 in `REVIEW.md`). The check itself was exact, but the number it was given wasn't. That fix and the new tests C36 to C38 haven't been graded: the grades above are from round 3. Now 37 of 37 tests pass.
+- **Since round 3:** the second review (below) found that a very large split payment's total could be rounded before the 1 percent check ran (mistake 4 in `REVIEW.md`). The check itself was exact, but the number it was given wasn't. That fix and the new tests C36 to C38 haven't been graded: the grades above are from round 3. Then 37 of 37 tests passed; since 11 December 2026, 55 of 55 (37 + 18 added that day).
 - **Not checked by a grader:** the graders couldn't run anything. My co-founder ran every test and hand check, and no person has yet.
 - **Which model:** every grader was Claude Opus 5.5, the same model as my co-founder.
 
@@ -116,7 +117,7 @@ I asked my co-founder to review steps 3 and 4 again. Five fresh AI reviewers, ea
 | No secrets, personal details or customer data | Done: a search for keys, emails, phone numbers and city names found none |
 | `SPEC.md` has at least six cases, two of them awkward | Done: 37 cases, many awkward (other alphabets, huge amounts, a month end) |
 | Tests committed first, or these notes explain | Explained under "Tests first", on my co-founder's record |
-| All tests pass, and the diff shows the tests unchanged | 37 of 37 pass. One commit can't show the order, so the fingerprints stand in: `match.test.ts` is unchanged |
+| All tests pass, and the diff shows the tests unchanged | 55 of 55 pass (37 + 18 added 11 December 2026). One commit can't show the order, so the fingerprints stand in: `match.test.ts` is unchanged |
 | `REVIEW.md` uses the checklist and names a mistake my review caught | Four mistakes named, found by my co-founder and other AI reviewers. Mine to do: read `match.ts` against `REVIEW.md`, and make the review mine |
 | `NOTES.md`: "Done when", what I did, grades, what I'd do differently | All but "What I would do differently", which is mine, and confirming "Done when" |
 | Practice questions | Mine to do |
