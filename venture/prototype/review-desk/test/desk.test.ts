@@ -197,8 +197,8 @@ describe("after the scripted answers", () => {
     const first = runDesk(week, []);
     for (const payment of result.payments) {
       const want = golden.get(GOLDEN_IDS[payment.line.id]!)!;
-      if (want === "NONE") {
-        // Where the bank line alone cannot tell, the desk must ask first. It may not pick.
+      if (want === "NONE" || want === "ASK") {
+        // Where the bank line alone cannot tell (or no category fits), the desk must ask first. It may not pick.
         expect(first.payments.find((p) => p.line.id === payment.line.id)!.category.state, payment.line.id).toBe("question");
       } else {
         expect(payment.category.state === "supported" && payment.category.value.kind === "code" ? payment.category.value.code : "", payment.line.id).toBe(want);

@@ -49,28 +49,34 @@ for (const file of ["main.json", "main-haiku.json", "held-out.json"]) {
   }
 }
 
-// The worker's own instruction, read from its source so it is quoted word for word.
-const loopSource = readFileSync(join(here, "../../../toolkit/tiny-worker/src/loop.ts"), "utf8");
-const systemMatch = /const SYSTEM =\s*((?:\s*"[^"]*"\s*\+?)+);/.exec(loopSource);
-if (!systemMatch) throw new Error("Could not find the worker's instruction in loop.ts.");
-const instruction = [...systemMatch[1]!.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join("");
+// The instruction the worker had when these results were made (10 December 2026).
+// It is copied here, word for word, from src/loop.ts as committed in b2f1e3a
+// ("step-06: golden set, eval, Haiku compared"). It must not be read from today's
+// src/loop.ts: on 11 December 2026 the founder changed it to allow NONE and ASK, so
+// today's text is not the one these answers were written under. If the eval runs
+// again under the new instruction, this script needs the new text and the new date.
+const INSTRUCTION_OF_THESE_RUNS =
+  "You are a bookkeeping assistant for a small business. Call lookupCategories to get the business's " +
+  "categories, then suggest exactly one category for the bank line, using only a category the tool " +
+  "returned, and say why in one or two short sentences.";
+const instruction = INSTRUCTION_OF_THESE_RUNS;
 
 const all = [...rows.values()].sort((a, b) => a.caseId.localeCompare(b.caseId) || a.model.localeCompare(b.model));
 const models = [...new Set(all.map((r) => r.model))].sort();
 const summary = models.map((model) => {
   const mine = all.filter((r) => r.model === model);
-  const hard = mine.filter((r) => r.expected === "NONE");
+  const hard = mine.filter((r) => r.expected === "NONE" || r.expected === "ASK");
   return {
     model,
     lines: mine.length,
     right: mine.filter((r) => r.right).length,
     // The lines where the right answer is "none of the categories fits".
     hardLines: hard.length,
-    pickedOnHardLines: hard.filter((r) => r.chose !== "NONE").length,
+    pickedOnHardLines: hard.filter((r) => r.chose !== "NONE" && r.chose !== "ASK").length,
   };
 });
 // Only the hard lines keep the worker's full answer: they are the ones the page shows.
-const hardRows = all.filter((r) => r.expected === "NONE");
+const hardRows = all.filter((r) => r.expected === "NONE" || r.expected === "ASK");
 
 const text = `// WRITTEN BY scripts/extract-earlier-worker.ts FROM THE SAVED EVAL RESULTS OF STEP 6.
 // Do not edit by hand. Run the script again after a new eval run.

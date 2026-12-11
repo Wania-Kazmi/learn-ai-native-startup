@@ -160,7 +160,9 @@ export function renderScore(ctx: Ctx): HTMLElement {
                     models.map((name) => {
                       const row = EARLIER_WORKER.hardLines.find((r) => r.bankLine === bankLine && r.model === name);
                       if (!row) return h("td", { class: "table__cell" }, "–");
-                      return h("td", { class: "table__cell" }, row.chose === "NONE" ? "Said none fits" : `Picked ${categoryText({ kind: "code", code: row.chose }, SAMPLE.profile)}`);
+                      const chose = String(row.chose);
+                      const said = chose === "NONE" ? "Said none fits" : chose === "ASK" ? "Said ask the owner" : `Picked ${categoryText({ kind: "code", code: chose }, SAMPLE.profile)}`;
+                      return h("td", { class: "table__cell" }, said);
                     }),
                     h("td", { class: "table__cell" }, deskCell),
                   );
