@@ -9,6 +9,20 @@
 - Instruction 1 asks for a new session for step 2, but I didn't start one. I asked my co-founder to carry straight on in the same session. So step 1's open check (that auto mode is off in a new session) waits for my next new session.
 - For the night of 9 December 2026, at my request, my co-founder removed the line `"disableBypassPermissionsMode": "disable"` from `.claude/settings.json`, so I can work without permission prompts. At the end of that night, my co-founder put the line back, before I committed that file.
 - The worker uses Claude Opus 5.5 with server-side fallback switched on. If Claude declines a request for safety reasons, the API reruns it on another Claude model inside the same call. (The API is Anthropic's service that my code calls over the internet with my key. Each call is paid for by its tokens.) My co-founder switched fallback on because Anthropic's Claude API guidance, which comes with Claude Code, says to ship it from day one for Claude Opus 5.5. I can ask for it to be removed.
+  - *Out of date since step 6: see "Changed in step 6" below.*
+- **Corrected on 11 December 2026:** the reviewers and graders in these notes were AI: Claude agents that my co-founder ran, not people. My co-founder added "AI" where the notes didn't say so (11 December 2026, after I said "fix them").
+
+## Changed in step 6 (11 December 2026)
+
+The rest of these notes describe the worker at the end of step 2. Since then:
+
+- **Model:** the worker's default model is now Claude Haiku 5.5 (`MODEL` in `src/loop.ts`), not Claude Opus 5.5. I chose it on 10 December 2026, after step 6's eval. My reason in the decision log: "It is as accurate as Opus for a small test." On the 20 golden lines, Opus got 17 right and Haiku 16. Both were right on all 16 lines where my answer is a category code. Every miss was on the 4 lines where my answer is NONE. Haiku costs about 1/39 as much: $0.0053 for its 20 jobs against $0.2083 for Opus's 20 (`eval-report.md`), or about $0.0003 a job against $0.0104.
+- **Fallback:** server-side fallback is now sent only for Claude Opus 5.5 and Claude Sonnet 5.5 (`FALLBACK_MODELS` in `src/loop.ts`), because Claude Haiku 5.5 doesn't accept it. A declined Haiku call simply ends the run as "refused".
+- **Tests:** the replay tests in `test/loop.test.ts` now pass the recorded model, Claude Opus 5.5, by name, because my real run was made with it. A new test checks that a Haiku run sends no fallback.
+- **Eval:** step 6 added an eval with Promptfoo on 20 golden lines, 5 of them held out: `eval/`, `golden/`, `promptfooconfig.yaml`, `provider.ts`, `src/prices.ts` and `eval-report.md`. The prices moved from `src/loop.ts` to `src/prices.ts`. Step 6's notes have the details.
+- **Instructions (changed on 11 December 2026, after my decision):** the worker may now answer NONE (it can tell what the payment was, but no category in the list fits) or ASK (the bank line alone can't tell, so only the owner could say). It ends every answer with one last line, such as `Category: 5010`, for the eval's checker to read. The old instructions said "suggest exactly one category", so the worker could never give the NONE that 4 of my golden answers expect (`venture/docs/review-steps-00-06.md`, point 1).
+- **Real runs (changed on 11 December 2026):** `npm run worker` now saves each new run in its own file in `runs/`, named by its model and start time. It never writes over `trace.json` or `fixtures/recorded-run.json` (`src/run.ts` and `src/run-file.ts`).
+- **My real run** (9 December 2026, below) used Opus and the old instructions, so its recorded answer has no `Category:` line. It shows how the worker answered then.
 
 ## What I did
 
@@ -41,7 +55,7 @@ Set up `venture/toolkit/tiny-worker/` (TypeScript in strict mode, Node 24.18, Vi
 
 ## Code review
 
-My co-founder had the worker reviewed from three angles: correctness, the academy's rules and safety, and clarity for me as a reader. A second reviewer then tried to disprove each finding. 26 of the 42 findings held up and 16 didn't. None of the fixes changes what the worker sends to the API, so my recorded run still matches the code. The main fixes:
+My co-founder had AI reviewers (Claude agents, not people) check the worker from three angles: correctness, the academy's rules and safety, and clarity for me as a reader. A second AI reviewer then tried to disprove each finding. 26 of the 42 findings held up and 16 didn't. None of the fixes changes what the worker sends to the API, so my recorded run still matches the code. The main fixes:
 
 - **Turn cap:** on the fifth and last call, the loop no longer runs the tool, because no call is left to send its result back. With a tool that changes something, such as recording an expense, that change would have happened without the model ever hearing of it.
 - **Dollar cap:** a new test proves the cap adds up the whole run's cost, not just one call's.
@@ -92,7 +106,7 @@ My co-founder ran `npm run worker` once for me on 9 December 2026, with my key f
 
 ## Dr. Gilsdorf grades
 
-My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.md`). Three separate graders, which could only read files, graded each area out of 10. After each round, my co-founder fixed what they found and ran the tests again.
+My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.md`). Three separate AI graders (Claude agents, not people), which could only read files, graded each area out of 10. After each round, my co-founder fixed what they found and ran the tests again.
 
 | Round | Correctness | Safety, tenant isolation and privacy | Clarity |
 | --- | --- | --- | --- |

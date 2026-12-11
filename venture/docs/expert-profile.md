@@ -1,6 +1,8 @@
 # The expert Ledger Desk needs: a qualified accountant
 
 > **Draft, 9 December 2026.** My co-founder (Claude Code) wrote this from the academy's step files and from official websites. Nothing in it is decided yet. The parts about builders apply only if I choose house builders as my first customers in step 7, and my decision log still says cafés. This is not legal or tax advice. Before I rely on a rule here, I confirm it with the body, the tax office or a qualified local adviser, and I write who confirmed it, by role, in that step's `NOTES.md`.
+>
+> **Status, 11 December 2026:** I chose small house builders in step 7 (`venture/docs/vertical-decision.md`). A qualified accountant has said yes by word. Their yes isn't in writing yet, and they haven't checked anything. Section 12 says what comes next.
 
 **In one line:** a qualified accountant who knows how small businesses keep their books (and, if I choose builders, how small house builders do). They join my team, write or approve the rules my AI Worker follows, and later check and sign my customers' months. In the academy, this person is my domain expert.
 
@@ -263,10 +265,13 @@ We agree the fee between us. A lawyer writes equity, liability and the agreement
 
 ## 12. Next
 
-1. Choose the two bars in section 3, and log them.
-2. Before my accountant reads my bio (`venture/founder-bio.md`), update it: it still says cafés. Say I'm weighing builders against cafés and will choose in step 7.
-3. Ask them myself, before step 7. My decision log already lists "will my accountant agree?" as an unknown. I keep their written answer outside the repo and log it by role and date.
-4. If I choose builders in step 7, log the change from cafés, and rewrite my step 12 interview target for builders before any interview.
+*Rewritten on 11 December 2026 by my co-founder: I chose builders in step 7, and my accountant has said yes by word.*
+
+1. Ask my accountant, myself, to confirm in a message that they join my team (step 7's test 8 rests on a verbal yes until then). I keep their message outside the repo and log it by role and date in my decision log.
+2. Ask them the two questions from step 7: have they kept a builder's books, and can they introduce me to builders?
+3. Choose the two bars in section 3, and log them.
+4. Before my accountant reads my bio (`venture/founder-bio.md`), update it: it still says cafés.
+5. Rewrite my step 12 interview target and my bar for "useful" for builders, before any interview (step 7's notes track this).
 
 ## Official sources
 

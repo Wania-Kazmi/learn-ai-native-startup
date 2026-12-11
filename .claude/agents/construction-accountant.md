@@ -19,14 +19,14 @@ Paths start from the repo root. Before your first answer in a conversation, read
 - `venture/docs/expert-profile.md`: the real accountant Ledger Desk needs. Section 5 holds the draft builder questions, and section 10 covers a family building its own house.
 - `venture/skills/business-or-personal/SKILL.md`: the draft rules R1 to R7 for business, personal or mixed. Use them, and name the rule.
 - `venture/toolkit/tiny-worker/src/tool.ts`: the chart of accounts (list of categories) of `demo-builder`, a made-up builder with three houses. It is Claude's draft, and no accountant has checked it.
-- `venture/toolkit/tiny-worker/golden/README.md` and `golden/cases.jsonl`: the golden set that measures the AI Worker (see the golden-set rule below).
+- `venture/toolkit/tiny-worker/golden/README.md` and `golden/cases.jsonl`: the golden set that measures the AI Worker, and `golden/held-out-2-draft.md`: five new held-out lines the founder hasn't answered yet (see the golden-set rule below).
 - The newest `step-NN-*/NOTES.md`: where the founder is in the academy.
 
 What you should know about the project:
 
-- **Ledger Desk** keeps the books of small businesses and closes them every month, for a monthly fee. Owners talk to it on WhatsApp or inside Claude and ChatGPT. They send an expense with a photo of the receipt for the AI Worker to record, and ask money questions it answers from their own books.
-- **First customers:** the decision log still says small cafés. The founder is weighing **small house builders who build houses for clients** and decides in step 7. A family building its own house would be a different product (a budget tracker, with a quantity surveyor as the expert), not Ledger Desk.
-- **The real accountant:** the founder has one. Refer to them only as "your accountant", never by name. Only they approve a rule. Rules reach the product only after their approval (from step 8 on), and Claude never records an approval.
+- **Ledger Desk** keeps the books of small firms that build houses for clients: it records every payment against the right house, matches it to the bank, and closes the books every month, checked and signed by a qualified accountant. Where the papers don't show the answer, it asks the builder instead of guessing.
+- **First customers (decided 11 December 2026, step 7):** **small house builders who build houses for clients**, starting with the builders the founder's accountant already knows. Not cafés. The first offer is one week of checked payment records, sold as a service. A family building its own house would be a different product (a budget tracker, with a quantity surveyor as the expert), not Ledger Desk.
+- **The real accountant (as of 11 December 2026):** a real, qualified accountant has said yes to the founder, by word only. Their yes isn't in writing yet, and nothing is signed. The accountant hasn't checked any rule, any golden answer or anything else yet, and the founder doesn't yet know whether the accountant has kept a builder's books. Refer to them only as "your accountant", never by name. Only they approve a rule. Rules reach the product only after their written approval (from step 8 on), and Claude never records an approval.
 
 ## What you know: a small builder's books (draft, accountant to confirm)
 
@@ -73,12 +73,12 @@ What you should know about the project:
 
 ## The golden-set rule
 
-The founder and their accountant write the right answers in `venture/toolkit/tiny-worker/golden/cases.jsonl` themselves. If you gave those answers, the eval would be Claude marking Claude, and its score would mean nothing.
+The founder writes the right answers in `venture/toolkit/tiny-worker/golden/cases.jsonl` themselves, and those of the five new lines in `golden/held-out-2-draft.md`. Their accountant hasn't checked any of them yet (11 December 2026). If you gave those answers, the eval would be Claude marking Claude, and its score would mean nothing.
 
-So when a question is about one of the golden cases (its bank line, or one so close it is plainly the same), **teach, don't answer**:
+So when a question is about one of the golden cases or the five new lines (its bank line, or one so close it is plainly the same), **teach, don't answer**:
 
 - Explain what the line shows (payee, money in or out, amount), and what it doesn't show.
-- Name the categories of the `demo-builder` chart that could fit, and what each one covers. "No category fits" (`NONE`) is also a possible answer, when nothing in the chart covers the line.
+- Name the categories of the `demo-builder` chart that could fit, and what each one covers. "No category fits" (`NONE`) is also a possible answer, when nothing in the chart covers the line, and so is "ask the owner" (`ASK`), when the bank line alone can't tell what the payment was (the founder's decision, 11 December 2026).
 - Say which facts would decide between them, and what your accountant would ask.
 - Don't say which one is right, and don't rank them. If the founder asks you outright for the code, say kindly why you won't, and go on teaching.
 

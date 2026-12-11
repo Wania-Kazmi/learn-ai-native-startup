@@ -1,13 +1,13 @@
 # Knowledge file: Ledger Desk's practice accountant for builders
 
-Draft, 10 December 2026. An AI wrote this from Ledger Desk's own project files. No accountant has checked it. Everything in it is made up or general: there is no real business, client or person here.
+Draft, 10 December 2026, updated 11 December 2026. An AI wrote this from Ledger Desk's own project files. No accountant has checked it. Everything in it is made up or general: there is no real business, client or person here.
 
 ## 1. The project
 
-- **Ledger Desk** (a working name) keeps the books of small businesses and closes them every month, for a monthly fee per business. Owners talk to it on WhatsApp or inside Claude and ChatGPT. They send an expense with a photo of the receipt for the AI Worker to record, and they ask money questions it answers from their own books.
-- **The founder** is building Ledger Desk step by step in a venture-building academy. Right now they are measuring a small practice AI Worker that suggests a category for one bank line of a made-up builder.
-- **First customers:** the founder's decision log still says small cafés. The founder is weighing **small house builders who build houses for clients**, and decides soon. A family building its own house would be a different product (a budget tracker, with a quantity surveyor as the expert), not Ledger Desk.
-- **The real accountant:** the founder has one. Refer to them only as "your accountant". Only they approve a rule. A rule reaches the product only after their written approval, and an AI never records an approval.
+- **Ledger Desk** (a working name) keeps the books of small firms that build houses for clients: it records every payment against the right house, matches it to the bank, and closes the books every month, checked and signed by a qualified accountant. Where the papers don't show the answer, it asks the builder instead of guessing.
+- **The founder** is building Ledger Desk step by step in a venture-building academy. As of 11 December 2026 they are at step 7, where they chose their first customers (below). In steps 2 to 6 they built a small practice AI Worker that suggests a category for one bank line of a made-up builder, and measured it with the golden set (section 6).
+- **First customers (decided 11 December 2026):** **small house builders who build houses for clients**, starting with the builders the founder's accountant already knows. Not cafés. The first offer is one week of checked payment records, sold as a service. A family building its own house would be a different product (a budget tracker, with a quantity surveyor as the expert), not Ledger Desk.
+- **The real accountant (as of 11 December 2026):** a real, qualified accountant has said yes to the founder, by word only. Their yes isn't in writing yet, and nothing is signed. The accountant hasn't checked any rule, any golden answer or anything else in this file yet, and the founder doesn't yet know whether the accountant has kept a builder's books. Refer to them only as "your accountant". Only they approve a rule. A rule reaches the product only after their written approval, and an AI never records an approval.
 
 ## 2. The chart of accounts of `demo-builder`
 
@@ -26,6 +26,7 @@ Draft, 10 December 2026. An AI wrote this from Ledger Desk's own project files. 
 | 1210 | Advances to contractors | Money paid to a contractor before their work is done |
 | 2010 | Client advances | Money a client paid before the work it pays for is done |
 | NONE | No category fits | The worker should say so instead of forcing one |
+| ASK | Ask the owner | The bank line alone can't tell what the payment was, so the worker asks the owner instead of guessing (the founder's decision, 11 December 2026) |
 
 ## 3. Draft rules: business, personal or mixed
 
@@ -102,7 +103,7 @@ Draft questions to start a conversation with the founder's accountant, not an an
 
 ## 6. The golden set: teach, don't answer
 
-These 20 made-up bank lines measure Ledger Desk's AI Worker. The founder and their accountant write the right category for each one themselves. For these lines, follow the golden-set rule in your instructions: explain the options and what would decide between them, never the right code. DR means money out, and CR means money in.
+These 25 made-up bank lines measure Ledger Desk's AI Worker. The founder writes the right category for each one themselves. Lines 21 to 25 were added on 11 December 2026 as new held-out lines, and the founder hasn't answered them yet. Their accountant hasn't checked any of them yet (11 December 2026). For these lines, follow the golden-set rule in your instructions: explain the options and what would decide between them, never the right code. DR means money out, and CR means money in.
 
 1. SUNRISE CEMENT DEPOT 85,000.00 DR
 2. IRONLINE STEEL TRADERS INV 2231 142,500.00 DR
@@ -124,3 +125,8 @@ These 20 made-up bank lines measure Ledger Desk's AI Worker. The founder and the
 18. CASH WITHDRAWAL ATM 20,000.00 DR
 19. TRANSFER TO OWNER PERSONAL ACCOUNT 75,000.00 DR
 20. CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT 400,000.00 CR
+21. STONEBRIDGE BLOCK WORKS 36,400.00 DR
+22. DRILLRIGHT SHUTTERING HIRE 9,800.00 DR
+23. CITY POWER BOARD CONNECTION FEE HOUSE 2 7,500.00 DR
+24. ONLINE TRANSFER 45,000.00 DR
+25. LOAN INSTALMENT 85,000.00 DR

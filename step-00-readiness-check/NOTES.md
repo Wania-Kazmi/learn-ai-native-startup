@@ -6,8 +6,10 @@
 
 - Fork cloned and opened in Claude Code. The fork was in sync with `panaversity/learn-ai-native-startup` when this step started.
 - Claude Code never commits or pushes; I review, commit and push in GitHub Desktop.
+  - **Update (11 December 2026):** since step 1, I commit and push in the terminal, not in GitHub Desktop. I type each git command in Claude Code with the `!` prefix, which runs it as me, not as Claude.
 - Pushes go only to my own fork (`origin`). The Panaversity remote (`upstream`) is fetch-only on my computer (push URL set to `no_push`), so nothing can be pushed to it.
 - Claude's `git push` is not blocked by a permission setting. Only the rule in `AGENTS.md` stops it (my choice, made in Step 00).
+  - **Update (11 December 2026):** no longer true. Since step 1, four deny rules in `.claude/settings.json` block Claude's `git push`: `git push`, `git push *`, `git * push` and `git * push *`. They catch a push with or without more words after it, and with options in front, such as `git -C <folder> push`. Rules of the same kind block `git commit` and `git tag`. Claude Code refused a `git push --dry-run` test on 8 December 2026. Since 11 December 2026, three more deny rules with stars on both sides (`*git push*`, `*git commit*` and `*git tag*`) also catch these commands inside another one, such as `sh -c "git push"`: that day Claude Code refused `sh -c "git tag --list"`, a test that couldn't push anything. A rule still only matches how a command is typed, so a push hidden in a script file, an `npm` script or a test isn't caught (step 1's notes, "Limits"). The rule in `AGENTS.md` still applies too.
 
 ## The four founder checks
 
@@ -22,12 +24,15 @@
 - **AI tool:** Claude Code (my main tool).
 - **GitHub account:** yes, with my fork in my personal account.
 - **Monthly budget for the company:** $100 a month. In steps 2 and 5 I set the spending limits on my model provider and cloud accounts to stay inside it.
+- *Update, 11 December 2026:* the line above says more than is confirmed. My Claude Console spending limit hasn't been confirmed yet (only I can see the Console), and step 5 set no Cloudflare billing alert (its notes explain why a free account can't). The review of steps 0 to 6 lists both.
 
 ### C. Your venture
 
 - **The venture:** Ledger Desk, the academy's default venture, through all 50 steps.
 - **The work it does, and for whom:** Ledger Desk keeps the accounting books for small businesses and retailers, records each expense an owner sends with a photo of the receipt, and closes the books every month. Owners and managers talk to it on WhatsApp or inside Claude and ChatGPT, and ask it questions answered from their own books.
+- *Update, 11 December 2026:* in step 7 I chose small house builders as my first customers, not small businesses and retailers in general (`venture/docs/vertical-decision.md`).
 - **Why:** I learn the whole path on a worked example first. After step 50 I can make a Domain Switch Fork and rewrite it for my own idea, keeping the core and redoing the evidence with real people.
+- **Update (11 December 2026):** the academy now has 51 steps, not 50: it added a new step 31. So "The venture" and "Why" above now mean all 51 steps, and a Domain Switch Fork after step 51.
 
 ### D. Your partner or committed expert
 
@@ -35,6 +40,7 @@
 - **Expert:** a qualified accountant, not found yet. Until then Claude Code plays the domain expert, teaching me bookkeeping and drafting rules. Those drafts are not evidence: a qualified accountant must check and sign the rules customers rely on (by step 8).
 - **Solo or pair:** solo.
 - **To do:** start looking for a qualified accountant now, so one is ready before step 8.
+- **Update (11 December 2026):** a qualified accountant has said yes to help, by word only. Nothing is signed yet, and I still need their yes in writing. Until they check and sign a rule, Claude Code's rules stay drafts.
 
 ## The seven toolkit tests
 
