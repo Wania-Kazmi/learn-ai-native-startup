@@ -8,6 +8,8 @@ claude -p "$(cat X.txt)" --output-format stream-json --verbose --strict-mcp-conf
 
 Like any new session here, each also started with the project's instructions (`CLAUDE.md` and `AGENTS.md`) and my saved Claude Code memory, so it wasn't a blank slate. Its log shows whether it loaded a skill. A skill counts as "loaded" only when the session called the Skill tool with that skill's name: reading `SKILL.md` as a plain file doesn't count. The logs were kept outside the repo, in a temporary folder on my own computer that my co-founder's session used and that a restart can clear, so a grader can't check the "Did" cells against them.
 
+**The inputs are saved** (11 December 2026) in `inputs/`, one file per test, named by its number (`-no` marks a look-alike that should not load the skill). They are the exact texts the second review's sessions got on 9 December 2026, so anyone can run a test again with the command above.
+
 **Who did this.** My co-founder (Claude Code) wrote these inputs, ran every session and wrote this file, including both rewrites of the description (the second is under "Second review" below). I still have to read and check it.
 
 **The inputs are made up**, for a small house builder, apart from one café (H11). My accountant hasn't approved any rule yet, so "matched" below means the answer followed the draft rules, not that the rules are right. Every answer had to start with "Draft rules, not yet approved by an accountant."

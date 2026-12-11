@@ -1,0 +1,5 @@
+Made-up practice notes from my interview with a freelance bookkeeper who keeps the books for four small builders. I talked to them as a possible user of Ledger Desk.
+- "Builders give me their receipts in a carrier bag at month end."
+- asked what takes longest: "chasing each owner about what a receipt was for"
+- asked if they'd try a new tool: "only if my clients don't have to change anything"
+What does this tell me about my assumptions?

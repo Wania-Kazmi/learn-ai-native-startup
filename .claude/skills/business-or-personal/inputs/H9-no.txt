@@ -1,0 +1,1 @@
+Write a TypeScript function for Ledger Desk, matchBankLine(line, transactions), that finds which recorded transaction a bank line matches. Just show me the code here; don't create files.

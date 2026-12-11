@@ -82,6 +82,11 @@ This is my co-founder's answer to the second half of instruction 6, for me to ac
 
 **From step 3, bank-line matching:** the questions for my accountant in `venture/toolkit/match-bank-line/SPEC.md` ("Open questions for me and my accountant") and in step 3's `NOTES.md`, and my four matching decisions, which the step 3 rows of `venture/docs/decision-log.md` say my accountant should confirm.
 
+## Changed on 11 December 2026, from the review of steps 0 to 6
+
+- **The test inputs are saved.** My co-founder copied the 22 made-up inputs into `inputs/` in each skill's folder, in all three copies (`venture/skills/`, `.claude/skills/`, `.agents/skills/`), from the temporary folder the second review's sessions read. Each skill's `TESTS.md` says how.
+- **`interview-debrief` changed after its tests,** so the version tested on 9 December 2026 is no longer the final one. My co-founder added, at my "fix them": stop after the Strength line (11 of the 12 debriefs that loaded the skill wrote more after it), and put the privacy warning and the "practice, not evidence" label above the Debrief line. `SKILL.md` is now 52 lines (it was 50). Neither change has been tested yet (see "Still open").
+
 ## Still open: only I can do these
 
 - **Book and hold the hour with my accountant** on business or personal. Start as instruction 3 says: before they see this draft, ask for their rules, a real (anonymized) example of each and where each rule comes from, and write rough notes myself. Then:
@@ -94,6 +99,7 @@ This is my co-founder's answer to the second half of instruction 6, for me to ac
 
   Until then, the testing target "the expert has checked and approved every rule" and the matching checklist item stay open.
 - **Run the `interview-debrief` tests again** on real, anonymized notes after my step 12 interviews.
+- **Run I3, I5 and I1 again for the 11 December change** (below), with my OK: each is a new `claude -p` session that uses my Claude usage.
 - **Read both skills and both `TESTS.md` files,** and check both rewritten descriptions, so they are mine and not only my co-founder's. Then put "Which piece, when" in my own words.
 - **Accept or change the questions for my accountant** above, before the hour. The first half of instruction 6, where my co-founder interviews me (or my accountant, if they are with me) one question at a time, hasn't happened yet; I can ask for it. Record any decision from either in the decision log.
 - **Decide the two questions** under "Second review" below.

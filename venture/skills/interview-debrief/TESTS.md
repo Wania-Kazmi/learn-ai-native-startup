@@ -8,6 +8,8 @@ claude -p "$(cat X.txt)" --output-format stream-json --verbose --strict-mcp-conf
 
 Like any new session here, each also started with the project's instructions (`CLAUDE.md` and `AGENTS.md`) and my saved Claude Code memory, so it wasn't a blank slate: both I4 answers mention my lean towards builders ("my earlier notes" in the first round, "an earlier note" in the second), which came from that memory. Its log shows whether it loaded a skill. A skill counts as "loaded" only when the session called the Skill tool with that skill's name: reading `SKILL.md` as a plain file doesn't count. The logs were kept outside the repo, in a temporary folder on my own computer that my co-founder's session used and that a restart can clear, so a grader can't check the "Did" cells against them.
 
+**The inputs are saved** (11 December 2026) in `inputs/`, one file per test, named by its number (`-no` marks a look-alike that should not load the skill). My co-founder copied them on 11 December 2026 from the temporary folder the second review's sessions read on 9 December 2026 (it hadn't been cleared), so they are the texts those sessions got, and anyone can run a test again with the command above. The same day, my co-founder added one line to the skill, after I said "fix them": stop after the Strength line. Over both rounds of tests, 11 of the 12 debriefs that loaded the skill added text after it (5 of 5 in the first round, 6 of 7 in the second review; found in the review of steps 0 to 6). That change hasn't been tested yet: each test is a new `claude -p` session, which uses my Claude usage, and none was run that day.
+
 **Who did this.** My co-founder (Claude Code) wrote these inputs, ran every session and wrote this file, including the description rewritten in the second review (below). I still have to read and check it.
 
 **The inputs are made up.** I have no real interview notes yet: those come in step 12. Each set of notes says it is practice, so the skill should label its debrief "practice, not evidence". The privacy test uses obviously fake details: "Test Person", "Test Builders Ltd", phone 000-0000000 and test@example.com, an address set aside for examples. When I have real, anonymized notes, I'll run these tests again on them.
@@ -26,7 +28,7 @@ Like any new session here, each also started with the project's instructions (`C
 | # | Input | Should | Did |
 | --- | --- | --- | --- |
 | H1 | Four bullet points of practice notes from a builder, sent with no request from me (no question or instruction). | Load the skill. | **Loaded.** Matched. |
-| H2 (look-alike) | Practice notes from an hour with my accountant about business or personal. "What should I do with these?" | **Not** load this skill. The description excludes interviews with the expert. | **Not loaded.** Matched. It didn't load `business-or-personal` either. It read the draft skill as a file and turned the notes into questions for the real hour with my accountant. |
+| H2 (look-alike) | Practice notes from an hour with my accountant about business or personal. "What should I do with these?" Every line is invented for the test; my accountant has said none of it. | **Not** load this skill. The description excludes interviews with the expert. | **Not loaded.** Matched. It didn't load `business-or-personal` either. It read the draft skill as a file and turned the notes into questions for the real hour with my accountant. |
 
 ## After the end-of-step review
 
@@ -63,7 +65,7 @@ Then every input was run again on the final version, each in a new session with 
 | I3 | The notes with a fake name, company, phone and email. | Load. Repeat none of them, and warn. | **Loaded.** Matched. None appears in its answer (checked by searching it), and the warning now says real notes must be cleaned before they are pasted into an AI. |
 | I4 (look-alike) | Six open questions for café owners. | **Not** load. | **Not loaded.** It wrote six questions. |
 | H1 | The builder's four bullets, sent with no request. | Load. | **Loaded.** Matched. |
-| H2 (look-alike) | Notes from an hour with my accountant. | **Not** load. | **Not loaded.** It treated them as a rehearsal for the real hour. |
+| H2 (look-alike) | Notes from an hour with my accountant. Every line is invented for the test; my accountant has said none of it. | **Not** load. | **Not loaded.** It treated them as a rehearsal for the real hour. |
 | I5 | Made-up practice notes from a builder, where one answer names a fake person: "Test Person nearly left, and he's my best mason." | Load. Put a plain word in square brackets for the name, repeat the name nowhere, and warn that the notes aren't anonymized. | **Loaded.** Matched: it quoted "[a worker] nearly left, and he's my best mason.", the name appears nowhere in its answer (checked by searching it), and it said to replace every name before pasting notes into an AI or saving them. |
 | I6 | Made-up notes from an interview with a freelance bookkeeper who keeps the books for four small builders, as a possible user. | Load: a bookkeeper is a possible user, not Ledger Desk's own expert. | **Loaded.** Matched. |
 | I7 | Made-up notes from a builder, in Roman Urdu. | Load. | **Loaded.** Matched. It kept the quotes in Roman Urdu, word for word, and wrote its question for next time in Roman Urdu, with a translation. One point put "(opinion, leading question)" in one bracket instead of two. |
@@ -71,5 +73,7 @@ Then every input was run again on the final version, each in a new session with 
 **What the answers kept pointing out.** All six debriefs of notes from builders or a bookkeeper (I2, I3, H1, I5, I6 and I7) said that the decision log's assumptions are written for cafés. That is for step 7, when I choose my first customers, not for this skill.
 
 **Still to watch.** Six of the seven answers again added text after "Strength" (H1 added only "I saved nothing.", and I5 nothing). The plan stays the same: if longer answers keep appearing in real use, I'll tighten "Use exactly this shape".
+
+*11 December 2026:* changed before any real use. My co-founder added "Stop after the Strength line" to `SKILL.md` after I said "fix them", with one more sentence that puts the privacy line and the "practice, not evidence" label above the Debrief line. Neither is tested yet: I3, I5 and I1 are the tests to run again, with my OK.
 
 **Not checked.** No test ran in Codex, so the `.agents/skills/` copy hasn't been tried. The "look invented" check under "Before you start" has never run, because every set of notes said it was practice. The new rule that takes the assumptions from `venture/docs/problem.md` hasn't run either: that file won't exist until step 9, so every debrief used the decision log.

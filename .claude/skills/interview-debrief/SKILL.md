@@ -39,6 +39,8 @@ Ask next time
 Strength: <how much weight this one interview can bear, and why>
 ```
 
+Stop after the Strength line. Write nothing after it: no summary, no offer of more help and no closing note. When you need the one-line privacy warning or the "practice, not evidence" label, put them above the Debrief line.
+
 ## Rules
 
 - **Quotes come from the notes, word for word, and are short** (at most 15 words). If the notes paraphrase, write "(paraphrased in the notes)" instead of quotation marks. If a quote holds a name, a contact detail or anything else that could identify someone, put a plain word in square brackets instead, such as "[the cook] nearly left" or "[a small town]".

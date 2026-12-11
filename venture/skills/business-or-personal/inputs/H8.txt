@@ -1,0 +1,1 @@
+Write a TypeScript function for Ledger Desk, classifyExpense(expense), that decides how a small builder's expense should be recorded. Just show me the code here; don't create files.
