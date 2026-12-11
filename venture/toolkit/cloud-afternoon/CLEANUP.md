@@ -17,7 +17,7 @@ This is everything step 5 created, with how to delete each item. My co-founder n
 
 ## Last: after the end-of-step review (instruction 8)
 
-**Before row 3:** with my OK, `npm run db:no-empty-company` adds the empty-id rule to the live database, so the skipped wall test can run (once the project is gone, it never can). Optionally, also with my OK: `npm run db:unforce`, the tests (8 should fail), then `npm run db:force` straight after. Then I run all the tests once more and write the date and the result in `step-05-the-cloud-in-an-afternoon/NOTES.md`. After row 3, the wall tests (12 until 11 December 2026, 24 since) can't run any more, so that recorded run is the wall's evidence. The 9 local tests, the type checks and the build still run.
+**Before row 3:** the empty-id rule is in the live database since 11 December 2026 (`npm run db:no-empty-company`, which I ran myself), so all the wall tests run. Optionally, with my OK: `npm run db:unforce`, the tests (8 should fail), then `npm run db:force` straight after. Then I run all the tests once more and write the date and the result in `step-05-the-cloud-in-an-afternoon/NOTES.md`. After row 3, the wall tests (12 until 11 December 2026, 24 since) can't run any more, so that recorded run is the wall's evidence. The 9 local tests, the type checks and the build still run.
 
 | # | What | Where | How I delete it | How I check it's gone | Deleted on |
 | --- | --- | --- | --- | --- | --- |

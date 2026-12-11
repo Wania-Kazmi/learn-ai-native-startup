@@ -11,8 +11,9 @@
 // - three tests that call the Worker's /rows route itself, end to end;
 // - four writes across the wall, tried as each role. Each must be refused or change nothing,
 //   and each one is always undone, so no test changes the made-up rows, even without FORCE;
-// - a test that an empty company_id is refused. It is skipped until I add that rule with
-//   `npm run db:no-empty-company` (migrations/0002_company_id_not_empty.sql).
+// - a test that an empty company_id is refused, by the rule in migrations/0002_company_id_not_empty.sql.
+//   I added the rule with `npm run db:no-empty-company` on 11 December 2026; until then this test
+//   was skipped. Since then a missing rule fails it.
 import { env, exports } from "cloudflare:workers";
 import { neon } from "@neondatabase/serverless";
 import { describe, expect, it } from "vitest";
@@ -249,23 +250,20 @@ describe("writing across the wall, as the owner role, toolkit_owner", () => {
 	}
 });
 
-// The rule in migrations/0002_company_id_not_empty.sql. It changes the live database, so I add it
-// myself, with npm run db:no-empty-company. Until then this test is skipped, with this message,
-// so the other tests still pass. Without .dev.vars it fails like the tests above.
+// The rule in migrations/0002_company_id_not_empty.sql. It changes the live database, so I added it
+// myself, with npm run db:no-empty-company, on 11 December 2026. Until then this test was skipped.
+// Now a missing rule fails it, with this message. Without .dev.vars it fails like the tests above.
 const RULE_MISSING =
-	"notes doesn't refuse an empty company_id yet, so this test is skipped. " +
-	"To add the rule, run npm run db:no-empty-company, then run the tests again.";
+	"notes doesn't refuse an empty company_id: the rule notes_company_id_not_empty is missing. " +
+	"Add it with npm run db:no-empty-company (npm run db:migrate adds it to a table it creates).";
 
 describe("an empty company_id is ruled out", () => {
-	it("the owner role can't add a row whose company_id is empty or only spaces", async (ctx) => {
+	it("the owner role can't add a row whose company_id is empty or only spaces", async () => {
 		const sql = neon(required("DATABASE_URL"));
 		const rules = await sql`
 			select conname from pg_constraint
 			where conrelid = 'public.notes'::regclass and conname = 'notes_company_id_not_empty'`;
-		if (rules.length === 0) {
-			console.warn(RULE_MISSING);
-			ctx.skip(RULE_MISSING);
-		}
+		expect(rules.length, RULE_MISSING).toBe(1);
 		for (const blank of ["", "   "]) {
 			// The blank company is also the one set for the transaction, so the policy lets the row
 			// through, and the rule is what must refuse it.

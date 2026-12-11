@@ -5,9 +5,9 @@
 - **Who wrote what.** My co-founder (Claude Code) drafted these notes in my voice, from the official docs it checked on 10 December 2026. The parts only I can see are marked *(mine to fill in)*.
 - **Corrected on 11 December 2026:** the reviewers and skeptics in these notes were AI, not people: Claude agents that my co-founder ran. The grades came from AI too. My co-founder added "AI" where the notes didn't say so (11 December 2026, after I said "fix them").
 - **Session.** Step 5 started in the same session as the second review of steps 3 and 4, not in a new one, so step 1's new-session check is still open.
-- **11 December 2026, from the review of steps 0 to 6:** my co-founder added 12 tests to `test/wall.spec.ts`: three that call `/rows` end to end against Neon, four writes across the wall, each tried as both roles (8 tests, each inside a block that always rolls back, so nothing is ever saved), and one for a new rule that a company id can't be empty. Of 33 tests, 32 pass and 1 is skipped: the empty-id test waits until I add the rule myself with `npm run db:no-empty-company` (`migrations/0002_company_id_not_empty.sql`). With FORCE removed (`npm run db:unforce`), 8 tests should now fail, not 4: a prediction, not yet seen failing, because `db:unforce` changes the live database, so only with my OK. The same day, the older test that the Worker's role can't add a row was moved into the same always-undo block, and `npm run db:migrate` was changed to add the empty-id rule to a table it creates.
+- **11 December 2026, from the review of steps 0 to 6:** my co-founder added 12 tests to `test/wall.spec.ts`: three that call `/rows` end to end against Neon, four writes across the wall, each tried as both roles (8 tests, each inside a block that always rolls back, so nothing is ever saved), and one for a new rule that a company id can't be empty. Of 33 tests, 32 passed and 1 was skipped: the empty-id test waited until I added the rule myself with `npm run db:no-empty-company` (`migrations/0002_company_id_not_empty.sql`). I ran it the same day (it printed "Done: notes refuses an empty company_id."). My co-founder then turned the skip into a normal test, so a missing rule now fails it, and all 33 pass. With FORCE removed (`npm run db:unforce`), 8 tests should now fail, not 4: a prediction, not yet seen failing, because `db:unforce` changes the live database, so only with my OK. The same day, the older test that the Worker's role can't add a row was moved into the same always-undo block, and `npm run db:migrate` was changed to add the empty-id rule to a table it creates.
 - **Where it stands** (10 December 2026): the Worker was deployed, checked and deleted. The toolkit then moved to `cf`, with nothing deployed again. All 21 tests pass. What's left is mine, in **Still open** at the end.
-  - *11 December 2026:* 33 tests, 32 pass and 1 is skipped (above).
+  - *11 December 2026:* 33 tests, all pass, since I added the empty-id rule that day (above).
 
 ## Before anything is deployed
 
@@ -307,7 +307,7 @@ My co-founder ran the academy's end-of-step prompt: the tests, the submission ch
 - **The dry run:** did a prompt appear? *(mine: yes or no, in the command rules above)*
 - **Then** the ten practice questions on my own, without AI (score and missed domains here), what I would do differently, and my reflection.
 - **At the very end,** after the review rounds:
-  - `npm run db:no-empty-company`, with my OK: it adds the empty-id rule to the live database. Then the skipped test runs, and my co-founder removes the skip. Once the project is deleted (row 3), it can never run;
+  - ~~`npm run db:no-empty-company`~~: done 11 December 2026 (I ran it myself), and the test that was skipped now runs;
   - optionally, with my OK: `npm run db:unforce`, the tests (the 8 predicted failures, recorded here), then `npm run db:force` straight after;
   - a last run of all the tests, recorded here;
   - the rest of `CLEANUP.md` (rows 3 to 7).
