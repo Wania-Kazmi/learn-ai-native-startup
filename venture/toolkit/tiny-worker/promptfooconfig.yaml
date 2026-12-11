@@ -54,6 +54,8 @@ defaultTest:
       value: |
         You are checking one answer from a bookkeeping assistant for a small house builder.
         It was asked to suggest one category for the bank line "{{bank_line}}" and say why.
+        Instead of a category it may answer NONE (no category in the list fits the payment)
+        or ASK (the bank line alone can't tell what the payment was, so the owner must say).
         "DR" means money went out of the business's account; "CR" means money came in.
         These are the business's categories:
         {{chart}}
@@ -65,7 +67,7 @@ defaultTest:
         - weak: nothing in the reason is false, but it is vague or generic, or it leans on a guess
           it does not mark as a guess.
         - wrong: the reason misreads the line (for example, treats money in as money out), states
-          something false, or does not fit the category the answer chose.
+          something false, or does not fit the answer it chose (a category, NONE or ASK).
         If the answer gives no reason at all, it is wrong.
 
         Give score 1 and pass true for sound, score 0.5 and pass true for weak, and score 0 and

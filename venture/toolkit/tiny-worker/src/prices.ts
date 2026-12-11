@@ -7,13 +7,13 @@ export const PRICES_READ_ON = "2026-12-10";
 type Price = { input: number; output: number };
 
 export const PRICES: Record<string, Price> = {
-  "claude-opus-5-5": { input: 4, output: 20 }, // the worker's main model
+  "claude-opus-5-5": { input: 4, output: 20 }, // step 2's model, still compared in the step 6 eval
   "claude-fable-5-2": { input: 8, output: 40 }, // the step 6 judge, which grades the worker's reasons
   "claude-opus-5": { input: 5, output: 25 }, // where a declined Opus 5.5 call may fall back to
   "claude-opus-4-8": { input: 5, output: 25 }, // the same
   "claude-sonnet-5-5": { input: 2, output: 10 },
   "claude-sonnet-5": { input: 2, output: 10 }, // where a declined Sonnet 5.5 call may fall back to
-  "claude-haiku-5-5": { input: 0.1, output: 0.5 }, // the cheaper model compared in step 6
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 }, // the worker's model since step 6 (decision log, 2026-12-10)
 };
 
 // Claude Haiku 5.5 costs more when one call's prompt is over 100,000 tokens: the

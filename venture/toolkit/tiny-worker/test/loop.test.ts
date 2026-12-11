@@ -20,7 +20,7 @@ function replay(file: string) {
   if (!existsSync(url)) {
     const howToGetIt =
       file === "recorded-run.json"
-        ? 'run "npm run worker" once (it needs your key in .env) to record it'
+        ? "it is step 2's recorded run (Claude Opus 5.5), and npm run worker no longer writes it: restore it from Git"
         : "it is a handmade file that comes with this project: put it back";
     throw new Error(`fixtures/${file} is missing: ${howToGetIt}`);
   }

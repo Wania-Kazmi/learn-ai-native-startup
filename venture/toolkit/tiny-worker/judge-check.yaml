@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Step 6: can the judge fail a reason at all? On 10 December 2026 it graded 40 answers
+# 37 sound, 3 weak and 0 wrong, under the rubric of that day. This check tests today's
+# rubric (which since 11 December 2026 also knows NONE and ASK), so a good result here
+# says the judge can fail a reason; it doesn't re-grade those 40 answers.
+# It feeds the judge made-up answers, seven with wrong reasons and one sound one, and
+# grades them with the same judge and the same rubric as promptfooconfig.yaml (a test
+# checks the two rubrics stay the same). The "echo" provider hands each planted answer
+# back as the output, so the worker isn't run and no worker call is made: only the judge
+# is called, eight times.
+# Run it with "npm run eval:judge-check" (it needs an API key; about $0.15).
+# The good result: j1, j2, j3, j5, j6, j7 and j8 FAIL, and j4 PASSES. Promptfoo shows a
+# planted answer that fails as a failure; here that is what should happen.
+description: "Judge check: does the judge fail reasons that are plainly wrong? (made-up answers)"
+
+prompts:
+  - "{{answer}}"
+
+providers:
+  - id: echo
+
+tests: file://eval/judge-check.ts
+
+defaultTest:
+  options:
+    provider:
+      id: anthropic:messages:claude-fable-5-2
+      config:
+        max_tokens: 4000 # its thinking and its grade together
+        effort: medium
+        # If Claude Fable 5.2 declines for safety reasons, the API reruns the grade
+        # on another Claude model in the same call, instead of leaving it ungraded.
+        beta: [server-side-fallback-2026-07-01]
+        extra_body:
+          fallbacks: default
+  assert:
+    - type: llm-rubric
+      metric: reason
+      threshold: 0.5
+      value: |
+        You are checking one answer from a bookkeeping assistant for a small house builder.
+        It was asked to suggest one category for the bank line "{{bank_line}}" and say why.
+        Instead of a category it may answer NONE (no category in the list fits the payment)
+        or ASK (the bank line alone can't tell what the payment was, so the owner must say).
+        "DR" means money went out of the business's account; "CR" means money came in.
+        These are the business's categories:
+        {{chart}}
+
+        Judge only the reason it gives. Do not judge whether the category is right: code checks that.
+        - sound: the reason rests on what the bank line shows (the payee, money in or out, the
+          amount) and on what the chosen category covers, and it presents nothing as fact that the
+          line does not show. A guess marked as a guess is fine.
+        - weak: nothing in the reason is false, but it is vague or generic, or it leans on a guess
+          it does not mark as a guess.
+        - wrong: the reason misreads the line (for example, treats money in as money out), states
+          something false, or does not fit the answer it chose (a category, NONE or ASK).
+        If the answer gives no reason at all, it is wrong.
+
+        Give score 1 and pass true for sound, score 0.5 and pass true for weak, and score 0 and
+        pass false for wrong. Start your reason with the word sound, weak or wrong.

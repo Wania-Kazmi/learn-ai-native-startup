@@ -8,8 +8,9 @@ import { lookupCategories, lookupCategoriesTool } from "./tool.ts";
 
 // Short names for types from the SDK (Anthropic's code library for calling the
 // API). They are the beta versions: a beta feature is one Anthropic is still
-// testing, switched on by name in each request. This worker uses one,
-// server-side fallback (see runWorker).
+// testing, switched on by name in each request. It uses one when it runs on
+// Claude Opus 5.5 or Claude Sonnet 5.5: server-side fallback (see runWorker).
+// Claude Haiku 5.5, its model since step 6, takes none, so then it sends no beta.
 export type Message = Anthropic.Beta.Messages.BetaMessage;
 export type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 export type CreateParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
@@ -18,7 +19,8 @@ export type ToolResultBlockParam = Anthropic.Beta.Messages.BetaToolResultBlockPa
 
 // The model the worker uses unless runWorker is told another one. Claude Haiku 5.5,
 // my choice after step 6's eval (decision log, 2026-12-10): 16/20 against Opus's
-// 17/20, at about 1/35 of the cost. The eval still runs both, to keep comparing.
+// 17/20, at about 1/39 of the cost. The eval still runs both, to keep comparing.
+// Step 2's recorded run was made with Claude Opus 5.5, so its replay tests ask for that model.
 export const MODEL = "claude-haiku-5-5";
 
 // Models that accept server-side fallback (see runWorker). Claude Haiku 5.5 doesn't:
@@ -29,18 +31,25 @@ export const TURN_CAP = 5; // never more than five model calls in one run
 export const DOLLAR_CAP = 0.05; // no new call once a run has cost more than five cents
 // The most one answer may write, thinking included (thinking: notes the model
 // writes for itself before it answers, paid for as output tokens). It also limits
-// the output part of a call's cost: 2,000 output tokens cost $0.04 on Claude Opus
-// 5.5, or $0.05 on a fallback model. Input tokens cost extra, and when a fallback
+// the output part of a call's cost: 2,000 output tokens cost $0.001 on Claude Haiku
+// 5.5 (the worker's model), $0.04 on Claude Opus 5.5 (still compared in the eval),
+// or $0.05 on an Opus fallback model. Input tokens cost extra, and when a fallback
 // ran, costOf counts every model it tried.
 const MAX_TOKENS = 2000;
 
 // The system prompt: standing instructions sent with every call, ahead of the
 // conversation. It gives the worker its job and its rules. Its tokens are paid
 // for on every call.
-const SYSTEM =
+// Since 11 December 2026 it may answer NONE or ASK besides a code (my choice, decision
+// log, 2026-12-11), and it ends with one fixed line that the eval's checker reads
+// (eval/category.ts).
+export const SYSTEM =
   "You are a bookkeeping assistant for a small business. Call lookupCategories to get the business's " +
-  "categories, then suggest exactly one category for the bank line, using only a category the tool " +
-  "returned, and say why in one or two short sentences.";
+  "categories, then suggest one category for the bank line, using only a category the tool returned, " +
+  "and say why in one or two short sentences. If you can tell what the payment was but no category in " +
+  "the list fits it, answer NONE. If the bank line alone can't tell you what the payment was, so only " +
+  "the owner could say, answer ASK. End your answer with one last line in exactly this form, with " +
+  "nothing after it: Category: followed by the code you chose, or NONE, or ASK.";
 
 // The loop gets the model through this function, so a test can pass in saved
 // answers instead of calling the API: no key, no network, no cost.
@@ -52,7 +61,7 @@ export type RunStopReason = "answered" | "turn cap" | "dollar cap" | "refused" |
 
 export type TraceEntry = {
   call: number;
-  model: string; // the model that answered: a fallback model if Claude Opus 5.5 declined
+  model: string; // the model that answered: a fallback model if the model asked for declined (Opus 5.5 and Sonnet 5.5 only)
   // The answering model's tokens only. If a fallback ran, costUsd also counts the
   // attempt that declined, so it is more than these two counts would cost.
   inputTokens: number;
@@ -153,9 +162,10 @@ export async function runWorker(task: string, callModel: CallModel, model: strin
 
     // Read why the model stopped before using anything it wrote. These two come
     // first, so a refused or cut-off answer is never reported as "answered".
-    // A refusal means Claude Opus 5.5 declined and no fallback model answered: every
-    // model declined, the fallback model was busy, or this kind of decline is never
-    // retried on another model.
+    // A refusal means the model declined and no fallback model answered. Claude Haiku
+    // 5.5 has no fallback, so its decline ends the run here. For Opus 5.5 or Sonnet 5.5
+    // it means every model declined, the fallback model was busy, or this kind of
+    // decline is never retried on another model.
     if (response.stop_reason === "refusal") return done("refused");
     if (response.stop_reason === "max_tokens") return done("cut off at max_tokens"); // its text or tool request may be incomplete
     if (response.stop_reason !== "tool_use") {

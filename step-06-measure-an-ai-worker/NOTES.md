@@ -4,27 +4,22 @@
 
 **Done when** *(Claude's draft, mine to confirm in my own words)*: my tiny worker is measured on twenty golden cases whose right answers my expert and I wrote, on Claude Opus 5.5 and on a cheaper model, and `venture/toolkit/tiny-worker/eval-report.md` shows each model's score (the held-out cases apart), every failure, and the cost per job. I have also decided which model to use and what quality is good enough to charge for.
 
-## Where it stands (10 December 2026)
+*Correction to this draft, 11 December 2026:* I wrote all 20 right answers myself; my accountant hasn't written or checked any yet. The sentence stays mine to reword.
 
-- Step 6 started in the same session as step 5, not a new one. Step 5 is untagged, and its own-words items wait until I come back to it.
-- **Golden set (instruction 2):** Claude drafted 20 made-up cases in `venture/toolkit/tiny-worker/golden/cases.jsonl`: 15 common, 3 awkward and 2 that would be costly to get wrong. Five are held out (`c04`, `c09`, `c13`, `a03`, `x02`). How to fill them in is in `golden/README.md`. Every `expected` is empty: my expert and I fill them in, never Claude. The eval refuses to run until all 20 are filled in.
-- **Prices:** `src/prices.ts` holds the prices of the models used, read from Claude's pricing page on 2026-12-10. `costOf` in `src/loop.ts` now prices from there.
-- **Worker change:** `runWorker` can now take a model, so the eval can run the same worker on a cheaper model. Claude Opus 5.5 stays the default. Server-side fallback is sent only to models that accept it. Step 2's 14 tests still pass.
-- **The eval is built (instruction 3), not run yet.** In `venture/toolkit/tiny-worker/`:
-  - Promptfoo 0.127.0 is installed as a dev dependency, with my OK. `npm audit` flags 6 issues in its own tools (`cross-spawn`, which affects Windows only, and `ws` through `socket.io-client`). The worker's own packages have none.
-  - `promptfooconfig.yaml` holds the task (the same words as `src/task.ts`) and the worker on Claude Opus 5.5. It runs two checks: code checks the category (`eval/assert-category.ts`), and a judge model checks the reason (sound, weak or wrong).
-  - `provider.ts` is the worker as a Promptfoo provider. It runs the same loop, tool, caps and prices as `npm run worker`.
-  - `eval/cases.ts` loads my cases. It leaves out the held-out ones unless asked, and refuses while any answer is empty.
-  - `eval/report.ts` and `eval/write-report.ts` write `eval-report.md`: the scores, with the held-out cases apart, every failure with the worker's answer and the right one, and each case's cost, plus the judge's cost.
-  - Commands: `npm run eval` (the 15 main cases), `npm run eval:held-out` (the 5 held-out ones), `npm run report`, and `npm run view` for the results view. They turn off Promptfoo's usage reporting, update checks and sharing. Raw results go in `results/`, which is git-ignored.
-- **Checked without a key:** 34 tests pass (step 2's 14, and 20 new ones for the eval). Promptfoo loads the config and the cases, and refuses with "20 case(s) have no expected answer yet". A throwaway run with no key in reach loaded the provider and the category check, and made no API calls.
-- **How the category is checked:** the worker answers in plain words, so code reads the worker's choice as the first category the answer names (by code or by name). An answer that names none counts as `NONE`. The report shows the whole answer next to it.
-- **The judge is Claude Fable 5.2**, my choice (decision log, 2026-12-10). It runs at medium effort with up to 4,000 tokens, with server-side fallback on. It costs $8 in and $40 out per million tokens, twice Claude Opus 5.5.
-- **A practice accountant for builders (10 December 2026, at my request):** `.claude/agents/construction-accountant.md` is a Claude Code agent: Claude playing an accountant who knows small builders' books, using this project's files. It teaches and drafts, and only reads files. For a golden case, it explains the options and what would decide between them, never the right code, so my answers stay mine. Its knowledge is a draft until my accountant confirms it.
-- **Defaults Claude took, mine to keep or change:**
-  - A "weak" reason still passes (threshold 0.5).
-  - The cheaper model for instruction 4 will be Claude Haiku 5.5 ($0.10 in and $0.50 out per million tokens, against $4 and $20).
-- **Expected cost:** about $0.01 per case for the worker on Claude Opus 5.5 (step 2's run cost $0.0095), and about $0.02 to $0.04 per grade for the Fable judge, because it thinks first. The main run is about $0.50, and all of step 6's runs together (40 grades) are about $1.50 to $2. This is an estimate until the first run.
+## Where it stands (11 December 2026)
+
+- **The eval has run** on all 20 golden lines, on Claude Opus 5.5 and Claude Haiku 5.5 (10 December 2026). Category right, all 20 lines: Opus 17/20, Haiku 16/20. Reasons: 37 sound, 3 weak and 0 wrong over both models' 40 answers. Step 6's eval cost about $1.40 in all.
+- **My choice is Haiku 5.5** (decision log, 2026-12-10). It is now the worker's default (`MODEL` in `src/loop.ts`), at about 1/39 of Opus's cost per job ($0.000266 against $0.0104). Haiku has no server-side fallback, so a declined Haiku call ends the run as "refused".
+- **Why the 7 failures happened** (found in the review of 11 December 2026): all 7 are on the 4 lines whose right answer is NONE (a01 hardware mart, a03 ATM withdrawal, x01 transfer to the owner, x02 final instalment). The worker's instruction said to "suggest exactly one category ... using only a category the tool returned", so it was told never to give the answer those lines expect. On the other 16 lines both models were right every time (32 of 32). So "17 against 16" doesn't show that Opus is more accurate: the whole gap is one answer, x01, where Opus went against its instruction and Haiku didn't. And "60% on held-out" mostly shows that 2 of the 5 held-out lines expect NONE.
+- **The gaps in the chart those lines show:** the demo builder's 10 categories have no place for income (money earned for finished work, as in x02), for the owner's drawings (x01), or for moving money into cash (a03). These are questions for my accountant.
+- **Changed on 11 December 2026, after my decision** (decision log, 2026-12-11): the worker may answer NONE (no category fits) or ASK (the bank line alone can't tell; ask the owner), and it ends every answer with one line such as `Category: 5010`. The checker reads only that line, and an answer it can't read fails (it used to count as NONE). The judge's rubric knows NONE and ASK too.
+- **The report** (`eval-report.md`) now says first that the right answers are mine and unchecked, shows what the checker read for every main line, prints only the score for the held-out lines, names my model choice, and shows small costs with six decimals. `npm run report` rebuilt it from the saved answers with no API call: the scores are unchanged, and none of the 40 saved answers was unreadable. The saved answers were written under the old instruction, so the report says they were read as free text.
+- **Not run yet, because each needs an API call (about $1.10 together, only with my OK), in this order:** `npm run eval`, which runs both models on the 15 main lines under the new instruction (about $0.70, most of it the judge); `npm run eval:held-out`, only after I answer h01 to h05 and they go into `golden/cases.jsonl` (about $0.25; since 11 December 2026 it refuses the old five, which were read); and the judge check, `npm run eval:judge-check` (about $0.15), which gives the judge seven planted answers with wrong reasons and one sound one, to see that it can fail an answer. So far it never has. Estimates from the last run: about $0.0185 a grade. `npm run eval:main-haiku` is only for a Haiku-only rerun, so it isn't in the plan.
+- **The held-out lines have been read** (the first report printed their answers). Five new ones wait for my answers in `golden/held-out-2-draft.md`.
+- **`npm run worker`** now saves each real run to its own file in `runs/`, so it can never write over step 2's recorded Opus run (`trace.json` and `fixtures/recorded-run.json`).
+- **A provider fix:** when a model had no price, the eval's error path failed a second time while it counted the cost. It now says the cost is unknown, and a test pins it.
+- **Tests:** 56 pass, with no key and no network (38 before).
+- *The earlier version of this section, dated 10 December 2026, described the eval before it ran. Git history keeps it.*
 
 ## Questions for my accountant (from my practice sessions)
 
@@ -44,13 +39,13 @@ From the practice accountant in ChatGPT, 10 December 2026. It is not a qualified
 
 **Second run (10 December 2026), same 15 main cases, with the fixed checker:** category right 14/15 (93%), reasons 14 sound / 1 weak / 0 wrong. Cost: the worker $0.16, the judge $0.28. The only failure is a01 (hardware mart: the worker chose 5010, my unsure answer is NONE). `eval-report.md` now shows this run.
 
-**Held-out run (10 December 2026), 5 cases, Opus 5.5 and Haiku 5.5 side by side:** both 3/5 (60%), reasons 5 sound on both. Cost per job: Opus $0.0103, Haiku $0.0003 (about 35 times cheaper). Run cost about $0.20 (workers $0.05, judge about $0.15). Both missed the same two: a03 (ATM withdrawal: both chose 6010, my answer NONE) and x02 (final instalment: both chose 2010, my unsure answer NONE). Haiku added no failure that Opus didn't have. Haiku hasn't run on the 15 main cases yet, so this compares only 5 cases. I don't change the worker using these held-out answers.
+**Held-out run (10 December 2026), 5 cases, Opus 5.5 and Haiku 5.5 side by side:** both 3/5 (60%), reasons 5 sound on both. Cost per job: Opus $0.0103, Haiku $0.0003 (about 40 times cheaper on these five, about 39 times over all 20 lines; corrected on 11 December 2026: the notes first said 35). Run cost about $0.20 (workers $0.05, judge about $0.15). Both missed the same two: a03 (ATM withdrawal: both chose 6010, my answer NONE) and x02 (final instalment: both chose 2010, my unsure answer NONE). Haiku added no failure that Opus didn't have. Haiku hasn't run on the 15 main cases yet, so this compares only 5 cases. I don't change the worker using these held-out answers. *11 December 2026: that no longer holds. The first report printed these five answers, and the review of steps 0 to 6 used them (a03 and x02 were among its failures) when the worker's instruction changed, so they stopped being held out. New lines are drafted in `golden/held-out-2-draft.md`.*
 
 **Haiku on the 15 main cases (10 December 2026), run alone (`npm run eval:main-haiku`):** category right 13/15 (87%), reasons 13 sound / 2 weak / 0 wrong, $0.0003 a job. Run cost about $0.32 (the worker $0.004, the judge about $0.31). Haiku missed a01 (hardware mart: chose 6010) and x01 (transfer to owner: suggested 1210, advances to contractors, "as a temporary holding", then said nothing fits). x01 is the one failure Haiku added over Opus, and it's a costly case: an owner's drawing parked as a contractor advance would hide money the owner took out. Whole comparison, all 20 cases: Opus 17/20, Haiku 16/20; Opus about $0.0104 a job, Haiku about $0.0003. Step 6 eval spend so far: about $1.40. Which model to use is mine to decide, then logged in the decision log.
 
 **My choice (10 December 2026): Haiku 5.5**, because it is as accurate as Opus on this small test. Logged in `venture/docs/decision-log.md`; the worker's default model (`src/loop.ts`) is now Haiku, and the eval still runs both.
 
-**How I'm learning the golden answers:** with the practice accountant in ChatGPT (`venture/docs/chatgpt-construction-accountant/`), which explains the options without naming the right code. One slip: Claude's suggested question about an owner's transfer was too close to golden line 19 (`x01`), and ChatGPT's answer named a code for it. I still choose every answer. My answers are learned with a practice AI and not yet checked by my accountant, and the report will say so.
+**How I'm learning the golden answers:** with the practice accountant in ChatGPT (`venture/docs/chatgpt-construction-accountant/`), which explains the options without naming the right code. One slip: Claude's suggested question about an owner's transfer was too close to golden line 19 (`x01`), and ChatGPT's answer named a code for it. I still choose every answer. My answers are learned with a practice AI and not yet checked by my accountant, and the report says so (since 11 December 2026).
 
 ## To do
 
@@ -60,6 +55,10 @@ From the practice accountant in ChatGPT, 10 December 2026. It is not a qualified
 - [ ] Instruction 5: record my defence and put the link at the top *(mine, skipped for now)*
 - [ ] Instruction 6: talk through the quality bar with my co-founder *(mine, skipped for now)*
 - [ ] Instruction 7: end-of-step rounds and a second AI review *(skipped for now)*; I commit myself
+- [ ] Mark which of the 4 lines that expect NONE today (a01, a03, x01, x02) are really ASK *(mine)*
+- [ ] Answer the five new held-out lines in `golden/held-out-2-draft.md`, and decide what happens to the old five *(mine)*
+- [ ] Accept running Haiku without the server's refusal fallback, or not: Haiku 5.5 has none (a fact my co-founder added to the decision log on 11 December 2026) *(mine)*
+- [ ] Then approve the runs in "Where it stands": the worker on both models, the new held-out lines, then the judge check (about $1.10, API calls) *(mine)*
 
 ## Still open
 

@@ -10,11 +10,12 @@
   "scripts": {
     "test": "tsc --noEmit && vitest run",
     "worker": "node --env-file-if-exists=.env src/run.ts",
-    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -o results/main.json",
+    "eval": "CASES=main PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -o results/main.json",
     "eval:held-out": "CASES=held-out PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -o results/held-out.json",
-    "eval:main-haiku": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval --filter-providers claude-haiku-5-5 -o results/main-haiku.json",
+    "eval:main-haiku": "CASES=main PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval --filter-providers claude-haiku-5-5 -o results/main-haiku.json",
     "report": "node eval/write-report.ts",
-    "view": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo view"
+    "view": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo view",
+    "eval:judge-check": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 promptfoo eval -c judge-check.yaml -o results/judge-check.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0"

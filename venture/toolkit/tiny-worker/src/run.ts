@@ -9,7 +9,8 @@
 // This code never prints the key.
 import { mkdirSync, writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
-import { DOLLAR_CAP, runWorker, type Message } from "./loop.ts";
+import { DOLLAR_CAP, MODEL, runWorker, type Message } from "./loop.ts";
+import { runFileName } from "./run-file.ts";
 import { TASK } from "./task.ts";
 
 // Without a key, the SDK would quietly use any other sign-in saved on this
@@ -21,6 +22,8 @@ if (!process.env.ANTHROPIC_API_KEY) {
 
 const responses: Message[] = []; // every raw answer, so the tests can replay this run with no key
 
+const startedAt = new Date();
+
 try {
   // The SDK reads ANTHROPIC_API_KEY by itself, so no line here passes the key. The
   // function given to runWorker below is the only place the worker calls the API for real.
@@ -31,17 +34,18 @@ try {
     return response;
   });
 
-  // The trace: each call's tokens, cost and time. It holds no key.
-  const trace = { task: TASK, stoppedBecause: result.stoppedBecause, totalCostUsd: result.totalCostUsd, calls: result.trace };
-  writeFileSync("trace.json", JSON.stringify(trace, null, 2) + "\n");
-  mkdirSync("fixtures", { recursive: true });
-  writeFileSync("fixtures/recorded-run.json", JSON.stringify({ task: TASK, responses }, null, 2) + "\n");
+  // The trace (each call's tokens, cost and time) and every raw answer, in one new
+  // file. It holds no key. "wx" refuses to write over a file that already exists.
+  const path = runFileName(MODEL, startedAt);
+  const run = { task: TASK, model: MODEL, stoppedBecause: result.stoppedBecause, totalCostUsd: result.totalCostUsd, calls: result.trace, responses };
+  mkdirSync("runs", { recursive: true });
+  writeFileSync(path, JSON.stringify(run, null, 2) + "\n", { flag: "wx" });
 
   console.log(`Stopped because: ${result.stoppedBecause}`);
   console.log(`Answer: ${result.answer}`);
   console.table(result.trace);
   console.log(`Total cost: $${result.totalCostUsd.toFixed(4)} (cap $${DOLLAR_CAP})`);
-  console.log("Saved trace.json and fixtures/recorded-run.json");
+  console.log(`Saved ${path}. Step 2's recorded run (trace.json, fixtures/recorded-run.json) is unchanged.`);
 } catch (error) {
   // Calls that worked before the error were still paid for.
   if (responses.length > 0) console.error(`${responses.length} model call(s) were made, and billed, before the error.`);

@@ -8,6 +8,7 @@
 // so keep the key only in .env. This code never prints the key.
 import Anthropic from "@anthropic-ai/sdk";
 import type { ApiProvider, CallApiContextParams, ProviderOptions, ProviderResponse } from "promptfoo";
+import { FIXED_LINE_FORMAT } from "./eval/category.ts";
 import { costOf, MODEL, runWorker, type Message, type RunResult } from "./src/loop.ts";
 
 type WorkerConfig = { model?: string };
@@ -26,8 +27,38 @@ export function toProviderResponse(result: RunResult, model: string): ProviderRe
       answeredBy: [...new Set(result.trace.map((call) => call.model))], // differs if a fallback model answered
       stoppedBecause: result.stoppedBecause,
       calls: result.trace.length,
+      // The answer was written under the instruction to end with "Category: ...".
+      // The report reads results without this mark as free text (eval/category.ts).
+      answerFormat: FIXED_LINE_FORMAT,
     },
   };
+}
+
+// What Promptfoo keeps when a run fails part way. Calls made before the error were
+// still paid for, so it adds up their cost. A call by a model with no price in
+// src/prices.ts (perhaps the very error that stopped the run) can't be counted:
+// the cost then covers only the priced calls, a lower bound, and the message says
+// how many calls, by which model, were left out.
+export function errorResponse(error: unknown, responses: Message[]): ProviderResponse {
+  let cost = 0;
+  const unpriced: string[] = [];
+  for (const response of responses) {
+    try {
+      cost += costOf(response);
+    } catch {
+      unpriced.push(response.model);
+    }
+  }
+  if (unpriced.length === 0) return { error: describe(error), cost };
+  const models = [...new Set(unpriced)].join(", ");
+  const note =
+    ` The cost counts only ${responses.length - unpriced.length} of the ${responses.length} call(s) made before the error:` +
+    ` ${unpriced.length} call(s) by ${models} have no price in src/prices.ts.`;
+  return { error: `${asSentence(describe(error))}${note}`, cost };
+}
+
+function asSentence(text: string): string {
+  return /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
 }
 
 // The SDK throws a different kind of error for each problem: name the most specific first.
@@ -77,7 +108,7 @@ export default class TinyWorkerProvider implements ApiProvider {
       return toProviderResponse(result, this.model);
     } catch (error) {
       // Calls that worked before the error were still paid for: count them.
-      return { error: describe(error), cost: responses.reduce((sum, r) => sum + costOf(r), 0) };
+      return errorResponse(error, responses);
     }
   }
 }
