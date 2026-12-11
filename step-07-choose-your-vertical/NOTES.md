@@ -32,7 +32,7 @@
   - [ ] Where judges see it: a clean repository for the desk alone, or this folder *(mine)*
   - [ ] Approve a deploy to a live link *(mine; my co-founder deploys only when I approve)*
   - [ ] The hackathon's name, rules, deadline and judging criteria, so the pitch fits them *(mine to share)*
-- Step 7 itself is not finished: `venture/CLAUDE.md` still has to be rewritten for the company, and my own-words items wait.
+- Step 7 itself is not finished: my own-words items wait.
 
 ## To do
 
@@ -47,7 +47,7 @@
 - [x] Entry route (11 December 2026): native first, as a review desk, not a full accounting system. It is my first version; closed books every month stay the goal for later
 - [ ] Add my reasons, and who wrote the review-desk plan, to `venture/docs/vertical-decision.md` and the decision log *(mine)*
 - [ ] Answer the strongest objection in section 5 *(mine)*
-- [ ] Rewrite `venture/CLAUDE.md` for the company, under 60 lines (my co-founder drafts it from my decisions)
-- [ ] Add this step's decisions to `venture/docs/decision-log.md`
+- [x] Rewrite `venture/CLAUDE.md` for the company, under 60 lines: my co-founder drafted it on 11 December 2026 from my decisions. It also closes three gaps the review found (`.env.local`, the `cf` secrets command, made-up data only in demos). I read it before I commit it
+- [x] Add this step's decisions to `venture/docs/decision-log.md` (11 December 2026; the reasons are mine to add)
 - [ ] Update `venture/founder-bio.md`: it still says cafés and "no accountant on the team yet" *(mine)*
 - [ ] Talk it through with my co-founder; the end-of-step rounds; "Done when" in my own words; the practice questions on my own; my reflection *(mine, later)*
