@@ -5,7 +5,15 @@
 // The three wall tests run twice: as the Worker's role, which doesn't own the table, and as
 // the owner role, which does. FORCE ROW LEVEL SECURITY only matters for the owner, so when it
 // is removed (`npm run db:unforce`) the owner's runs fail and the Worker's still pass.
-import { env } from "cloudflare:workers";
+//
+// Added by my co-founder on 11 December 2026, from the review of steps 0 to 6
+// (venture/docs/review-steps-00-06.md), at the end of this file:
+// - three tests that call the Worker's /rows route itself, end to end;
+// - four writes across the wall, tried as each role. Each must be refused or change nothing,
+//   and each one is always undone, so no test changes the made-up rows, even without FORCE;
+// - a test that an empty company_id is refused. It is skipped until I add that rule with
+//   `npm run db:no-empty-company` (migrations/0002_company_id_not_empty.sql).
+import { env, exports } from "cloudflare:workers";
 import { neon } from "@neondatabase/serverless";
 import { describe, expect, it } from "vitest";
 import { readNotes } from "../src/notes";
@@ -78,13 +86,10 @@ describe("the database is set up as the wall needs", () => {
 	});
 
 	it("the Worker's role can't add a row, even for its own company", async () => {
-		const sql = neon(required("DATABASE_URL"));
-		await expect(
-			sql.transaction([
-				sql`select set_config('app.company_id', 'shop-a', true)`,
-				sql`insert into notes (company_id, body) values ('shop-a', 'should never be saved')`,
-			]),
-		).rejects.toThrow(/permission denied/);
+		// Through tryWrite, like every write in this file (11 December 2026): even if a wrong grant
+		// let the insert through, the row would be undone, never saved.
+		const insert = "insert into notes (company_id, body) values ('shop-a', 'should never be saved')";
+		expect(await tryWrite(required("DATABASE_URL"), "shop-a", insert)).toMatch(NO_RIGHT_TO_WRITE);
 	});
 
 	// The "no company set" test usually runs on a connection where app.company_id was set before,
@@ -112,5 +117,166 @@ describe("the database is set up as the wall needs", () => {
 			       (select count(*)::int from pg_auth_members m join pg_roles r on r.oid = m.member
 			        where r.rolname = current_user) as memberships`;
 		expect(row).toEqual({ can_read: true, more_than_read: false, can_create_in_public: false, memberships: 0 });
+	});
+});
+
+// ---------------------------------------------------------------------------------------------
+// Everything below was added by my co-founder on 11 December 2026.
+
+// The /rows route itself, end to end. The test calls the Worker the way a browser would, and the
+// Worker reads Neon with its own role, DATABASE_URL from .dev.vars. The checks /rows makes before
+// it touches the database (no company, a bad company) are in index.spec.ts.
+const BASE = "https://toolkit.test";
+
+async function getRows(company: string, askFor?: string): Promise<{ status: number; body: unknown }> {
+	required("DATABASE_URL"); // a clear message when .dev.vars is missing, as in the tests above
+	const query = askFor === undefined ? "" : `?company=${askFor}`;
+	const response = await exports.default.fetch(
+		new Request(`${BASE}/rows${query}`, { headers: { "x-company-id": company } }),
+	);
+	return { status: response.status, body: await response.json() };
+}
+
+describe("/rows, end to end, against Neon", () => {
+	it("as shop A, returns only shop A's rows", async () => {
+		expect(await getRows("shop-a")).toEqual({
+			status: 200,
+			body: {
+				company: "shop-a",
+				asked_for: null,
+				rows: [
+					{ company_id: "shop-a", body: "Bought paper bags" },
+					{ company_id: "shop-a", body: "Paid the electricity bill" },
+				],
+			},
+		});
+	});
+
+	it("as shop B, returns only shop B's rows, so the header decides whose rows come back", async () => {
+		expect(await getRows("shop-b")).toEqual({
+			status: 200,
+			body: {
+				company: "shop-b",
+				asked_for: null,
+				rows: [
+					{ company_id: "shop-b", body: "Bought price labels" },
+					{ company_id: "shop-b", body: "Paid for the delivery van's fuel" },
+				],
+			},
+		});
+	});
+
+	it("as shop A, asking for shop B's rows returns none", async () => {
+		expect(await getRows("shop-a", "shop-b")).toEqual({
+			status: 200,
+			body: { company: "shop-a", asked_for: "shop-b", rows: [] },
+		});
+	});
+});
+
+// Writing across the wall. Each write runs with shop A set for the transaction, as every query
+// in the product will, and tries to reach shop B's rows.
+//
+// tryWrite runs the write inside a DO block that always ends with an error, so the transaction
+// is rolled back whatever happened. These tests never change the made-up rows, even while FORCE
+// is removed (npm run db:unforce). It answers with the database's message: a refusal, or, when
+// the write went through, how many rows it changed before it was undone.
+async function tryWrite(url: string, company: string, write: string): Promise<string> {
+	const sql = neon(url);
+	try {
+		await sql.transaction([
+			sql`select set_config('app.company_id', ${company}, true)`,
+			sql.query(`do $$
+				declare rows_changed int;
+				begin
+					${write};
+					get diagnostics rows_changed = row_count;
+					raise exception 'changed % rows, then undone on purpose', rows_changed;
+				end $$`),
+		]);
+	} catch (error) {
+		return (error as Error).message;
+	}
+	throw new Error("The write was saved. tryWrite should always undo it.");
+}
+
+// The Worker's role may only read, so the database refuses every write outright.
+const NO_RIGHT_TO_WRITE = /permission denied for table notes/;
+// The owner may write, so the policy is what stops it. WITH CHECK refuses a new or changed row
+// for another company.
+const REFUSED_BY_POLICY = /new row violates row-level security policy/;
+// USING hides shop B's rows from shop A, so a change or a delete finds no row to touch.
+const NOTHING_CHANGED = /changed 0 rows, then undone on purpose/;
+
+const WRITES = [
+	{
+		what: "add a row for shop B",
+		write: "insert into notes (company_id, body) values ('shop-b', 'written by shop A')",
+		asOwner: REFUSED_BY_POLICY,
+	},
+	{
+		what: "change shop B's rows",
+		write: "update notes set body = 'changed by shop A' where company_id = 'shop-b'",
+		asOwner: NOTHING_CHANGED,
+	},
+	{
+		what: "move its own rows to shop B",
+		write: "update notes set company_id = 'shop-b' where company_id = 'shop-a'",
+		asOwner: REFUSED_BY_POLICY,
+	},
+	{
+		what: "delete shop B's rows",
+		write: "delete from notes where company_id = 'shop-b'",
+		asOwner: NOTHING_CHANGED,
+	},
+];
+
+describe("writing across the wall, as the Worker's role, toolkit_worker", () => {
+	for (const { what, write } of WRITES) {
+		it(`shop A can't ${what}`, async () => {
+			expect(await tryWrite(required("DATABASE_URL"), "shop-a", write)).toMatch(NO_RIGHT_TO_WRITE);
+		});
+	}
+});
+
+// When FORCE is removed, these four fail, because the policy no longer holds for the owner,
+// and the Worker's four still pass. Nothing is saved either way.
+describe("writing across the wall, as the owner role, toolkit_owner", () => {
+	for (const { what, write, asOwner } of WRITES) {
+		it(`shop A can't ${what}`, async () => {
+			expect(await tryWrite(required("OWNER_DATABASE_URL"), "shop-a", write)).toMatch(asOwner);
+		});
+	}
+});
+
+// The rule in migrations/0002_company_id_not_empty.sql. It changes the live database, so I add it
+// myself, with npm run db:no-empty-company. Until then this test is skipped, with this message,
+// so the other tests still pass. Without .dev.vars it fails like the tests above.
+const RULE_MISSING =
+	"notes doesn't refuse an empty company_id yet, so this test is skipped. " +
+	"To add the rule, run npm run db:no-empty-company, then run the tests again.";
+
+describe("an empty company_id is ruled out", () => {
+	it("the owner role can't add a row whose company_id is empty or only spaces", async (ctx) => {
+		const sql = neon(required("DATABASE_URL"));
+		const rules = await sql`
+			select conname from pg_constraint
+			where conrelid = 'public.notes'::regclass and conname = 'notes_company_id_not_empty'`;
+		if (rules.length === 0) {
+			console.warn(RULE_MISSING);
+			ctx.skip(RULE_MISSING);
+		}
+		for (const blank of ["", "   "]) {
+			// The blank company is also the one set for the transaction, so the policy lets the row
+			// through, and the rule is what must refuse it.
+			const answer = await tryWrite(
+				required("OWNER_DATABASE_URL"),
+				blank,
+				"insert into notes (company_id, body) values (current_setting('app.company_id'), 'a row with no company')",
+			);
+			expect(answer, `company_id ${JSON.stringify(blank)}`).toMatch(
+				/violates check constraint "notes_company_id_not_empty"/,
+			);
+		}
 	});
 });

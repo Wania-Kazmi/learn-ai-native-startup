@@ -1,6 +1,7 @@
 // Step 5's database helper. It runs on this Mac with Node, never in the Worker:
 //   npm run db:check     which role each connection string uses, and how the table is set up
-//   npm run db:migrate   create the notes table as toolkit_owner, then add the made-up rows
+//   npm run db:migrate   create the notes table as toolkit_owner, with the rule that company_id
+//                        can't be empty, then add the made-up rows
 //   npm run db:unforce   remove FORCE ROW LEVEL SECURITY, only to watch the tests fail
 //   npm run db:force     put FORCE ROW LEVEL SECURITY back
 // Each one reads DATABASE_URL (toolkit_worker) and OWNER_DATABASE_URL (toolkit_owner) from
@@ -96,6 +97,12 @@ async function migrate() {
 			.filter(Boolean);
 		await owner.transaction(statements.map((statement) => owner.query(statement)));
 		console.log(`Created notes, with row-level security forced (${statements.length} statements).`);
+		// A table made here gets the empty-company rule too (11 December 2026), so a rebuilt
+		// table never lacks it. The file is one statement; it is sent whole, without its last
+		// semicolon, as npm run db:no-empty-company sends it.
+		const rule = readFileSync(new URL("../migrations/0002_company_id_not_empty.sql", import.meta.url), "utf8");
+		await owner.query(rule.trim().replace(/;$/, ""));
+		console.log("Added the rule that company_id can't be empty.");
 	}
 
 	// One transaction per shop, with that shop set, so every row passes the policy's WITH CHECK.

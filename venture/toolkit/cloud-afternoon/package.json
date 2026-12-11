@@ -15,7 +15,8 @@
     "db:check": "node --env-file=.dev.vars scripts/db.mjs check",
     "db:migrate": "node --env-file=.dev.vars scripts/db.mjs migrate",
     "db:force": "node --env-file=.dev.vars scripts/db.mjs force",
-    "db:unforce": "node --env-file=.dev.vars scripts/db.mjs unforce"
+    "db:unforce": "node --env-file=.dev.vars scripts/db.mjs unforce",
+    "db:no-empty-company": "node --env-file=.dev.vars --input-type=module -e 'import { readFileSync } from \"node:fs\"; import { neon } from \"@neondatabase/serverless\"; const hide = (text) => String(text).replace(/postgres(?:ql)?:\\/\\/\\S+/gi, \"<connection string hidden>\").replace(/npg_\\S+/g, \"<password hidden>\"); try { const url = process.env.OWNER_DATABASE_URL; if (!url) throw new Error(\"OWNER_DATABASE_URL is missing from .dev.vars. Run npm run db:roles first.\"); await neon(url).query(readFileSync(\"migrations/0002_company_id_not_empty.sql\", \"utf8\").trim().replace(/;$/, \"\")); console.log(\"Done: notes refuses an empty company_id. Running this again changes nothing.\"); } catch (error) { console.error(\"Failed: \" + hide(error?.code ? error.code + \" \" + error.message : error?.message ?? error)); process.exitCode = 1; }'"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",

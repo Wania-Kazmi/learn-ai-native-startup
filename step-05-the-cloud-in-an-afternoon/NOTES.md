@@ -3,8 +3,11 @@
 **Done when** (my co-founder's draft, mine to confirm or change; reworded on 10 December 2026 for my choice B): a Worker named `ledger-desk-toolkit` has run on Cloudflare with `/hello`, `/count/<company>` and `/rows`; three tests prove that one made-up company can't read the other's rows in Neon, even when it asks for them, and that a query with no company set sees nothing; run as the table's owner, each test failed while row-level security wasn't forced; and everything I made is deleted, as `CLEANUP.md` records.
 
 - **Who wrote what.** My co-founder (Claude Code) drafted these notes in my voice, from the official docs it checked on 10 December 2026. The parts only I can see are marked *(mine to fill in)*.
+- **Corrected on 11 December 2026:** the reviewers and skeptics in these notes were AI, not people: Claude agents that my co-founder ran. The grades came from AI too. My co-founder added "AI" where the notes didn't say so (11 December 2026, after I said "fix them").
 - **Session.** Step 5 started in the same session as the second review of steps 3 and 4, not in a new one, so step 1's new-session check is still open.
+- **11 December 2026, from the review of steps 0 to 6:** my co-founder added 12 tests to `test/wall.spec.ts`: three that call `/rows` end to end against Neon, four writes across the wall, each tried as both roles (8 tests, each inside a block that always rolls back, so nothing is ever saved), and one for a new rule that a company id can't be empty. Of 33 tests, 32 pass and 1 is skipped: the empty-id test waits until I add the rule myself with `npm run db:no-empty-company` (`migrations/0002_company_id_not_empty.sql`). With FORCE removed (`npm run db:unforce`), 8 tests should now fail, not 4: a prediction, not yet seen failing, because `db:unforce` changes the live database, so only with my OK. The same day, the older test that the Worker's role can't add a row was moved into the same always-undo block, and `npm run db:migrate` was changed to add the empty-id rule to a table it creates.
 - **Where it stands** (10 December 2026): the Worker was deployed, checked and deleted. The toolkit then moved to `cf`, with nothing deployed again. All 21 tests pass. What's left is mine, in **Still open** at the end.
+  - *11 December 2026:* 33 tests, 32 pass and 1 is skipped (above).
 
 ## Before anything is deployed
 
@@ -123,13 +126,13 @@ I made the project `ledger-desk-toolkit` in Neon's Console, then gave my co-foun
 
 ### Before the deploy: an independent security check (10 December 2026)
 
-My co-founder had four reviewers read the code from four angles:
+My co-founder had four AI reviewers (Claude agents, not people) read the code from four angles:
 - secrets;
 - the database wall;
 - what anyone on the internet could do once it's deployed;
 - the deploy and the clean-up.
 
-They only read files, and never opened the key files. Each angle's findings then went to a skeptic, who tried to disprove them.
+They only read files, and never opened the key files. Each angle's findings then went to an AI skeptic, who tried to disprove them.
 
 - **13 findings; 12 held up, and none blocked the deploy.** The one rejected: anyone can create new counters through `/count/<anything>`. That's the toolkit's design, and the free plan's limits stop it from costing anything.
 - **Two were worth fixing before the deploy,** both in my co-founder's own plan:
@@ -208,7 +211,7 @@ The academy moved its steps from Wrangler to `cf` 1.0, Cloudflare's new command-
 
 ### Instruction 7: what we deployed, what it would cost, what breaks first (10 December 2026)
 
-My co-founder researched this from Cloudflare's and Neon's official pages on 10 December 2026, and two separate reviewers checked every figure against the pages again. Prices change: these are that day's.
+My co-founder researched this from Cloudflare's and Neon's official pages on 10 December 2026, and two separate AI reviewers (Claude agents, not people) checked every figure against the pages again. Prices change: these are that day's.
 
 **Where each piece runs**
 
@@ -217,6 +220,7 @@ My co-founder researched this from Cloudflare's and Neon's official pages on 10 
 - **The key (`DATABASE_URL`):** Cloudflare holds it, encrypted and tied to this one Worker. Nobody can read it back once it's set. Where Cloudflare stores it isn't documented.
 - **Neon:** in the one region I picked when I made the project, which can't change. Its compute sleeps after 5 quiet minutes. Every `/rows` call travels from the Worker to that region.
 - **The logs:** Cloudflare keeps them 7 days. With no data-location setting, they may be stored in any of Cloudflare's core data centers.
+  - **Checked on 11 December 2026** (my co-founder read Cloudflare's own pages that day): 7 days is right for my free account. Since 1 December 2026, Workers Logs follow [Cloudflare Observability pricing](https://developers.cloudflare.com/observability/pricing/), and that page gives the Free plan "Seven days of retention". (The [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) page's "Maximum log retention period" of 7 days is the most any plan keeps, so it doesn't settle the Free plan by itself.) `CLEANUP.md` row 2 said 3 days. My co-founder corrected it to 7 days the same day, so both files now agree.
 
 **What it would cost.** Each customer is a small shop making 100 requests a day: 50 to `/count` and 50 to `/rows`.
 
@@ -303,6 +307,8 @@ My co-founder ran the academy's end-of-step prompt: the tests, the submission ch
 - **The dry run:** did a prompt appear? *(mine: yes or no, in the command rules above)*
 - **Then** the ten practice questions on my own, without AI (score and missed domains here), what I would do differently, and my reflection.
 - **At the very end,** after the review rounds:
+  - `npm run db:no-empty-company`, with my OK: it adds the empty-id rule to the live database. Then the skipped test runs, and my co-founder removes the skip. Once the project is deleted (row 3), it can never run;
+  - optionally, with my OK: `npm run db:unforce`, the tests (the 8 predicted failures, recorded here), then `npm run db:force` straight after;
   - a last run of all the tests, recorded here;
   - the rest of `CLEANUP.md` (rows 3 to 7).
 
