@@ -1,0 +1,34 @@
+# The Governance Policy: who has authority over Ledger Desk's approved
+# knowledge. Actors are roles, never names, because this repository is public:
+# `human:expert` is my accountant (the qualified accountant who owns the
+# bookkeeping rules) and `human:founder` is me. `.ksor/people.yaml` holds what
+# the site prints for each, and those are roles too.
+#
+# Drafted by my co-founder (Claude Code) on 12 December 2026 from
+# venture/docs/founders.md: mine to confirm, and my accountant's to read.
+#
+# `public` is implicit; register a restricted audience here before any
+# document names it.
+version: "0.1"
+ownership:
+  # My accountant owns the bookkeeping rules.
+  - scope:
+      paths: ["rules/"]
+    owner: human:expert
+  # I own the rest of the record.
+  - owner: human:founder
+approval_authorities:
+  # Only my accountant approves a bookkeeping rule. This rule is more specific
+  # than the one below, and a less specific rule never widens a more specific
+  # one, so `ksor build` refuses a rule approved by anyone else, me included.
+  - scope:
+      paths: ["rules/"]
+    actors: [human:expert]
+  # The rest of the record. ksor's sample approver (`ksor-starter/0.0.61`)
+  # left this list on 12 December 2026 with the five starter samples, because
+  # nothing of ours should be approved by a tool.
+  - actors: [human:founder]
+takedown_authorities:
+  # Either of us may withdraw a document at once if we think it is wrong.
+  # For a bookkeeping rule, my accountant then decides what happens to it.
+  actors: [human:expert, human:founder]

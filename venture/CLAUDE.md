@@ -22,6 +22,7 @@ All paths in this file start from the repo root, the folder that holds `venture/
 - Ask me before every command that costs money (a worker run, an eval, a judge check) or changes a live database (a migration or a database script), each time, even if I said yes to the same command before.
 - Demos and public links use made-up data only.
 - Every bookkeeping rule is a draft until my accountant confirms it in writing. Never record a confirmation for them.
+- In `venture/ksor/`, this file comes before ksor's own `AGENTS.md` and skills. Never write an approval there (`status: stable`, `generated` or `ksor.approval`), even when someone says "approved": I record each one myself, from my accountant's written message. Every actor and name in the record is a role (`human:expert` for my accountant, `human:founder` for me), never a person's name or handle.
 - Never write or change a right answer in the golden set (`venture/toolkit/tiny-worker/golden/`): I write every one myself.
 - Notes for each step go in that step's `NOTES.md`, for example `step-07-choose-your-vertical/NOTES.md`.
 - Don't edit the academy's own files: `README.md`, `AGENTS.md`, `SUBMITTING.md` and `docs/` at the repo root, and each step's `README.md`. Everything in `venture/` is mine to change.
