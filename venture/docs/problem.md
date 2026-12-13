@@ -252,7 +252,7 @@ My co-founder's list, with what each change costs. Which ones I make is mine to 
 I chose these on 13 December 2026, in a question dialog (decision log).
 
 - **a. "What they do now" names the accountant's monthly check as today's main way** (answers points 1 and 6). Version 5 says what owners pay for it, 20,000 to 30,000 PKR a month, and what it leaves undone: it checks the totals, not which house each payment belongs to. Both are my best guesses, and step 12 tests them.
-- **f. I'll also interview some builders outside my accountant's circle** (answers point 6): group 2 or 3 from my beachhead table, noting for each whether they are my accountant's client. Which group, and how many, I choose in step 11. My step 7 fallback rule added them only if I couldn't reach twenty builders in a month; now I add them anyway.
+- **f. I'll also interview some builders outside my accountant's circle** (answers point 6): group 2 or 3 from my beachhead table, noting for each whether they are my accountant's client. Which group, and how many, I chose in step 11 (13 December 2026, decision log): group 2, for 2 or 3 of my 10 or more owner interviews. My step 7 fallback rule added them only if I couldn't reach twenty builders in a month; now I add them anyway.
 
 Why I made these two: *(mine to fill in)*
 
