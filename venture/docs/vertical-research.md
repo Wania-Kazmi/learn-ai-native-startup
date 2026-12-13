@@ -33,8 +33,8 @@ For both groups: the history of the local ledger apps shows little sign of owner
 ## 3. My local market
 
 - **Ledger apps.** Four venture-backed ledger apps gave the ledger away free. An independent analysis counted 17.8 million downloads but only about 740,500 monthly active users (October 2022). All four still exist, and each now leads with money: loans, a wallet or payments. One now sells paid plans, from Rs 790 a month by its App Store listing. ([Data Darbar](https://insights.datadarbar.io/the-impressive-growth-trajectory-of-pakistani-khata-apps-and-what-lies-ahead-for-them/), November 2022; [DigiKhata's listing](https://apps.apple.com/pk/app/digikhata-business-accounting/id1571599845))
-- **What small firms keep.** A 2024 study of 110 small firms in one city (not a random sample) found 96 percent keep records of receipts and payments, 69 percent keep records of who owes whom, and 55 percent keep payroll records. Only 33 percent keep a proper chart of accounts and 16 percent use fully automated systems. So small firms keep informal records, not formal books. ([Lahore Journal of Business](https://journals.lahoreschool.edu.pk/LJB/LJB/article/view/127))
-- **What bookkeeping costs (sellers' own price pages).** One accounting firm lists monthly bookkeeping "starting at" PKR 10,000 (up to 100 transactions), 18,000 (up to 500) and 30,000 (up to 1,000). ([Business Lines](https://businesslinesconsulting.com/book-keeping)) Another lists "PKR 25,000 or 5% of transaction volume". Cloud accounting software starts at PKR 3,499 a month. My own price guess, 30,000 a month, equals the top listed package for a human bookkeeper.
+- **What small firms keep.** A 2024 study of 110 small firms in one city (not a random sample) found 96 percent keep records of receipts and payments, 69 percent keep records of who owes whom, and 55 percent keep payroll records. Only 33 percent keep a proper chart of accounts and 16 percent use fully automated systems. So small firms keep informal records, not formal books. ([the study](https://doi.org/10.35536/ljb.2024.v12.i1.a5), by its DOI)
+- **What bookkeeping costs (sellers' own price pages).** One accounting firm lists monthly bookkeeping "starting at" PKR 10,000 (up to 100 transactions), 18,000 (up to 500) and 30,000 (up to 1,000). ([Business Lines](https://businesslinesconsulting.com/book-keeping)) Another lists "PKR 25,000 or 5% of transaction volume". ([ConSerIC](https://conseric.pk/packages/)) Cloud accounting software starts at PKR 3,499 a month. My own price guess, 30,000 a month, equals the top listed package for a human bookkeeper.
 - **How many firms.** The 2023 economic census counted about 7.1 million establishments, about 95 percent with fewer than 10 workers. It counted 4,128 construction establishments and about 272,000 food and accommodation ones. The census skips work without fixed premises, and the engineering council registered more constructor firms than that in one year, so it undercounts builders. ([statistics bureau](https://www.pbs.gov.pk/pakistan-bureau-of-statistics-economic-statistics-production/))
 
 ## 4. The AI bookkeeping market
@@ -69,3 +69,19 @@ This is the academy's own book and Anthropic's guide. It is advice, not evidence
 - How private house-building contracts here handle stage payments and money held back.
 - How many small house-building firms or cafés there are.
 - What owners really pay an accountant: only sellers' price lists were found.
+
+## Corrections found in step 10 (13 December 2026)
+
+My co-founder re-checked this file's sources while writing [market.md](market.md). What changed:
+
+- (a) Bench's automation point is in TechCrunch's article of 3 January 2025 (former staff said relying on automation tools "caused delays"), not the one of 5 February 2025, which gives the USD 135 million burn ([TechCrunch, 3 January 2025](https://techcrunch.com/2025/01/03/inside-the-wild-fall-and-last-minute-revival-of-bench-the-vc-backed-accounting-startup-that-imploded-over-the-holidays)).
+- (b) The sale of Botkeeper's technology is in CPA Practice Advisor's article of 28 February 2026 (Xendoo bought its Infinite platform), not the one of 9 February ([CPA Practice Advisor, 28 February 2026](https://www.cpapracticeadvisor.com/2026/02/27/xendoo-buys-botkeeper-infinite-ai-platform-will-remain-active-and-supported/179027)).
+- (c) The 2024 study's full text, opened through its DOI, gives the figures to one decimal: 96.4% keep records of receipts and payments, 69.1% keep ledgers of the parties they deal with, 54.5% keep payroll records, 32.7% keep a proper chart of accounts and 15.5% use fully automated systems. It is a convenience sample. Its link in section 3 now uses the DOI.
+- (d) Udhaar Book is now Rupin, and its listing says its wallet runs under a State Bank pilot authorisation ([App Store](https://apps.apple.com/us/app/udhaarbook/id1542333203)).
+- (e) DigiKhata's App Store listing is now titled "Digi Business Accounting" and no longer mentions loans; its website lists loans up to PKR 50,000 ([DigiKhata](https://digikhata.pk)).
+- (f) The "PKR 25,000 or 5% of transaction volume" price is ConSerIC's; its link is now in section 3.
+- (g) Xero has no Pakistan page: its Pakistan address returned "not found".
+- (h) Bench didn't stay closed: Employer.com bought it in late December 2024, and bench.co is live again ([Bench's announcement, 30 December 2024](https://www.bench.co/press-release)).
+- (i) Meta's exceptions for AI providers on WhatsApp list countries, and Pakistan isn't one of them ([Meta's AI providers page](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers)).
+- (j) The product inside WhatsApp groups in section 4 is Myyna, made by a Pakistani company; its site says only its operations agent is live, with finance marked "Soon" ([Myyna](https://myyna.io)).
+- (k) The number of small house builders, which this file couldn't find, is now estimated with every assumption stated in [market.md](market.md), section 3.
