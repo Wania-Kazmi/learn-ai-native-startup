@@ -2,6 +2,20 @@
 
 **Done when** *(Claude's draft, mine to confirm in my own words)*: three things are true. First, my accountant has read `venture/docs/founders.md`, which says who owns what, how we decide and settle a disagreement, and the time each of us gives. Second, `venture/ksor/` holds twenty of my accountant's rules, each with an anonymized example and a source, all approved by them; `ksor build` admits all twenty and refuses any other approver. Third, my accountant has signed version 1 of `venture/docs/review-contract.md`.
 
+## Update, 14 December 2026
+
+- **My accountant replied in writing** to `founders.md`. The message stays outside the repo *(mine: I keep it safe)*.
+  - Their yes: they review Ledger Desk's bookkeeping rules. They agree to the split: I own the build and the tests; they review the rules and can refuse to sign off on work they haven't checked.
+  - They called `founders.md` our "mock agreement" and this first hour "the rehearsal": a practice run, not a legal agreement.
+  - Not covered yet: reviewing customers' weeks, signing a monthly close, the review contract, ongoing hours, fees, and partner or paid adviser.
+- **Their three changes, which I accepted** (decision log, 2026-12-14). `founders.md` is now version 2, waiting for their confirmation:
+  1. Customers: they decide whether to introduce a builder; I decide the fee and whether I have time; we both approve any promise that depends on their review; if we disagree, we don't take on that builder under those terms. This settles the gap version 1 left open.
+  2. A small first commitment: one hour this week, then written comments on the rule list.
+  3. A disputed rule stops working at once: either of us can suspend it; only they approve it again; before a rule is used on real records, I keep their written approval tied to the exact version they reviewed.
+- **How I record an approval from now on:** their message names each rule's file and the version they reviewed, and I record it only from that message. ksor lets either of us lift a takedown, so I lift one on a rule only after their written approval.
+- **For the hour, they asked me to bring** the rule list, the 20-line sample and one payment that could belong to either of two houses, to decide when Ledger Desk may suggest a house and when it must ask. All three are ready: `venture/docs/rule-list.md` and section 0 of `venture/docs/expert-session-1.md`.
+- **Changed by my co-founder, for me to read before I commit:** `founders.md` (version 2); two rows in the decision log; the takedown comment in `venture/ksor/.ksor/governance.yaml`; one paragraph in `venture/ksor/knowledge/how-rules-are-kept.md`; section 0 and an update note in `expert-session-1.md`; the new `rule-list.md`; the expert line in `venture/CLAUDE.md`; and notes in `venture/docs/discovery/outreach.md` (choices 1 and 3) and `venture/docs/problem.md` (item 7), because a week my accountant checks is now a promise we both approve.
+
 ## Where it stands (12 December 2026)
 
 Ledger Desk is "solo, with a committed expert": me and my accountant. Their yes is by word; it isn't in writing yet.
@@ -62,16 +76,15 @@ Ledger Desk is "solo, with a committed expert": me and my accountant. Their yes 
 ## To do
 
 - [x] Deleted ksor's five starter samples (12 December 2026). My co-founder then took `ksor-starter/0.0.61` off `governance.yaml` and built again
-- [ ] Ask my accountant for their yes in a message, kept outside the repo *(mine; a real person sets the pace)*
-- [ ] First session with my accountant, using `venture/docs/expert-session-1.md`:
-  - their time and how they review;
-  - the two step 7 questions;
-  - whether they accept that their rules sit in a public repository;
-  - the rules, one case at a time *(mine)*
+- [x] My accountant's yes in a message (14 December 2026): they review the rules. I keep the message outside the repo
+- [ ] The hour with my accountant this week, using section 0 of `venture/docs/expert-session-1.md`: the rule list, the 20-line sample and the two-house payment *(mine to book and hold)*
+  - before it, I ask whether they accept that their rules sit in a public repository;
+  - later sessions: the two step 7 questions, their qualification, and the rest of the rules, one case at a time *(mine)*
 - [ ] My co-founder drafts one document per rule from my anonymized notes, as drafts, marking anything only implied. Then the build, and the questions still needed to reach twenty
 - [ ] My accountant corrects and approves each rule in writing. I record each approval and note it here. Build until 20 are admitted *(mine and my accountant's)*
 - [ ] `venture/docs/review-contract.md` version 1, drafted from the approved rules. My accountant edits and signs it, by role and date *(the signing is theirs)*
-- [ ] My accountant reads `founders.md`. We settle the customer-relationship gap and their hours *(mine)*
+- [x] My accountant read `founders.md` (14 December 2026) and proposed three changes. I accepted them, and the customer gap is settled
+- [ ] My accountant confirms `founders.md` version 2 in writing *(theirs)*. Their ongoing hours stay open
 - [ ] Re-run `ksor build` after I commit `venture/ksor/`, so `build.lock.json` traces to a commit
 - [ ] Talk it through with my co-founder, the end-of-step rounds, "Done when" in my own words, the practice questions on my own, my reflection *(mine, later)*
 

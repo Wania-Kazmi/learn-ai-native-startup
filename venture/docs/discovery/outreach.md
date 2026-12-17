@@ -112,9 +112,11 @@ Any promise about their employer goes in this message only once I've made choice
    - (c) move the ask to a follow-up call, which changes bar 2's "at the end of the interview".
 
    This is item 5 of "Before interview 1" in [problem.md](../problem.md). Its first option there, mentioning the trial in my first message, would break rule 2 (no product, no price), so choosing it means changing rule 2 first.
+
+   *Since 14 December 2026 ([founders.md](../founders.md), version 2): a trial week my accountant checks is a promise that depends on their review, so we both approve it before I offer it. Their first commitment is a rule review only, so for now I can't promise any builder a week they check.*
 2. **20 or 30 minutes.** If my guide takes longer than 20 minutes in the rehearsal (instruction 5), I ask for 30 instead *(my co-founder's draft)*.
 3. **What my accountant sees of the builders they introduced.**
-   - [founders.md](../founders.md), a draft my accountant hasn't read yet, says we both own the evidence. It also says my accountant owns what we promise the builders they introduce, and that we decide any change to what a customer is promised together.
+   - [founders.md](../founders.md), version 2, says we both own the evidence. My accountant decides whether to introduce a builder, and we both approve any promise that depends on their review. My accountant read version 1 on 14 December 2026; their confirmation of version 2 is still to come.
    - But an introduced builder may hold back on what their accountant's monthly check misses, if they think it will reach that accountant *(my co-founder's reading)*.
    - My fork is public, so anyone, my accountant included, can read my anonymized notes and the tracker.
    - My accountant knows whom they introduced, so the tracker's channel, contact order and dates would show which notes are theirs. I can limit what I send my accountant, not what they can read.

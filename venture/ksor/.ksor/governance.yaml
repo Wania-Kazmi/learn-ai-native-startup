@@ -29,6 +29,9 @@ approval_authorities:
   # nothing of ours should be approved by a tool.
   - actors: [human:founder]
 takedown_authorities:
-  # Either of us may withdraw a document at once if we think it is wrong.
-  # For a bookkeeping rule, my accountant then decides what happens to it.
+  # Either of us may withdraw (suspend) a document at once if we think it is
+  # wrong. Only my accountant approves a suspended bookkeeping rule again
+  # (venture/docs/founders.md, version 2, agreed 14 December 2026). ksor lets
+  # either of us lift a takedown, so I lift one on a rule only after my
+  # accountant's written approval of the exact version they reviewed.
   actors: [human:expert, human:founder]

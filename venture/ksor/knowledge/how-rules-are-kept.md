@@ -19,6 +19,12 @@ draft reaches no reader: not the site, not search, and not Ledger Desk's AI
 worker. When an approved rule disagrees with anything else, the approved rule
 wins.
 
+Either the accountant or the founder can suspend a rule at once if they think
+it is wrong. Only the accountant can approve it again. Before a rule is used
+on a builder's real records, the accountant's written approval names the
+exact version they reviewed, and a rule whose text changes needs a new
+approval.
+
 When no approved rule covers a question, Ledger Desk asks the builder or the
 accountant instead of guessing.
 

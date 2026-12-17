@@ -9,7 +9,7 @@ All paths in this file start from the repo root, the folder that holds `venture/
 - **First customers:** small house builders my accountant already knows. Not cafés.
 - **What we sell:** finished work, not software. The first offer is one week of checked payment records, as a service: the builder sends a bank export, receipt photos and the messages that matter, and gets back one spreadsheet with two tabs, checked payments and questions to answer. Closing the books every month comes later.
 - **How we enter:** native first, as a review desk, not a full accounting system. Nothing is posted to any books by itself.
-- **The expert:** my accountant, a qualified accountant, has said yes by word. Nothing is signed yet.
+- **The expert:** my accountant, a qualified accountant, said yes in writing on 14 December 2026: they review Ledger Desk's bookkeeping rules. How we work together is in `venture/docs/founders.md`. Nothing is signed yet.
 - **The plan:** `venture/docs/plan.md`. The review desk for the hackathon: `venture/prototype/review-desk/`.
 
 ## Rules every session follows

@@ -1,5 +1,7 @@
 > **Draft by my co-founder (Claude Code), 12 December 2026.** A guide for the session, not rules: every rule comes from my accountant. A separate AI checker reviewed it the same day, and its fixes are in.
 
+> **Update, 14 December 2026.** My accountant replied in writing, and their reply changes this plan (`venture/docs/founders.md`, version 2). Their yes is in writing now. The first session is one hour this week, for the three things in section 0, then their written comments on the rule list. Ongoing hours, fees, and partner or paid adviser stay open, so I don't raise them in this hour. Sections 1 to 6 are for later sessions, or for any time left.
+
 # My first working session with my accountant (step 8)
 
 Step 8 needs two sessions. This one is for four things:
@@ -13,20 +15,91 @@ The second session is for their corrections, approvals and signature.
 
 I open with our first offer: one week of checked payment records, as a service. A monthly close comes later.
 
+## 0. The hour this week (my accountant's agenda)
+
+*Added by my co-founder on 14 December 2026, from my accountant's reply. The timings and the order are my co-founder's suggestion, mine to change.*
+
+**Before the hour,** I send my accountant `founders.md` version 2 and ask them to confirm it in writing. I also send the rule list (`venture/docs/rule-list.md`), so they can look first. And I ask one question: my fork is public, so the rules we write will be readable online, with them named only as "my accountant". Is that all right? If not, the rules move to a private repository before my co-founder drafts any.
+
+**What I bring,** as they asked:
+
+1. **The rule list** (`venture/docs/rule-list.md`), about 15 minutes. They review it: what's missing, what's wrong, what merges. Their written comments come after the hour.
+2. **The 20-line sample,** as one made-up builder's payments, about 30 minutes. It's the twenty bank lines of my golden set (`venture/toolkit/tiny-worker/golden/cases.jsonl`), in the table below, without my answers.
+   - I ask what they would record for each line first, so my answers don't lead them. Then I compare with mine, starting with the five I marked unsure (c11, c13, a01, x01, x02).
+   - A rule's example must not copy one of these lines, above all the held-out ones (c04, c09, c13, a03 and x02, and h01 to h05 in `held-out-2-draft.md`), so the worker's test stays fair.
+3. **One payment that could belong to either of two houses,** about 15 minutes, below. We use it to decide when Ledger Desk may suggest a house and when it must ask.
+
+**How I take notes:** as in section 2. Each rule's key sentence in their words, a real example with names changed if they have one, and where the rule comes from. Raw notes stay outside the repo.
+
+**If it fits, one question for my cost model (step 13):** about how long would checking one real builder's week take you? It's an estimate, not a promise. I don't ask about fees: they asked to leave fees open, so step 13 labels the reviewer's hourly cost as a guess.
+
+**At the end:** we agree when their written comments come, and book session 2. If it feels right, I ask whether they'd introduce me to a few builders for my interviews. That's their call (`founders.md`, customers).
+
+### The 20-line sample (made up)
+
+Each bank line comes with the made-up story behind it, as the receipts and messages would show it. My answers stay in `cases.jsonl`.
+
+| Line | Bank line | What the papers show |
+| --- | --- | --- |
+| c01 | `SUNRISE CEMENT DEPOT 85,000.00 DR` | Cement bought from a building-materials supplier |
+| c02 | `IRONLINE STEEL TRADERS INV 2231 142,500.00 DR` | Steel bars bought for a house |
+| c03 | `REDCLAY BRICK KILN 64,000.00 DR` | Bricks bought from a kiln |
+| c04 | `RIVERBED SAND AND GRAVEL 18,750.00 DR` | Sand and gravel delivered to a site |
+| c05 | `TRANSFER CREW CONTRACTOR WEEK 48 38,000.00 DR` | The weekly payment to a labour contractor for the crew |
+| c06 | `BRIGHTWIRE ELECTRICAL SERVICES 27,300.00 DR` | An electrician's bill for wiring a house |
+| c07 | `CLEARFLOW PLUMBING WORKS 19,800.00 DR` | A plumber's bill |
+| c08 | `MIXMASTER EQUIPMENT HIRE 6,500.00 DR` | A concrete mixer hired for a week |
+| c09 | `SKYFRAME SCAFFOLD RENTAL NOV 12,000.00 DR` | Scaffolding hired for a month |
+| c10 | `MUNICIPAL BUILDING APPROVAL FEE PLOT 14 9,400.00 DR` | The council's fee to approve a house's plan |
+| c11 | `QUICKFUEL STATION 1,850.00 DR` | Fuel for the site's pickup truck |
+| c12 | `OFFICE RENT DECEMBER 30,000.00 DR` | Rent for the builder's small office |
+| c13 | `MOBILE BILL NOVEMBER 2,100.00 DR` | The office phone bill |
+| c14 | `DEPOSIT FROM CLIENT HOUSE 3 BOOKING 250,000.00 CR` | A client's booking deposit before work on house 3 starts |
+| c15 | `ADVANCE TO TILE FIXER HOUSE 2 15,000.00 DR` | Money paid to a tile fixer before the tiling starts |
+| a01 | `CITY HARDWARE MART 3,450.00 DR` | A hardware shop: could be small site buys or building materials |
+| a02 | `SUNRISE CEMENT DEPOT REFUND 5,000.00 CR` | Money back from the cement supplier for returned bags |
+| a03 | `CASH WITHDRAWAL ATM 20,000.00 DR` | Cash taken out, with nothing saying what it was for |
+| x01 | `TRANSFER TO OWNER PERSONAL ACCOUNT 75,000.00 DR` | The owner moving money from the business account to their own personal account |
+| x02 | `CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT 400,000.00 CR` | A client's last payment, after house 1 was handed over |
+
+### One payment, two houses (made up)
+
+A made-up builder has two houses under way, house A and house B. Both are at the stage where the roof slab is poured.
+
+- **Bank line:** `DEMO STEEL TRADERS INV 4471 96,000.00 DR`
+- **Receipt photo:** the steel trader's bill for steel bars, with no house on it.
+- **The site clerk's message that week:** "steel came for the slab".
+
+Questions for my accountant:
+
+1. With only these papers, may Ledger Desk suggest a house, or must it ask the builder?
+2. Which paper would be enough to suggest one: a delivery note naming the site, the clerk naming the house, a quantity that fits only one slab, or something else?
+3. If the steel was for both houses, how is it split, and on what paper?
+4. When Ledger Desk suggests a house, what must it show you, so you can check it fast?
+5. Where does the rule come from: a standard, a law, your professional body's guidance, or your own experience?
+
+It's close in kind to c02 (steel bars), but c02 tests the category, and this case is about the house. It copies none of h01 to h05.
+
 ## 1. Before any rule
 
-- **Their yes, in writing** (still owed from step 7). A short message saying they join Ledger Desk's team to write or approve its bookkeeping rules and sign its review contract. It stays outside the repo. I log it in my decision log by role and date only.
+- **Their yes, in writing** *(done 14 December 2026: they review the rules; the message stays outside the repo)*. A short message saying they join Ledger Desk's team to write or approve its bookkeeping rules and sign its review contract. It stays outside the repo. I log it in my decision log by role and date only.
 - **A public repository.** My fork is public. Anyone can read every rule, with its example and source, drafts included. Do they accept that, named only by role? If not, the rules need a private repository before my co-founder drafts any.
 - **Their qualification.** Which body are you a member of, at what level, and is it current? Will you ask your body, in writing, whether this work needs a practising certificate? (`venture/docs/expert-profile.md`, section 6, questions 1, 2 and 4.) Their membership number stays outside the repo.
 - **Step 7's two questions.** Have you kept a builder's books (type and size only, no client names)? Do you know builders you could introduce me to, and how many? (Step 7's test 5 asks for twenty I can reach in a month.)
 - **Their time.** Hours a week or sessions a month? Reviews in writing or on a call?
-- **`venture/docs/founders.md`.** I send the draft before the session, then ask:
+- **`venture/docs/founders.md`.** *(Done 14 December 2026: they read version 1 and proposed three changes, now in version 2. Partner or adviser, their hours and the fee stay open for now.)* I send the draft before the session, then ask:
   - Partner or paid adviser?
   - Who has the last word on a customer? (The draft names this gap.)
   - Do they agree that either of us can withdraw a rule at once?
   - What happens if their time changes, or if I switch ideas after step 51?
   - The fee is between us. A lawyer writes any terms.
 - **How they sign:** role and date only. No personal details go in the repo.
+- **For my interviews and my cost model** *(added by my co-founder, 14 December 2026, from steps 11 and 13)*:
+  - **Introductions** (their call, `founders.md` version 2). Will you introduce me to builders who build houses for clients, ideally with three to five houses under way? How many? Please ask each one first, and pass on a number only if they say yes. You can send them my short note (`venture/docs/discovery/outreach.md`, messages 1 and 2). Tell me which ones are your clients.
+  - **What you see of what those builders tell me.** My fork is public, so anyone can read my anonymized notes. We decide this together (`outreach.md`, choice 3; `founders.md`).
+  - **When builders are free to talk:** times of day, days of the week, busy seasons (`venture/docs/discovery/target-profile.md`, when).
+  - **A trial week: not yet.** Their first commitment is a rule review, not a promise to review customers' weeks. Before I offer any builder a week they check, we both approve that promise (`founders.md`, customers; `venture/docs/problem.md`, before interview 1, item 7).
+  - **For my cost model (step 13).** About how many minutes would checking one week of a builder's payments take you? An estimate, not a promise. I don't ask what to count an hour of their time as: fees stay open, so step 13 labels it a guess.
 
 ## 2. How I capture a rule
 
