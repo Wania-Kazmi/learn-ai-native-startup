@@ -1,0 +1,6 @@
+# The names of the local values this Worker uses, now or in a later step, never the values. The
+# real .dev.vars is git-ignored and stays on this Mac. Nobody opens it or prints it.
+
+# The pooled connection string of the Neon project ledger-desk, branch dev (step 16).
+# The step 16 workers don't read it yet.
+DATABASE_URL=

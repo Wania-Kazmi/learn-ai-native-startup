@@ -1,0 +1,35 @@
+{
+  "name": "ledger-desk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ledger Desk's one codebase, from step 16 on: one small worker built on two foundations",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test",
+    "build": "npm run typecheck && cf build",
+    "dev": "cf dev",
+    "cf-typegen": "cf workers types"
+  },
+  "dependencies": {
+    "@earendil-works/chord": "~1.8.0",
+    "@earendil-works/pi-ai": "~1.8.0",
+    "@earendil-works/pi-durable": "~1.8.0",
+    "@earendil-works/pi-schema": "~1.8.0",
+    "@openai/agents": "~0.23.2",
+    "agents": "~0.35.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@types/node": "^24.19.5",
+    "cf": "^1.2.0",
+    "promptfoo": "^0.128.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

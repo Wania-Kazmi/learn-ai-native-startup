@@ -1,0 +1,43 @@
+{
+	"company": "demo-builder",
+	"about": "Made-up spending of a made-up house builder with three sites, for tests and demos only. Not a real firm, person or payment. The categories are the eight spending categories of the practice chart my co-founder drafted in step 2, which no accountant has checked. What these records leave out is in spec.md, section 2.",
+	"currency": "PKR",
+	"from": "2026-10-01",
+	"to": "2026-11-30",
+	"houses": ["house-1", "house-2", "house-3"],
+	"categories": {
+		"5010": "Materials: cement and steel",
+		"5020": "Materials: bricks, sand and gravel",
+		"5030": "Labour contractor payments",
+		"5040": "Subcontractors",
+		"5050": "Equipment hire",
+		"5060": "Permits and fees",
+		"6010": "Site petty cash",
+		"6020": "Office and admin"
+	},
+	"payments": [
+		{ "id": "P-001", "date": "2026-10-02", "house": "house-1", "category": "5010", "payee": "cement dealer", "amount": "48000.00" },
+		{ "id": "P-002", "date": "2026-10-04", "house": "house-1", "category": "5030", "payee": "labour contractor", "amount": "60000.00" },
+		{ "id": "P-003", "date": "2026-10-07", "house": "house-2", "category": "5020", "payee": "brick kiln", "amount": "54000.00" },
+		{ "id": "P-004", "date": "2026-10-09", "house": "house-3", "category": "5060", "payee": "approval office", "amount": "25000.00" },
+		{ "id": "P-005", "date": "2026-10-11", "house": "house-2", "category": "5030", "payee": "labour contractor", "amount": "75000.00" },
+		{ "id": "P-006", "date": "2026-10-15", "house": "house-1", "category": "6010", "payee": "hardware shop", "amount": "8500.00" },
+		{ "id": "P-007", "date": "2026-10-18", "house": "house-3", "category": "5050", "payee": "scaffolding hire", "amount": "18000.00" },
+		{ "id": "P-008", "date": "2026-10-21", "house": "house-2", "category": "5040", "payee": "electrician", "amount": "32000.00" },
+		{ "id": "P-009", "date": "2026-10-25", "house": "house-3", "category": "5010", "payee": "cement dealer", "amount": "51000.00" },
+		{ "id": "P-010", "date": "2026-10-28", "house": "house-2", "category": "5010", "payee": "steel supplier", "amount": "91000.00" },
+		{ "id": "P-011", "date": "2026-11-01", "house": "house-2", "category": "5050", "payee": "mixer hire", "amount": "12000.00" },
+		{ "id": "P-012", "date": "2026-11-03", "house": "house-2", "category": "5010", "payee": "cement dealer", "amount": "62500.00" },
+		{ "id": "P-013", "date": "2026-11-05", "house": "house-1", "category": "5030", "payee": "labour contractor", "amount": "60000.00" },
+		{ "id": "P-014", "date": "2026-11-08", "house": "house-3", "category": "5020", "payee": "sand and gravel supplier", "amount": "38500.00" },
+		{ "id": "P-015", "date": "2026-11-12", "house": "house-2", "category": "5010", "payee": "steel supplier", "amount": "85000.00" },
+		{ "id": "P-016", "date": "2026-11-12", "house": "house-2", "category": "5020", "payee": "brick kiln", "amount": "72000.00" },
+		{ "id": "P-017", "date": "2026-11-15", "house": "house-3", "category": "5040", "payee": "plumber", "amount": "27500.00" },
+		{ "id": "P-018", "date": "2026-11-18", "house": "house-1", "category": "6010", "payee": "fuel station", "amount": "9250.50" },
+		{ "id": "P-019", "date": "2026-11-20", "house": "house-2", "category": "5030", "payee": "labour contractor", "amount": "75000.00" },
+		{ "id": "P-020", "date": "2026-11-23", "house": "house-3", "category": "5060", "payee": "approval office", "amount": "15000.00" },
+		{ "id": "P-021", "date": "2026-11-26", "house": "house-2", "category": "5010", "payee": "cement dealer", "amount": "40000.00" },
+		{ "id": "P-022", "date": "2026-11-28", "house": "house-3", "category": "5010", "payee": "steel supplier", "amount": "66000.00" },
+		{ "id": "P-023", "date": "2026-11-30", "house": "house-1", "category": "5010", "payee": "cement dealer", "amount": "55000.00" }
+	]
+}

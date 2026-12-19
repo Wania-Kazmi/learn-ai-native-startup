@@ -1,0 +1,13 @@
+# The repo root's .gitignore already keeps out node_modules/, .cloudflare/, .wrangler/, dist/,
+# .dev.vars, .env and their variants. These are this folder's own.
+
+# Neon's CLI writes the linked project and branch IDs here.
+.neon
+
+# Promptfoo's results and its local database.
+results/
+.promptfoo/
+
+# Test and coverage output.
+coverage/
+.dev.vars
