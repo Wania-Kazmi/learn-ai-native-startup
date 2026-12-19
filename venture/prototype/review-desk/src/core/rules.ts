@@ -19,7 +19,11 @@ export interface Rule {
   words: string;
   /** The kinds of evidence a field resting on this rule may show. */
   allows: Evidence["kind"][];
-  /** True until a qualified accountant confirms the rule. Claude never sets this to false. */
+  /**
+   * True for a bookkeeping rule until a qualified accountant confirms it in writing, which only the founder records.
+   * False only for a rule the desk doesn't count as a bookkeeping rule (the rules page shows "Not a bookkeeping rule").
+   * False never means an accountant checked it: no accountant has confirmed any rule here. Claude never changes this flag.
+   */
   draft: boolean;
 }
 

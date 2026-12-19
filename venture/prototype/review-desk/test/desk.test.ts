@@ -292,3 +292,31 @@ describe("each hard check catches the damage it is there for", () => {
     expect(JSON.stringify(good)).toBe(before);
   });
 });
+
+// Found by a review of the step 14 prop (19 December 2026): two reasons said
+// less, or other, than their papers. A reason must repeat what the papers show.
+describe("the reasons say what the papers say", () => {
+  const result = runDesk(loadSampleWeek(), []);
+  const line = (row: number) => result.payments.find((p) => p.line.row === row)!;
+
+  it("a shared site quotes every site each source names, not only the first", () => {
+    const site = line(18).site;
+    expect(site.state).toBe("supported");
+    const why = site.state === "supported" ? site.why : "";
+    expect(why).toContain('Labour sheet says "House 2" and "Plot 14".');
+    expect(why).toContain('message says "House 2" and "Plot 14".');
+  });
+
+  it("a paper that gives money back lists what was returned, not what was bought", () => {
+    const what = line(17).for;
+    expect(what.state).toBe("supported");
+    const why = what.state === "supported" ? what.why : "";
+    expect(why).toContain("Credit note CN-118 lists what was returned.");
+    expect(why).not.toContain("what was bought");
+  });
+
+  it("a paper for goods still lists what was bought", () => {
+    const what = line(2).for;
+    expect(what.state === "supported" ? what.why : "").toContain("Invoice 2231 lists what was bought.");
+  });
+});

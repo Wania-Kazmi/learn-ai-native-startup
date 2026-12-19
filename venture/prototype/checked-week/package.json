@@ -1,0 +1,14 @@
+{
+  "name": "checked-week",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ledger Desk's step 14 prop: the checked week a small house builder gets back, as a spreadsheet with two tabs. Made-up data only.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "make": "node checked-week.ts",
+    "test": "node --test checked-week.test.ts"
+  }
+}

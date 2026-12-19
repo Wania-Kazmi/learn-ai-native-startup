@@ -79,7 +79,9 @@ function decideFor(
     text = shown.map((item) => item.text).join("; ") + (all.length > 3 ? `; + ${all.length - 3} more` : "");
     ruleIds.push("FOR-R");
     for (const item of shown) evidence.push({ kind: "receipt", receiptId: item.receiptId, quote: item.text });
-    reasons.push(`${withItems.map(paperName).join(" and ")} ${withItems.length === 1 ? "lists" : "list"} what was bought.`);
+    // A credit note lists what went back, not what was bought.
+    const what = withItems.every((r) => trusted(r.kind) === "money_back") ? "what was returned" : "what was bought";
+    reasons.push(`${withItems.map(paperName).join(" and ")} ${withItems.length === 1 ? "lists" : "list"} ${what}.`);
   }
 
   for (const mv of messages) {
@@ -194,7 +196,13 @@ function decideSite(
     }
     if (named.some((s) => s.isPaper) && !first.keys.includes("office")) {
       const value: SiteValue = { kind: "shared", siteIds: order(first.keys) };
-      const why = `${says} That is more than one site, so it is shared. The desk does not split the amount.`;
+      // A shared site rests on more than one name, so quote every name each source gives, not only its first.
+      const quoted = (s: (typeof named)[number]): string => {
+        const quotes = [...new Set(s.evidence.map((e) => `"${quoteOf(e)}"`))];
+        return quotes.length > 1 ? `${quotes.slice(0, -1).join(", ")} and ${quotes.at(-1)}` : (quotes[0] ?? '""');
+      };
+      const saysAll = named.map((s) => `${s.label} ${s.label.endsWith("words") ? "say" : "says"} ${quoted(s)}.`).join(" ");
+      const why = `${saysAll} That is more than one site, so it is shared. The desk does not split the amount.`;
       return { field: supported(value, siteText(value, profile), ["SITE-S"], evidence, why), cause: NONE };
     }
     return { field: null, cause: { type: "many_sites" } };
