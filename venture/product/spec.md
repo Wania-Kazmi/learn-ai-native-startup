@@ -94,7 +94,8 @@ It never changes a record, pays anyone, gives tax or bookkeeping advice, guesses
 - **Main:** Claude Haiku 5.5, carried over by my co-founder from my step 6 choice. I made that choice for another job: suggesting a category for a bank line.
 - **Economy** (instruction 5): DeepSeek V4.1 Flash on Workers AI. The book's lab names DeepSeek Flash as an economy model, and Workers AI runs it inside Cloudflare.
 - **Tests:** they use recorded model answers, scripted with each foundation's own test model (Pi's `fauxProvider`, the SDK's `ScriptedModel`). They need no key and no network, and cost nothing.
-- **Live runs:** how the real models are reached is decided before the first paid run, and each paid run is asked for separately.
+- **Live runs:** through Cloudflare AI Gateway, with Unified Billing: Cloudflare bills the models from prepaid credits I buy myself, so no model key is in the Worker. Both workers reach it through the Worker's `AI` binding. Each paid run is asked for separately.
+- **The SDK worker** answers the golden questions live too, on the main model only, so the memo's cost per job for the SDK is measured.
 
 ### How the tests reach the model
 
@@ -152,6 +153,10 @@ Decided by me on 20 December 2026, in a question dialog, and recorded in `ventur
 
 - [x] What the worker adds up: money spent, in the eight spending categories (section 1)
 - [x] What the check does with a figure the tool didn't return for this question: replace the reply (section 4)
+- [x] The main model: Claude Haiku 5.5, carried over from step 6 (section 6)
+- [x] The economy model: DeepSeek V4.1 Flash on Workers AI, though it costs three times Haiku 5.5's price per token (section 6)
+- [x] How the real models are reached: AI Gateway, with Unified Billing (section 6)
+- [x] The SDK worker answers the golden questions live too, on the main model (section 6)
 
 Still open, my co-founder's draft until I accept or change it:
 
@@ -160,8 +165,5 @@ Still open, my co-founder's draft until I accept or change it:
 - [ ] How a figure is written: `Rs 187,500.00`, with Western grouping (section 4)
 - [ ] Which ways of writing a figure the check reads (section 4)
 - [ ] The two fixed sentences (section 4)
-- [ ] The main model, carried over from step 6 (section 6)
-- [ ] The economy model (section 6)
-- [ ] How the real models are reached, decided before the first paid run (section 6)
 - [ ] The cases (b) to (f) of test 1, and the SDK's "3, as it happened" (section 7)
 - [ ] Marking the SDK's kill test as expected to fail (section 7)

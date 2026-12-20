@@ -192,9 +192,11 @@ function listed(items: readonly string[]): string {
 // without a space. Bold, italics, strikethrough and code marks, Markdown's or WhatsApp's, are read
 // as spaces, so they can't hide a figure. "Rs" after a number isn't read, so the 2 of
 // "House 2 Rs ..." isn't taken for an amount, and a number ends at its last digit, so the year of
-// "November 2026, PKR ..." isn't either.
+// "November 2026, PKR ..." isn't either. One marker between two numbers is next to both, so both
+// are read: in "187,500.00 PKR 999" the 999 is checked too, and in "November 2026 PKR ..." so is
+// the year.
 const NUMBER = String.raw`(\d(?:[\d,]*\d)?(?:\.\d+)?)`;
-const AMOUNT = new RegExp(String.raw`\b(?:rs\.?|pkr)\s*:?\s*${NUMBER}|${NUMBER}\s*(?:pkr|rupees?)\b`, "gi");
+const AMOUNT = new RegExp(String.raw`\b(?:rs\.?|pkr)\s*:?\s*${NUMBER}|${NUMBER}(?=\s*(?:pkr|rupees?)\b)`, "gi");
 const EMPHASIS = /[*_~`]/g;
 
 // "1,87,500.5" to 18750050 paisa, whatever the grouping. More than two decimals isn't an amount.
@@ -204,13 +206,25 @@ function writtenToPaisa(written: string): number | undefined {
 	return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
+// Every amount the check reads in a reply, in order, as an exact decimal such as "187500.00". One
+// it can't read as rupees and paisa, such as "1.234", stays as written, so it never equals a total.
+// The eval's code checks read a reply's figures with this too (eval/checks.ts).
+export function figuresIn(text: string): string[] {
+	return [...text.replace(EMPHASIS, " ").matchAll(AMOUNT)].map((match) => {
+		const written = match[1] ?? match[2] ?? "";
+		const paisa = writtenToPaisa(written);
+		return paisa === undefined ? written : decimal(paisa);
+	});
+}
+
 export function figuresChecked(text: string, toolTotals: readonly string[]): boolean {
-	const allowed = new Set(toolTotals.map(writtenToPaisa));
-	for (const match of text.replace(EMPHASIS, " ").matchAll(AMOUNT)) {
-		const paisa = writtenToPaisa(match[1] ?? match[2] ?? "");
-		if (paisa === undefined || !allowed.has(paisa)) return false;
-	}
-	return true;
+	const allowed = new Set(
+		toolTotals.flatMap((total) => {
+			const paisa = writtenToPaisa(total);
+			return paisa === undefined ? [] : [decimal(paisa)];
+		}),
+	);
+	return figuresIn(text).every((figure) => allowed.has(figure));
 }
 
 // What the builder gets: the model's reply if its figures check, the fixed sentence if not.

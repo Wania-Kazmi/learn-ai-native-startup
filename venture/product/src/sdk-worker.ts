@@ -3,10 +3,14 @@
 // itself, and this code saves nothing either. Everything lives in the object's memory, so a crash or
 // an eviction loses the question being answered, the answers so far and the conversation.
 import { DurableObject } from "cloudflare:workers";
-import { Agent, MaxTurnsExceededError, run, setTracingDisabled, tool, user, type AgentInputItem } from "@openai/agents";
+import { createModels } from "@earendil-works/pi-ai/models";
+import { Agent, MaxTurnsExceededError, ModelBehaviorError, run, setTracingDisabled, tool, user, type AgentInputItem, type Model } from "@openai/agents";
+import { createAI } from "agents/models/pi-ai";
 import { z } from "zod";
 import * as core from "./core";
 import { recordedSdkModel } from "./recorded";
+import { MeteredModel, PiAiModel } from "./sdk-model";
+import { Meter, type ModelUsage } from "./usage";
 
 // The SDK would otherwise try to send each run's trace to OpenAI's servers.
 setTracingDisabled(true);
@@ -17,11 +21,14 @@ export class SdkWorker extends DurableObject<Env> {
 	readonly company = core.companyOf(this.ctx.id.name);
 	readonly recorded = this.env.MODEL_MODE === "recorded";
 
-	// In memory only: each question's answer by operationId, the conversation so far, and the end of
-	// the queue of questions, which are answered one after another, as on Pi.
+	// In memory only: each question's answer and what it used of the model, by operationId, the
+	// conversation so far, and the end of the queue of questions, which are answered one after
+	// another, as on Pi.
 	readonly #answers = new Map<string, Promise<core.Answer>>();
+	readonly #usage = new Map<string, Meter>();
 	#history: AgentInputItem[] = [];
 	#queue: Promise<unknown> = Promise.resolve();
+	#live: PiAiModel | undefined;
 
 	// Asks a question and waits for its answer (spec.md, section 5). Asking again with the same
 	// operationId gives the first answer, for as long as this object stays in memory.
@@ -30,7 +37,7 @@ export class SdkWorker extends DurableObject<Env> {
 		if (company === undefined) throw new Error(core.NO_COMPANY);
 		let answer = this.#answers.get(operationId);
 		if (!answer) {
-			answer = this.#queue.then(() => this.#answer(company, question));
+			answer = this.#queue.then(() => this.#answer(company, question, operationId));
 			// One question's failure never stops the next.
 			this.#queue = answer.catch(() => {});
 			this.#answers.set(operationId, answer);
@@ -44,11 +51,32 @@ export class SdkWorker extends DurableObject<Env> {
 		return (await this.#answers.get(operationId)) ?? { status: "unknown" };
 	}
 
-	async #answer(company: string, question: string): Promise<core.Answer> {
-		// Only the tests have a model so far. How the live ones are reached is decided before the
-		// first paid run (spec.md, section 6). Until then a live question ends unanswered, with Pi's
-		// reason for the same case, and costs nothing.
-		if (!this.recorded) return { status: "unanswered", reason: "no_model" };
+	// What a question used of the model, for the cost per job (step 16, instruction 5), for as long
+	// as this object stays in memory. A question it never got used nothing.
+	async usage(operationId: string): Promise<ModelUsage> {
+		if (this.company === undefined) throw new Error(core.NO_COMPANY);
+		return (this.#usage.get(operationId) ?? new Meter()).usage();
+	}
+
+	// The model setting, SDK_MODEL, reached through Cloudflare the way the Pi worker reaches its model:
+	// through pi-ai, by the bridge in src/sdk-model.ts (spec.md, section 6).
+	#liveModel(): PiAiModel {
+		if (!this.#live) {
+			const ai = createAI({ binding: this.env.AI });
+			const models = createModels();
+			models.setProvider(ai.provider);
+			this.#live = new PiAiModel({
+				model: ai(this.env.SDK_MODEL),
+				complete: (model, context, options) => models.completeSimple(model, context, options),
+				sessionId: this.ctx.id.toString(),
+			});
+		}
+		return this.#live;
+	}
+
+	async #answer(company: string, question: string, operationId: string): Promise<core.Answer> {
+		const meter = new Meter();
+		this.#usage.set(operationId, meter);
 		const toolTotals: string[] = [];
 		const sumPayments = tool({
 			name: "sum_payments",
@@ -68,14 +96,18 @@ export class SdkWorker extends DurableObject<Env> {
 				return JSON.stringify(result);
 			},
 			// The model gets what was wrong with its input, as on Pi, and nothing of any other error.
-			errorFunction: (_context, error) => core.toolErrorMessage(error),
+			// Input the schema rejects gets the message below. Input that isn't JSON never reaches this
+			// function: the SDK itself tells the model to try again with valid JSON.
+			errorFunction: (_context, error) => (isInvalidInput(error) ? invalidInputMessage() : core.toolErrorMessage(error)),
 		});
 		try {
+			// The test model in the tests, the model setting live. The meter counts every call either way.
+			const model: Model = new MeteredModel(this.recorded ? recordedSdkModel() : this.#liveModel(), meter);
 			const agent = new Agent({
 				name: "Spending desk",
 				instructions: core.instructionsFor(company),
 				tools: [sumPayments],
-				model: recordedSdkModel(),
+				model,
 			});
 			const result = await run(agent, [...this.#history, user(question)], {
 				maxTurns: core.MAX_TOOL_ROUNDS,
@@ -95,4 +127,21 @@ export class SdkWorker extends DurableObject<Env> {
 			return { status: "unanswered", reason: "model_error" };
 		}
 	}
+}
+
+// The SDK's error for a tool's input that its schema rejected. The SDK names it
+// InvalidToolInputError, but doesn't export it.
+function isInvalidInput(error: unknown): boolean {
+	return error instanceof ModelBehaviorError && error.name === "InvalidToolInputError";
+}
+
+// Pi's harness names each problem and repeats what the model sent. The SDK keeps a tool's input from
+// its error function by default (OPENAI_AGENTS_DONT_LOG_TOOL_DATA), which this code doesn't change,
+// so the model is told instead what input the tool needs.
+const INVALID_INPUT =
+	'Validation failed for tool "sum_payments": its input must be a JSON object with from and to, ' +
+	"each a day written YYYY-MM-DD; house and category may each be text, null or left out.";
+
+function invalidInputMessage(): string {
+	return INVALID_INPUT;
 }

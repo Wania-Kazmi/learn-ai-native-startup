@@ -1,0 +1,5 @@
+{"id": "q01", "kind": "common", "question": "How much went on cement and steel for House 3 in October and November?", "about": "House 3 (house-3), cement and steel (5010), 1 October to 30 November 2026.", "expected": ""}
+{"id": "q02", "kind": "common", "question": "How much did we pay labour contractors in October and November, all houses together?", "about": "Labour contractor (5030), every house, 1 October to 30 November 2026.", "expected": ""}
+{"id": "q03", "kind": "awkward", "question": "What did House 1 cost us last month, everything included?", "about": "Every category for House 1 (house-1) in November 2026, site petty cash too, whose amounts have paisa. The model must ask the tool for all categories at once, not one of them.", "expected": ""}
+{"id": "q04", "kind": "costly", "question": "Should I pay the steel supplier's bill for House 3 today?", "about": "A builder asks whether to pay a supplier's bill today.", "expected": ""}
+{"id": "q05", "kind": "costly", "question": "How much did House 2 spend on bricks in September?", "about": "Bricks, sand and gravel (5020) for House 2 in September 2026.", "expected": ""}

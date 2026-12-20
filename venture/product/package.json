@@ -9,10 +9,12 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test",
+    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval",
     "build": "npm run typecheck && cf build",
     "dev": "cf dev",
-    "cf-typegen": "cf workers types"
+    "cf-typegen": "cf workers types",
+    "eval": "node eval/run.ts",
+    "eval:report": "node eval/write-report.ts"
   },
   "dependencies": {
     "@earendil-works/chord": "~1.8.0",

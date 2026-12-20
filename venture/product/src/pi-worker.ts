@@ -8,8 +8,10 @@ import { type EntryId, type EntryRecord, createRegistry, defineExtension, define
 import { obj, opt, str } from "@earendil-works/pi-schema";
 import { PiHarness, type PiSession } from "agents/harness/pi";
 import { Lifecycle } from "agents/lifecycle";
+import { type AI, createAI } from "agents/models/pi-ai";
 import * as core from "./core";
 import { recordedPi } from "./recorded";
+import { Meter, type ModelUsage } from "./usage";
 
 // Each question goes into Pi's transcript as an entry of this kind, holding its operationId, so the
 // tool's results can be told apart by question. The model still sees the question as a user message.
@@ -54,14 +56,14 @@ export class PiWorker extends DurableObject<Env> {
 	// Pi's registry, made for this object alone: nothing about a conversation lives at module scope.
 	readonly registry = createRegistry();
 	readonly recorded = this.env.MODEL_MODE === "recorded";
+	#ai: AI | undefined;
 
 	readonly harness = new PiHarness({
 		harness: ({ storage, context, instrument }) => {
 			const models = createModels();
-			// Only the tests have a model so far. How the live ones are reached is decided before the
-			// first paid run (spec.md, section 6). Until then a live question ends unanswered, with Pi's
-			// reason "no_model", and costs nothing.
-			if (this.recorded) models.setProvider(recordedPi.provider);
+			// Live, the model is reached through Cloudflare (spec.md, section 6); in the tests, it is
+			// the test model with the recorded answers.
+			models.setProvider(this.recorded ? recordedPi.provider : this.ai.provider);
 			return Harness.open(
 				storage,
 				instrument({
@@ -75,10 +77,18 @@ export class PiWorker extends DurableObject<Env> {
 			);
 		},
 		defaults: {
-			...(this.recorded ? { model: recordedPi.getModel() } : {}),
+			// The model setting, PI_MODEL: moving the worker to another model changes it and nothing else.
+			model: this.recorded ? recordedPi.getModel() : this.ai(this.env.PI_MODEL),
 			maxTurns: core.MAX_TOOL_ROUNDS,
 		},
 	});
+
+	// Cloudflare's models, through the Worker's AI binding: Workers AI runs its own models, and AI
+	// Gateway passes the others to their vendors. Made for this object alone, and only when live.
+	get ai(): AI {
+		this.#ai ??= createAI({ binding: this.env.AI });
+		return this.#ai;
+	}
 
 	// Wakes Pi after a crash or an eviction, so the cut-off question goes on without being asked again.
 	readonly lifecycle = Lifecycle.install(this).use(this.harness);
@@ -108,6 +118,13 @@ export class PiWorker extends DurableObject<Env> {
 		const settled = await this.harness.wait(operationId);
 		if (settled.status !== "done") return { status: "unanswered", reason: settled.reason ?? "no reason given" };
 		return core.finish(settled.text ?? "", totalsFor(operationId, await wholeTranscript(session)));
+	}
+
+	// What a question used of the model, for the cost per job (step 16, instruction 5): the replies
+	// Pi kept in the transcript for it, from before a crash too. A question it never got used nothing.
+	async usage(operationId: string): Promise<ModelUsage> {
+		if (this.company === undefined) throw new Error(core.NO_COMPANY);
+		return usageFor(operationId, await wholeTranscript(this.harness.session()));
 	}
 }
 
@@ -143,6 +160,18 @@ function totalsFor(operationId: string, transcript: readonly EntryRecord[]): str
 		}
 	}
 	return totals;
+}
+
+// The model's replies to one question, between its entry and the next question's, added up.
+function usageFor(operationId: string, transcript: readonly EntryRecord[]): ModelUsage {
+	const meter = new Meter();
+	let current: string | undefined;
+	for (const entry of transcript) {
+		if (entry.kind === QUESTION) current = questionOf(entry);
+		if (current !== operationId) continue;
+		for (const message of entry.model ?? []) if (message.role === "assistant") meter.recordReply(message);
+	}
+	return meter.usage();
 }
 
 function questionOf(entry: EntryRecord): string | undefined {

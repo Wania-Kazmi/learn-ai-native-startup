@@ -1,0 +1,11 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		/* npm run eval runs these files with Node 24 itself, which strips the types: only syntax it can
+		   strip, and type-only imports marked as such. */
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"types": ["node"]
+	},
+	"include": ["./**/*.ts"]
+}

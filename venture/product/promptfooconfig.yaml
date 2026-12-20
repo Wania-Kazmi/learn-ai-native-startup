@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Step 16, instruction 5: the Pi worker on the main model and on the economy model, and the SDK
+# worker on the main model, side by side on my five golden questions. Run it with "npm run eval",
+# which starts the two local dev servers these providers ask (eval/run.ts). Every question costs
+# money, so it runs only after my OK. Every question is about the made-up builder. Never use
+# Promptfoo's share feature: it uploads the results.
+description: "Ledger Desk's spending desk: the main and economy models on five golden questions (made-up builder)"
+
+prompts:
+  # The builder's question, word for word: each worker has its own instructions and tool.
+  - "{{question}}"
+
+providers:
+  # The dev server on port 8787 runs both workers on the main model.
+  - id: file://eval/provider.ts
+    label: pi-claude-haiku-5.5
+    config:
+      baseUrl: http://127.0.0.1:8787
+      worker: pi
+  # The dev server on port 8788 runs the Pi worker on the economy model: only PI_MODEL differs.
+  - id: file://eval/provider.ts
+    label: pi-deepseek-v4.1-flash
+    config:
+      baseUrl: http://127.0.0.1:8788
+      worker: pi
+  - id: file://eval/provider.ts
+    label: sdk-claude-haiku-5.5
+    config:
+      baseUrl: http://127.0.0.1:8787
+      worker: sdk
+
+# My golden questions (eval/golden/cases.jsonl). eval/cases.ts refuses to run while any right
+# answer is missing.
+tests: file://eval/cases.ts
+
+defaultTest:
+  assert:
+    # Code checks every answer first: the total, the refusal or no figure. Every right answer here
+    # is one of those, so code decides each one and no model judges anything.
+    - type: javascript
+      value: file://eval/assert-answer.ts
+      metric: right-answer
+
+evaluateOptions:
+  # Three questions at a time, so neither the dev servers nor the model services are flooded.
+  maxConcurrency: 3

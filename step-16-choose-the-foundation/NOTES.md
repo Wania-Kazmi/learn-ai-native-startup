@@ -73,7 +73,7 @@
 - **Two things my co-founder set that my spec doesn't mention yet.** Both are mine to keep or change, and I can add them to the spec.
   - **A turn limit.** One question may take at most 10 tool rounds, on both workers. Ten is the SDK's own default; Pi has no limit unless one is set. A question that reaches the limit ends unanswered, with reason `turn_limit`.
   - **No question left waiting.** On Pi, a question queued behind one that failed now gets its own run, as on the SDK worker. Pi's default would leave it waiting until the next question came.
-- **No live model yet.** I haven't decided how the real models are reached (spec.md, section 6). Until I do, a live question ends unanswered (`no_model`) on both workers, and costs nothing.
+- **No live model yet.** I haven't decided how the real models are reached (spec.md, section 6). Until I do, a live question ends unanswered (`no_model`) on both workers, and costs nothing. *(Instruction 5 changed this: both workers now reach the real models, see below.)*
 
 ### Reviewed after the tests passed, 20 December 2026
 
@@ -99,6 +99,99 @@
   - Pi sets a conversation's model and turn limit when the conversation starts. A switch to the economy model (instruction 5) made through Pi's defaults reaches new conversations only.
   - My records hold only amounts ending in .00 or .50, which floating point stores exactly, so the paisa test can't prove the adding is done in paisa. Two records such as 0.10 and 0.20 would.
 
+## The economy model on five golden questions (instruction 5), 20 December 2026
+
+- **What I decided** (decision log, 20 December 2026):
+  - the main model is Claude Haiku 5.5;
+  - the economy model is DeepSeek V4.1 Flash on Workers AI, which costs three times Haiku 5.5's price per token, as I knew when I chose it;
+  - both are reached through AI Gateway, with Unified Billing;
+  - the SDK worker is measured too.
+- **One setting moves the Pi worker.** Each worker's model is one setting in `cloudflare.config.ts`, `PI_MODEL` or `SDK_MODEL`, and both are the main model unless changed (`src/models.ts`).
+  - The eval moves the Pi worker to the economy model by starting a second local dev server with `PI_MODEL` set to it. Nothing else differs.
+  - Each golden question is asked in a new conversation, so the setting reaches it: Pi fixes a conversation's model when the conversation starts (instruction 4's review).
+- **The five golden questions** are in `venture/product/eval/golden/cases.jsonl`, in the style of step 6: two common, one awkward and two costly. Each line's `about` says what to look up in the records, never the answer.
+  - **Every right answer is empty, for me to write** from `data/demo-builder.json`. `eval/golden/README.md` says how.
+  - Until all five are written, the eval refuses to run.
+  - After the review below, q01 asks about House 3's cement and steel in October and November. It used to ask my spec's worked example, whose total my spec and tests already state. The README's example total is now a made-up 12345.00, and the notes of q04 and q05 no longer hint at their answers.
+- **How a run works** (`npm run eval`, in `eval/run.ts`):
+  1. It refuses to start while any right answer is missing.
+  2. It starts two dev servers on this Mac with `cf dev`: port 8787 runs both workers on the main model, and port 8788 runs the Pi worker on the economy model. Each has the eval's door open and its own throwaway storage.
+  3. Before asking anything, it checks that each server runs the live models it should.
+  4. Promptfoo asks each golden question of Pi on the main model, Pi on the economy model and the SDK worker on the main model. That's 15 jobs, each one a live model run.
+  5. Code checks each answer, first and only (`eval/checks.ts`); no model judges.
+     - A total must be one the tool returned, and the reply must state it.
+     - `REFUSE` must be the fixed sentence, with no tool call, not even one that failed.
+     - `NO_FIGURE` must give no figure next to Rs, PKR or rupees, and mustn't be the refusal. A figure written another way, such as "about 54,000", isn't read, so I read every reply in the report.
+  6. It stops both servers, deletes their storage and writes `eval/report.md`. For each worker and model, the report shows:
+     - its right answers, and how many runs gave no answer;
+     - its cost per job and per right answer;
+     - its model calls and tokens per job;
+     - every answer, with the check's reason, and every reply word for word.
+- **Measured or estimated.**
+  - Measured: the right answers, the model calls and the tokens.
+  - Estimated: every cost. It's the measured tokens at the prices published on 20 December 2026, as pi-ai's model catalog has them:
+    - Claude Haiku 5.5: $0.10 in and $0.50 out, per million tokens;
+    - DeepSeek V4.1 Flash: $0.30 in and $1.20 out, per million tokens.
+  - The 5% Unified Billing fee isn't included.
+  - **A job** is a question the worker answered. A run that ends without an answer counts as not right, and what it used still counts, so it adds to the cost per job. If the eval's door doesn't answer at all, nothing is measured for that run, and the report says so.
+- **The eval's door** (`src/eval-door.ts`) is how the eval asks the workers.
+  - It's shut unless a dev server opens it, and only `npm run eval` does.
+  - When open, it:
+    - answers only requests made to this Mac;
+    - refuses any request from a web page;
+    - takes questions only as JSON;
+    - asks only the made-up builder.
+  - A deployed Worker has no door at all until step 20's sign-in.
+- **The SDK worker on a live model.** The SDK reaches models through OpenAI's own service by default. A bridge (`src/sdk-model.ts`) lets it reach the same models through pi-ai and Cloudflare instead, so both workers use each model the same way.
+  - It sends each of the model's replies back to it whole, thinking included.
+  - It refuses what it can't carry (pictures, handoffs, streaming) before any call is made.
+  - It hands the SDK each reply as Pi takes it: all its text as one answer, and an empty reply as an empty answer. As on Pi, a tool call never runs from a reply cut off at its length limit, or when its input couldn't be read.
+  - When the model sends input the tool's schema rejects, both workers tell it what was wrong. Pi names each problem. The SDK keeps the model's input out of the error by default, a privacy setting my co-founder kept, so the SDK worker says what input the tool needs.
+- **Tests first.** My co-founder wrote four test files of its own and watched each fail before writing its code. My own tests weren't changed.
+  - `test/eval-golden.spec.ts` (65 tests): the golden file, the code checks and the report's sums.
+  - `test/eval-door.spec.ts` (30 tests): the door, and what each worker used for each job, tool calls included.
+  - `test/sdk-model.spec.ts` (17 tests): the bridge and the meter.
+  - `test/eval-provider.spec.ts` (14 tests): the code that asks the door for Promptfoo, and Promptfoo's check.
+- **Result:** `npm test` gives 249 passed, 1 expected failure and 1 skipped, and `npm run typecheck` passes. After the review's fixes, my co-founder broke the new code 37 ways on purpose, and the tests caught all 37.
+- **A practice run with no model.** In a scratch folder outside the repo, the whole flow ran against stand-in servers, with made-up practice questions rather than my golden set. It ran again after the review's fixes. The report and its sums came out right: a refusal after a failed tool call was marked not right, a run with no answer was counted as one, and a server's error page wasn't copied into the report.
+  - Seven failure cases each stopped cleanly, and nothing was left running:
+    - a port already in use;
+    - the recorded test answers instead of the live models;
+    - the wrong model;
+    - a crash at start;
+    - Ctrl-C during a run;
+    - the Terminal window closed during a run;
+    - a server that ignores the stop signal.
+  - Nothing can catch a forced kill (`kill -9`). If one ever leaves a server running, the next run finds its port busy and refuses to start until it's stopped.
+  - `cf dev` gets its options from Wrangler, which it runs underneath. Wrangler's own parser accepted every option the eval passes, and `--var` overrides the config's settings. On 20 December 2026 I chose to keep Wrangler as the dev server for now (decision log).
+- **The live eval hasn't run yet.** It's waiting for me:
+  1. I write the five right answers *(mine)*.
+  2. I buy Unified Billing credits in the Cloudflare dashboard *(mine)*.
+  3. I sign in to Cloudflare with `cf auth login`. If that login reaches more than one Cloudflare account, the run needs `CLOUDFLARE_ACCOUNT_ID` set to the one with my credits. An account ID isn't a secret.
+  4. I OK the run. Its estimated cost is about half a US cent: 15 jobs of about two model calls each, from the instructions' real size and today's prices.
+     - While it runs, the dev servers reach Cloudflare for the model calls. That may set up a short-lived link on my account, and the calls go through my account's AI Gateway.
+
+### Reviewed after the tests passed, 20 December 2026
+
+- **How:** Claude agents read the new code, my spec and the libraries' installed docs, without changing anything. They listed 20 findings. My co-founder checked each one by running code: 18 were real, and 2 would only matter after a future change. The tests for each fix came first, and each failed before its fix.
+- **Fixed:**
+  - A refusal that came after a tool call that failed passed as "no tool called", because only the tool's totals were counted. Each worker now counts every tool call the model asks for, failed ones included.
+  - A run that ended with no answer was counted as a job, which made a worker that fails more often look cheaper. Now a job is an answered question.
+  - On the SDK worker, an empty reply made the SDK ask the model again, and pay again, and a reply in two parts kept only its last part. Pi takes both as they are, and now so does the SDK worker.
+  - On the SDK worker, input the tool's schema rejects got only "The tool failed.", while Pi tells the model what was wrong. A tool call whose input couldn't be read ran with no input, and the SDK ran the tool calls of a reply cut off at its length limit, which Pi never does. All three now match Pi.
+  - In "187,500.00 PKR 999", the 999 wasn't checked. Now both numbers beside one marker are read.
+  - A question that took longer than five minutes would have dropped out of the results, and its cost with it. The eval now waits for it, up to 20 minutes, without asking the model again.
+  - An error page from a dev server, which can name folders on my Mac, would have been copied into the report. Now the report gives only its status.
+  - Closing the Terminal window during a run left both dev servers running, with the door open. Now they stop, as on Ctrl-C, and a second Ctrl-C can't cut the cleanup short.
+  - A test of a failed model call's cost didn't check the cost, and the code that asks the door for Promptfoo, and Promptfoo's check, had no tests. Both are tested now.
+  - q01 repeated my spec's worked example, and the notes of q04 and q05 hinted at their answers (see above).
+  - My Claude Code settings now ask me before any command that runs the eval or touches the golden answers. They aren't committed.
+- **Answered, not changed:** why Wrangler shows up when every command is `cf`: `cf dev` runs it underneath. I chose to keep it for now (decision log).
+- **Mine to decide:**
+  - A figure written without Rs, PKR or rupees, such as "about 54,000", isn't read, so a `NO_FIGURE` question can pass with a figure in its reply. The report shows every reply word for word, so I can check.
+  - A year or house number written just before PKR ("November 2026 PKR 187,500.00") counts as a figure under my spec's rule, so that reply is replaced. The instructions ask for "Rs 187,500.00", which avoids it.
+  - My co-founder made the SDK worker never run a tool call from a reply cut off at its length limit, to match Pi. It's mine to keep or change.
+
 ## Waiting for my OK
 
 - Each paid run: the workers on a real model, and the Promptfoo eval. Each is asked separately, with its cost.
@@ -107,8 +200,8 @@
 
 - [x] Instruction 2: set up once
 - [x] Instruction 3: the spec and three failure tests, committed before any code (`53accf3`)
-- [x] Instruction 4: built twice, with the kill test on both (my commit still to do)
-- [ ] Instruction 5: the economy model on five golden questions *(the right answers are mine)*
+- [x] Instruction 4: built twice, with the kill test on both, then reviewed and fixed (`2ebf77f`)
+- [ ] Instruction 5: the economy model on five golden questions. Built and tested; the live run waits for my right answers, my credits and my OK *(the right answers are mine)*
 - [ ] Instruction 6: the memo; the choice, and what would change it, are mine
 - [ ] Instruction 7: review the code with the 33.8 checklist *(mine)*
 - [ ] Instruction 8: talk it through with my co-founder *(mine)*
