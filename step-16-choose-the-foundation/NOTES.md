@@ -192,6 +192,25 @@
   - A year or house number written just before PKR ("November 2026 PKR 187,500.00") counts as a figure under my spec's rule, so that reply is replaced. The instructions ask for "Rs 187,500.00", which avoids it.
   - My co-founder made the SDK worker never run a tool call from a reply cut off at its length limit, to match Pi. It's mine to keep or change.
 
+## The memo (instruction 6), 21 December 2026
+
+- **Drafted by my co-founder** in `venture/docs/foundation-memo.md`, with my step 13 job mix and prices it read on 21 December 2026. My choice, what it gives up, what would change it, my data rule and how much I want to run myself are left for me.
+- **How it was priced.**
+  - It used the cost model's own `jobCost`, so the model calls, WhatsApp and review lines match step 13 to the paisa.
+  - It re-read today's pages: Anthropic's prices and Managed Agents docs; Cloudflare's prices for Workers, Durable Objects, Workers AI and Unified Billing; and the AI Gateway logging and model pages for the data question. It also re-read lessons 32.3, 32.4 and 32.7.
+  - A second, separate sum checked every number, and found one rounding slip, now fixed.
+  - Three reviewers then checked the memo against the step, its sources and the rule that the choice is mine. They found 35 problems, and the real ones are fixed. Among them: step 13 counts items, not model calls; I had understated what Managed Agents keeps; and the two cost gaps were measured with different yardsticks.
+  - Two more reviewers checked the rewrite and found 17 more, among them that Anthropic's 30-day rule doesn't cover a Managed Agents session, and that question 4 listed my own work on Pi and the SDK but not on Managed Agents. Those are fixed too.
+- **What it shows** *(estimated: my step 13 inputs are mostly guesses)*:
+  - At my base guesses, a job costs about Rs 1,519 on Pi Durable or the SDK and Rs 1,520 on Claude Managed Agents. Across my guesses, Managed Agents is Rs 0.43 to Rs 2.65 a job dearer than Pi Durable inside Cloudflare's allowances, and from Rs 0.07 cheaper to Rs 2.32 dearer past them.
+  - My accountant's review is Rs 1,500 of it.
+  - My economy model costs Rs 11.48 a job more than Haiku 5.5.
+- **What the live run adds.** The step asks for Pi Durable and the SDK to be measured: that's the eval's cost per golden question, priced from the run's measured tokens, and the economy model's score comes from the same run. The week stays estimated, because no golden question reads a receipt or categorizes a payment.
+- **Three findings.**
+  - These workers set no reasoning level, and DeepSeek's default is high, so its output tokens may be well above the estimate.
+  - Every model call through AI Gateway is logged by default, so the data question needs my answer before any real builder's data.
+  - My Haiku calls are paid through Unified Billing, on Cloudflare's credential, and the pages read don't say whether Anthropic's retention terms cover calls made that way. That needs checking before any real builder's data too.
+
 ## Waiting for my OK
 
 - Each paid run: the workers on a real model, and the Promptfoo eval. Each is asked separately, with its cost.
@@ -202,7 +221,7 @@
 - [x] Instruction 3: the spec and three failure tests, committed before any code (`53accf3`)
 - [x] Instruction 4: built twice, with the kill test on both, then reviewed and fixed (`2ebf77f`)
 - [ ] Instruction 5: the economy model on five golden questions. Built and tested; the live run waits for my right answers, my credits and my OK *(the right answers are mine)*
-- [ ] Instruction 6: the memo; the choice, and what would change it, are mine
+- [ ] Instruction 6: the memo. Drafted and reviewed with today's prices on 21 December 2026; its score table fills in after the live run. My choice, what it gives up, what would change it, my data rule and how much I want to run myself are mine *(mine)*
 - [ ] Instruction 7: review the code with the 33.8 checklist *(mine)*
 - [ ] Instruction 8: talk it through with my co-founder *(mine)*
 - [ ] Instruction 9: the end-of-step rounds, then I commit and push
