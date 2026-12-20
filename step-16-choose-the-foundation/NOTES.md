@@ -48,8 +48,56 @@
   - My co-founder also broke the throwaway worker eight ways on purpose. Each time, the test meant to catch it failed.
   - Pi, after the kill: it answered Rs 187,500.00, checked, with the tool's one total, after three model calls. The model was sent the same conversation again, so Pi picked the run up from where it stopped, after its retry wait of about two seconds.
   - The SDK, after the kill: `unknown`. The run was lost, and the model had been called twice.
-- **Until the worker exists,** `npm test` in the repo stops at once with "Cannot find module" for `src/index.ts`, which `cloudflare.config.ts` names. That's expected when the tests come first.
+- **Until the worker existed,** `npm test` in the repo stopped at once with "Cannot find module" for `src/index.ts`, which `cloudflare.config.ts` names. That's expected when the tests come first.
+- **Committed before any worker code:** I committed the spec, the tests, the records and the test models on 20 December 2026 (`53accf3`), before any worker code was in the repo.
 - **One thing it taught us:** the first version of the kill test froze the test runner. When the test waited on a promise that the worker itself resolved, killing the worker left the test stuck. The tests now watch the model's call count, which the recorded model updates, and never wait on a promise a worker made.
+
+## Built twice (instruction 4), 20 December 2026
+
+- **What my co-founder built** from my committed spec and tests, after reading Pi's installed docs and the SDK's installed types. I didn't change my tests to make the code pass.
+  - `src/core.ts`: what both workers share. It holds the made-up records, the tool `sum_payments`, the instructions, the turn limit and the check on figures.
+  - `src/pi-worker.ts`: the worker on Pi Durable, in a Durable Object.
+  - `src/sdk-worker.ts`: the same worker on the OpenAI Agents SDK, in a Durable Object. It adds no durability of its own: everything it knows is in memory.
+  - `src/index.ts`: the Worker itself, with no public door.
+- **Tests first.** Before writing that code, my co-founder added two test files of its own and watched them fail. Both are mine to read, and to keep or drop. My three failure tests weren't changed.
+  - `test/core.spec.ts` has 64 tests: the tool's totals in exact paisa, every input it refuses, the company in a conversation's name, the instructions, and the check on figures.
+  - `test/conversation.spec.ts` has 31 tests, most of them run on each worker: questions answered one after another, the turn limit, a house or category left out, the same question ID sent twice, an ID never sent, asking again after a kill, a model that fails or is busy, a wrong tool name, another company's conversation, and a conversation whose name has no company. Two are for Pi only, and one checks that both workers send the model the same words.
+  - 17 of the core tests and 21 of the conversation tests came after the review below, each written and failing before its fix.
+- **Result:** `npm test` gives 123 passed, 1 expected failure (the SDK's kill test) and 1 skipped (Pi's "as it happened" test). Three full runs after the review all gave the same result, with no stray errors. `npm run typecheck` passes.
+- **Broken on purpose, 24 ways:** my co-founder broke the real code 24 ways, 8 before the review and 16 after it, and each time the test meant to catch the break failed.
+  - One break wasn't caught at first: going back to Pi's default for a question queued behind a failed one. In the test, the second question reached the worker after the first had already failed, so it never waited in the queue.
+  - The test now holds the first question at its first model call until the second one is waiting.
+- **What each did after the kill** (test 3, as the test printed it):
+  - **Pi Durable:** `{"status":"done","text":"House 2 spent Rs 187,500.00 on cement and steel from 1 to 30 November 2026, in 3 payments.","figuresChecked":true,"toolTotals":["187500.00"]}`. The model was called 3 times, 2 of them before the kill. The third call was sent the same conversation as the second. So Pi went on from where it stopped: the question wasn't asked again, and the model got the tool's result once.
+  - **OpenAI Agents SDK:** `{"status":"unknown"}`. The model was called 2 times, both before the kill. The question, the tool's result and the conversation were all in memory, and the kill lost them. The worker can't even tell that the question was ever asked.
+- **Two things my co-founder set that my spec doesn't mention yet.** Both are mine to keep or change, and I can add them to the spec.
+  - **A turn limit.** One question may take at most 10 tool rounds, on both workers. Ten is the SDK's own default; Pi has no limit unless one is set. A question that reaches the limit ends unanswered, with reason `turn_limit`.
+  - **No question left waiting.** On Pi, a question queued behind one that failed now gets its own run, as on the SDK worker. Pi's default would leave it waiting until the next question came.
+- **No live model yet.** I haven't decided how the real models are reached (spec.md, section 6). Until I do, a live question ends unanswered (`no_model`) on both workers, and costs nothing.
+
+### Reviewed after the tests passed, 20 December 2026
+
+- **How:** seven Claude agents read the code, my spec and the libraries' installed docs, without changing anything. They listed 28 findings. My co-founder checked each one by running code: 19 were real, 4 were limits my spec already admits, 3 repeated others, and 2 were wrong. The tests for each fix came first: 23 new tests failed before any fix.
+- **Fixed:**
+  - The SDK worker refused a house or category left out, which my spec allows. Both workers now take one left out, or null, as all.
+  - A made-up figure in bold, italics, strikethrough or code marks, the way Markdown and WhatsApp write them, or after "Rs:", got past the check. Now the check reads it.
+  - In "For November 2026, PKR 187,500.00", the year was read as an amount, so a right answer was replaced. Not any more.
+  - After a reset or a compaction of a long conversation, Pi said `unknown` for a question it had answered. The worker now reads Pi's whole transcript, not just what the model sees.
+  - The two workers didn't send the model quite the same words: Pi wrapped the instructions in `<job>` tags, and the tool's inputs were described differently. Now the words are the same, so the golden questions compare like with like.
+  - Another company's conversation was told demo-builder's houses and record dates. The instructions are now made for each company from its own records.
+  - On the SDK worker, a wrong tool name ended the question, and a failure's own words, which can name a request or a key, went back as the reason. Now the model is told and goes on, as on Pi, and the reason is `model_error`.
+  - The instructions asked for amounts "as the tool gives it", which has no commas, but showed `Rs 187,500.00`. Now they ask for a comma every three digits.
+  - An error about a bad record would have put the record's amount in the logs. It now names the payment instead.
+- **Tests added for things that already worked:** the same question ID sent while it's still being answered, the same ID asked again after a kill, and each way of writing a figure, now checked to be really read.
+- **A difference for the memo, now shown by a test:** Pi asks a busy model service again, up to three times, after a wait that starts at two seconds. The SDK worker never does: the SDK asks again only when told to. A live run would count that against the SDK, though it's a setting, not the foundation.
+- **Mine to decide, since my spec doesn't say yet:**
+  - When the check replaces a reply, the model's own copy of the conversation keeps its reply, unchecked figure and all. It may build on that figure next time.
+  - A question that fails leaves nothing in the SDK worker's conversation, while Pi keeps what was done.
+  - Some ways of writing money aren't read at all, so a made-up figure written that way gets through: "2.5 lakh rupees", "250k", amounts in words, Urdu digits, "rupay". One option is to replace any reply with a rupee word the check can't tie to a number it read.
+  - If the model repeats a figure from my question ("did we pay Rs 90,000?"), the reply is replaced, even when it's right. Letting such figures through would also let the model confirm a wrong one.
+  - `ask` and `result` throw an error for a conversation whose name has no company. My spec lists only their answers.
+  - Pi sets a conversation's model and turn limit when the conversation starts. A switch to the economy model (instruction 5) made through Pi's defaults reaches new conversations only.
+  - My records hold only amounts ending in .00 or .50, which floating point stores exactly, so the paisa test can't prove the adding is done in paisa. Two records such as 0.10 and 0.20 would.
 
 ## Waiting for my OK
 
@@ -58,8 +106,8 @@
 ## Still to do
 
 - [x] Instruction 2: set up once
-- [ ] Instruction 3: the spec and three failure tests, drafted; committed before any code *(mine to read, change and commit)*
-- [ ] Instruction 4: build it twice, with the kill test on both
+- [x] Instruction 3: the spec and three failure tests, committed before any code (`53accf3`)
+- [x] Instruction 4: built twice, with the kill test on both (my commit still to do)
 - [ ] Instruction 5: the economy model on five golden questions *(the right answers are mine)*
 - [ ] Instruction 6: the memo; the choice, and what would change it, are mine
 - [ ] Instruction 7: review the code with the 33.8 checklist *(mine)*
