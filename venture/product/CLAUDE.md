@@ -1,6 +1,55 @@
 # venture/product: Ledger Desk's one codebase
 
-From step 16 on, this folder is the product: one Cloudflare Worker, built tests first. `venture/CLAUDE.md` applies here too, and wins wherever the two differ.
+From step 16 on, this folder is the product: one Cloudflare Worker, built tests first. `venture/CLAUDE.md` applies here too, and wins wherever the two differ. The architecture at length is in `docs/architecture.md`, and the scope is `../docs/scope.md`.
+
+The sections from "The slice" to "Trade-offs I accept" were drafted by my co-founder on 22 December 2026, from my choices that day and the academy's rails and defaults. All of it is my co-founder's draft until I read and commit it. Lines marked *(mine to confirm)*, and every question in `docs/architecture.md`'s "Still mine to decide", wait for me.
+
+## The slice (chosen 22 December 2026)
+
+- **One checked week for one small house builder.** In: one bank account's export for one week, receipt photos and the messages that matter. Out: one spreadsheet with two tabs, checked payments and questions to answer. Why: it's my first offer; whether a builder pays for it is what the pilot tests.
+- **Every bank line is on it, and the totals equal the bank export.** Why: a builder can see that nothing was dropped or changed.
+- **Our reviewer approves each week before it goes back** *(mine to confirm)*. Why: my offer says a reviewer checks the evidence.
+- **Builders use a private page, opened from a signed link, to upload, answer and download.** The connector inside Claude and ChatGPT is built too (steps 21 to 23). Why: my pilot plan already has a private upload; WhatsApp, email and schedules wait (`docs/architecture.md`, "Channels").
+- **It posts to no books, pays nobody, files no tax and signs off no accounts.** Why: those aren't the offer.
+
+## Architecture: one core, two faces
+
+- **Both faces call one core, in one Worker.** Face 1 is the standalone worker; face 2 is the MCP server at `/mcp`. Why: a rule written once reaches every channel, and one fix fixes both.
+- **Each tool is defined once, in `src/tools/`,** with its Zod schema and the role it needs. Why: the worker calls it and the MCP server lists it, so no tool exists in one face only.
+- **One Durable Object per conversation,** with Pi's registry created inside it, never at module scope. Why: each conversation keeps its own state and survives a crash.
+- **One Workflow per business process:** checking one week is one Workflow (step 19). Why: a week can wait days for answers and our reviewer, and a Workflow survives restarts and runs nothing while it waits.
+- **Neon for every record, with forced row-level security,** and one tenant module that sets the company on each transaction (step 20). Why: a forgotten filter can't show one builder another's week.
+- **The company comes from the signed link or the sign-in** (until step 20, a fixed made-up test company), and names the conversation's Durable Object (step 18). Never from a tool's input, the request, a document or the model. Why: a page, a paper or a model can be wrong or hostile.
+- **The role contract is checked in code:** the builder uploads, answers and downloads the checked week; our reviewer accepts or corrects each field and approves the week *(mine to confirm)*; I run the service. An approval comes only through a signed link or a signed-in screen, never a chat reply. Why: authority comes from the sign-in and the role, never from the model.
+- **A model only reads.** It turns a paper into a reading; no field's value ever comes from a model. Why: my review desk's rule (`../prototype/review-desk/SPEC.md`, section 13).
+- **A field is filled only from evidence:** an admitted rule that quotes its evidence (a paper, a tied message or the bank's own words), or the builder's answer or our reviewer's correction with its basis, applied as an admitted rule says. Otherwise it's a question. Why: a builder can trust a checked line only if it rests on a rule and a quote.
+- **A tool with side effects saves its idempotency key with `api.memo()` before the outside call.** Only then is it replay-safe; a tool that only reads may be marked `replay: "safe"`. Why: a crash and a rerun never do the thing twice.
+- **Money is an exact decimal with a currency,** added in whole paisa, never in floating point. Why: totals must equal the bank export to the smallest unit.
+
+## The three records
+
+- **KSoR, `venture/ksor/`: the only source of bookkeeping rules.** Only documents that `ksor build` admitted reach the product, cited by document and version. Why: a draft rule never reaches a builder. Today none is admitted, so every field is a question.
+- **SSoR: one append-only case file per checked week** (`matters` and `case_records` in Neon, step 19). The server assigns each claim's origin; every entry has two times; a correction is a new entry; a decision is recorded before its action, with the KSoR versions it relied on. Why: anyone can see how a week got where it is.
+- **DSoR: the governed door, one port in `src/dsor/` for the builder's own records** (bank lines, papers, the fields filled for each line), with the `native-neon` adapter for the slice and `fake` for tests. Why: no tool reads or writes them except through it, so a later accounting product needs a new adapter, not new tools.
+- **Ledger Desk's own records** (readings, questions, answers, reviews, case files) **stay in my Neon whatever the adapter** *(which side of the door each sits on is mine to confirm in step 18)*. Why: they're mine, not the builder's books.
+- **Every door command runs the section 21 pipeline of the DSoR specification v1.4.0, in order.** In the academy's summary: identity, tenant, authority checked again in the database, permission denied by default, the idempotency claim, fresh state, controls compiled from admitted rules, the decision recorded before any answer (refusals too), and an intent record before any side effect. When a control demands approval, the command waits for a person who is neither the agent nor the one it acts for, and the door checks that approval again when the command runs. Why: every action is checked and leaves evidence.
+- **The review desk's hard checks K1 to K12 run on the built week,** and the week can't be sent back while one fails. Why: they prove nothing was dropped, changed or guessed.
+- **An unknown outcome is `OUTCOME_UNKNOWN`,** never success or failure. A reconciliation looks the action up by its idempotency key, and a person, never the agent, settles what's left. Why: the product never blindly retries.
+
+## Dependencies to avoid
+
+- **No other database, ORM or sign-in library:** Neon, plain SQL and Better Auth. Why: one place for records, and one set of row-level security policies to prove.
+- **No DSoR package, and no package for a vendor's accounting API.** Why: `@panaversity/dsor` isn't written, and an outside adapter is written behind my own port in step 45.
+- **No `McpAgent`:** the MCP server uses `createMcpHandler`. Why: `McpAgent` is deprecated, and the handler is stateless and multi-tenant.
+- **No service that would receive a builder's data beyond those named in `../docs/data-permission.md`.** Why: it's what my permission request will tell builders.
+- **No new package without my yes.** Why: every package is code I trust with builders' records.
+
+## Trade-offs I accept *(mine to confirm)*
+
+- **Slower weeks for no guesses:** a field without evidence waits as a question. Why: a wrong figure costs a builder more than a late one.
+- **A person in every week:** our reviewer looks before a week goes back. Why: my offer promises checked payments, and no rule or model sends a week back on its own.
+- **Bank lines only:** cash paid on site with no bank line waits (`../docs/scope.md`). Why: my co-founder's draft evidence rule isn't met; the pilot tests whether a week of bank lines alone is worth paying for.
+- **Pi Durable for now:** my step 16 foundation choice waits for the live run. Why: it's the academy's reference stack, and the tests, not the library, are what's graded.
 
 ## Versions (don't change them without a task that says so)
 
@@ -8,34 +57,35 @@ From step 16 on, this folder is the product: one Cloudflare Worker, built tests 
   - `agents` 0.35 is the first release that supports Pi 1.8, so they always move together.
 - **Pi 1.8 changes its stored data's format the first time it opens, and there is no way back.** Never move a worker with stored conversations to another Pi version, except first on a dev branch and a dev Durable Object.
 - `@openai/agents` 0.23.x, for the comparison worker only.
-- The tools:
-  - TypeScript in strict mode, and Node 24;
-  - the Cloudflare CLI (`cf`), with `cloudflare.config.ts`;
-  - Vitest in the Workers runtime (`@cloudflare/vitest-plugin`);
-  - Promptfoo, for evals.
+- The tools: TypeScript in strict mode and Node 24; the Cloudflare CLI (`cf`), with `cloudflare.config.ts`; Vitest in the Workers runtime (`@cloudflare/vitest-plugin`); Promptfoo, for evals.
 
 ## Rules
 
+- **Each session opens an entry in `docs/sessions/log.md` from `docs/sessions/template.md` at its start, and completes it at its end.** Why: decisions live in files, not in a long chat.
 - **Read the installed docs before you use a Pi API.** Pi Durable is experimental and changes in minor releases. Read `node_modules/@earendil-works/pi-durable/README.md` and `node_modules/agents/docs/harnesses/pi.md` first.
 - **Never guess an API from memory**, Pi's or any other library's. If a name isn't in the installed docs or `.d.ts` files, it doesn't exist.
-- **One Durable Object per conversation.** Create Pi's registry inside each object, never at module scope.
-- **A tool with side effects saves its idempotency key with `api.memo()` before the outside call.** Only then is it replay-safe. A tool that only reads may be marked `replay: "safe"`.
-- **The company comes from the conversation:** the Durable Object's name for now, and the sign-in from step 20. It never comes from a tool's input, a document or the model.
-- **Money is an exact decimal with a currency.** It is added in whole paisa, never in floating point.
 - **Keys**, word for word from `venture/CLAUDE.md`: Keys never go in files, prompts or chat: only in `.env`, `.env.local` and `.dev.vars` (all git-ignored) and in `cf workers secrets update`, which I run myself in a separate Terminal window, never with `!` in the chat and never with the value on the command line. Never open or print those three files, any other `.env.*` or `.dev.vars.*` file (only the committed examples, `.env.example` and `.dev.vars.example`, may be read), or the sign-in files of Neon, Wrangler, GitHub, Anthropic and Codex, `~/.ssh` and `~/.npmrc`. Leave them out of every search over a folder: search with `git grep` or ripgrep (`rg`), which skip git-ignored files, or exclude them by name.
 - **Tests run with recorded model answers**, written into the test models of `src/recorded.ts`. They need no key and no network. Never put a key in a test.
 - **`spec.md`, the tests in `test/`, the made-up records in `data/` and the test models in `src/recorded.ts` are mine.** Never change them to make code pass. If one looks wrong, tell me why.
 - **Never write or change a right answer to the golden questions** (step 16, instruction 5): I write every one myself.
 - **A task isn't done until `npm test` and `npm run typecheck` pass.**
-- **Ask me first, each time,** before every command that:
-  - costs money (a live model run, an eval, a judge check);
-  - deploys;
-  - creates a cloud resource;
-  - or changes a live database.
+- **Ask me first, each time,** before every command that costs money (a live model run, an eval, a judge check), deploys, creates a cloud resource, or changes a live database.
 - **Made-up data only, in `data/`.** No real builder, person or payment.
+
+## Never
+
+- Never fill a field from a model, a payee's name, habit or the closest fit.
+- Never change a bank fact: a line's date, words, amount or direction.
+- Never let a tool read or write a builder's records except through `src/dsor/`.
+- Never take a company from a tool's input, the request, a document, a message or the model.
+- Never use a draft rule in the product, and never record an approval in `venture/ksor/`.
+- Never keep a builder's record only inside a chat.
+- Never put a real builder's records in the repo, a test, `data/`, a demo or a chat with a coding agent.
 
 ## Commands
 
 - `npm test` runs the tests in the Workers runtime.
 - `npm run typecheck` writes the Worker's types (`cf workers types`), then checks the code and the tests with TypeScript.
+- `npm run dev` starts the local dev server (`cf dev`). A question asked of it in live mode calls the real models, so ask me first.
+- `npm run eval` runs the golden questions against the real models, so it costs money: ask me each time.
 - You run every `cf` command for me, and I approve each one, except `cf workers secrets update`: I run that one myself, in a separate Terminal window, never with `!` in the chat and never with the value on the command line.
