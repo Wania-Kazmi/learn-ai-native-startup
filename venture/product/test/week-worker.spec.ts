@@ -17,6 +17,7 @@ import { recordedReader } from "../src/recorded";
 import {
 	addRelease,
 	approvals as approvalRows,
+	asOwner,
 	assignments,
 	decisions,
 	expectTenantWalls,
@@ -634,6 +635,37 @@ describe("the worker (spec.md, section 8.1)", () => {
 		const recorded = (await decisions(company)).filter((decision) => decision.operation === "record_fields");
 		expect(recorded).toEqual([expect.objectContaining({ outcome: "ALLOW" })]);
 		expect(recorded[0]?.rules).toEqual([BANK_WORDS]);
+	});
+
+	it("14b. a question a rule now answers (asked before the rule was admitted) is closed by check_week, with the rule that filled its field, and K6 passes", async () => {
+		const fake = await loadFake();
+		const company = await seedCompany();
+		await importTheWeek(company);
+		// L01's purpose was asked about before the rule that fills it was admitted: the question the
+		// planner asked then, with its reason.
+		const { questionId } = await import("../src/week/check");
+		const { ledgerRecords } = await import("../src/ledger/records");
+		const about = { kind: "field", line: "L01", field: "what_for" } as const;
+		const id = questionId(about);
+		await ledgerRecords(env, company).askQuestions(WEEK, [{ id, about, reason: "no admitted rule fits this line" }]);
+		const theQuestion = () =>
+			asOwner(
+				async (client) =>
+					(await client.query("select status, answered_by, answered_at is not null as dated from questions where company = $1 and week = $2 and id = $3", [company, WEEK, id]))
+						.rows,
+			);
+		// First, the test sees the question it guards, open.
+		expect(await theQuestion()).toEqual([{ status: "open", answered_by: null, dated: false }]);
+		const model = script([{ call: "check_week" }, { say: "Checked." }]);
+		await weekWorker(company).start("Check this week.", "op-14b");
+		expect(await weekWorker(company).result("op-14b")).toMatchObject({ status: "done" });
+		const field = (await fake.listFields({ company }, WEEK)).find((candidate) => candidate.line === "L01" && candidate.field === "what_for");
+		expect(field).toMatchObject({ value: "Office rent", rule: BANK_WORDS });
+		expect(await theQuestion()).toEqual([{ status: "answered", answered_by: { kind: "rule", ...field?.rule }, dated: true }]);
+		// Only a filled field's question is closed: the fifteen fields no rule fills keep theirs open.
+		expect((await fieldQuestions(company)).filter((question) => question.status === "open")).toHaveLength(15);
+		expect(model.lastMessage(2)).toMatchObject({ role: "toolResult", toolName: "check_week", isError: false });
+		expect(JSON.stringify(model.lastMessage(2))).toContain("all passed");
 	});
 
 	it.each([

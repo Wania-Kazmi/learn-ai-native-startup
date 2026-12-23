@@ -40,6 +40,19 @@ export default defineConfig({
 			// The eval's door (src/eval-door.ts): shut, except in the local dev servers that npm run eval
 			// starts with it open.
 			EVAL_DOOR: bindings.text<"open" | "closed">("closed"),
+			// From step 18 (spec.md, section 6). The Worker's connection to Neon, as ledger_app, the role
+			// that owns no table and can't bypass row-level security. It must be Neon's direct connection,
+			// not the "-pooler" one: the door holds a lock on its connection from a command's claim to its
+			// outcome. A secret: I set it myself with cf workers secrets update, never in a file.
+			DATABASE_URL: bindings.secret(),
+			// The key that signs our reviewer's approval links. A secret, set the same way.
+			APPROVAL_SECRET: bindings.secret(),
+			// Only the tests say "yes": outside them, a company set to the in-memory `fake` adapter is
+			// refused.
+			ALLOW_FAKE_ADAPTER: bindings.text<"yes" | "no">("no"),
+			// The papers' files, under org:<company>/papers/<sha256>. Nothing is deployed in step 18, so
+			// the bucket isn't made yet: making it waits for my yes.
+			PAPERS: bindings.r2({ name: "ledger-desk-papers-staging" }),
 		},
 		// One object per conversation, named "<company>/<conversation>": the part before the first "/"
 		// is the company (spec.md, section 3).
@@ -52,6 +65,11 @@ export default defineConfig({
 			}),
 			// The same worker on the OpenAI Agents SDK (src/sdk-worker.ts), with no durability of its own.
 			SdkWorker: exports.durableObject({
+				storage: "sqlite",
+			}),
+			// From step 18: the worker for one checked week (src/week-worker.ts), one object per week,
+			// named "company:<company>:conversation:<week>" (my choice of 22 December 2026).
+			WeekWorker: exports.durableObject({
 				storage: "sqlite",
 			}),
 		},

@@ -9,8 +9,10 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval",
-    "build": "npm run typecheck && cf build",
+    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval && tsc --noEmit -p scripts",
+    "rules": "node scripts/admitted-rules.ts",
+    "prompts": "node scripts/prompts.ts",
+    "build": "npm run rules && npm run prompts && npm run typecheck && cf build",
     "dev": "cf dev",
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",

@@ -87,6 +87,7 @@ Each tool is defined once in `src/tools/`: its name, its description for the mod
 - **One kind of rule in this step: bank words.** A row in an admitted document's "Bank words" table gives a phrase, a direction (money in or out) and the three fields; a cell may say "ask: …" instead of a value. The first row whose phrase is in the line's words, as whole words side by side and in order, and whose direction fits, wins. A payee's name is never a row. The format is in section 10.
 - **A supported field** holds its value, the rule's document, version and row, the quote from the bank's own words, and its source, `bank_words`.
 - **Every field without one is a question,** with its reason. Today no document is admitted, so every field of every line is a question.
+- **A question a rule now answers is closed.** When a rule admitted after a field's question was asked now fills that field, `check_week` closes the question once the field is recorded, with the rule that answered it (its document, version and row) and when. Our reviewer still sees the whole week before it goes back.
 
 ### The hard checks before a week goes back
 
@@ -96,7 +97,7 @@ From my review desk's spec, section 9, the checks that need no spreadsheet:
 - **K2** No bank fact (date, words, amount, direction) has changed since the import: the import's fingerprint, worked out again from the lines the builder's records hold now, equals the one the door kept.
 - **K3** Money out and money in equal the import's control totals.
 - **K5** Every supported field names an admitted rule, its value is the one that rule's row gives for that field, and its quote is found in the line's words.
-- **K6** Every waiting field points at exactly one open question, and every open question about a field points at a line that exists.
+- **K6** Every waiting field points at exactly one open question, and every open question about a field points at a waiting field of a line that exists.
 - **K8** No field's value came from a model, from a reading (clear or not) or from a paper: in this step only the bank's own words are evidence.
 
 K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with them in step 19.
@@ -144,7 +145,7 @@ K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with t
 - **The instructions** are a versioned file, `prompts/week-worker.v1.md`. A shipped version is never edited; a change is a new file and a new release.
 - **A release** is one row of `releases`: its ID (`week-worker.v1`), its model, its instructions file with that file's SHA-256, and the tools the model is offered. A company's settings name its release, `week-worker.v1` to start with.
 - **Each conversation keeps the release it started on,** recorded in `assignments` when it starts, to its end, even if the company moves to another release meanwhile. Every model call is sent that release's instructions word for word.
-- **The worker's record:** each tool call is a step (`worker_steps`), and each run ends with an outcome (`worker_outcomes`: done, stopped or failed) that names its release.
+- **The worker's record:** each tool call is a step (`worker_steps`), and each run ends with an outcome (`worker_outcomes`: done, stopped or failed) that names its release. The outcome is recorded when the run's result is asked for: step 19's Workflow asks for every run's.
 - **Tests use recorded answers:** `recordedPi` for the worker and `recordedReader` for the reader, in `src/recorded.ts`. No key and no network.
 
 ## 8. The failure cases and their tests
@@ -176,6 +177,7 @@ The builder's uploads: a bank export with one bad row is refused and nothing is 
 13. **A company in a tool's input is refused,** and the worker only ever sees its own company's records.
     - **13b.** **`show_week` gives the worker the week's open questions,** each with its reason.
 14. **A draft rule, or a document taken down, is never used,** and every filled field names its rule's document and version.
+    - **14b.** **A question a rule now answers** (asked before the rule was admitted) is closed by `check_week`, with the rule that filled its field, and K6 passes.
 15. **A week whose bank line changed after the import** (an amount, the words or a date) fails a hard check (K2), isn't put to our reviewer, and the worker is told which check.
 16. **Each conversation keeps the release it started on,** and the worker's record shows the release, each step and the outcome.
     - **16b.** **The first release** names its model, its instructions file with the file's own hash, and the five tools the model is offered.
@@ -243,6 +245,11 @@ Decided by me on 22 December 2026, in question dialogs, and recorded in `venture
 - [x] Approval links work for 24 hours (section 5)
 - [x] Neon's driver, with the database tests on my Mac against a throwaway Postgres, and one final run on the dev branch (section 6)
 - [x] Ledger Desk's own records stay outside the door, in my Neon (section 6)
+
+Decided by me on 23 December 2026, in a question dialog, each my co-founder's suggestion, which I accepted, and recorded in `venture/docs/decision-log.md`:
+
+- [x] A run's outcome is recorded when its result is asked for, and step 19's Workflow asks for every run's (section 7)
+- [x] A question a rule now answers is closed by `check_week`, with the rule that answered it (section 4)
 
 Still open, my co-founder's draft until I accept or change it:
 
