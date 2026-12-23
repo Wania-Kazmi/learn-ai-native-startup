@@ -86,3 +86,32 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Review:** four AI reviewers read the code (the spec, security, durability, SQL). Of the 12 issues they found, 10 are fixed: tool calls one at a time; one paper that can't be read no longer stops the rest; a reading kept for the whole week; text Postgres can't store made unreadable; a reading's questions only with that reading; a late approval flags the week for a person, and the review page tries three times to wake the worker; a crashed call's locks freed even inside a transaction; one command at a time on a week; update rights only on the columns that change; a step's record tried three times. The other 2 I decided on 23 December 2026, each my co-founder's suggestion. A second review, of that change (four AI reviewers, each followed by a skeptic), found four real problems, all fixed: a question is closed only once its field is recorded exactly as the rule fills it; the database insists that an answered question says what answered it and when; the count the worker is told stays right after a rerun; and K6 in the spec now says, as my review desk's does, that an open question must be about a waiting field.
 - **Scope or architecture touched?** No. The door has one query the spec didn't name, `get_paper`, which `read_papers` needs.
 - **Left open for next time:** my reading of the code; the `ledger_app` role and the migration on Neon's dev branch, then the final test run there, each with my yes; the R2 bucket, with my yes; instruction 4 (the waiting object's state and the approval tests); instruction 5 (the fifty jobs, which cost money, with my yes, and `docs/cost-report.md`).
+
+## 2026-12-23: step 18, instruction 4 (the approval while it waits) and the Neon dev branch
+
+**Tool:** Claude Code. **Step:** 18
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-18-build-the-durable-worker/README.md, my NOTES.md for step 18, and book lesson 33.5
+
+**Goal:** check `request_approval` against book lesson 33.5, show the week's object while it waits for our reviewer, run the approval tests, and write the scripts that make the two roles, apply the migration and the made-up demo company, and check the walls on Neon's dev branch, which I run myself.
+
+**Done when:** the approval tests pass; the object's state while it waits is shown, and written in step 18's `NOTES.md`; the database scripts pass a dry run on a throwaway Postgres; and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session:** any paid run (instruction 5's fifty jobs wait for my yes); any change to `spec.md`, `test/`, `data/` or `src/recorded.ts`; the R2 bucket; on Neon, anything but `npm run db:check` unless I run it myself.
+
+### At the end
+
+- **Done when met?** Yes. The 28 approval tests pass. `npm run show:waiting` shows the week's object while it waits, and step 18's `NOTES.md` records it. The four database commands passed a trial on a throwaway Postgres set up like Neon. `npm test` and `npm run typecheck` pass. Then, on Neon's dev branch, I ran `npm run db:roles`, `npm run db:migrate` and `npm run db:seed-demo` myself, and my co-founder ran `npm run db:check` with my yes: all 14 checks pass.
+- **What changed:** new: `show/` (`waiting.show.ts`, with its own `vitest.config.mts` and `tsconfig.json`) and `scripts/db.ts`. Changed: `package.json` (`show:waiting` and the four `db:` scripts; `typecheck` also checks `show/`), `src/review.ts` (what the review page says), `src/tools/request-approval.ts` (three tries for each record of the approval), `.dev.vars.example` (which command writes each line) and step 18's `NOTES.md`. No change to `spec.md`, `test/`, `data/` or `src/recorded.ts`.
+- **Decisions:** none of mine. Two defaults of my co-founder's, in step 18's `NOTES.md` under "Open choices from the code": an approval clicked in its last seconds is left as it is, and the tests keep applying the migrations as a superuser until I decide.
+- **Assumptions not yet checked:** none of this session's own. Checked on the dev branch since the trial: Neon's own driver, over a WebSocket from Node 24 on my Mac, and Neon's admin role making the two roles. Still unchecked from before: the worker itself against the dev branch (its one final run) and with a real model.
+- **Tests:** `npm test`: 20 files, 519 passed, 1 expected fail and 1 skipped (521), as before. `npm run typecheck`: no errors. `npm run show:waiting`: passed three times in a row.
+- **Review:** three AI reviewers, each followed by a skeptic. Of 21 findings, 10 held: 7 fixed, and 3 left for me (step 18's `NOTES.md`).
+- **Scope or architecture touched?** No.
+- **Left open for next time:** the dev branch's one final run, with my yes; the R2 bucket, with my yes; instruction 5 (the fifty jobs, which cost money, with my yes, and `docs/cost-report.md`).

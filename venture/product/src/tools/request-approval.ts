@@ -15,6 +15,10 @@
 //
 // A week our reviewer already approved, exactly as it is now and still in time, isn't put to them a
 // second time.
+//
+// Each record of the approval is tried three times, as the worker's steps are, so a brief database
+// error when the call wakes doesn't end the wait with no answer recorded. Each is safe to repeat: it
+// reads, adds what isn't there yet, or changes the approval only while it still waits.
 import { z } from "zod";
 import { type PlannedQuestion, type QuestionAbout, questionId } from "../week/check";
 import { weekFingerprint } from "../week/fingerprint";
@@ -68,6 +72,18 @@ async function plan(context: ToolContext): Promise<Plan> {
 	return { kind: "asked", id: `approval-${crypto.randomUUID()}`, reviewer, fingerprint, expiresAt: now + APPROVAL_TTL_MS };
 }
 
+// Three tries, a moment apart, as the worker's steps get (src/week-worker.ts).
+async function tries<T>(work: () => Promise<T>): Promise<T> {
+	for (const pause of [200, 1000]) {
+		try {
+			return await work();
+		} catch {
+			await new Promise((resolve) => setTimeout(resolve, pause));
+		}
+	}
+	return work();
+}
+
 const MAY_GO_BACK = "It may go back to the builder now, with send_back_week.";
 const APPROVED = `Our reviewer approved the week. ${MAY_GO_BACK}`;
 const rejected = (reason: string | null) =>
@@ -89,32 +105,35 @@ export const requestApproval = defineLedgerTool({
 		// The host learns which call waits on this approval before the approval exists anywhere a
 		// click could find it.
 		context.waitsFor?.(asked.id);
-		await context.records.recordApproval({
-			id: asked.id,
-			week: context.week,
-			reviewer: asked.reviewer,
-			fingerprint: asked.fingerprint,
-			expiresAt: asked.expiresAt,
-			release: context.release ?? null,
-		});
+		await tries(() =>
+			context.records.recordApproval({
+				id: asked.id,
+				week: context.week,
+				reviewer: asked.reviewer,
+				fingerprint: asked.fingerprint,
+				expiresAt: asked.expiresAt,
+				release: context.release ?? null,
+			}),
+		);
 		await context.hold("approval:recorded");
 
 		const answer = await context.answer(key);
 		if (answer === undefined) return { wait: { key, until: asked.expiresAt } };
-		let approval = await context.records.approval(asked.id);
+		let approval = await tries(() => context.records.approval(asked.id));
 		if (approval?.status === "waiting") {
 			if (answer.kind === "value") {
 				// A click wakes the call only after the review page claimed it in the record.
 				return { text: "Our reviewer's answer arrived, but their approval isn't recorded. A person must look at the week.", isError: true };
 			}
 			// No answer by the deadline: recorded as expired, and the week flagged for a person.
-			approval = await context.records.expireApproval(asked.id, context.now(), NOT_APPROVED_QUESTION);
+			const now = context.now();
+			approval = await tries(() => context.records.expireApproval(asked.id, now, NOT_APPROVED_QUESTION));
 		}
 		switch (approval?.status) {
 			case "approved":
 				if (context.now() < asked.expiresAt) return { text: APPROVED };
 				// Approved in time, but learned of too late to use: the door won't count it any more.
-				await context.records.askQuestions(context.week, [APPROVED_LATE_QUESTION]);
+				await tries(() => context.records.askQuestions(context.week, [APPROVED_LATE_QUESTION]));
 				return {
 					text: "Our reviewer approved the week, but the worker learned of it only after the approval's 24 hours, so nothing goes back on it. The week waits for a person, with an open question.",
 				};

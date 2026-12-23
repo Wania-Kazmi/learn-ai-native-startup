@@ -3,9 +3,10 @@
 
 # From step 18: the direct connection string (not the pooled one, whose host has "-pooler") of the
 # Neon project ledger-desk, branch dev, for the role ledger_app. The door holds each command's
-# claim with a lock on its own connection, which a pooled connection can't keep.
+# claim with a lock on its own connection, which a pooled connection can't keep. Written by
+# npm run db:roles (scripts/db.ts), which keeps Neon's admin connection out of this file.
 DATABASE_URL=
 
 # From step 18: the secret that signs our reviewer's approval links. A long random value, made on
-# this Mac, never written anywhere else.
+# this Mac, never written anywhere else. npm run db:roles makes it once, if it isn't there yet.
 APPROVAL_SECRET=

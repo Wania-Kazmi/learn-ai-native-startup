@@ -9,7 +9,12 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval && tsc --noEmit -p scripts",
+    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval && tsc --noEmit -p scripts && tsc --noEmit -p show",
+    "show:waiting": "vitest run --config show/vitest.config.mts",
+    "db:roles": "node scripts/db.ts roles",
+    "db:migrate": "node scripts/db.ts migrate",
+    "db:seed-demo": "node scripts/db.ts seed-demo",
+    "db:check": "node scripts/db.ts check",
     "rules": "node scripts/admitted-rules.ts",
     "prompts": "node scripts/prompts.ts",
     "build": "npm run rules && npm run prompts && npm run typecheck && cf build",
