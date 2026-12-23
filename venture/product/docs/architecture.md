@@ -47,7 +47,7 @@ Both faces are thin. They turn a channel's way of talking into calls to the core
 - **Face 1, the standalone worker.** Pi Durable, the academy's default, until I choose my foundation after step 16's live run. One Durable Object per conversation, named from the company the caller proves, never from the request (step 18).
   - In the slice it has each paper read and starts the week's Workflow. The Workflow waits for the builder's answers and our reviewer, through signed links, with nothing running while it waits.
   - Step 18 builds the wait in the worker; step 19 moves the week's process into the Workflow.
-  - *Mine to decide by step 18:* what one conversation is, one per checked week or one per builder.
+  - *Decided by me on 22 December 2026* (decision log): one conversation is one checked week, named `company:<company>:conversation:<week>`.
 - **Face 2, the MCP server at `/mcp`.** Stateless, made with `createMcpHandler`. It lists the same tool definitions the worker calls, shows the review screen as an MCP App, and follows long work with Tasks, Events and confirmations. Slice: steps 21 to 23.
   - *Mine to decide by step 21:* who uses it first: our reviewer, builders who already use Claude or ChatGPT, or both.
 
@@ -55,11 +55,11 @@ Both faces are thin. They turn a channel's way of talking into calls to the core
 
 | Part | What it does in the slice | Slice or later | Step |
 | --- | --- | --- | --- |
-| One tool layer, `src/tools/` | Each tool once: its name, description, Zod schema, the role it needs, and its code. The worker calls it; the MCP server lists it. Draft tools, mine to confirm in step 18: import the week, add a paper, read a paper, check the week, record an answer, record a review, send back the checked week | Slice | 18, 21 |
+| One tool layer, `src/tools/` | Each tool once: its name, description, Zod schema, the role it needs, and its code. The worker calls it; the MCP server lists it. Step 18's tools (spec.md, section 4, my co-founder's draft, mine to confirm): `import_week` and `add_paper`, the builder's uploads, which the model isn't offered; `show_week`, `read_papers`, `check_week`, `request_approval` and `send_back_week`, the worker's. Recording an answer and a review waits for step 19 | Slice | 18, 21 |
 | The rule engine | Code, not a model. A field (What for, Site, Category) is filled only from evidence: an admitted rule that quotes its evidence (a paper, a tied message or the bank's own words), or the builder's answer or our reviewer's correction with its basis, applied as an admitted rule says. Otherwise it's a question. It keeps the review desk's 20 invariants ([SPEC.md](../../prototype/review-desk/SPEC.md), section 13), and applies answers and a reviewer's actions as its section 8.8 does | Slice | 18 |
 | The model's part | Reading only: a receipt photo or a message becomes a reading, which also says what kind of paper or message it is. An unsure reading is never evidence, and no field's value comes from a model | Slice | 18 |
 | KSoR, SSoR and DSoR | The three records, below | Slice | 17 to 20 |
-| The role contract and approvals | Who may do what. The builder uploads, answers and downloads the checked week. Our reviewer accepts or corrects each field and approves the week before it goes back (mine to confirm). I run the service. An approval comes only through a signed link or a signed-in screen, never a chat reply | Slice | 17, 20 |
+| The role contract and approvals | Who may do what. The builder uploads, answers and downloads the checked week. Our reviewer accepts or corrects each field (mine to confirm) and approves every week before it goes back (my choice, 22 December 2026). I run the service. An approval comes only through a signed link or a signed-in screen, never a chat reply | Slice | 17, 20 |
 | Memory | A conversation's own state. It points to where to look, and never decides: no learned hints, because a payee's name alone fills nothing (invariant 5) | Slice: a conversation's state. Later: learned hints | 18, 43 |
 | Skills | My business-or-personal skill holds draft rules R1 to R7, so it can't reach the product before my accountant approves them in the KSoR | Later | 39, 45 |
 | Search by meaning | Over admitted KSoR documents, with citations | Later | 32 |
@@ -103,11 +103,12 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
 ### DSoR (acts): the governed door
 
 - **The port, `src/dsor/`:** one interface to the builder's own records of the week: its bank lines, its papers, and the fields filled for each line (later, anything posted to their books). No tool reads or writes them any other way.
-- **Ledger Desk's own records** (readings, questions, answers and reviews) stay in my Neon whatever adapter a builder has: as case-file entries, and as the approvals the door checks. Tools reach them through the core's own modules, never by querying the database. Which side of the door each record sits on is mine to confirm in step 18.
+- **Ledger Desk's own records** (readings, questions, answers and reviews) stay in my Neon whatever adapter a builder has: as case-file entries, and as the approvals the door checks. Tools reach them through the core's own modules, never by querying the database. *Decided by me on 22 December 2026* (decision log): they sit outside the door, and the door's decisions name the readings and answers they relied on.
 - **The adapters:** `native-neon`, my own Neon store, serves the slice; `fake` serves the tests with made-up records. Both pass one contract test suite, and each company's settings choose its adapter.
-- **The operations** (draft names, mine to confirm in step 18):
-  - reads: get the week; get a paper;
-  - commands: import a week's bank export; add a paper; record the fields filled for a line; send back the checked week.
+- **The operations** (spec.md, sections 4 and 8.2, my co-founder's draft of 22 December 2026, mine to confirm):
+  - read: `show_week`, the week's bank lines, papers and fields, for the worker;
+  - commands: `import_week` and `add_paper`, for the builder; `record_fields`, which `check_week` sends, and `send_back_week`, for the worker;
+  - `reconcile`, for me only: it settles an unknown outcome by its key.
 - **The checks every command passes, in order:** the pipeline of the DSoR specification v1.4.0, section 21, as the academy sums it up. The specification itself has more steps, such as the operational status check and input validation; step 18 reads it before building the door.
   1. identity: the signed link or the sign-in;
   2. tenant: the company comes from them, never from input;
@@ -120,7 +121,7 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
   9. an intent record before any side effect;
   10. the outcome: committed, failed, or `OUTCOME_UNKNOWN`. A reconciliation looks the action up by its key, and a person, never the agent, settles what's left.
 - **Approval:** when a control demands one, the command waits as a proposal that neither the agent nor the person it acts for may approve. When the command runs, the door checks the approval again: it still stands, it came from our reviewer for this company, and the week hasn't changed since it was given.
-  - In this draft, sending back a checked week always waits for our reviewer. No control can be compiled from the KSoR today, because nothing is admitted, so where that rule lives is mine to decide in step 18: in the door's code, like the hard checks, or as a KSoR policy.
+  - Sending back a checked week always waits for our reviewer, through a signed link that works for 24 hours. That rule lives in the door's code, like the hard checks, not in the KSoR (my choice, 22 December 2026, decision log).
 - **The week's hard checks,** K1 to K12 from the review desk (every bank line once, no bank fact changed, totals equal to the export, and the rest), run on the built week. While one fails, the week can't be sent back ([SPEC.md](../../prototype/review-desk/SPEC.md), section 9).
 - **Money** is an exact decimal with its currency.
 - **Door tests** are named after DSoR requirement IDs, such as DSOR-EXE-02 (a refusal is recorded before the answer). I claim the requirements I meet, never full conformance.
@@ -149,7 +150,7 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
 | The builder's records of the week: bank lines, papers' records, the fields filled for each line | Neon, through the `native-neon` adapter, under forced row-level security | Mine | Slice | 18, 20 |
 | Ledger Desk's own records: readings, questions, answers, reviews | Neon, my own tables whatever the adapter, under forced row-level security | Mine | Slice | 18, 19 |
 | Case files | Neon, `matters` and `case_records` | Mine | Slice | 19 |
-| Papers: the export file, receipt photos, chat exports and the checked week's file | R2 | Mine (Cloudflare) | Slice | 18 |
+| Papers: receipt photos and PDFs from step 18, under `org:<company>/papers/<sha256>`; the export file, chat exports and the checked week's file later | R2 | Mine (Cloudflare) | Slice | 18, 19 |
 | Each conversation's state | Durable Objects | Mine (Cloudflare) | Slice | 18 |
 | The week's process | Workflows and Queues | Mine (Cloudflare) | Slice | 19 |
 | Model calls | AI Gateway with Unified Billing, Claude by default. The model provider's own terms also apply ([data-permission.md](../../docs/data-permission.md)) | Mine (Cloudflare) | Slice | 16 |
@@ -180,7 +181,7 @@ Neon has a `production` branch and a `dev` branch, and every test and short-live
 - **Runtime:** Pi Durable until my foundation choice, with models through AI Gateway.
 - **Channels:** the private page from a signed link, and the connector from steps 21 to 23.
 - **Evaluations:** the tests, the hard checks K1 to K12, and golden weeks whose expected answers I write.
-- **Approvals:** our reviewer approves each week before it goes back (mine to confirm). Who our reviewer is is open. What the review contract checks, and whether a week is signed, are my accountant's alone ([founders.md](../../docs/founders.md)), and the contract isn't written yet.
+- **Approvals:** our reviewer approves each week before it goes back (my choice, 22 December 2026). Who our reviewer is is open. What the review contract checks, and whether a week is signed, are my accountant's alone ([founders.md](../../docs/founders.md)), and the contract isn't written yet.
 
 ## What my co-founder flagged
 
@@ -192,18 +193,18 @@ The step asks for four checks. Four more things came up.
    - Whether the categories are my accountant's rule (in the KSoR) or each builder's own setting (in Neon, under its company) is a question to add to rule-list question 1, which asks which accounts a small builder should use.
 3. **Memory deciding anything:** none. The slice has no learned hints.
 4. **A customer record only inside a chat:** none in the slice, because answers come through the page into Ledger Desk's records and the case file. Once the connector is used, an answer given inside Claude or ChatGPT must go through the same tools into the same records.
-5. **A tool that reads records without the door:** step 16's `sum_payments` reads `data/demo-builder.json` directly. Step 18 puts it behind `src/dsor/`, where the `fake` adapter can serve the same made-up records.
+5. **A tool that reads records without the door:** step 16's `sum_payments` reads `data/demo-builder.json` directly. My co-founder's draft (23 December 2026) keeps step 16's spending desk as it is, a separate experiment with made-up records, until my live run decides the foundation; step 28, which pays down the debt, then retires it or puts it behind `src/dsor/`. The week's worker of step 18 never reads a record but through the door, and its tests check that. Mine to decide (`spec.md`, "Mine to decide").
 6. **Missing files the step reads:** `venture/docs/review-contract.md` (instruction 2) and `venture/ksor/knowledge/rules/` (instructions 2 and 5). Until they exist, nothing says who our reviewer is or what they check, and no rule can be cited.
-7. **The review desk lets a week download while some lines are unlooked** (a soft check, [SPEC.md](../../prototype/review-desk/SPEC.md), section 9). My offer says a reviewer checks the evidence, so this draft makes our reviewer's approval a must before a week goes back. That's mine to confirm.
+7. **The review desk lets a week download while some lines are unlooked** (a soft check, [SPEC.md](../../prototype/review-desk/SPEC.md), section 9). My offer says a reviewer checks the evidence, so this draft makes our reviewer's approval a must before a week goes back. I chose it on 22 December 2026 (decision log).
 8. **A signed link alone is a key:** whoever holds a forwarded link could see the week and answer its questions. That's why each link is stored, expires and can be cancelled, and why whether builders also sign in is mine to decide.
 
 ## Still mine to decide
 
 | Question | By when |
 | --- | --- |
-| What one conversation is: one per checked week, or one per builder | Step 18 |
-| Which side of the door readings, questions, answers and reviews sit on | Step 18 |
-| Whether every week needs our reviewer's approval before it goes back, as this draft says, and where that rule lives: the door's code, or a KSoR policy | Step 18 |
+| ~~What one conversation is~~ Decided 22 December 2026: one checked week | Step 18 |
+| ~~Which side of the door readings, questions, answers and reviews sit on~~ Decided 22 December 2026: outside the door, in my Neon | Step 18 |
+| ~~Whether every week needs our reviewer's approval, and where that rule lives~~ Decided 22 December 2026: every week, in the door's code, with a link that works for 24 hours | Step 18 |
 | A builder's answer in the case file: *reported* or *confirmed* | Step 19 |
 | Whether builders sign in, or use the signed link alone; and how our reviewer and I, who work for every builder, get one company per request from the session, never from the request | Step 20 |
 | Whether step 20 builds WhatsApp for my builders now, or later | Step 20 |

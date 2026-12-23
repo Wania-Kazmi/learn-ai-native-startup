@@ -1,0 +1,49 @@
+{
+	"format": 1,
+	"lock": "sha256:made-up-for-the-tests",
+	"documents": [
+		{
+			"id": "knowledge/rules/bank-words",
+			"path": "rules/bank-words.md",
+			"version": "sha256:83f991b0b276c3e8a554286d825b6f553f49cd793ac463e2baf3fc51430f1a4f"
+		}
+	],
+	"bankWords": [
+		{
+			"doc": "knowledge/rules/bank-words",
+			"version": "sha256:83f991b0b276c3e8a554286d825b6f553f49cd793ac463e2baf3fc51430f1a4f",
+			"row": "BW1",
+			"phrases": [["OFFICE", "RENT"]],
+			"direction": "out",
+			"fields": {
+				"what_for": { "value": "Office rent" },
+				"site": { "value": "Office" },
+				"category": { "value": "6020" }
+			}
+		},
+		{
+			"doc": "knowledge/rules/bank-words",
+			"version": "sha256:83f991b0b276c3e8a554286d825b6f553f49cd793ac463e2baf3fc51430f1a4f",
+			"row": "BW2",
+			"phrases": [["MOBILE", "BILL"], ["PHONE", "BILL"]],
+			"direction": "out",
+			"fields": {
+				"what_for": { "value": "Phone bill" },
+				"site": { "ask": "whose phone is it" },
+				"category": { "ask": "whose phone is it" }
+			}
+		},
+		{
+			"doc": "knowledge/rules/bank-words",
+			"version": "sha256:83f991b0b276c3e8a554286d825b6f553f49cd793ac463e2baf3fc51430f1a4f",
+			"row": "BW7",
+			"phrases": [["CREW", "CONTRACTOR"], ["LABOUR", "CONTRACTOR"]],
+			"direction": "out",
+			"fields": {
+				"what_for": { "value": "Payment to a labour contractor's crew" },
+				"site": { "ask": "which site was the work for" },
+				"category": { "value": "5030" }
+			}
+		}
+	]
+}

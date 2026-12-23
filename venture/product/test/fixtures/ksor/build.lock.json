@@ -1,0 +1,30 @@
+{
+	"format": 1,
+	"build_id": "sha256:made-up-for-the-tests",
+	"made_up_for_tests": "Not Ledger Desk's KSoR lock. Made up so the tests can admit one made-up rule document, leave another as a draft and a third taken down (stable, but admitted to no one). No accountant approved anything here.",
+	"dirty": false,
+	"drafts": "hidden",
+	"documents": [
+		{
+			"path": "rules/bank-words.md",
+			"sha256": "83f991b0b276c3e8a554286d825b6f553f49cd793ac463e2baf3fc51430f1a4f",
+			"status": "stable",
+			"audience": ["public"],
+			"admitted": ["public"]
+		},
+		{
+			"path": "rules/draft-words.md",
+			"sha256": "fd8a3b449aee9efac3fcf34f5a62ed8238d85e7b6950427d49b63e16dd8284da",
+			"status": "draft",
+			"audience": ["public"],
+			"admitted": []
+		},
+		{
+			"path": "rules/withdrawn-words.md",
+			"sha256": "097d0e5eff3a71454a05cf96b44471c876d096060e46083464480707796d2aeb",
+			"status": "stable",
+			"audience": ["public"],
+			"admitted": []
+		}
+	]
+}
