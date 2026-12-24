@@ -180,3 +180,42 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Tests:** `npm test`: 27 files, 660 tests: 658 pass, 1 expected fail and 1 skipped (both step 16's). `npm run typecheck`: no errors. In 44 checks, each undoing one fix for a moment, a test failed every time.
 - **Scope or architecture touched?** No. `docs/architecture.md` and `CLAUDE.md` gained only "as built" lines that describe the code.
 - **Left open for next time:** my commit, after I read the uncommitted code; my own items for step 18 (its `NOTES.md`, "Still mine"); the fifty jobs, when I say so; then step 19.
+
+## 2026-12-24: step 19, instructions 1 and 2: what the step asks, and where each job runs
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-19-workers-delegate-workflows-execute/README.md, my NOTES.md for step 18, and the book's lessons 34.1 to 34.7 and Lab 34
+
+**Goal:** say what step 19 asks of me and of my co-founder, then record where each piece of work in the slice runs (the week's Durable Object, a Workflow, a Queue or a schedule), let my co-founder challenge the choice it disagrees with most, and write my final choices into `CLAUDE.md` as an architecture decision.
+
+**Done when:** my choices are in `venture/docs/decision-log.md` and in `CLAUDE.md`, each saying who decided, and no code, test or migration has changed; `npm test` and `npm run typecheck` pass as they did at the end of step 18.
+
+**Out of bounds this session:** any code, test or migration; anything on Neon or Cloudflare; any paid run; the commit and the tag, which are mine.
+
+### At the end
+
+- **Done when met?** Yes. My choices are in the decision log, in seven rows that each say who decided, and in `CLAUDE.md` ("Where each job runs"). No code, test or migration changed.
+- **What changed:** `CLAUDE.md` (the new section "Where each job runs"); `docs/sessions/log.md` (this entry); `venture/docs/decision-log.md` (seven rows); `step-19-workers-delegate-workflows-execute/NOTES.md` (new).
+- **Decisions:** each in a row of 24 December in `venture/docs/decision-log.md`:
+  - our reviewer's approval and the send-back go in the Workflow;
+  - the builder's answers wait in the Workflow, up to 2 days;
+  - web events go to a Queue, then a consumer;
+  - when a week starts: first, every hour once the export is in; changed after my co-founder's challenge to when the builder says they've sent everything, or at a fallback time, once the export is in;
+  - step 19 also builds our reviewer's corrections, the spreadsheet file and checks K4, K7 and K9 to K12;
+  - the pieces of work whose place was already fixed.
+- **Assumptions not yet checked:**
+  - Workflows, Queues and Cron Triggers behave in local dev and in the tests as Cloudflare's docs and the installed types say: none has run here yet;
+  - the free plan's limits (3,000 Workflow steps and 10,000 Queue operations a day) fit the pilot.
+- **Tests:** `npm test`: 27 files, 660 tests: 658 pass, 1 expected fail and 1 skipped (both step 16's), as at the end of step 18. `npm run typecheck`: no errors.
+- **Scope or architecture touched?** Yes: the architecture decision in `CLAUDE.md`, which this session's rows in the decision log allow.
+- **Left open for next time:**
+  - my commit of this decision, before any code;
+  - my Why and "What would change it" in the new rows, and my co-founder's defaults marked *(mine to confirm)*;
+  - then instruction 3, the failing hand-off tests.

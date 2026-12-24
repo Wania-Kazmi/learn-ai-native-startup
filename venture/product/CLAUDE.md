@@ -26,6 +26,45 @@ The sections from "The slice" to "Trade-offs I accept" were drafted by my co-fou
 - **A tool with side effects saves its idempotency key with `api.memo()` before the outside call.** Only then is it replay-safe; a tool that only reads may be marked `replay: "safe"`. Why: a crash and a rerun never do the thing twice.
 - **Money is an exact decimal with a currency,** added in whole paisa, never in floating point. Why: totals must equal the bank export to the smallest unit.
 
+## Where each job runs (decided 24 December 2026)
+
+My choices of 24 December 2026 for step 19, drafted here by my co-founder; their rows are in `../docs/decision-log.md`. Lines marked *(mine to confirm)* are my co-founder's defaults.
+
+- **The week's Durable Object runs only the model's work:** reading the papers and checking the week, one run at a time, each run one step of the week's Workflow. Why: a run is short once nothing in it waits for a person.
+- **Checking one week is one Workflow** (`WeekCheck`). The week's worker starts it with a stable ID built from the company and the week, written only with the letters, digits, `-` and `_` that a Workflow ID allows, since it refuses colons *(the exact form: mine to confirm)*. Its steps, in order:
+  1. read and check;
+  2. wait for the builder's answers;
+  3. read and check again;
+  4. wait for our reviewer;
+  5. send the week back with its spreadsheet;
+  6. tell the conversation.
+
+  Each step's result is saved, and small: IDs and counts. Why: the week's steps must run in order, survive a restart and happen once.
+- **A week starts when it's ready:** its export is in, and the builder has pressed "I've sent everything" on their signed link, or the fallback time has passed *(the day after the week ends, at 06:00 in the builder's own time, kept as an offset from UTC: mine to confirm)*. Why: the first check sees everything the builder sent, and nothing waits for an export.
+- **Every hour, a Cron Trigger** starts any week that is ready and hasn't started. It also compares the process records in Neon with the Workflows, reporting what doesn't match and fixing nothing. It never starts a week that has already run: a second run is a person's choice. Why: a start that failed is caught within the hour, and nothing restarts on its own.
+- **The builder's answers:** the Workflow waits up to 2 days, with nothing running, until every question is answered, then goes on to our reviewer with any still open. The answers come through the builder's signed link. Why: slower weeks for no guesses, within one week's rhythm.
+- **Our reviewer's approval waits inside the Workflow,** with `waitForEvent`, for the link's 24 hours.
+  - Only the Workflow sends the week back, through the door. Before it does, trusted code checks five things: who approved, that they may, that the approval names this very week, that it is still valid, and that the worker hasn't been stopped.
+  - The model is no longer offered `request_approval` or `send_back_week`.
+  - A rejection is recorded and the conversation told. Nothing goes back, and the week ends in a clear state, as it does when no review comes.
+
+  Why: a checked week is what the week's process produces, so approving it belongs to the process (the book's lesson 34.6), and sending it back is out of the model's reach.
+- **Web events: a made-up bank's signed feed delivers a week's export.**
+  - The endpoint checks the signature in constant time, puts the event on a Cloudflare Queue with its event ID, and answers at once.
+  - The consumer drops an event ID it has already seen, imports the export through the door, and has the week's worker start the week if it's ready.
+  - The feed is its own member of the company, allowed only to import, with its own key. The company comes from the key that verified the signature, never from the event.
+
+  Why: the endpoint does no slow work, and a Queue delivers each event at least once.
+- **An outbox in Neon,** written in the same transaction as each change that starts or wakes a week: an export imported, "I've sent everything", an answer, a process recorded. The consumer accepts each event once. Why: neither the change nor its event can happen without the other.
+- **One coordinator Durable Object per worker** holds three things:
+  - a budget, reserved before each model run and settled after it;
+  - a lock per company and week;
+  - a stop switch that halts new work while a running step finishes, checked before every step with consequences.
+
+  *(The budget's unit and size, and who may flip the switch: mine to decide when it's built.)* Why: many weeks share one worker's money and one off switch.
+- **The process ID, each lock and every event carry the company,** and nothing acts on an event for another company's week. Why: one builder's event must never start or change another's week.
+- **Step 19 also builds the rest my spec gives it:** the builder's answers (`record_answer`), our reviewer's corrections (`record_review`), the two-tab spreadsheet file, and the hard checks K4, K7 and K9 to K12. Why: my spec's section 9 puts them here.
+
 ## The three records
 
 - **KSoR, `venture/ksor/`: the only source of bookkeeping rules.** Only documents that `ksor build` admitted reach the product, cited by document and version. Why: a draft rule never reaches a builder. Today none is admitted, so every field is a question.
