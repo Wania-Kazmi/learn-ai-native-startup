@@ -37,6 +37,8 @@ export type Reading = z.infer<typeof Reading>;
 
 // The kinds of paper (my review desk's spec, section 7). A `not_a_bill` paper never backs a payment.
 export const NOT_A_BILL = "not_a_bill";
+// The six kinds the reader may answer (prompts/paper-reader.v1.md). Any other kind is unreadable.
+export const PAPER_KINDS = ["goods", "work", "fee", "hire", "money_back", NOT_A_BILL] as const;
 
 export type ParsedAnswer = { ok: true; reading: Reading } | { ok: false; problem: string };
 
@@ -84,6 +86,7 @@ export function checkReading(reading: Reading): Reading {
 	for (const name of ["total", "tax"] as const) {
 		if (readable(checked[name]) && amountValue(checked[name].text ?? "") === undefined) checked[name] = lower(checked[name], "unreadable");
 	}
+	if (readable(checked.kind) && !(PAPER_KINDS as readonly string[]).includes(checked.kind.text ?? "")) checked.kind = lower(checked.kind, "unreadable");
 	if (readable(checked.date) && !isIsoDay(checked.date.text ?? "")) checked.date = lower(checked.date, "unreadable");
 	if (readable(checked.currency) && !isCurrency(checked.currency.text ?? "")) checked.currency = lower(checked.currency, "unreadable");
 	if (readable(checked.total) && readable(checked.tax)) {

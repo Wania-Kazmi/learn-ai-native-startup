@@ -1,0 +1,9 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"types": ["@cloudflare/vitest-plugin/types", "node"]
+	},
+	/* My co-founder's tests reuse my test helpers, which import the made-up bank export as text. */
+	"include": ["./**/*.ts", "../.cloudflare/types", "../test/raw.d.ts", "../test/vite-glob.d.ts"],
+	"exclude": []
+}

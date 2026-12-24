@@ -15,8 +15,9 @@
 //   4. the adapter the company's settings name, and the input, which must fit the operation exactly
 //      and name no company;
 //   5. fresh state, read from the builder's records now;
-//   6. the controls: the admitted rules for a field (K5, K8), and for a week going back, our
-//      reviewer's approval of this very week, checked again now (DSOR-APR-03a to 03c);
+//   6. the controls: the admitted rules for each field (K5, K8), when it is recorded and again before
+//      the week goes back, and for a week going back, our reviewer's approval of this very week,
+//      checked again now (DSOR-APR-03a to 03c);
 //   7. the decision, recorded with the claim before any answer, a refusal included (DSOR-EXE-02);
 //   8. an intent, recorded before the write (DSOR-EXE-03a), then the write, under a key derived from
 //      the claim (DSOR-IDM-03), then its outcome: COMMITTED, FAILED, or OUTCOME_UNKNOWN when the
@@ -29,7 +30,7 @@
 // Times that decide anything (an approval's expiry) are the Worker's own clock, passed to SQL.
 import { Client } from "@neondatabase/serverless";
 import { z } from "zod";
-import { isAmount, isCurrency, money, sum, toMinor } from "../money";
+import { isAmount, isCurrency, isLineAmount, LINE_WHOLE_DIGITS, money, sum, toMinor } from "../money";
 import { ADMITTED_RULES } from "../rules/admitted";
 import { FIELDS } from "../rules/load";
 import { canonicalJson, sha256Hex } from "../week/canonical";
@@ -248,10 +249,16 @@ interface ClaimState {
 
 const deny = (role: string | null, code: DenyCode, reason: string): Decided => ({ outcome: "DENY", role, code, reason, rules: [], reliedOn: null });
 
+// What a decision row holds: a decision of the pipeline, or the refusal of a key already claimed
+// with another request, which has no DenyCode since the door answers it as IDEMPOTENCY_CONFLICT.
+type Recorded = Omit<Decided, "code" | "write"> & { code?: DenyCode | "IDEMPOTENCY_CONFLICT" };
+
 // The inputs each operation takes. Nothing more: an input that names a company, or states a paper's
 // hash or kind, doesn't fit.
 const Week = z.string().refine(isIsoWeek, "must be a week, such as 2026-W51");
 const Amount = z.string().refine(isAmount, "must be an amount with exactly two decimals");
+// A bank line's amount: one the builder's records can hold (src/money.ts).
+const LineAmount = z.string().refine(isLineAmount, `must be an amount above zero, with exactly two decimals and at most ${LINE_WHOLE_DIGITS} digits before the point`);
 const Currency = z.string().refine(isCurrency, "must be a currency code of three capital letters");
 const INPUTS = {
 	import_week: z.strictObject({
@@ -263,7 +270,7 @@ const INPUTS = {
 				date: z.string(),
 				words: z.string().min(1),
 				direction: z.enum(["in", "out"]),
-				amount: Amount,
+				amount: LineAmount,
 				currency: Currency,
 			}),
 		),
@@ -377,9 +384,17 @@ export function createDoor(env: DoorEnv): Door {
 				const week = parsed.data;
 				const problem = importProblem(week);
 				if (problem) return deny(role, "INVALID", problem);
+				// A week is imported once: the same key replays its first answer before this, and a second import
+				// under another key is refused, the same lines or not (spec.md, section 8.3).
 				const status = await read(() => port.weekStatus(tenant, week.week));
-				if (status.imported && status.fingerprint !== week.fingerprint) {
-					return deny(role, "CONFLICT", `The week ${week.week} is already imported, with other bank lines.`);
+				if (status.imported) {
+					return deny(
+						role,
+						"CONFLICT",
+						status.fingerprint === week.fingerprint
+							? `The week ${week.week} is already imported: a second import of it is refused.`
+							: `The week ${week.week} is already imported, with other bank lines.`,
+					);
 				}
 				const portInput: ImportWeekInput = { week: week.week, fileName: week.fileName, lines: week.lines, control: week.control, fingerprint: week.fingerprint };
 				if (week.opening !== undefined) portInput.opening = week.opening;
@@ -471,6 +486,10 @@ export function createDoor(env: DoorEnv): Door {
 						(row) => row.paper as string,
 					),
 				}));
+				// The controls again, from the rules admitted now (K5, K8): a field whose rule was taken down, or
+				// whose row no longer wins, since our reviewer approved stops the week for a person.
+				const failures = [...k8Failures(fields), ...k5Failures(fields, lines, ADMITTED_RULES)];
+				if (failures.length > 0) return deny(role, "CONTROL", failures.map((failure) => `${failure.check}: ${failure.text}`).join(" "));
 				const subjects = [...questions].sort((a, b) => (canonicalJson(a) < canonicalJson(b) ? -1 : canonicalJson(a) > canonicalJson(b) ? 1 : 0));
 				const fingerprint = weekFingerprint({ week, import: { fingerprint: status.fingerprint, control: status.control }, lines, papers, fields, questions: subjects });
 				const approval = counting.find((candidate) => candidate.fingerprint === fingerprint);
@@ -536,7 +555,7 @@ export function createDoor(env: DoorEnv): Door {
 		});
 	}
 
-	function recordDecision(store: Store, claim: Claim, decided: Decided, options: { withClaim?: string; operation?: string } = {}): Promise<string> {
+	function recordDecision(store: Store, claim: Claim, decided: Recorded, options: { withClaim?: string; operation?: string } = {}): Promise<string> {
 		return store.tx(async (query) => {
 			if (options.withClaim !== undefined) {
 				await query("insert into door_claims (company, principal, operation, idem_key, request_hash) values ($1, $2, $3, $4, $5)", [
@@ -695,6 +714,28 @@ export function createDoor(env: DoorEnv): Door {
 		}
 	}
 
+	// A key already claimed with another request is refused (DSOR-IDM-01d), and the refusal is recorded
+	// before the answer, as every refusal is (DSOR-EXE-02). It is recorded under a key the door makes,
+	// naming the claimed key, so the claim's own record, which a replay answers from, stays as it was.
+	async function conflict(store: Store, caller: Caller, claim: Claim, hash: string): Promise<CommandAnswer> {
+		const member = await store.member(caller.principal);
+		const attempt: Claim = { ...claim, key: `conflict:${crypto.randomUUID()}` };
+		const refused: Recorded = {
+			outcome: "DENY",
+			role: member?.role ?? null,
+			code: "IDEMPOTENCY_CONFLICT",
+			reason: `The key ${claim.key} was already used for another ${claim.operation} request.`,
+			rules: [],
+			reliedOn: { claimedKey: claim.key, requestHash: hash },
+		};
+		try {
+			await recordDecision(store, attempt, refused);
+		} catch {
+			return ESU;
+		}
+		return { outcome: "IDEMPOTENCY_CONFLICT" };
+	}
+
 	// Run work while holding the claim's lock; a claim already held answers EXECUTING at once.
 	async function holding(store: Store, claim: Claim, work: () => Promise<CommandAnswer>): Promise<CommandAnswer> {
 		const name = lockName(claim);
@@ -723,7 +764,7 @@ export function createDoor(env: DoorEnv): Door {
 					onTheWeek(store, caller.company, request.input, async (): Promise<CommandAnswer> => {
 						const state = await claimState(store, claim);
 						if (state) {
-							if (state.requestHash !== hash) return { outcome: "IDEMPOTENCY_CONFLICT" };
+							if (state.requestHash !== hash) return conflict(store, caller, claim, hash);
 							return replay(store, caller, claim, hash, state, request.input);
 						}
 						const decided = await decide(store, caller, claim.operation, request.input);
@@ -740,33 +781,45 @@ export function createDoor(env: DoorEnv): Door {
 			);
 		},
 
-		// The worker's reads: the week as it is now, and one paper's file. Nothing is decided or
-		// recorded, but authority is checked in the database all the same.
+		// The worker's reads: the week as it is now, and one paper's file. Authority is checked in the
+		// database all the same. Every refusal (by the role contract, of an input the door can't use, or
+		// of something not found) is recorded before it is answered (DSOR-AUT-01b, DSOR-EXE-02), under a
+		// key the door makes, since a read has none. A read it allows records nothing: whether it should
+		// is mine to decide (step 18's NOTES.md).
 		async query(caller: Caller, request: QueryRequest): Promise<QueryAnswer<WeekView> & QueryAnswer<PaperFile>> {
 			checkCaller(caller);
 			const answer = await withStore(caller.company, async (store): Promise<QueryAnswer<WeekView | PaperFile>> => {
 				const member = await store.member(caller.principal);
-				if (!member?.active) return { outcome: "DENIED", code: "FORBIDDEN", reason: "Who is calling isn't an active member of this company." };
+				const refuse = async (code: "FORBIDDEN" | "INVALID" | "NOT_FOUND", reason: string): Promise<QueryAnswer<never>> => {
+					const claim: Claim = { company: caller.company, principal: caller.principal, operation: request.operation, key: `query:${crypto.randomUUID()}` };
+					try {
+						await recordDecision(store, claim, deny(member?.role ?? null, code, reason));
+					} catch {
+						return { outcome: "EVIDENCE_STORE_UNAVAILABLE" };
+					}
+					return { outcome: "DENIED", code, reason };
+				};
+				if (!member?.active) return refuse("FORBIDDEN", "Who is calling isn't an active member of this company.");
 				if (!(QUERY_GRANTS[member.role] ?? []).includes(request.operation)) {
-					return { outcome: "DENIED", code: "FORBIDDEN", reason: `The role contract doesn't let a ${member.role} ${request.operation}.` };
+					return refuse("FORBIDDEN", `The role contract doesn't let a ${member.role} ${request.operation}.`);
 				}
 				const settings = await store.settings();
 				const port = settings ? portFor(store, settings.adapter) : undefined;
-				if (!port) return { outcome: "DENIED", code: "FORBIDDEN", reason: "This company's records adapter can't be used here." };
+				if (!port) return refuse("FORBIDDEN", "This company's records adapter can't be used here.");
 				const tenant = { company: caller.company };
 				if (request.operation === "get_paper") {
 					const parsed = INPUTS.get_paper.safeParse(request.input);
-					if (!parsed.success) return { outcome: "DENIED", code: "INVALID", reason: problemsOf(parsed.error) };
+					if (!parsed.success) return refuse("INVALID", problemsOf(parsed.error));
 					const { week, paper } = parsed.data;
 					const found = await read(() => port.getPaper(tenant, week, paper));
-					if (!found) return { outcome: "DENIED", code: "NOT_FOUND", reason: `The week ${week} has no paper ${paper}.` };
+					if (!found) return refuse("NOT_FOUND", `The week ${week} has no paper ${paper}.`);
 					return { outcome: "OK", value: found };
 				}
 				const parsed = INPUTS.send_back_week.safeParse(request.input);
-				if (!parsed.success) return { outcome: "DENIED", code: "INVALID", reason: problemsOf(parsed.error) };
+				if (!parsed.success) return refuse("INVALID", problemsOf(parsed.error));
 				const { week } = parsed.data;
 				const status = await read(() => port.weekStatus(tenant, week));
-				if (!status.imported) return { outcome: "DENIED", code: "NOT_FOUND", reason: `There is no week ${week}.` };
+				if (!status.imported) return refuse("NOT_FOUND", `There is no week ${week}.`);
 				const value: WeekView = {
 					week,
 					import: { fingerprint: status.fingerprint, control: status.control },

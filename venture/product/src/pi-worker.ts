@@ -4,13 +4,14 @@
 // eviction goes on from where it stopped.
 import { DurableObject } from "cloudflare:workers";
 import { createModels } from "@earendil-works/pi-ai/models";
-import { type EntryId, type EntryRecord, createRegistry, defineExtension, defineTool, Harness, section } from "@earendil-works/pi-durable";
+import { type EntryRecord, createRegistry, defineExtension, defineTool, Harness, section } from "@earendil-works/pi-durable";
 import { obj, opt, str } from "@earendil-works/pi-schema";
-import { PiHarness, type PiSession } from "agents/harness/pi";
+import { PiHarness } from "agents/harness/pi";
 import { Lifecycle } from "agents/lifecycle";
 import { type AI, createAI } from "agents/models/pi-ai";
 import * as core from "./core";
 import { recordedPi } from "./recorded";
+import { wholeTranscript } from "./transcript";
 import { Meter, type ModelUsage } from "./usage";
 
 // Each question goes into Pi's transcript as an entry of this kind, holding its operationId, so the
@@ -125,22 +126,6 @@ export class PiWorker extends DurableObject<Env> {
 	async usage(operationId: string): Promise<ModelUsage> {
 		if (this.company === undefined) throw new Error(core.NO_COMPANY);
 		return usageFor(operationId, await wholeTranscript(this.harness.session()));
-	}
-}
-
-// How many transcript entries are read from Pi's storage at a time.
-const PAGE = 200;
-
-// The whole transcript, oldest first. messages() gives only what the model sees now: a reset or a
-// compaction hides the older entries from the model, but Pi keeps them in storage, and a question
-// asked before them still has its answer and its totals.
-async function wholeTranscript(session: PiSession): Promise<EntryRecord[]> {
-	const entries: EntryRecord[] = [];
-	for (;;) {
-		const last = entries.at(-1);
-		const page = await session.entries({ order: "ascending", ...(last ? { minEntryId: (last.id + 1) as EntryId } : {}) }, PAGE);
-		entries.push(...page.items);
-		if (page.items.length < PAGE) return entries;
 	}
 }
 

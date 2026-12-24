@@ -1,6 +1,6 @@
 # Session template
 
-Every AI session on the product starts from files, not from a long chat. At the start, copy the block below to the end of [log.md](log.md) and fill in the first part. At the end, fill in the rest. Paths start from the repo root.
+Every AI session on the product starts from files, not from a long chat. At the start, copy the block below to the end of [log.md](log.md) and fill in the first part. At the end, fill in the rest. In "Read first", paths start from the repo root. In "What changed", a path that doesn't start with `venture/` starts from `venture/product/`.
 
 ```markdown
 ## <date>: <one-line goal>

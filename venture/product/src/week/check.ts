@@ -3,7 +3,7 @@
 // no spreadsheet). K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with
 // them in step 19.
 import { money, sum } from "../money";
-import { fieldsForLine, phraseIn, wordsOf, type RuleRef, type RulesToApply } from "../rules/engine";
+import { fieldsForLine, phraseIn, rowFor, wordsOf, type RuleRef, type RulesToApply } from "../rules/engine";
 import { FIELDS, type FieldName } from "../rules/load";
 import { importFingerprint } from "./fingerprint";
 import type { BankLine, Control } from "./import";
@@ -167,8 +167,11 @@ export async function runHardChecks(week: WeekToCheck): Promise<{ passed: boolea
 type FieldToCheck = WeekToCheck["fields"][number];
 
 // K5 for each field: it names an admitted rule, holds the value the rule's row gives for that field,
-// and quotes one of the row's phrases, found in the line's words, with the line's direction. The door
-// runs it on every field before it records one (src/dsor/door.ts), and the hard checks on the week.
+// and quotes one of the row's phrases, found in the line's words, with the line's direction. The row
+// must also be the one the admitted rules pick for the line, the first that fits (spec.md, section 4),
+// so two rows never fill one line and a row that a later rule now beats no longer counts. The door
+// runs it on every field before it records one and again before a week goes back (src/dsor/door.ts),
+// and the hard checks on the week.
 export function k5Failures(fields: readonly FieldToCheck[], stored: readonly BankLine[], rules: RulesToApply): CheckFailure[] {
 	const failed: CheckFailure[] = [];
 	for (const field of fields) {
@@ -186,6 +189,10 @@ export function k5Failures(fields: readonly FieldToCheck[], stored: readonly Ban
 		const phrases = row.phrases.map((phrase) => phrase.join(" "));
 		if (!line || !phrases.includes(field.quote) || !phraseIn(wordsOf(field.quote), wordsOf(line.words)) || row.direction !== line.direction) {
 			failed.push({ check: "K5", text: `${where} quotes "${field.quote}", which isn't its rule's phrase in the line's words.` });
+		}
+		const picked = line ? rowFor(line, rules)?.row : undefined;
+		if (picked && (picked.doc !== row.doc || picked.version !== row.version || picked.row !== row.row)) {
+			failed.push({ check: "K5", text: `${where} names ${row.row}, but the row the admitted rules pick for this line is ${picked.row}.` });
 		}
 	}
 	return failed;

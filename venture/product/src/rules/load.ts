@@ -90,12 +90,28 @@ function bankWordsRows(text: string, doc: string, version: string, path: string)
 		if (phrases.length === 0 || phrases.some((words) => words.length === 0 || words.some((word) => !/^[A-Z0-9]+$/.test(word)))) {
 			fail(`${path}, ${row}: each phrase must be words of capital letters and digits`);
 		}
+		// A cell is a value, or a question written exactly "ask: <the question>" (spec.md, section 10).
+		// A cell that could be meant as anything else stops the build, so it never loads as a value:
+		// - a question written another way: a cell that starts with the word "ask" (in another case, with
+		//   no colon or no question), or that holds "ask:" anywhere;
+		// - a cell that names a rule, as my review desk's drafts do where another kind of rule fills the
+		//   field ("from the site rules", "the refund rule"). How a cell says that is mine to decide
+		//   (spec.md, section 10); this step applies bank words only;
+		// - a cell written with a Markdown or HTML mark: a backtick, star, underscore or tilde at either
+		//   end (a question copied with its backticks, a value struck out with ~~), a link or a tag.
 		const cell = (text: string): RuleCell => {
 			const ask = /^ask:\s*(.+)$/.exec(text);
-			if (ask) return { ask: ask[1]!.trim() };
+			if (ask && ask[1]!.trim() !== "") return { ask: ask[1]!.trim() };
 			if (text === "") fail(`${path}, ${row}: a cell is empty`);
+			if (/^ask\b/i.test(text) || /\bask\s*:/i.test(text)) fail(`${path}, ${row}: "${text}" is neither a value nor a question written "ask: <the question>"`);
+			if (/\brules?\b/i.test(text)) fail(`${path}, ${row}: "${text}" names another kind of rule, which this step can't apply`);
+			if (/^[`*_~[<]|[`*_~>]$/.test(text) || /<\/?[a-z][^>]*>|\]\(/i.test(text)) {
+				fail(`${path}, ${row}: "${text}" is written with a Markdown or HTML mark (a backtick, star, underscore or tilde at either end, a link or a tag), so it isn't a plain value`);
+			}
 			return { value: text };
 		};
+		// A row named twice would make a field's citation say two things.
+		if (rows.some((kept) => kept.row === row)) fail(`${path}: the row ${row} is in the Bank words table twice`);
 		rows.push({ doc, version, row, phrases, direction, fields: { what_for: cell(whatFor), site: cell(site), category: cell(category) } });
 	}
 	return rows;

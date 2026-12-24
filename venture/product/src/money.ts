@@ -19,6 +19,17 @@ export function isCurrency(text: string): boolean {
 	return CURRENCY.test(text);
 }
 
+// The most digits before the point that one bank line's amount may have: the builder's records keep
+// it as numeric(18, 2) (migrations/0001_week_worker.sql), which holds no more.
+export const LINE_WHOLE_DIGITS = 16;
+
+// An amount one bank line can hold: above zero, with at most LINE_WHOLE_DIGITS digits before the
+// point. The import and the door both check it, so a line the records couldn't hold is refused before
+// anything is written, the same way on every adapter.
+export function isLineAmount(text: string): boolean {
+	return isAmount(text) && text !== "0.00" && text.indexOf(".") <= LINE_WHOLE_DIGITS;
+}
+
 // An amount as written, such as "45000.00", in a currency, such as "PKR". Anything else is refused.
 export function money(amount: string, currency: string): Money {
 	if (typeof amount !== "string" || !AMOUNT.test(amount)) throw new Error(`Not an amount with exactly two decimals: ${JSON.stringify(amount)}`);

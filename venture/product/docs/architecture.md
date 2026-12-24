@@ -106,7 +106,7 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
 - **Ledger Desk's own records** (readings, questions, answers and reviews) stay in my Neon whatever adapter a builder has: as case-file entries, and as the approvals the door checks. Tools reach them through the core's own modules, never by querying the database. *Decided by me on 22 December 2026* (decision log): they sit outside the door, and the door's decisions name the readings and answers they relied on.
 - **The adapters:** `native-neon`, my own Neon store, serves the slice; `fake` serves the tests with made-up records. Both pass one contract test suite, and each company's settings choose its adapter.
 - **The operations** (spec.md, sections 4 and 8.2, my co-founder's draft of 22 December 2026, mine to confirm):
-  - read: `show_week`, the week's bank lines, papers and fields, for the worker;
+  - read: `show_week`, the week's bank lines, papers and fields, for the worker; and `get_paper`, one paper's file, for the paper reader (my co-founder's addition in step 18, mine to confirm);
   - commands: `import_week` and `add_paper`, for the builder; `record_fields`, which `check_week` sends, and `send_back_week`, for the worker;
   - `reconcile`, for me only: it settles an unknown outcome by its key.
 - **The checks every command passes, in order:** the pipeline of the DSoR specification v1.4.0, section 21, as the academy sums it up. The specification itself has more steps, such as the operational status check and input validation; step 18 reads it before building the door.
@@ -120,8 +120,10 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
   8. the decision recorded before any answer, refusals included;
   9. an intent record before any side effect;
   10. the outcome: committed, failed, or `OUTCOME_UNKNOWN`. A reconciliation looks the action up by its key, and a person, never the agent, settles what's left.
+- **As built in step 18** (`src/dsor/door.ts`, my co-founder's): the claim's lock is taken before authority is checked, so two calls with one key run once, and a new claim is recorded only with its decision, after the checks. A replay of a finished command answers what was recorded without checking authority again (an open choice of mine, step 18's NOTES). A read records each refusal before it answers, and records nothing when it is allowed.
 - **Approval:** when a control demands one, the command waits as a proposal that neither the agent nor the person it acts for may approve. When the command runs, the door checks the approval again: it still stands, it came from our reviewer for this company, and the week hasn't changed since it was given.
   - Sending back a checked week always waits for our reviewer, through a signed link that works for 24 hours. That rule lives in the door's code, like the hard checks, not in the KSoR (my choice, 22 December 2026, decision log).
+  - As built in step 18: the door refuses a week going back without an approval that counts (`PENDING_APPROVAL`) and keeps nothing waiting itself; `request_approval` keeps the approval in Ledger Desk's own records and waits for our reviewer's answer.
 - **The week's hard checks,** K1 to K12 from the review desk (every bank line once, no bank fact changed, totals equal to the export, and the rest), run on the built week. While one fails, the week can't be sent back ([SPEC.md](../../prototype/review-desk/SPEC.md), section 9).
 - **Money** is an exact decimal with its currency.
 - **Door tests** are named after DSoR requirement IDs, such as DSOR-EXE-02 (a refusal is recorded before the answer). I claim the requirements I meet, never full conformance.
@@ -134,7 +136,7 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
 
 | Check | In the slice | Slice or later | Step |
 | --- | --- | --- | --- |
-| The signed link | My code signs each link with the company, the week, the person's role and what the link is for, and lets it expire. Each link is also stored, so the door checks it in the database on every call and I can cancel it. The company comes from it, never from what the page sends | Slice | 18, 20 |
+| The signed link | My code signs each link with the company, the week, the person's role and what the link is for, and lets it expire. Each link is also stored, so the door checks it in the database on every call and I can cancel it. The company comes from it, never from what the page sends. As built in step 18, only our reviewer's approval link exists, and it isn't stored: it is signed again from the approval's row, names our reviewer, works once and for 24 hours, and the review page checks it against that row. The door checks the approval itself when the week goes back. Storing links, and cancelling one, aren't built yet | Slice | 18, 20 |
 | Sign-in, companies and roles | Better Auth with the organization plugin: our reviewer and me, and builders too if I decide they sign in. Step 20 makes approval links need the named reviewer signed in to the right company | Slice | 20 |
 | The tenant module and forced row-level security | One function finds the user, the company and the role once per request and sets the company on the database transaction. Neon's row-level security is forced | Slice | 18, 20, 30 |
 | The cross-tenant suite | One builder can never reach another's week, paper, reading or answer, in any store. It runs in CI | Slice: begun in step 18 against both adapters, proved in every store in step 30 | 18, 20, 30 |
@@ -196,7 +198,7 @@ The step asks for four checks. Four more things came up.
 5. **A tool that reads records without the door:** step 16's `sum_payments` reads `data/demo-builder.json` directly. My co-founder's draft (23 December 2026) keeps step 16's spending desk as it is, a separate experiment with made-up records, until my live run decides the foundation; step 28, which pays down the debt, then retires it or puts it behind `src/dsor/`. The week's worker of step 18 never reads a record but through the door, and its tests check that. Mine to decide (`spec.md`, "Mine to decide").
 6. **Missing files the step reads:** `venture/docs/review-contract.md` (instruction 2) and `venture/ksor/knowledge/rules/` (instructions 2 and 5). Until they exist, nothing says who our reviewer is or what they check, and no rule can be cited.
 7. **The review desk lets a week download while some lines are unlooked** (a soft check, [SPEC.md](../../prototype/review-desk/SPEC.md), section 9). My offer says a reviewer checks the evidence, so this draft makes our reviewer's approval a must before a week goes back. I chose it on 22 December 2026 (decision log).
-8. **A signed link alone is a key:** whoever holds a forwarded link could see the week and answer its questions. That's why each link is stored, expires and can be cancelled, and why whether builders also sign in is mine to decide.
+8. **A signed link alone is a key:** whoever holds a forwarded link could see the week and answer its questions. That's why each link is stored, expires and can be cancelled, and why whether builders also sign in is mine to decide. As built in step 18, our reviewer's approval link isn't stored and can't be cancelled yet: it works once, for 24 hours.
 
 ## Still mine to decide
 

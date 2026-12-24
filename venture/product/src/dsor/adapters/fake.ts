@@ -4,7 +4,10 @@
 //
 // Every adapter the door makes in one isolate shares one store, `fakeRecords`, which also has the
 // test controls the door and worker tests rely on (test/helpers/fake.ts lists them): writes(),
-// keysSeen(), pause(), failNext(), cantLookUp(), tamper() and reset().
+// keysSeen(), pause(), failNext(), cantLookUp(), tamper() and reset(). My co-founder's tests
+// (cofounder-tests/) also use cantRead(company, why): the five reads of that company's records
+// (weekStatus, listBankLines, listPapers, getPaper and listFields) fail with those words, as when a
+// system can't be reached, until reset(). A lookup by key is cantLookUp's to break, not cantRead's.
 import type { FieldRecord } from "../../week/check";
 import type { BankLine } from "../../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType } from "../../week/media";
@@ -53,6 +56,7 @@ let companies = new Map<string, CompanyStore>();
 let pauses = new Map<PortOperation, { phase: Phase; held: boolean; resume?: () => void }>();
 let failures = new Map<PortOperation, Phase>();
 let unreachable = new Set<PortOperation>();
+let unreadable = new Map<string, string>();
 // Bumped by reset(), so a call held before it never goes on.
 let generation = 0;
 
@@ -66,6 +70,12 @@ function storeOf(company: string): CompanyStore {
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
+
+// A read of a company's records, unless a test made them unreadable (cantRead).
+function readable(tenant: Tenant): void {
+	const why = unreadable.get(tenant.company);
+	if (why !== undefined) throw new Error(why);
+}
 
 async function control(operation: PortOperation, phase: Phase): Promise<void> {
 	const pause = pauses.get(operation);
@@ -115,23 +125,32 @@ const records: BuilderRecordsPort = {
 
 	importWeek(tenant, key, input): Promise<ImportSummary> {
 		return write(tenant, "import_week", key, (store) => {
+			// A week is imported once: the same key got its first answer in write(), and another key is
+			// refused, the same lines or not (spec.md, section 8.3).
 			const existing = store.weeks.get(input.week);
-			if (existing && existing.input.fingerprint !== input.fingerprint) {
-				throw new PortError("CONFLICT", `The week ${input.week} is already imported, with other bank lines.`);
+			if (existing) {
+				throw new PortError(
+					"CONFLICT",
+					existing.input.fingerprint === input.fingerprint
+						? `The week ${input.week} is already imported: a second import of it is refused.`
+						: `The week ${input.week} is already imported, with other bank lines.`,
+				);
 			}
-			if (!existing) store.weeks.set(input.week, { input: copy(input), lines: copy(input.lines), papers: [], fields: new Map() });
+			store.weeks.set(input.week, { input: copy(input), lines: copy(input.lines), papers: [], fields: new Map() });
 			const kept = store.weeks.get(input.week)!.input;
 			return { week: kept.week, fingerprint: kept.fingerprint, control: copy(kept.control) };
 		});
 	},
 
 	async weekStatus(tenant, week): Promise<WeekStatus> {
+		readable(tenant);
 		const found = companies.get(tenant.company)?.weeks.get(week);
 		if (!found) return { imported: false };
 		return { imported: true, fingerprint: found.input.fingerprint, control: copy(found.input.control), sentBack: found.sentBack !== undefined };
 	},
 
 	async listBankLines(tenant, week) {
+		readable(tenant);
 		return copy(companies.get(tenant.company)?.weeks.get(week)?.lines ?? []);
 	},
 
@@ -151,10 +170,12 @@ const records: BuilderRecordsPort = {
 	},
 
 	async listPapers(tenant, week) {
+		readable(tenant);
 		return copy((companies.get(tenant.company)?.weeks.get(week)?.papers ?? []).map((paper) => paper.info));
 	},
 
 	async getPaper(tenant, week, paper) {
+		readable(tenant);
 		const found = companies.get(tenant.company)?.weeks.get(week)?.papers.find((candidate) => candidate.info.paper === paper);
 		return found ? { paper: copy(found.info), bytes: new Uint8Array(found.bytes) } : undefined;
 	},
@@ -171,6 +192,7 @@ const records: BuilderRecordsPort = {
 	},
 
 	async listFields(tenant, week) {
+		readable(tenant);
 		const found = companies.get(tenant.company)?.weeks.get(week);
 		return copy([...(found?.fields.values() ?? [])].sort(byLineAndField));
 	},
@@ -223,6 +245,10 @@ export const fakeRecords = {
 		unreachable.add(operation);
 	},
 
+	cantRead(company: string, why: string): void {
+		unreadable.set(company, why);
+	},
+
 	tamper(company: string, week: string, line: string, change: Partial<BankLine>): void {
 		const lines = companies.get(company)?.weeks.get(week)?.lines;
 		const index = lines?.findIndex((candidate) => candidate.id === line) ?? -1;
@@ -236,6 +262,7 @@ export const fakeRecords = {
 		pauses = new Map();
 		failures = new Map();
 		unreachable = new Set();
+		unreadable = new Map();
 	},
 };
 

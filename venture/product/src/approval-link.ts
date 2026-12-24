@@ -51,8 +51,13 @@ export async function verifyLink(secret: string, token: string, now: number): Pr
 	if (!BASE64URL.test(body) || !BASE64URL.test(signature)) return invalid;
 	let claims: unknown;
 	try {
+		// Only the one way of writing a signature counts. Its last character carries two spare bits that
+		// decoding ignores, so another character there could decode to the same MAC: a link changed
+		// there is refused as changed (spec.md, section 5).
+		const mac = fromBase64url(signature);
+		if (mac.length !== 32 || toBase64url(mac) !== signature) return invalid;
 		// crypto.subtle.verify compares in constant time.
-		const genuine = await crypto.subtle.verify("HMAC", await hmacKey(secret, "verify"), fromBase64url(signature), new TextEncoder().encode(body));
+		const genuine = await crypto.subtle.verify("HMAC", await hmacKey(secret, "verify"), mac, new TextEncoder().encode(body));
 		if (!genuine) return invalid;
 		claims = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(fromBase64url(body)));
 	} catch {

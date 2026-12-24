@@ -85,6 +85,7 @@ export const readPapers = defineLedgerTool({
 		for (const paper of unread) {
 			try {
 				const reading = await context.remember(`reading:${paper.paper}`, () => readOne(context, paper));
+				await context.hold("reading:kept");
 				const questions = partsToAsk(reading).map((part) =>
 					question({ kind: "paper", paper: paper.paper, part }, `Paper ${paper.paper}: ${PART_WORDS[part] ?? part} ${STATE_WORDS[reading[part].state] ?? "isn't clear"}.`),
 				);

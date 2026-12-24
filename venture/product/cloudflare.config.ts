@@ -30,8 +30,9 @@ export default defineConfig({
 			MODEL_MODE: bindings.text<"live" | "recorded">("live"),
 			// The AI binding, for live runs only: through it the workers reach Workers AI and, through AI
 			// Gateway, other vendors' models, billed by Cloudflare from my prepaid credits (Unified
-			// Billing, spec.md, section 6). Every call through it reaches Cloudflare and can cost money,
-			// so each live run is asked for first. The tests never use it.
+			// Billing: docs/spending-desk-spec.md, section 6, and spec.md, section 7). Every call through it
+			// reaches Cloudflare and can cost money, so each live run is asked for first. The tests never
+			// use it.
 			AI: bindings.ai(),
 			// Each worker's model setting (src/models.ts). Moving a worker to another model changes this
 			// and nothing else: the eval starts a dev server with PI_MODEL set to the economy model.
@@ -40,6 +41,9 @@ export default defineConfig({
 			// The eval's door (src/eval-door.ts): shut, except in the local dev servers that npm run eval
 			// starts with it open.
 			EVAL_DOOR: bindings.text<"open" | "closed">("closed"),
+			// The cost run's door (src/jobs-door.ts, step 18): shut, except in the local dev server that
+			// npm run worker:jobs starts with it open.
+			JOBS_DOOR: bindings.text<"open" | "closed">("closed"),
 			// From step 18 (spec.md, section 6). The Worker's connection to Neon, as ledger_app, the role
 			// that owns no table and can't bypass row-level security. It must be Neon's direct connection,
 			// not the "-pooler" one: the door holds a lock on its connection from a command's claim to its
@@ -54,8 +58,9 @@ export default defineConfig({
 			// the bucket isn't made yet: making it waits for my yes.
 			PAPERS: bindings.r2({ name: "ledger-desk-papers-staging" }),
 		},
-		// One object per conversation, named "<company>/<conversation>": the part before the first "/"
-		// is the company (spec.md, section 3).
+		// Step 16's two workers: one object per conversation, named "<company>/<conversation>", whose
+		// part before the first "/" is the company (docs/spending-desk-spec.md, section 3). The week's
+		// worker is named otherwise, below.
 		// SQLite storage, the only kind the Workers Free plan allows. Never change it: an object's
 		// storage kind can't change once it exists.
 		exports: {

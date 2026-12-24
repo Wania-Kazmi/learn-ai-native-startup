@@ -6,14 +6,16 @@
 // - Layout: optional heading rows, a header row with Date, Description, Debit and Credit (and maybe
 //   Balance), one row per bank line, and an optional closing row. "Opening balance" and "Closing
 //   balance" rows give the balances.
-// - A bank line has a date inside the week, words, and exactly one of a debit or a credit above zero.
+// - A bank line has a date inside the week, words, and exactly one of a debit or a credit, above
+//   zero: a row with anything in both columns, 0.00 included, is refused. An amount with more digits
+//   before the point than the builder's records hold (src/money.ts) is refused too.
 // - Dates: 2026-12-14 is read as written. 14/12/2026 is read only when the order of day and month is
 //   proved by some row, or the caller says it; the import never guesses, not even from the week.
 // - Balances: each row's balance, and the closing balance, must follow from the opening balance and
 //   the lines.
 // - Twin rows (the same date, words, direction and amount) are both kept; the later one gets a notice.
 // - The control totals are added up once, here, and never change afterwards.
-import { add, fromMinor, money, toMinor, type Money } from "../money";
+import { add, fromMinor, isLineAmount, LINE_WHOLE_DIGITS, money, toMinor, type Money } from "../money";
 import { amountValue } from "./amounts";
 import { dayOf, inWeek, isIsoDay, isIsoWeek } from "./dates";
 import { importFingerprint } from "./fingerprint";
@@ -231,10 +233,12 @@ export function importBankCsv(text: string, options: ImportOptions): ImportResul
 		else if (debit === "" && credit === "") refuse(rowNumber, name(at.debit), `Row ${rowNumber} has no amount. Nothing was skipped.`);
 		else {
 			const column = debit !== "" ? at.debit : at.credit;
-			amount = readAmount(debit !== "" ? debit : credit);
-			if (amount === undefined) {
+			const read = readAmount(debit !== "" ? debit : credit);
+			if (read === undefined) {
 				refuse(rowNumber, name(column), `Row ${rowNumber}: "${debit || credit}" isn't an amount above zero with at most two decimals.`);
-			}
+			} else if (!isLineAmount(read)) {
+				refuse(rowNumber, name(column), `Row ${rowNumber}: "${debit || credit}" has more than ${LINE_WHOLE_DIGITS} digits before the point, more than one bank line can hold.`);
+			} else amount = read;
 		}
 
 		let balance: string | undefined;

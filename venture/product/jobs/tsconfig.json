@@ -1,0 +1,12 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		/* npm run worker:jobs runs these files with Node 24 itself, which strips the types: only syntax
+		   it can strip, and type-only imports marked as such. */
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"types": ["node"]
+	},
+	/* The tests in spec/ run in the Workers runtime, and have their own settings. */
+	"include": ["./*.ts"]
+}

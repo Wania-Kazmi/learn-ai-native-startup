@@ -115,3 +115,68 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Review:** three AI reviewers, each followed by a skeptic. Of 21 findings, 10 held: 7 fixed, and 3 left for me (step 18's `NOTES.md`).
 - **Scope or architecture touched?** No.
 - **Left open for next time:** the dev branch's one final run, with my yes; the R2 bucket, with my yes; instruction 5 (the fifty jobs, which cost money, with my yes, and `docs/cost-report.md`).
+
+## 2026-12-23: step 18, instruction 5: the hard tests, then fifty made-up jobs priced
+
+**Tool:** Claude Code. **Step:** 18
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-18-build-the-durable-worker/README.md (instruction 5) and my NOTES.md for it; step 13's cost model, `venture/toolkit/cost-model/` (its SPEC.md first)
+
+**Goal:** run the hard tests, then build what fifty made-up jobs on the dev branch need (a way in for a local runner only, a meter for every model call, made-up weeks and receipt pictures made by code, and the runner), try it for free, run it on Claude Haiku 5.5 with my yes, and write `docs/cost-report.md`.
+
+**Done when:** the hard tests pass; the runner and the meter have passing tests and a free trial run; fifty jobs ran on the dev branch with my yes, under my US$3 cap; `docs/cost-report.md` gives the cost per job by kind of work, the total and a comparison with `venture/toolkit/cost-model/`, each difference explained; and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session:** any paid run before my yes (one job first, then the fifty, each asked for); any change to `spec.md`, `test/`, `data/` or `src/recorded.ts`; the cost model's SPEC.md and its two pinned tests, which I change myself; the R2 bucket (the dev server keeps papers on my Mac); anything on Neon but what the jobs themselves write.
+
+### At the end
+
+- **Done when met?** No. The hard tests pass, and the runner and the meter have passing tests: whole made-up jobs, run by the runner's own code on the recorded models, for free. On 24 December 2026 I chose to skip the paid run for now (decision log, 2026-12-24), so no job ran on the live models and `docs/cost-report.md` isn't written.
+- **What changed:** new: `jobs/` (the made-up weeks and their pictures, one job, the runner, the summary, and `spec/` with four test files), `src/jobs-door.ts`, `src/model-calls.ts` and `src/transcript.ts`. Changed: `src/week-worker.ts` (`usage()`, `running()` and `stop()`, and the reader's calls kept as they happen), `src/pi-worker.ts` (its transcript paging moved to `src/transcript.ts`), `src/index.ts` and `cloudflare.config.ts` (the cost run's door, shut by default), `package.json` (`worker:jobs`; `typecheck` also checks `jobs/` and `jobs/spec/`), step 18's `NOTES.md` and the decision log. No change to `spec.md`, `test/`, `data/` or `src/recorded.ts`.
+- **Decisions:** mine, each with its row of 2026-12-23 in the decision log: the jobs' model (Claude Haiku 5.5, through Unified Billing), the runner clicking our made-up reviewer's links, the weeks' size and the US$3 cap. And on 2026-12-24: the paid run waits.
+- **Assumptions not yet checked:** what a job costs on the live models, and so step 13's numbers; the runner's stops against a real bill.
+- **Tests:** `npm test`: 24 files, 563 passed, 1 expected fail and 1 skipped (565). `npm run typecheck`: no errors.
+- **Review:** before any money is spent, four read-only AI reviewers and a skeptic found ten problems, all real: nine fixed, and one left, as step 18's `NOTES.md` says.
+- **Scope or architecture touched?** No.
+- **Left open for next time:** the fifty jobs on the live models, when I choose (credits and a sign-in first, then my yes for each run), then `docs/cost-report.md` and the cost model's measured numbers.
+
+## 2026-12-24: step 18, instruction 8: the end-of-step rounds
+
+**Tool:** Claude Code. **Step:** 18
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-18-build-the-durable-worker/README.md (its testing targets and submission checklist), my NOTES.md for it, and the end-of-step prompt in docs/panaversity-ai-method.md
+
+**Goal:** run step 18's tests, go through its submission checklist item by item, and grade the work out of 10 for correctness; safety, tenant isolation and privacy; and clarity, improving it in at most three rounds, without committing.
+
+**Done when:** every test passes, and each area reaches 9.5 or three rounds are done, with what's still open listed in step 18's `NOTES.md`; and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session:** any paid run (the fifty jobs wait, by my choice); any change to `spec.md`, `test/`, `data/` or `src/recorded.ts`; anything on Neon; the commit and the tag, which are mine.
+
+### At the end
+
+- **Done when met?** Yes. Every test passes, and the three rounds are done. No area reached 9.5: in round 3, the door scored 9.0, the worker 8.9, safety 9.3 and clarity 8.5. What's still open is in step 18's `NOTES.md` ("Gilsdorf grades" and "Still mine").
+- **What changed:**
+  - `src/rules/load.ts`: a rule's cell that is neither a plain value nor a question written "ask: ...", names another kind of rule, or carries a Markdown or HTML mark stops the build, as does a row named twice;
+  - `src/week/check.ts` (K5 checks the row the rules pick), `src/week/import.ts` (an amount no bank line can hold), `src/week/reading.ts` (a paper's kind) and `src/money.ts` (`isLineAmount`);
+  - `src/dsor/door.ts`: sending a week back runs K5 and K8 again; every refused read, and a key used again with another request, are recorded; a second import is refused; a line's amount is checked. Also `src/dsor/adapters/fake.ts` (`cantRead`) and `native-neon.ts` (a second import refused);
+  - `src/approval-link.ts`: one way of writing the signature;
+  - `src/week-worker.ts` (the last two tool rounds; an outside service's words kept from the model; a stopped run's words), the new `src/tools/failure.ts`, `src/tools/request-approval.ts` and `src/tools/read-papers.ts`;
+  - `jobs/job.ts` (a failed or unknown upload gets no record), `jobs/run.ts`, `jobs/summary.ts` and `jobs/made-up.ts` (comments), and `jobs/spec/job.spec.ts`;
+  - the new `cofounder-tests/` (94 tests), `package.json` (the typecheck also checks `cofounder-tests/`), and comments in `cloudflare.config.ts` and `src/model-calls.ts`;
+  - `CLAUDE.md`, `docs/architecture.md` and `docs/sessions/template.md`; and, at the repo root, `step-18-build-the-durable-worker/NOTES.md`.
+- **Decisions:** none of mine this session. My co-founder's new defaults are under "Open choices from the code" in step 18's `NOTES.md`, and what's mine to decide is under "Still mine".
+- **Assumptions not yet checked:** the code changed since 23 December hasn't run on Neon's dev branch, the live models or Cloudflare; how Pi counts a run's tool rounds was read in its installed code and proved only with recorded models.
+- **Tests:** `npm test`: 27 files, 660 tests: 658 pass, 1 expected fail and 1 skipped (both step 16's). `npm run typecheck`: no errors. In 44 checks, each undoing one fix for a moment, a test failed every time.
+- **Scope or architecture touched?** No. `docs/architecture.md` and `CLAUDE.md` gained only "as built" lines that describe the code.
+- **Left open for next time:** my commit, after I read the uncommitted code; my own items for step 18 (its `NOTES.md`, "Still mine"); the fifty jobs, when I say so; then step 19.

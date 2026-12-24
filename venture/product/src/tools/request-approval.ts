@@ -23,6 +23,7 @@ import { z } from "zod";
 import { type PlannedQuestion, type QuestionAbout, questionId } from "../week/check";
 import { weekFingerprint } from "../week/fingerprint";
 import { checkTheWeek, failedChecks } from "./door-calls";
+import { ToolError } from "./failure";
 import { defineLedgerTool, type ToolContext } from "./types";
 
 // How long our reviewer's link works.
@@ -50,7 +51,7 @@ type Plan =
 async function plan(context: ToolContext): Promise<Plan> {
 	const checked = await checkTheWeek(context);
 	// The week can't be read now: nothing is kept, so the next call reads it again.
-	if (!checked.ok) throw new Error(checked.answer.text);
+	if (!checked.ok) throw new ToolError(checked.answer.text);
 	const { view, questions, checks } = checked.week;
 	if (view.sentBack) return { kind: "refused", text: `The week ${view.week} was already sent back.` };
 	if (!checks.passed) return { kind: "refused", text: `Our reviewer wasn't asked, because a hard check failed. ${failedChecks(checks.failed)}` };

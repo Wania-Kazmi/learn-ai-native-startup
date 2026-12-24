@@ -33,6 +33,7 @@ The sections from "The slice" to "Trade-offs I accept" were drafted by my co-fou
 - **DSoR: the governed door, one port in `src/dsor/` for the builder's own records** (bank lines, papers, the fields filled for each line), with the `native-neon` adapter for the slice and `fake` for tests. Why: no tool reads or writes them except through it, so a later accounting product needs a new adapter, not new tools.
 - **Ledger Desk's own records** (readings, questions, answers, reviews, case files) **stay in my Neon whatever the adapter,** outside the door (my choice, 22 December 2026). Why: they're mine, not the builder's books.
 - **Every door command runs the section 21 pipeline of the DSoR specification v1.4.0, in order.** In the academy's summary: identity, tenant, authority checked again in the database, permission denied by default, the idempotency claim, fresh state, controls compiled from admitted rules, the decision recorded before any answer (refusals too), and an intent record before any side effect. When a control demands approval, the command waits for a person who is neither the agent nor the one it acts for, and the door checks that approval again when the command runs. Why: every action is checked and leaves evidence.
+  - As built in step 18 (`src/dsor/door.ts`, `docs/architecture.md`): the door takes the claim's lock before it checks authority, so two calls with one key run once, and a replay of a finished command answers what was recorded without checking authority again (an open choice of mine, step 18's `NOTES.md`). A week going back without an approval that counts is refused as `PENDING_APPROVAL`; `request_approval` is what waits for our reviewer.
 - **The review desk's hard checks K1 to K12 run on the built week,** and the week can't be sent back while one fails. Why: they prove nothing was dropped, changed or guessed.
 - **An unknown outcome is `OUTCOME_UNKNOWN`,** never success or failure. A reconciliation looks the action up by its idempotency key, and a person, never the agent, settles what's left. Why: the product never blindly retries.
 
@@ -84,8 +85,14 @@ The sections from "The slice" to "Trade-offs I accept" were drafted by my co-fou
 
 ## Commands
 
-- `npm test` runs the tests in the Workers runtime.
+- `npm test` runs every test in the Workers runtime: mine in `test/`, and my co-founder's in `jobs/spec/` and `cofounder-tests/`.
 - `npm run typecheck` writes the Worker's types (`cf workers types`), then checks the code and the tests with TypeScript.
 - `npm run dev` starts the local dev server (`cf dev`). A question asked of it in live mode calls the real models, so ask me first.
 - `npm run eval` runs the golden questions against the real models, so it costs money: ask me each time.
+- `npm run show:waiting` shows the week's object while it waits for our reviewer, on a made-up company with the recorded models. It's free.
+- `npm run rules` writes `src/generated/admitted-rules.json` from `venture/ksor/`'s lock and the documents it admits, and `npm run prompts` writes `src/generated/prompts.json` from `prompts/`. Both are free and local, and you run them: `rules` after `venture/ksor/` changes (an approval in it is mine to record), and `prompts` after a file in `prompts/` changes. A test, or the jobs runner, says when one is due. `npm run build` runs both, then `npm run typecheck` and `cf build`.
+- A reconciliation, which settles an unknown outcome by its key (the door's `reconcile`, for me only), has no command or screen yet; building one is mine to plan. Until then, an unknown outcome waits, and you tell me when you see one.
+- `npm run worker:jobs` runs step 18's fifty made-up jobs on the live models and Neon's dev branch, so it costs money: ask me each time. `npm run worker:jobs -- --check` makes no model call and no write, but starts the dev server, which reaches Cloudflare: ask me first too. `npm run worker:jobs -- --summary` only prints what the jobs so far used. It's free.
+- `npm run db:roles`, `db:migrate` and `db:seed-demo` change Neon's dev branch: I run them myself, on my Mac. `npm run db:check` keeps nothing it writes, but reaches the dev branch: you run it only with my yes, each time.
+- `npx cf auth login` signs me in to Cloudflare: I run it myself, with `!`.
 - You run every `cf` command for me, and I approve each one, except `cf workers secrets update`: I run that one myself, in a separate Terminal window, never with `!` in the chat and never with the value on the command line.

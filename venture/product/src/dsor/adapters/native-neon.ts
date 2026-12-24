@@ -120,12 +120,16 @@ export function createNativeNeonAdapter(env: NativeNeonEnv, shared?: Client): Bu
 
 		importWeek(tenant, key, input): Promise<ImportSummary> {
 			return write(tenant, "import_week", key, input.week, async (query) => {
+				// A week is imported once: the same key got its first answer above, and another key is refused,
+				// the same lines or not (spec.md, section 8.3).
 				const existing = await weekRow(query, tenant.company, input.week);
 				if (existing) {
-					if (existing.fingerprint !== input.fingerprint) {
-						throw new PortError("CONFLICT", `The week ${input.week} is already imported, with other bank lines.`);
-					}
-					return { week: input.week, fingerprint: existing.fingerprint, control: existing.control };
+					throw new PortError(
+						"CONFLICT",
+						existing.fingerprint === input.fingerprint
+							? `The week ${input.week} is already imported: a second import of it is refused.`
+							: `The week ${input.week} is already imported, with other bank lines.`,
+					);
 				}
 				await query(
 					"insert into builder_weeks (company, week, file_name, fingerprint, control, opening, closing) values ($1, $2, $3, $4, $5::jsonb, $6, $7)",

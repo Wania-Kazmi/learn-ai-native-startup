@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval && tsc --noEmit -p scripts && tsc --noEmit -p show",
+    "typecheck": "cf workers types && tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p eval && tsc --noEmit -p scripts && tsc --noEmit -p show && tsc --noEmit -p jobs && tsc --noEmit -p jobs/spec && tsc --noEmit -p cofounder-tests",
     "show:waiting": "vitest run --config show/vitest.config.mts",
     "db:roles": "node scripts/db.ts roles",
     "db:migrate": "node scripts/db.ts migrate",
@@ -21,7 +21,8 @@
     "dev": "cf dev",
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",
-    "eval:report": "node eval/write-report.ts"
+    "eval:report": "node eval/write-report.ts",
+    "worker:jobs": "node jobs/run.ts"
   },
   "dependencies": {
     "@earendil-works/chord": "~1.8.0",

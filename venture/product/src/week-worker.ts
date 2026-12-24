@@ -14,6 +14,9 @@
 //   SHA-256) and its tools, kept here to its end.
 // - The worker's record: a step for each tool call (an afterTool hook), and an outcome for each run,
 //   recorded when its result is asked for.
+// - What each model call used (step 18, instruction 5): the worker's turns are in Pi's transcript,
+//   and the paper reader's calls are kept here as they happen, for usage(). The cost run can stop a
+//   run that runs too long or costs too much (stop()).
 import type { Context } from "@earendil-works/chord/context";
 import { DurableObject } from "cloudflare:workers";
 import { createModels } from "@earendil-works/pi-ai/models";
@@ -38,7 +41,7 @@ import {
 	ToolTask,
 } from "@earendil-works/pi-durable";
 import { obj, oneOf } from "@earendil-works/pi-schema";
-import { PiHarness } from "agents/harness/pi";
+import { PiHarness, ROOT_SESSION } from "agents/harness/pi";
 import { Lifecycle } from "agents/lifecycle";
 import { type AI, createAI } from "agents/models/pi-ai";
 import { z } from "zod";
@@ -46,13 +49,17 @@ import { signLink } from "./approval-link";
 import { createDoor, type Door } from "./dsor/door";
 import PROMPTS from "./generated/prompts.json";
 import { type LedgerRecords, ledgerRecords } from "./ledger/records";
+import { callOf, callWithoutReply, type ModelCall } from "./model-calls";
 import { recordedPi, recordedReader } from "./recorded";
 import { holdAt } from "./testing/holds";
 import { addPaper, importWeek, TOOLS } from "./tools";
+import { failureWords } from "./tools/failure";
+import { wholeTranscript } from "./transcript";
 import { isWait, type ToolContext, type ToolDefinition } from "./tools/types";
 import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
 import type { PaperMediaType } from "./week/media";
+import { parseReaderAnswer } from "./week/reading";
 
 // At most 12 tool rounds a run (spec.md, section 7).
 export const MAX_TOOL_ROUNDS = 12;
@@ -60,7 +67,8 @@ export const MAX_TOOL_ROUNDS = 12;
 // Who the worker is, in every company's members.
 export const WORKER_PRINCIPAL = "agent:week-worker";
 
-// The reader's instructions (spec.md, section 4): a draft of mine to check with the fifty jobs.
+// The reader's instructions (spec.md, section 4): my co-founder's draft, mine to check with the
+// fifty jobs.
 const READER_PROMPT_FILE = "prompts/paper-reader.v1.md";
 
 // Each message goes into Pi's transcript as an entry of this kind, holding its operation ID, so a
@@ -72,6 +80,8 @@ const RELEASE_KEY = "ledger:release";
 const APPROVAL_TASK = "ledger:approval-task:";
 const UPLOAD_KEPT = "ledger:upload:";
 const WEEK_KEPT = "ledger:week:";
+// Each call of the paper reader, under its time, so they list in the order they were made.
+const READER_CALL = "ledger:reader-call:";
 
 const NAME = /^company:([^:]+):conversation:([^:]+)$/;
 
@@ -121,6 +131,12 @@ function base64Of(bytes: Uint8Array): string {
 
 const text = (words: string, isError = false): ToolExecutionResult => ({ output: [{ type: "text", text: words }], ...(isError ? { isError: true } : {}) });
 
+// The operation ID that a message's entry holds: the run its replies belong to.
+function runOf(entry: EntryRecord): string | null {
+	const operationId = (entry.data as { operationId?: unknown } | undefined)?.operationId;
+	return typeof operationId === "string" ? operationId : null;
+}
+
 export class WeekWorker extends DurableObject<Env> {
 	readonly #week = weekOfName(this.ctx.id.name);
 	// Pi's registry, made for this object alone: nothing about a conversation lives at module scope.
@@ -162,7 +178,8 @@ export class WeekWorker extends DurableObject<Env> {
 		this.#piTools = TOOLS.filter((tool) => tool.offeredToModel).map((tool) => this.#piTool(tool));
 		const instructions = section("release", () => this.#kept()?.text, { tag: false });
 		const steps = hook(ToolTask, { afterTool: (call, result, api, context) => this.#recordStep(call, result, api, context) });
-		this.registry.install(defineExtension({ name: "week-worker", tools: this.#piTools, sections: [instructions], hooks: [steps] }));
+		const lastRounds = hook(ToolTask, { beforeTool: (call, api, context) => this.#tooLateInTheRun(call, api, context) });
+		this.registry.install(defineExtension({ name: "week-worker", tools: this.#piTools, sections: [instructions], hooks: [steps, lastRounds] }));
 		// After a restart, the conversation's model is routed again.
 		const kept = this.#kept();
 		if (kept !== undefined && !this.recorded) this.ai(kept.model);
@@ -236,7 +253,7 @@ export class WeekWorker extends DurableObject<Env> {
 			if (isWait(answer)) return { status: "failed", reason: `${tool.name} can't wait.` };
 			return (answer.data as Upload | undefined) ?? { status: answer.isError ? "refused" : "done", reason: answer.text };
 		} catch (error) {
-			return { status: "failed", reason: message(error) };
+			return { status: "failed", reason: failureWords(tool.name, error) };
 		}
 	}
 
@@ -279,20 +296,28 @@ export class WeekWorker extends DurableObject<Env> {
 		const { week } = this.#parts();
 		const release = this.#kept();
 		// No message ever started here, so Pi has nothing to wait for.
-		if (release === undefined) return { status: "unknown" };
+		if (release === undefined || !(await this.#started())) return { status: "unknown" };
 		const settled = await this.harness.wait(operationId);
 		if (settled.status !== "done" && settled.reason === "not_found") return { status: "unknown" };
 		const ended =
 			settled.status === "done"
 				? { outcome: "done" as const, text: settled.text ?? "" }
 				: settled.reason === "turn_limit"
-					? {
-							outcome: "stopped" as const,
-							text: `Stopped after ${MAX_TOOL_ROUNDS} tool rounds, the most one run may take, before the worker finished. A person should look at the week.`,
-						}
+					? { outcome: "stopped" as const, text: await this.#stoppedWords(week) }
 					: { outcome: "failed" as const, text: `The run ended without an answer (${settled.reason ?? "no reason given"}).` };
 		await this.records.recordOutcome({ week, run: operationId, outcome: ended.outcome, text: ended.text, release: release.id });
 		return { status: ended.outcome, text: ended.text };
+	}
+
+	// What a run stopped at its limit of tool rounds says. A week may go back before the last round, so
+	// the words say whether it has, read through the door; if the week can't be read now, they don't.
+	async #stoppedWords(week: string): Promise<string> {
+		const stopped = `Stopped after ${MAX_TOOL_ROUNDS} tool rounds, the most one run may take, before the worker finished.`;
+		const seen = await this.door
+			.query({ company: this.#parts().company, principal: WORKER_PRINCIPAL }, { operation: "show_week", input: { week } })
+			.catch(() => undefined);
+		if (seen?.outcome === "OK" && seen.value.sentBack) return `${stopped} The week ${week} has already gone back to the builder, and nothing more goes back.`;
+		return `${stopped} A person should look at the week.`;
 	}
 
 	// The approvals this week's worker asked for, each with its signed link, for me (spec.md,
@@ -324,6 +349,30 @@ export class WeekWorker extends DurableObject<Env> {
 		return this.harness.signal(taskId, Review, `review:${approval}`, { decision });
 	}
 
+	// Whether a run is still going: queued, running, or parked while it waits for our reviewer. It
+	// waits for nothing, unlike result(). No message ever started here, so nothing runs.
+	async running(operationId: string): Promise<boolean> {
+		this.#parts();
+		if (this.#kept() === undefined) return false;
+		return (await this.harness.pending()).some((operation) => operation.operationId === operationId);
+	}
+
+	// What every model call of this week used, oldest first (step 18, instruction 5): the paper
+	// reader's calls, kept as they were made, and the worker's turns, from every reply Pi kept in the
+	// transcript, failed and aborted ones too, each with the run it belongs to.
+	async usage(): Promise<ModelCall[]> {
+		this.#parts();
+		const calls: ModelCall[] = [...this.ctx.storage.kv.list<ModelCall>({ prefix: READER_CALL })].map(([, call]) => call);
+		if (await this.#started()) {
+			let run: string | null = null;
+			for (const entry of await wholeTranscript(this.harness.session())) {
+				if (entry.kind === MESSAGE) run = runOf(entry);
+				for (const message of entry.model ?? []) if (message.role === "assistant") calls.push(callOf(message, "worker", run));
+			}
+		}
+		return calls.sort((a, b) => a.timestamp - b.timestamp);
+	}
+
 	// The model reads a paper through a separate call with its own instructions, never through the
 	// worker's conversation (spec.md, section 4).
 	async #readPaper(bytes: Uint8Array, mediaType: PaperMediaType): Promise<string> {
@@ -332,23 +381,55 @@ export class WeekWorker extends DurableObject<Env> {
 		const models = createModels();
 		models.setProvider(this.recorded ? recordedReader.provider : this.ai.provider);
 		const model = this.recorded ? recordedReader.getModel() : this.ai(this.#kept()?.model ?? "");
-		const response = await models.complete(model, {
-			systemPrompt: instructions,
-			messages: [
-				{
-					role: "user",
-					content: [
-						{ type: "text", text: "Read this paper." },
-						{ type: "image", data: base64Of(bytes), mimeType: mediaType },
-					],
-					timestamp: Date.now(),
-				},
-			],
-		});
-		if (response.stopReason === "error" || response.stopReason === "aborted") {
-			throw new Error(`The reader couldn't read the paper: ${response.errorMessage ?? response.stopReason}`);
+		const started = Date.now();
+		let response: Awaited<ReturnType<typeof models.complete>>;
+		try {
+			response = await models.complete(model, {
+				systemPrompt: instructions,
+				messages: [
+					{
+						role: "user",
+						content: [
+							{ type: "text", text: "Read this paper." },
+							{ type: "image", data: base64Of(bytes), mimeType: mediaType },
+						],
+						timestamp: started,
+					},
+				],
+			});
+		} catch (error) {
+			this.#keepReaderCall(callWithoutReply("reader", model.id, started, error));
+			throw error;
 		}
-		return response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+		// Kept before anything else, failed replies too: each call counts in the cost, whatever it said.
+		const failed = response.stopReason === "error" || response.stopReason === "aborted";
+		const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+		this.#keepReaderCall({ ...callOf(response, "reader", null), reading: !failed && parseReaderAnswer(text).ok });
+		if (failed) throw new Error(`The reader couldn't read the paper: ${response.errorMessage ?? response.stopReason}`);
+		return text;
+	}
+
+	// Stops a run that is going, or withdraws it while it waits its turn (step 18, instruction 5: the
+	// cost run stops a job that runs too long or costs too much). Whether there was one to stop. A
+	// tool call under way when it stops runs on until it returns: read_papers doesn't stop between
+	// papers.
+	async stop(operationId: string): Promise<boolean> {
+		this.#parts();
+		if (!(await this.#started())) return false;
+		return this.harness.abort({ operationId });
+	}
+
+	// Whether this week's conversation exists: start() makes it, with its release's model and tools.
+	// Asking doesn't make it (sessions.list(), in node_modules/agents/docs/harnesses/pi.md), unlike
+	// reading its transcript or waiting on a run, which would make it from the defaults alone, with no
+	// model: its first message would then end unanswered.
+	async #started(): Promise<boolean> {
+		if (this.#kept() === undefined) return false;
+		return (await this.harness.sessions.list()).some((session) => session.id === ROOT_SESSION);
+	}
+
+	#keepReaderCall(call: ModelCall): void {
+		this.ctx.storage.kv.put(`${READER_CALL}${String(call.timestamp).padStart(15, "0")}:${crypto.randomUUID()}`, call);
 	}
 
 	// One of src/tools/ as a Pi tool: the JSON Schema of its Zod input, which Pi checks before it runs
@@ -369,7 +450,7 @@ export class WeekWorker extends DurableObject<Env> {
 					if (isWait(answer)) return { kind: "sleep", signals: [Review.key(answer.wait.key)], until: answer.wait.until };
 					return text(answer.text, answer.isError === true);
 				} catch (error) {
-					return text(`${tool.name} failed: ${message(error)}`, true);
+					return text(failureWords(tool.name, error), true);
 				}
 			},
 		});
@@ -399,6 +480,27 @@ export class WeekWorker extends DurableObject<Env> {
 				return state.kind === "value" ? { kind: "value", value: state.value } : { kind: "expired" };
 			},
 			waitsFor: (approval) => this.ctx.storage.kv.put(`${APPROVAL_TASK}${approval}`, api.taskId),
+		};
+	}
+
+	// Nothing goes back in a run's last tool round (spec.md, section 7). Pi still runs the tools of the
+	// round that reaches the limit, then ends the run (its README, "Turn limits"), and counts the round
+	// before its tools run, so in that round the run's turns already equal the limit. There,
+	// send_back_week is blocked. request_approval is blocked from the round before: an approval given
+	// then could be used only in the last round, where nothing goes back, so our reviewer would be asked
+	// for nothing. The model reads why. A week sent back in an earlier round stays sent back, even when
+	// the run then reaches its limit; result() says so. A throw here blocks the call too.
+	async #tooLateInTheRun(call: ToolHookCall, api: HookApi, context: Context): Promise<{ block: string } | undefined> {
+		const from = call.name === "send_back_week" ? MAX_TOOL_ROUNDS : call.name === "request_approval" ? MAX_TOOL_ROUNDS - 1 : undefined;
+		if (from === undefined) return undefined;
+		const live = await api.snapshot(LiveDoc, api.conversationId, context);
+		const round = live?.run?.turns ?? 0;
+		if (round < from) return undefined;
+		if (call.name === "send_back_week") {
+			return { block: `This is tool round ${round}, the last one a run may take, so the week isn't sent back in it. A person should look at the week.` };
+		}
+		return {
+			block: `This is tool round ${round} of ${MAX_TOOL_ROUNDS}: after our reviewer's answer, the week couldn't go back in this run, so they aren't asked now. A person should look at the week.`,
 		};
 	}
 
