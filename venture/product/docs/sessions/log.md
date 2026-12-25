@@ -219,3 +219,158 @@ One entry per AI session on the product, newest last, each copied from [template
   - my commit of this decision, before any code;
   - my Why and "What would change it" in the new rows, and my co-founder's defaults marked *(mine to confirm)*;
   - then instruction 3, the failing hand-off tests.
+
+## 2026-12-24: step 19, instruction 3: the hand-off, specified and tested first
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md (its new section "Where each job runs")
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-19-workers-delegate-workflows-execute/README.md (instruction 3), my NOTES.md for it, and the book's lesson 34.5
+
+**Goal:** draft the spec for the week's process and its hand-off, then write failing tests for six cases: a restart between "started" and "written down"; the same web event twice; a bad signature; the stop switch; a review that never comes; and one company's event against another company's week.
+
+**Done when:** each new test exists and fails only because the code or the tables don't exist yet, every test from step 18 still passes, and `npm run typecheck` fails only for the missing code.
+
+**Out of bounds this session:** any product code; any change to step 18's tests (those that move to the Workflow change with the build, as changed tests I approve); anything on Neon or Cloudflare; any paid run; the commit and the tag, which are mine.
+
+### At the end
+
+- **Done when met?** Yes. Eleven new tests, in two new files, each fail only because the code or the tables don't exist yet: the release `week-worker.v2` (a foreign key), the role `feed` (a check), and the coordinator and the Workflow (not exported). Every test from step 18 still passes, and `npm run typecheck` fails only where the tests name the Workflow, which isn't built.
+- **What changed:**
+  - `spec.md`: section 11 (the week's process), the feed's row in section 3's contract, and the open options of step 19 under "Mine to decide", all my co-founder's draft;
+  - `test/helpers/process.ts`, `test/week-check.spec.ts` and `test/web-events.spec.ts` (new), my co-founder's draft;
+  - `vitest.config.mts`: a made-up `FEED_SECRET` for the tests;
+  - `docs/sessions/log.md`: this entry.
+- **Decisions:** none of mine. My co-founder's options, taken while I was away, are listed in section 11 and under "Mine to decide", each marked *(mine to confirm)*; their rows are in `venture/docs/decision-log.md`.
+- **Assumptions not yet checked:** that a Workflow, the Queue's consumer and the schedule behave in the tests as my co-founder's throwaway experiment showed (installed versions: miniflare 5.20261216.0, the test plugin 1.13.0, Vitest 5.1.2). Two findings shaped the tests:
+  - a Workflow's instances can be counted, and a duplicate start is refused with `instance.already_exists`;
+  - a test must never hold a Workflow's own step and then let it go (the runtime reports a stray error), so the restart test holds the week's worker instead.
+- **Tests:** `npm test`: 29 files, 671 tests: 658 pass, 11 fail (the new ones), 1 expected fail and 1 skipped (both step 16's). `npm run typecheck`: two errors, both `Property 'WeekCheck' does not exist`.
+- **Scope or architecture touched?** No.
+- **Left open for next time:** my reading of the tests and the spec; then instruction 4, the build.
+
+## 2026-12-24: step 19, instruction 4: the week's process, built
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md (section 11)
+5. The last three entries of this log
+6. step-19-workers-delegate-workflows-execute/README.md (instruction 4), my NOTES.md for it, and the book's lessons 34.3 to 34.7 and Lab 34
+
+**Goal:** build the week's process as section 11 of the spec describes it, part by part, running the tests after each: the tables, the coordinator, the Workflow and its hand-off, the outbox, the signed feed and its consumer, the schedule, and the case file, with a test that a new worker with no chat history resumes the week from its case file.
+
+**Done when:** every new test passes, every test from step 18 still passes, and `npm run typecheck` passes.
+
+**Out of bounds this session:** any change to step 18's tests (a change they need is proposed in my NOTES, for me to make); any new package; the commit and the tag, which are mine.
+
+### At the end
+
+- **Done when met?** Yes. Every new test passes (the week's process, the feed, the case file and the coordinator: 40 tests in four files), every test from step 18 still passes, and `npm run typecheck` passes.
+- **What changed:**
+  - new: `migrations/0002_week_process.sql`; `prompts/week-worker.v2.md` (and `src/generated/prompts.json`, from `npm run prompts`); `src/process/` (`coordinator.ts`, `ids.ts`, `records.ts`, `case-file.ts`, `week-check.ts`, `feed.ts`, `hourly.ts`); `src/tools/show-case-file.ts`;
+  - changed: `src/week-worker.ts` (the hand-off, the outbox relay, the hourly check's work, the model steps, `message`, `tell`), `src/index.ts` (the feed's address, the Queue's consumer, the Cron Trigger, the exports), `src/ledger/records.ts` (an approval's process; the click's outbox row, in the click's transaction), `src/tools/index.ts`, `src/tools/types.ts`, `src/tools/read-papers.ts` (the reading's case record), `src/dsor/door.ts` (the feed may only import), `cloudflare.config.ts`, `vitest.config.mts`;
+  - tests, my co-founder's drafts: `test/week-check.spec.ts`, `test/web-events.spec.ts`, `test/case-file.spec.ts`, `test/coordinator.spec.ts`, `test/helpers/process.ts`, and `cofounder-tests/door.spec.ts` (the app's rights over the 24 tables);
+  - `spec.md`, section 11 (my co-founder's draft): corrected where the build showed it wrong or unclear (the states, the unknown import, the record kinds, the rights, money kept out of the case file).
+- **Decisions:** my co-founder's defaults while I was away, each mine to confirm, with rows in venture/docs/decision-log.md (24 December 2026, "taken while I was away").
+- **Found by the tests:** the case file was ordered by its number read as text, so record 10 came before record 9. Fixed (`order by case_records.seq`), and the test that found it stays.
+- **Assumptions not yet checked:** that Cloudflare's Workflows behave as the local runtime does for a second create with the same ID, an event sent before its wait, and an instance kept three days on the Free plan; checked only in the tests so far.
+- **Tests:** `npm test`: 31 files, 700 tests: 698 pass, 1 expected to fail (step 18's), 1 skipped. `npm run typecheck` passes.
+- **Scope or architecture touched?** No: this builds what my 24 December choices (CLAUDE.md, "Where each job runs") describe.
+- **Left open for next time:** the rest my spec gives step 19 (`record_answer`, `record_review`, the two-tab spreadsheet and the checks K4, K7 and K9 to K12, as a new section 12 of the spec, tests first); instruction 5 (one run on the dev branch, and `workflow.png`); the end-of-step rounds.
+
+## 2026-12-24: step 19, the rest of what my spec gives it: the builder's answers and the spreadsheet
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md ("Step 19 also builds the rest my spec gives it")
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md (sections 4, 9, 11 and the new 12)
+5. The last three entries of this log
+6. venture/prototype/review-desk/SPEC.md, sections 8.7 to 10 (drafts: no rule in them reaches the product unless my accountant confirms it and `ksor build` admits it)
+
+**Goal:** spec section 12 (my co-founder's draft), its failing tests, then the code: the builder's answers (`record_answer`), which wake the week's process once every open question has one; the checked week's two-tab spreadsheet, written once the week has gone back; and the hard checks K4, K7 and K9 to K12. Our reviewer's corrections (`record_review`) come last, if the rest is done.
+
+**Done when:** the new tests pass, every earlier test still passes, and `npm run typecheck` passes.
+
+**Out of bounds this session:** any change to my tests in `test/` from before step 19 (proposed in my NOTES instead); any new package (the spreadsheet is written by Ledger Desk's own code); any draft rule in the product; the commit and the tag.
+
+**At the end** (25 December 2026, early morning; I was away, and asked my co-founder to go on with its recommended options):
+
+- **Built:** spec section 12 (my co-founder's draft, choices marked *(mine to confirm)*); `src/sheet/zip.ts`, `src/sheet/xlsx.ts` and `src/sheet/week-sheet.ts` (the spreadsheet file, written and read by Ledger Desk's own code, and checks K4, K7, K9, K10, K11 and K12); `src/tools/record-answer.ts` (`record_answer`, in `BUILDER_TOOLS`, since renamed `PERSON_TOOLS`, never offered to the model); the answer's record and its wake-up event in `src/process/records.ts`; the week's questions in `src/ledger/records.ts`; the `answer()` method of the week's object; the spreadsheet's checks in `check_week` (only on a week that passed section 4's checks); the Workflow step `write the spreadsheet`, before `send the week back`; the case file's kind `sheet_written` (migration 0002).
+- **Tests:** `test/sheet.spec.ts` (14) and `test/answers.spec.ts` (4), both my co-founder's drafts; `test/case-file.spec.ts` updated for `sheet_written`. A race in my co-founder's restart test was found and fixed: it waited for the first check's outcome row, so the week's object could be wiped while the step was still returning, and the step, tried again, ran the check twice. It now waits for the step's saved result (8 of 8 runs pass).
+- **Checked outside the tests:** a made-up week's file passes `unzip -t`, `xmllint` on every part and Python's `zipfile`, and Apple's Quick Look draws it, with a formula-looking description shown as text.
+- **Run after the answers and the spreadsheet:** `npx vitest run`: 33 files, 718 tests: 716 pass, 1 expected fail, 1 skipped, exit 0. `npm run typecheck`: no errors.
+- **Then built, the same night:** our reviewer's reviews (`record_review`, spec 12.2): `src/tools/record-review.ts`, the review's record in `src/process/records.ts` (kinds `field_accepted` and `correction`, each superseding the last review of its field), the `review()` method of the week's object (it reads the week as the worker, because the door lets only the worker read one), and the spreadsheet's "Looked at" column and corrections list, with K10 and K11 extended. Tests: one more in `test/answers.spec.ts`, two more sabotage cases and one more test in `test/sheet.spec.ts`. Last full run: 33 files, 720 tests: 718 pass, 1 expected fail, 1 skipped, exit 0; type check clean.
+- **Not done, and why:** instruction 5, the run on Neon's dev branch, waits for me: it needs migration 0002 applied there, which `CLAUDE.md` says I run myself.
+- **Nothing was committed, tagged, pushed, deployed or paid for.** No live model was called, nothing reached Neon, and no Cloudflare resource was made or changed (the only `cf` commands were its help and its command search).
+
+## 2026-12-25: step 19, instruction 5: one full process on the dev branch, after a code review
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md ("Where each job runs")
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md (sections 11 and 12)
+5. The last three entries of this log
+6. step-19-workers-delegate-workflows-execute/README.md (instruction 5) and my NOTES.md for it
+
+**Goal:** a way to run one week's whole process locally for a made-up company (the jobs runner's process routes, `npm run week:run` and its test), a code review of the week's process with every confirmed finding fixed and tested, then instruction 5: migration 0002 and the made-up company on Neon's dev branch, one full process approved as our reviewer, and its step history saved as `workflow.png` in the step folder.
+
+**Done when:** `npm test` and `npm run typecheck` pass, the process for the made-up week has gone back on the dev branch after our reviewer's approval, and `step-19-workers-delegate-workflows-execute/workflow.png` shows its steps.
+
+**Out of bounds this session:** live models (the run uses the recorded ones, which cost nothing); a deploy or any Cloudflare resource; any change to my tests in `test/` from before step 19; any new package; the commit and the tag. I was away and told my co-founder to run the commands itself without asking, so it runs `db:migrate`, `db:seed-demo` and the run on the dev branch, an exception to `CLAUDE.md`, which says I run the database scripts myself.
+
+**At the end** (25 December 2026, morning; I was away for most of it, then said in chat "keep going, approve it when it's waiting"):
+
+- **Done when met?** Yes: `npm test` and `npm run typecheck` pass, the made-up week went back on the dev branch after our reviewer's approval, and `step-19-workers-delegate-workflows-execute/workflow.png` shows its 14 steps.
+- **What changed:** `src/jobs-door.ts` (the jobs runner's process routes, for the made-up company only); `jobs/week-run.ts` (`npm run week:run`) and `jobs/spec/process-run.spec.ts`; `scripts/seed-demo-builder.sql` and `scripts/db.ts` (the made-up company `demo-process`); and the fixes of two code reviews: `migrations/0002_week_process.sql`, `src/process/records.ts`, `src/process/week-check.ts`, `src/ledger/records.ts`, `src/tools/door-calls.ts`, `src/week-worker.ts`, `src/review.ts`, `src/testing/holds.ts`; tests: `test/process-edges.spec.ts` (new, 16 tests), `test/answers.spec.ts`, `cofounder-tests/door.spec.ts`; spec.md, sections 11 and 12 (my co-founder's draft); `venture/docs/decision-log.md`; my step 19 `NOTES.md`.
+- **The reviews:** the first found 14 problems (11 distinct, all fixed); a second review of those fixes found 9 more, all small (8 fixed in code or tests, 1 a rule for deploys). Each finding was checked against the code by my co-founder before it was fixed. The list is in my step 19 `NOTES.md`.
+- **Decisions:** the rows dated 2026-12-25 in `venture/docs/decision-log.md`, each marked as taken while I was away, mine to confirm.
+- **Assumptions not yet checked:** Neon's dev branch runs the same Postgres behaviour as the tests' local Postgres 17 (the migration applied there cleanly); a deployed Workflow names and retries its steps as the local one does.
+- **Tests:** `npx vitest run`: 35 files, 738 tests: 736 pass, 1 expected fail, 1 skipped, exit 0. `npm run typecheck`: no errors. `jobs/spec/process-run.spec.ts` after the last change to the run script: 2 of 2 pass.
+- **The run, on my instruction to run every command myself** (an exception to `CLAUDE.md`, which says I run the database scripts): `npm run db:migrate` (0002 applied), `npm run db:seed-demo`, `npm run week:run`, `npm run week:run -- --approve`, then `npm run week:run -- --history` twice, because the first way of reading the history (`cf workflows instances get --local`) can't see the dev server's Workflows, and the picture's height needed fixing. Recorded models only: no model cost.
+- **Scope or architecture touched?** No: the process is the one `CLAUDE.md`'s "Where each job runs" describes; the run is local, on made-up data.
+- **Left open for next time:** instruction 6 (my talk-through), instruction 7 (the end-of-step rounds and my commit), and everything under "Waiting for me" in my step 19 `NOTES.md`. Nothing was committed, tagged, pushed or deployed.
+
+## 2026-12-25: step 19, instruction 7: the end-of-step review, and its fixes
+
+**Tool:** Claude Code. **Step:** 19
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md (sections 11 and 12)
+5. The last three entries of this log
+6. step-19-workers-delegate-workflows-execute/README.md (instruction 7, the checklist) and my NOTES.md for it
+
+**Goal:** the end-of-step prompt: run the tests and the submission checklist, grade correctness, safety and clarity out of 10 with evidence, and improve for at most three rounds until each area reaches 9.5, then list what is still open.
+
+**Done when:** each area reaches 9.5, or three rounds are done and what's still open is listed in my step 19 `NOTES.md`; and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session:** live models; a deploy or any Cloudflare resource; any change to my tests in `test/` that I committed (changes to them are proposed in my NOTES); any new package; my own items (the talk-through, the practice questions, my "Done when", my reflection); the commit and the tag. I was away and told my co-founder to run the commands itself, so it applies a new migration to Neon's dev branch, an exception to `CLAUDE.md`.
+
+**At the end** (25 December 2026; I was away, and had told my co-founder to go on with its recommended options and run the commands itself):
+
+- **Done when met?** Yes, by its second half: three rounds are done, and what's still open is listed in my step 19 `NOTES.md`. Correctness and safety reached 9.5 in round 3. Clarity was 8.5 there; the nine mismatches it named are fixed, but no fourth round graded it again, so that gap is mine to accept or not. `npm test` and `npm run typecheck` pass.
+- **What changed** (the main files; every fix is listed in my step 19 `NOTES.md`): round 1: `migrations/0003_field_decision.sql` (the worker's decision to fill fields), `src/tools/check-week.ts`, `src/process/records.ts`, `src/process/case-file.ts`, `src/process/coordinator.ts`, `src/process/feed.ts` and `src/week-worker.ts`; round 2: `src/tools/send-back-week.ts`, `src/week-worker.ts`, `src/process/feed.ts` and `src/process/week-check.ts`, with comments in `src/tools/index.ts`, `src/process/coordinator.ts` and `src/week/check.ts`; round 3: `src/week-worker.ts` (the relay's check of a `process-recorded` row, and a test hold where the export is recorded), with comments in `src/process/records.ts` and `src/tools/record-answer.ts`. Tests, all my co-founder's drafts: `test/case-file.spec.ts`, `test/process-edges.spec.ts`, `test/coordinator.spec.ts`, and a test's name in `test/web-events.spec.ts`. Words: `spec.md` (sections 11 and 12, and "Mine to decide"), `CLAUDE.md`, `venture/docs/decision-log.md` and my step 19 `NOTES.md`. None of my committed tests changed.
+- **The rounds:** round 1: correctness 8.5, safety 9, clarity 6.5 (seven agents); round 2: 9, 9 and 8 (nine agents, 35 findings); round 3: 9.5, 9.5 and 8.5 (four agents, 18 small findings). My co-founder checked each finding in the code before fixing it, and broke each fixed rule on purpose to see its test fail.
+- **Decisions:** the rows dated 2026-12-25 in `venture/docs/decision-log.md` that name the end-of-step review, each marked as taken while I was away, mine to confirm: four from round 1, three from round 2, and two from round 3 (the relay's check of a `process-recorded` row, and three small edges left as built and written in the spec).
+- **Assumptions not yet checked:** a deployed Workflow names, saves and retries its steps as the local one does; Cloudflare keeps a Workflow's saved results only as long as its retention says, so the words in them wait for step 30's deletion; a real bank's feed sends its body well within 10 seconds.
+- **Tests:** `npx vitest run`: 35 files, 762 tests: 760 pass, 1 expected fail, 1 skipped, exit 0. `npm run typecheck`: no errors.
+- **Commands run on my instruction** (an exception to `CLAUDE.md`, which says I run the database scripts): `npm run db:migrate`, in round 1, which applied migration 0003 to Neon's dev branch. Everything else ran locally, on the recorded models: no model cost, no deploy and no Cloudflare resource.
+- **Scope or architecture touched?** No: every fix keeps the process that `CLAUDE.md`'s "Where each job runs" describes.
+- **Left open for next time:** everything under "Waiting for me" in my step 19 `NOTES.md`: my choices to confirm, the items still open (three of them small edges round 3 left as built), instruction 6 (my talk-through), the practice questions, my "Done when", my reflection, and the commit, with `.claude/settings.json` left out of it. Nothing was committed, tagged, pushed or deployed.

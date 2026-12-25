@@ -39,13 +39,13 @@ My choices of 24 December 2026 for step 19, drafted here by my co-founder; their
   5. send the week back with its spreadsheet;
   6. tell the conversation.
 
-  Each step's result is saved, and small: IDs and counts. Why: the week's steps must run in order, survive a restart and happen once.
+  Each step's result is saved, and small: IDs and counts. A step that ends the process also saves the words told to the conversation, which can hold the week's totals or our reviewer's reason (`spec.md`, section 11.1). Why: the week's steps must run in order, survive a restart and happen once. *(As built, these six are 15 named steps, listed in `spec.md`, section 11.1, plus the waits for the next day's budget; a week that goes back runs 14 of them, since that ending leaves no question.)*
 - **A week starts when it's ready:** its export is in, and the builder has pressed "I've sent everything" on their signed link, or the fallback time has passed *(the day after the week ends, at 06:00 in the builder's own time, kept as an offset from UTC: mine to confirm)*. Why: the first check sees everything the builder sent, and nothing waits for an export.
 - **Every hour, a Cron Trigger** starts any week that is ready and hasn't started. It also compares the process records in Neon with the Workflows, reporting what doesn't match and fixing nothing. It never starts a week that has already run: a second run is a person's choice. Why: a start that failed is caught within the hour, and nothing restarts on its own.
 - **The builder's answers:** the Workflow waits up to 2 days, with nothing running, until every question is answered, then goes on to our reviewer with any still open. The answers come through the builder's signed link. Why: slower weeks for no guesses, within one week's rhythm.
 - **Our reviewer's approval waits inside the Workflow,** with `waitForEvent`, for the link's 24 hours.
-  - Only the Workflow sends the week back, through the door. Before it does, trusted code checks five things: who approved, that they may, that the approval names this very week, that it is still valid, and that the worker hasn't been stopped.
-  - The model is no longer offered `request_approval` or `send_back_week`.
+  - In a week's process, only the Workflow sends the week back, through the door. Before it does, trusted code checks five things: who approved, that they may, that the approval names this very week, that it is still valid, and that the worker hasn't been stopped.
+  - On the process's release, `week-worker.v2`, the model is no longer offered `request_approval` or `send_back_week`. Step 18's release, `week-worker.v1`, still offers them, and every company starts on it until I decide (`spec.md`, section 11.4).
   - A rejection is recorded and the conversation told. Nothing goes back, and the week ends in a clear state, as it does when no review comes.
 
   Why: a checked week is what the week's process produces, so approving it belongs to the process (the book's lesson 34.6), and sending it back is out of the model's reach.
@@ -55,13 +55,14 @@ My choices of 24 December 2026 for step 19, drafted here by my co-founder; their
   - The feed is its own member of the company, allowed only to import, with its own key. The company comes from the key that verified the signature, never from the event.
 
   Why: the endpoint does no slow work, and a Queue delivers each event at least once.
-- **An outbox in Neon,** written in the same transaction as each change that starts or wakes a week: an export imported, "I've sent everything", an answer, a process recorded. The consumer accepts each event once. Why: neither the change nor its event can happen without the other.
-- **One coordinator Durable Object per worker** holds three things:
+- **An outbox in Neon,** written in the same transaction as each change that starts or wakes a week: an export imported, "I've sent everything", the last open question answered, a process recorded, and our reviewer's click. The consumer accepts each event once. Why: neither the change nor its event can happen without the other.
+- **One coordinator Durable Object per worker** holds four things:
   - a budget, reserved before each model run and settled after it;
   - a lock per company and week;
-  - a stop switch that halts new work while a running step finishes, checked before every step with consequences.
+  - a stop switch that halts new work while a running step finishes, checked before every step with consequences;
+  - the weeks it tracks, so the hourly check can visit every week.
 
-  *(The budget's unit and size, and who may flip the switch: mine to decide when it's built.)* Why: many weeks share one worker's money and one off switch.
+  *(Built with my co-founder's defaults, mine to confirm: US$1.00 of model use a day, US$0.15 reserved for each model step, at most three waits for the next day, and only a `founder:` principal flips the switch: `spec.md`, section 11.8.)* Why: many weeks share one worker's money and one off switch.
 - **The process ID, each lock and every event carry the company,** and nothing acts on an event for another company's week. Why: one builder's event must never start or change another's week.
 - **Step 19 also builds the rest my spec gives it:** the builder's answers (`record_answer`), our reviewer's corrections (`record_review`), the two-tab spreadsheet file, and the hard checks K4, K7 and K9 to K12. Why: my spec's section 9 puts them here.
 
@@ -132,6 +133,7 @@ My choices of 24 December 2026 for step 19, drafted here by my co-founder; their
 - `npm run rules` writes `src/generated/admitted-rules.json` from `venture/ksor/`'s lock and the documents it admits, and `npm run prompts` writes `src/generated/prompts.json` from `prompts/`. Both are free and local, and you run them: `rules` after `venture/ksor/` changes (an approval in it is mine to record), and `prompts` after a file in `prompts/` changes. A test, or the jobs runner, says when one is due. `npm run build` runs both, then `npm run typecheck` and `cf build`.
 - A reconciliation, which settles an unknown outcome by its key (the door's `reconcile`, for me only), has no command or screen yet; building one is mine to plan. Until then, an unknown outcome waits, and you tell me when you see one.
 - `npm run worker:jobs` runs step 18's fifty made-up jobs on the live models and Neon's dev branch, so it costs money: ask me each time. `npm run worker:jobs -- --check` makes no model call and no write, but starts the dev server, which reaches Cloudflare: ask me first too. `npm run worker:jobs -- --summary` only prints what the jobs so far used. It's free.
+- `npm run week:run` runs one week's whole process for the made-up company `demo-process` on the recorded models (free), with its records on Neon's dev branch and the Workflow in the local dev server, which reaches Cloudflare: ask me first, each time. `-- --approve` approves as our made-up reviewer, through the review page; `-- --history` saves the step history as `workflow.png`. `-- --live` uses the real models instead, so it costs money: never without my yes for that run.
 - `npm run db:roles`, `db:migrate` and `db:seed-demo` change Neon's dev branch: I run them myself, on my Mac. `npm run db:check` keeps nothing it writes, but reaches the dev branch: you run it only with my yes, each time.
 - `npx cf auth login` signs me in to Cloudflare: I run it myself, with `!`.
 - You run every `cf` command for me, and I approve each one, except `cf workers secrets update`: I run that one myself, in a separate Terminal window, never with `!` in the chat and never with the value on the command line.

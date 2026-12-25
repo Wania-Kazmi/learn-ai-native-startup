@@ -5,7 +5,8 @@
 //                         at random, and writes their connection strings into the git-ignored files.
 //   npm run db:migrate    applies migrations/*.sql in name order, as ledger_owner, each file once,
 //                         with its record in the file's own transaction.
-//   npm run db:seed-demo  applies scripts/seed-demo-builder.sql, as ledger_owner (the dev branch only).
+//   npm run db:seed-demo  applies scripts/seed-demo-builder.sql, as ledger_owner (the dev branch only):
+//                         demo-builder and, from step 19, demo-process.
 //   npm run db:check      checks, as ledger_app, that the walls hold. Nothing it writes is kept.
 //
 // The roles are made with SQL, as in step 5, because neondb_owner, and every role made in Neon's
@@ -341,13 +342,16 @@ async function migrate(): Promise<void> {
 async function seedDemo(): Promise<void> {
 	await withClient(ownerConnection(), async (client) => {
 		await client.query(readFileSync(SEED, "utf8"));
-		await client.query("begin");
-		try {
-			await client.query("select set_config('app.company_id', 'demo-builder', true)");
-			const { rows } = await client.query<{ members: number }>("select count(*)::int as members from members");
-			console.log(`demo-builder (made-up): its settings and ${rows[0]?.members} members are in. Run again, it changes nothing.`);
-		} finally {
-			await client.query("rollback");
+		// demo-process, from step 19, for npm run week:run.
+		for (const company of ["demo-builder", "demo-process"]) {
+			await client.query("begin");
+			try {
+				await client.query("select set_config('app.company_id', $1, true)", [company]);
+				const { rows } = await client.query<{ members: number }>("select count(*)::int as members from members");
+				console.log(`${company} (made-up): its settings and ${rows[0]?.members} members are in. Run again, it changes nothing.`);
+			} finally {
+				await client.query("rollback");
+			}
 		}
 	});
 }

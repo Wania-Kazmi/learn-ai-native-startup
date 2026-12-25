@@ -67,6 +67,9 @@ async function readOne(context: ToolContext, paper: PaperInfo): Promise<Reading>
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+// Who made a reading, as the case file names it: the paper reader's model, never the builder.
+const PAPER_READER = "agent:paper-reader";
+
 export const readPapers = defineLedgerTool({
 	name: "read_papers",
 	description:
@@ -106,6 +109,19 @@ export const readPapers = defineLedgerTool({
 				}
 				await context.records.recordReading(context.week, paper, reading, questions);
 				report.push({ paper: paper.paper, usable: isUsableReceipt(reading), questions: questions.length });
+				// From step 19: the week's case file notes the reading, inferred by the paper reader, by the
+				// paper's ID only (spec.md, section 11.9). The reading itself is kept above, so a note that
+				// can't be written now doesn't make the paper unread.
+				await context.process
+					.addCaseRecord(context.week, {
+						id: `reading-made:${paper.paper}`,
+						what: "reading_made",
+						body: { paper: paper.paper, usable: isUsableReceipt(reading), questions: questions.length },
+						occurredAt: Date.now(),
+						by: PAPER_READER,
+						evidence: [{ paper: paper.paper }],
+					})
+					.catch((error: unknown) => console.error(`read_papers: the case file couldn't note paper ${paper.paper}'s reading now: ${message(error)}`));
 			} catch (error) {
 				// The reason stays in the Worker's log: what an outside service says never reaches the model.
 				console.error(`read_papers: paper ${paper.paper} of ${context.week} couldn't be read or recorded now: ${message(error)}`);

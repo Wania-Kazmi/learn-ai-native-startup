@@ -22,7 +22,8 @@
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",
     "eval:report": "node eval/write-report.ts",
-    "worker:jobs": "node jobs/run.ts"
+    "worker:jobs": "node jobs/run.ts",
+    "week:run": "node jobs/week-run.ts"
   },
   "dependencies": {
     "@earendil-works/chord": "~1.8.0",

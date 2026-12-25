@@ -113,6 +113,9 @@ const GRANTS: Readonly<Record<string, readonly string[]>> = {
 	worker: ["record_fields", "send_back_week"],
 	reviewer: [],
 	founder: [],
+	// From step 19 (spec.md, section 11.5): a bank's signed feed, its own member of the company, may
+	// only import the week's export.
+	feed: ["import_week"],
 };
 const QUERY_GRANTS: Readonly<Record<string, readonly string[]>> = { worker: ["show_week", "get_paper"] };
 

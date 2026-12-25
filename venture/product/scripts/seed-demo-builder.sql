@@ -24,3 +24,23 @@ insert into members (company, principal, role, active) values
 on conflict (company, principal) do nothing;
 
 commit;
+
+-- From step 19 (instruction 5): demo-process, the made-up company of one week's process run for real
+-- (npm run week:run), so the run never changes demo-builder's weeks or release. The same made-up
+-- builder, worker, reviewer and founder, on week-worker.v2, the release the week's process runs,
+-- which migrations/0002_week_process.sql adds: so this needs 0002 applied first. No fallback time:
+-- its week starts only when the builder says everything is in. Not a real firm, person or payment.
+begin;
+set local app.company_id = 'demo-process';
+
+insert into company_settings (company, adapter, currency, release) values ('demo-process', 'native-neon', 'PKR', 'week-worker.v2')
+on conflict (company) do nothing;
+
+insert into members (company, principal, role, active) values
+	('demo-process', 'builder:demo', 'builder', true),
+	('demo-process', 'agent:week-worker', 'worker', true),
+	('demo-process', 'reviewer:demo', 'reviewer', true),
+	('demo-process', 'founder:demo', 'founder', true)
+on conflict (company, principal) do nothing;
+
+commit;

@@ -38,9 +38,14 @@ export default defineConfig({
 					DATABASE_URL: inject("appDatabaseUrl"),
 					TEST_OWNER_DATABASE_URL: inject("ownerDatabaseUrl"),
 					APPROVAL_SECRET: "made-up-approval-secret-for-the-tests-only",
+					// From step 19: the made-up secret the bank feeds' keys are made from (spec.md, section 11.5).
+					FEED_SECRET: "made-up-feed-secret-for-the-tests-only",
 					ALLOW_FAKE_ADAPTER: "yes",
 				},
 				r2Buckets: ["PAPERS"],
+				// From step 19: a test-only binding to the week's Workflow, so the tests can look into its
+				// instances (test/helpers/process.ts). The Worker itself reaches it through its exports.
+				workflows: { WEEK_CHECK: { name: "week-check", className: "WeekCheck" } },
 			},
 		})),
 	],

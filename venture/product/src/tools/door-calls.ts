@@ -6,6 +6,18 @@ import type { CheckFailure } from "../week/check";
 import { runHardChecks } from "../week/check";
 import { ADMITTED_RULES } from "../rules/admitted";
 import type { OpenQuestion } from "../ledger/records";
+import type { KeptBasis } from "../process/records";
+import {
+	buildWeekSheet,
+	fieldFingerprint,
+	readBackFailures,
+	type SheetFailure,
+	type SheetInput,
+	type SheetReview,
+	sheetFailures,
+	type WeekSheet,
+	writeWeekSheet,
+} from "../sheet/week-sheet";
 import type { ToolAnswer, ToolContext } from "./types";
 
 // While another call holds a command's claim, the door answers EXECUTING at once and runs nothing
@@ -64,10 +76,62 @@ export async function readWeek(context: ToolContext): Promise<{ ok: true; view: 
 	return { ok: true, view: answer.value };
 }
 
+export interface BuiltSheet {
+	input: SheetInput;
+	sheet: WeekSheet;
+	// K4, K7, K9, K10 and K11, on the sheet as built.
+	failed: SheetFailure[];
+}
+
+// The week's spreadsheet as it is now (spec.md, section 12.3): the week through the door, every
+// question of the week, and the builder's answers from the case file, the latest counting.
+export async function weekSheetOf(context: ToolContext, view: WeekView): Promise<BuiltSheet> {
+	const questions = await context.records.weekQuestions(context.week);
+	const file = await context.process.caseFile(context.week);
+	const answers = file
+		.filter((record) => record.what === "answer")
+		.map((record) => ({ question: String(record.body.question), words: record.body.notSure === true ? null : String(record.body.words ?? "") }));
+	// A quote kept as its place in the bank's words or a message is found again here, for the sheet.
+	const quoteOf = (basis: KeptBasis): string => {
+		if (basis.kind === "paper") return basis.quote;
+		const text =
+			basis.kind === "bank_words"
+				? view.lines.find((line) => line.id === basis.ref)?.words
+				: file.find((record) => record.what === "message" && record.id === basis.ref)?.body.text;
+		return typeof text === "string" ? text.slice(basis.start, basis.start + basis.length) : "";
+	};
+	const reviews = file
+		.filter((record) => record.what === "field_accepted" || record.what === "correction")
+		.map((record): SheetReview => {
+			const line = String(record.body.line);
+			const field = String(record.body.field);
+			if (record.what === "field_accepted") return { line, field, action: "accept", filled: String(record.body.filled ?? "") };
+			const basis = record.body.basis as KeptBasis;
+			return { line, field, action: "correct", value: String(record.body.value ?? ""), basis: { kind: basis.kind, ref: basis.ref, quote: quoteOf(basis) } };
+		});
+	const input: SheetInput = {
+		week: context.week,
+		control: view.import.control,
+		lines: view.lines,
+		fields: view.fields.map((filled) => ({ ...filled, fingerprint: fieldFingerprint(filled) })),
+		questions,
+		answers,
+		papers: view.papers.map((paper) => ({ paper: paper.paper, fileName: paper.fileName })),
+		reviews,
+		rules: ADMITTED_RULES,
+		sites: [],
+	};
+	const sheet = buildWeekSheet(input);
+	return { input, sheet, failed: sheetFailures(sheet, input) };
+}
+
 export interface CheckedWeek {
 	view: WeekView;
 	questions: OpenQuestion[];
 	checks: { passed: boolean; failed: CheckFailure[] };
+	// The spreadsheet of this very view, and its file as written and read back, when the week passed
+	// the checks before the spreadsheet's (K1 to K3, K5, K6 and K8). Never shown to the model.
+	sheet?: { built: BuiltSheet; bytes: Uint8Array };
 }
 
 // The hard checks on the week as it is now: the builder's records through the door, and Ledger
@@ -77,7 +141,7 @@ export async function checkTheWeek(context: ToolContext): Promise<{ ok: true; we
 	if (!read.ok) return read;
 	const questions = await context.records.openQuestions(context.week);
 	const readings = await context.records.weekReadings(context.week);
-	const checks = await runHardChecks({
+	let checks = await runHardChecks({
 		imported: read.view.import,
 		stored: read.view.lines,
 		fields: read.view.fields,
@@ -85,7 +149,17 @@ export async function checkTheWeek(context: ToolContext): Promise<{ ok: true; we
 		readings,
 		rules: ADMITTED_RULES,
 	});
-	return { ok: true, week: { view: read.view, questions, checks } };
+	// The spreadsheet's checks (spec.md, section 12.4), on a week that passed the others: the sheet
+	// as built, then its file, written and read back.
+	if (!checks.passed) return { ok: true, week: { view: read.view, questions, checks } };
+	const built = await weekSheetOf(context, read.view);
+	const bytes = writeWeekSheet(built.sheet);
+	const failed = [...built.failed, ...readBackFailures(bytes, built.input)];
+	if (failed.length > 0) checks = { passed: false, failed };
+	return { ok: true, week: { view: read.view, questions, checks, sheet: { built, bytes } } };
 }
 
 export const failedChecks = (failed: readonly CheckFailure[]) => failed.map((failure) => `${failure.check}: ${failure.text}`).join(" ");
+
+// The failed checks' names only, such as K3, for a record that must hold no figure or quote.
+export const failedCheckNames = (failed: readonly CheckFailure[]) => [...new Set(failed.map((failure) => failure.check))];

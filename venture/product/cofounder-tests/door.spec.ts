@@ -329,7 +329,8 @@ describe("only an active reviewer's own approval counts (DSOR-SOD-01a, DSOR-SOD-
 	});
 });
 
-describe("what the app may do to each of the 19 tables, in the database itself (DSOR-AUD-04a; drafts for my test/door/audit.spec.ts)", () => {
+// From step 19 (24 December 2026): the five tables of the week's process are in the lists too.
+describe("what the app may do to each of the 24 tables, in the database itself (DSOR-AUD-04a; drafts for my test/door/audit.spec.ts)", () => {
 	async function privilegesOf(table: string) {
 		return asOwner(async (client) => {
 			const result = await client.query(
@@ -359,11 +360,14 @@ describe("what the app may do to each of the 19 tables, in the database itself (
 		"builder_fields",
 		"builder_sent_back",
 		"builder_writes",
+		// Step 19's case file: it only grows (spec.md, section 11.9).
+		"matters",
+		"case_records",
 	])("the app may read and add rows of %s, and never change a column of one, delete or empty them", async (table) => {
 		expect(await privilegesOf(table)).toEqual({ select: true, insert: true, update: false, delete: false, truncate: false });
 	});
 
-	it.each(["approvals", "questions"])("the app may read and add rows of %s, and change only the columns below; it may never delete or empty them", async (table) => {
+	it.each(["approvals", "questions", "processes", "outbox", "events_seen"])("the app may read and add rows of %s, and change only the columns below; it may never delete or empty them", async (table) => {
 		expect(await privilegesOf(table)).toEqual({ select: true, insert: true, update: true, delete: false, truncate: false });
 		const company = await seedCompany();
 		await expect(asApp(company, (client) => client.query(`delete from ${table}`))).rejects.toThrow(/permission denied/);
@@ -374,7 +378,7 @@ describe("what the app may do to each of the 19 tables, in the database itself (
 		expect(await privilegesOf(table)).toEqual({ select: true, insert: false, update: false, delete: false, truncate: false });
 	});
 
-	it("the app may change only an approval's decision and a question's status, and what answered it", async () => {
+	it("the app may change only an approval's decision, a question's status and what answered it, and how a week's process, an outbox event and an event seen stand", async () => {
 		const columns = await asOwner(async (client) => {
 			const result = await client.query(
 				`select table_name, column_name from information_schema.column_privileges
@@ -382,6 +386,29 @@ describe("what the app may do to each of the 19 tables, in the database itself (
 			);
 			return result.rows.map((row) => `${row.table_name}.${row.column_name}`);
 		});
-		expect(columns).toEqual(["approvals.decided_at", "approvals.decided_by", "approvals.reason", "approvals.status", "questions.answered_at", "questions.answered_by", "questions.status"]);
+		expect(columns).toEqual([
+			"approvals.decided_at",
+			"approvals.decided_by",
+			"approvals.reason",
+			"approvals.status",
+			// Step 19 (spec.md, section 11.10): of an event seen, only how it ended; of an outbox event,
+			// only when it was sent; of a week's process, when it was ready, its run, its ID, its state and
+			// when it began to wait for the builder's answers (never its company or week).
+			"events_seen.detail",
+			"events_seen.done_at",
+			"events_seen.state",
+			"outbox.sent_at",
+			"processes.answers_awaited_at",
+			"processes.export_in_at",
+			"processes.id",
+			"processes.run",
+			"processes.sent_everything_at",
+			"processes.sent_everything_by",
+			"processes.state",
+			"processes.state_at",
+			"questions.answered_at",
+			"questions.answered_by",
+			"questions.status",
+		]);
 	});
 });

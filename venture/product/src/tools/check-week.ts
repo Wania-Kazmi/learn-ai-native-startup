@@ -4,7 +4,9 @@
 // 2. The fields the admitted rules fill, from the bank's own words only, recorded through the door.
 //    The idempotency key and the fields it sends are kept with api.memo() before the door call, so a
 //    rerun after a crash sends the same command under the same key, and the door answers it from
-//    its record or looks the write up by its key: the fields are never written twice.
+//    its record or looks the write up by its key: the fields are never written twice. Before the
+//    door is asked, the worker's decision goes in the week's case file (spec.md, section 11.9),
+//    with the KSoR documents and versions the fields rest on.
 // 3. A question still open about a field a rule now fills was asked before that rule was admitted:
 //    once that field is recorded as the rule fills it, the question is closed, with the rule that
 //    answered it (spec.md, section 4; my decision of 23 December 2026). Our reviewer still sees the
@@ -13,7 +15,7 @@
 // 5. The hard checks on the week as it is now.
 import { z } from "zod";
 import { ADMITTED_RULES } from "../rules/admitted";
-import { type FieldRecord, planWeek, questionId } from "../week/check";
+import { documentsReliedOn, type FieldRecord, planWeek, questionId } from "../week/check";
 import { importFingerprint } from "../week/fingerprint";
 import type { BankLine } from "../week/import";
 import { checkTheWeek, command, failedChecks, notCommitted, readWeek } from "./door-calls";
@@ -56,6 +58,18 @@ export const checkWeek = defineLedgerTool({
 		const toRecord = plan.fields.filter((field) => !sameField(recorded.get(`${field.line} ${field.field}`), field));
 		const pending = await context.keep("record_fields", () => (toRecord.length === 0 ? null : { key: `fields-${crypto.randomUUID()}`, fields: toRecord }));
 		if (pending !== null) {
+			// The decision, before its action: which fields, named by line and field only (a value can
+			// hold the bank's words), the rules' documents and versions they rest on, and the door call
+			// it leads to, by its key. Its ID comes from the kept key, so a rerun records it once.
+			await context.process.addCaseRecord(context.week, {
+				id: `decision-record-fields:${pending.key}`,
+				what: "decision_record_fields",
+				body: { fields: pending.fields.map((field) => ({ line: field.line, field: field.field })) },
+				occurredAt: context.now(),
+				by: context.caller.principal,
+				reliedOn: documentsReliedOn(pending.fields),
+				evidence: [{ import: view.import.fingerprint }, { doorOperation: "record_fields", key: pending.key }],
+			});
 			const answer = await command(context, { operation: "record_fields", key: pending.key, input: { week: context.week, fields: pending.fields } });
 			if (answer.outcome !== "COMMITTED") return notCommitted(answer, "Recording the fields");
 			for (const field of pending.fields) recorded.set(`${field.line} ${field.field}`, field);

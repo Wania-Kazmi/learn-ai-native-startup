@@ -48,6 +48,14 @@ export function questionId(about: QuestionAbout): string {
 	}
 }
 
+// The KSoR documents and versions some fields rest on, each once, in the order first used: what a
+// decision about those fields relied on (spec.md, section 11.9).
+export function documentsReliedOn(fields: readonly { rule: RuleRef }[]): { document: string; version: string }[] {
+	const seen = new Map<string, { document: string; version: string }>();
+	for (const { rule } of fields) seen.set(`${rule.doc} ${rule.version}`, { document: rule.doc, version: rule.version });
+	return [...seen.values()];
+}
+
 // The week's fields from the admitted rules, and a question for every field they can't fill.
 export function planWeek(lines: readonly BankLine[], rules: RulesToApply): { fields: FieldRecord[]; questions: PlannedQuestion[] } {
 	const fields: FieldRecord[] = [];
@@ -81,7 +89,8 @@ export interface WeekToCheck {
 }
 
 export interface CheckFailure {
-	check: "K1" | "K2" | "K3" | "K5" | "K6" | "K8";
+	// K4, K7 and K9 to K12 are the spreadsheet's (src/sheet/week-sheet.ts, step 19).
+	check: "K1" | "K2" | "K3" | "K4" | "K5" | "K6" | "K7" | "K8" | "K9" | "K10" | "K11" | "K12";
 	text: string;
 }
 

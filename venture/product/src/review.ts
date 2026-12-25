@@ -10,7 +10,9 @@
 // - One click counts: the approval is claimed once, in its record, before the worker is woken. A
 //   second click, even at the same moment, gets "this link has already been used" (409).
 // - The page says only what is so: whether the worker has the answer now. It can't say the week goes
-//   back: the door decides that when the worker sends it, and refuses a week that changed since.
+//   back: the door decides that when the worker sends it, and refuses a week that changed since. For
+//   an approval a week's process asked for, a click the worker couldn't be told of now still reaches
+//   the process later, through the outbox, and the page says so.
 import { exports } from "cloudflare:workers";
 import { z } from "zod";
 import { verifyLink } from "./approval-link";
@@ -44,7 +46,7 @@ export async function review(request: Request, env: Env): Promise<Response> {
 	const link = await verifyLink(env.APPROVAL_SECRET, token, now);
 	if (!link.ok) return link.reason === "expired" ? answer(410, EXPIRED) : answer(403, NOT_VALID);
 	const { company, week, approval, reviewer, expires } = link.claims;
-	const claimed = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
+	const { claim: claimed, forProcess } = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
 	if (claimed === "used") return answer(409, "This link has already been used.");
 	if (claimed === "expired") return answer(410, EXPIRED);
 	if (claimed === "refused") return answer(403, NOT_VALID);
@@ -53,11 +55,19 @@ export async function review(request: Request, env: Env): Promise<Response> {
 	// passed a moment ago), the worker reads the record only when its deadline wakes it, if at all: a
 	// rejection still stops it, but an approval can't send the week back by then, so the week gets a
 	// question for a person (src/tools/request-approval.ts).
+	//
+	// An approval the week's process asked for (step 19) is different: its click's event is in the
+	// outbox, written with the click, and the hourly check sends it if it can't be sent now. The
+	// process then reads the approval's record, and it counts if it is still valid then. Whether a
+	// process asked for it comes from the claim itself, so these words never rest on a read that
+	// failed.
 	const woken = await wake(company, week, approval, decision);
 	if (decision === "reject") return answer(200, "Rejected. Nothing goes back.");
-	return woken
-		? answer(200, "Approved. The worker has your answer and goes on with the week.")
-		: answer(200, "Approved and recorded, but the week's worker couldn't be told, so the week won't go back on this approval. A person must look at the week.");
+	if (woken) return answer(200, "Approved. The worker has your answer and goes on with the week.");
+	if (forProcess) {
+		return answer(200, "Approved and recorded. The week's process couldn't be told now: the hourly check tells it, and your approval counts if it is still valid then.");
+	}
+	return answer(200, "Approved and recorded, but the week's worker couldn't be told, so the week won't go back on this approval. A person must look at the week.");
 }
 
 // Whether the call that waits on this approval has the answer: delivered now, or before.

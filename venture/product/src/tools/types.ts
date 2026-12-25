@@ -8,8 +8,9 @@
 // way to keep a key or a value across a crash and a rerun. No tool imports a database driver, a
 // database module or an adapter.
 import type { z } from "zod";
-import type { Caller, Door } from "../dsor/door";
+import type { Caller, Door, WeekView } from "../dsor/door";
 import type { LedgerRecords } from "../ledger/records";
+import type { ProcessRecords } from "../process/records";
 import type { PaperMediaType } from "../week/media";
 
 export type Role = "builder" | "worker" | "reviewer" | "founder";
@@ -44,6 +45,12 @@ export interface ToolContext {
 	readonly release?: string;
 	readonly door: Door;
 	readonly records: LedgerRecords;
+	// The week's process and its case file (from step 19), in Ledger Desk's own records too.
+	readonly process: ProcessRecords;
+	// The week as the week's object read it, through the door as the worker, for a person the door
+	// doesn't let read a week (our reviewer, step 19's record_review). Set only by that trusted code,
+	// never from a tool's input.
+	readonly seen?: WeekView;
 	// The reader model's answer for one picture, as text. The picture goes to the reader only, never
 	// into the worker's conversation.
 	readPaper(bytes: Uint8Array, mediaType: PaperMediaType): Promise<string>;
