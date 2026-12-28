@@ -378,14 +378,21 @@ describe("what the app may do to each of the 24 tables, in the database itself (
 		expect(await privilegesOf(table)).toEqual({ select: true, insert: false, update: false, delete: false, truncate: false });
 	});
 
-	it("the app may change only an approval's decision, a question's status and what answered it, and how a week's process, an outbox event and an event seen stand", async () => {
-		const columns = await asOwner(async (client) => {
+	// From step 20 (26 December 2026): the company tables are those of `public`; Better Auth's are in
+	// `auth`, and the test after this one lists what the app may change there.
+	async function updatableColumns(schema: string): Promise<string[]> {
+		return asOwner(async (client) => {
 			const result = await client.query(
 				`select table_name, column_name from information_schema.column_privileges
-				 where grantee = 'ledger_app' and privilege_type = 'UPDATE' order by table_name, column_name`,
+				 where grantee = 'ledger_app' and privilege_type = 'UPDATE' and table_schema = $1 order by table_name, column_name`,
+				[schema],
 			);
 			return result.rows.map((row) => `${row.table_name}.${row.column_name}`);
 		});
+	}
+
+	it("the app may change only an approval's decision, a question's status and what answered it, and how a week's process, an outbox event and an event seen stand", async () => {
+		const columns = await updatableColumns("public");
 		expect(columns).toEqual([
 			"approvals.decided_at",
 			"approvals.decided_by",
@@ -410,5 +417,42 @@ describe("what the app may do to each of the 24 tables, in the database itself (
 			"questions.answered_by",
 			"questions.status",
 		]);
+	});
+
+	// From step 20 (spec.md, section 13.2; migration 0004): of Better Auth's tables, the app may change
+	// only the columns its sign-in routes change. Never a person's email, a member's role or company, a
+	// company, or what an invitation offers.
+	it("the app may change only these columns of the sign-in tables", async () => {
+		expect(await updatableColumns("auth")).toEqual([
+			"addressLimit.count",
+			"addressLimit.endsAt",
+			"invitation.status",
+			"rateLimit.count",
+			"rateLimit.lastRequest",
+			"session.activeOrganizationId",
+			"session.expiresAt",
+			"session.updatedAt",
+			"user.emailVerified",
+			"user.updatedAt",
+			"verification.createdAt",
+			"verification.expiresAt",
+			"verification.updatedAt",
+			"verification.value",
+		]);
+		const tables = await asOwner(async (client) => {
+			const result = await client.query(
+				`select table_name,
+				        has_table_privilege('ledger_app', 'auth.' || quote_ident(table_name), 'DELETE') as delete,
+				        has_table_privilege('ledger_app', 'auth.' || quote_ident(table_name), 'TRUNCATE') as truncate
+				   from information_schema.tables where table_schema = 'auth' order by table_name`,
+			);
+			return result.rows.map((row) => `${row.table_name}${row.delete ? " delete" : ""}${row.truncate ? " truncate" : ""}`);
+		});
+		// The app deletes a session when its person signs out, a used sign-in code, a member a builder or I
+		// remove, and, when a code first proves a person's address, the sign-ins and sessions they had
+		// before it (Better Auth removes those then). Since 28 December it also deletes the counts of
+		// codes and tries once they are over, since one holds an IP address. Nothing else, and it empties
+		// nothing.
+		expect(tables).toEqual(["account delete", "addressLimit delete", "invitation", "member delete", "organization", "rateLimit delete", "session delete", "user", "verification delete"]);
 	});
 });

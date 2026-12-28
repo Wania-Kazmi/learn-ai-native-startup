@@ -4,6 +4,8 @@ From step 16 on, this folder is the product: one Cloudflare Worker, built tests 
 
 The sections from "The slice" to "Trade-offs I accept" were drafted by my co-founder on 22 December 2026, from my choices that day and the academy's rails and defaults. All of it is my co-founder's draft until I read and commit it. Lines marked *(mine to confirm)*, and every question in `docs/architecture.md`'s "Still mine to decide", wait for me.
 
+**Since step 20 (my choice, 26 December 2026), builders sign in** with a 6-digit code, and answer in a chat on Ledger Desk's own page. Wherever this file says a builder uses a signed link, read "signed in". Our reviewer still approves through a signed link, and must be signed in too (`spec.md`, section 13).
+
 ## The slice (chosen 22 December 2026)
 
 - **One checked week for one small house builder.** In: one bank account's export for one week, receipt photos and the messages that matter. Out: one spreadsheet with two tabs, checked payments and questions to answer. Why: it's my first offer; whether a builder pays for it is what the pilot tests.
@@ -128,6 +130,7 @@ My choices of 24 December 2026 for step 19, drafted here by my co-founder; their
 - `npm test` runs every test in the Workers runtime: mine in `test/`, and my co-founder's in `jobs/spec/` and `cofounder-tests/`.
 - `npm run typecheck` writes the Worker's types (`cf workers types`), then checks the code and the tests with TypeScript.
 - `npm run dev` starts the local dev server (`cf dev`). A question asked of it in live mode calls the real models, so ask me first.
+- `npm run dev:pages` is `npm run dev` with sign-in codes and invitations printed in its terminal, for made-up addresses only, so the pages at `/app` and `/review` can be used. Ask me first too.
 - `npm run eval` runs the golden questions against the real models, so it costs money: ask me each time.
 - `npm run show:waiting` shows the week's object while it waits for our reviewer, on a made-up company with the recorded models. It's free.
 - `npm run rules` writes `src/generated/admitted-rules.json` from `venture/ksor/`'s lock and the documents it admits, and `npm run prompts` writes `src/generated/prompts.json` from `prompts/`. Both are free and local, and you run them: `rules` after `venture/ksor/` changes (an approval in it is mine to record), and `prompts` after a file in `prompts/` changes. A test, or the jobs runner, says when one is due. `npm run build` runs both, then `npm run typecheck` and `cf build`.

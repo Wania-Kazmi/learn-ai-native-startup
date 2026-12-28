@@ -31,10 +31,12 @@ export const ENDED: readonly ProcessState[] = [
 	"failed",
 ];
 
+// From step 20 (spec.md, section 13.7): "refused" when the role of who asked may not start a week.
 export type Start =
 	| { status: "started"; process: string }
 	| { status: "waiting"; reason: string }
-	| { status: "already"; process: string; state: ProcessState };
+	| { status: "already"; process: string; state: ProcessState }
+	| { status: "refused"; reason: string };
 
 // The tools a release must not offer the model when a week's process runs it: the process asks our
 // reviewer and sends the week back itself, after its own checks (spec.md, section 11.4).

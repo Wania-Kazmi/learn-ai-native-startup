@@ -13,11 +13,14 @@ import worker from "../../src/index";
 import { JOBS_BUILDER, JOBS_COMPANY } from "../../src/jobs-door";
 import { recordedReader } from "../../src/recorded";
 import { weekObjectName } from "../../src/week-worker";
+import { testMailbox } from "../../src/email";
 import { approvals as approvalRows, seedNamedCompany } from "../../test/helpers/db";
+import { linkMadeUpPerson } from "../../test/helpers/sign-in";
 import { readerAnswer } from "../../test/helpers/week";
 import { LONG, readings, script } from "../../test/helpers/worker";
 import { type Door, type JobTimes, operationOf, runJob } from "../job";
 import { madeUpJob, type MadeUpJob } from "../made-up";
+import { MADE_UP_REVIEWER, madeUpReviewer, type Send } from "../reviewer";
 import { MOST_PER_JOB_USD } from "../summary";
 
 // The Worker's settings with the door open, as the runner's dev server starts it.
@@ -32,9 +35,24 @@ async function call(url: string, init?: RequestInit<IncomingRequestCfProperties>
 const post = (path: string, body: unknown, settings: Env = open, headers: Record<string, string> = {}) =>
 	call(`http://127.0.0.1:8789${path}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }, settings);
 
+// From step 20 (spec.md, section 13.5): our made-up reviewer signs in with the code in the tests'
+// mailbox, then clicks, as the runner's own way in does with its dev server's log (jobs/reviewer.ts).
+const sendWith: Send = async (path, body, headers) => {
+	const response = await post(path, body, open, headers);
+	return { status: response.status, text: await response.text(), cookies: response.headers.getSetCookie() };
+};
+const reviewer = madeUpReviewer({
+	send: sendWith,
+	codeFor: (email) => testMailbox.lastCode(email),
+	email: MADE_UP_REVIEWER.email,
+	origin: new URL(env.AUTH_BASE_URL).origin,
+	sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+});
+
 // The runner's way in, here through the Worker's own fetch handler.
 const door: Door = {
 	async post(path, body) {
+		if (path === "/review") return reviewer.click(body);
 		const response = await post(path, body);
 		return { status: response.status, text: await response.text() };
 	},
@@ -79,6 +97,9 @@ beforeAll(async () => {
 			{ principal: "founder:f1", role: "founder", active: false },
 		],
 	});
+	// From step 20: our made-up reviewer's made-up address, which their row in members names, as the
+	// demo seed makes it, so the runner can sign them in.
+	await linkMadeUpPerson(JOBS_COMPANY, MADE_UP_REVIEWER.principal, MADE_UP_REVIEWER.email);
 });
 
 describe("the cost run's door", () => {

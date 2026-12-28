@@ -9,6 +9,7 @@ import { expect } from "vitest";
 import ledgerDesk from "../../src/index";
 import { recordedPi, recordedReader } from "../../src/recorded";
 import { decisions, PRINCIPALS } from "./db";
+import { ORIGIN, signInAs } from "./sign-in";
 import { until } from "./wait";
 import { base64Of, WEEK, WEEK_FILE, weekCsv, weekObjectName, type ReaderAnswer } from "./week";
 
@@ -132,11 +133,48 @@ export function readings(...answers: (ReaderAnswer | string)[]): void {
 
 // Our reviewer's click: the page behind the link posts the token and the decision. Who decides
 // comes from the token; anything else in the body is ignored.
+//
+// From step 20 (spec.md, section 13.5), the link works only for its own reviewer, signed in. So the
+// person the link names signs in first, with a made-up code (./sign-in.ts), once for each company and
+// principal, and the click carries their session and Ledger Desk's own origin. A link whose claims
+// can't be read is sent without a session: the review page refuses it before it looks at one. My
+// co-founder's change of 26 December 2026, with my yes that day; no test's own checks changed.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
+
+const reviewerCookies = new Map<string, Promise<string>>();
+
+// The company and reviewer a link names, read without checking its signature: only to know whom to
+// sign in as. The review page checks the link itself.
+function namedIn(token: string): { company: string; reviewer: string } | undefined {
+	try {
+		const body = token.split(".")[0] ?? "";
+		const json = atob(body.replaceAll("-", "+").replaceAll("_", "/") + "=".repeat((4 - (body.length % 4)) % 4));
+		const claims = JSON.parse(json) as { company?: unknown; reviewer?: unknown };
+		return typeof claims.company === "string" && typeof claims.reviewer === "string" ? { company: claims.company, reviewer: claims.reviewer } : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+// The named person's session, signed in once and kept. A sign-in that fails (a link changed into a
+// name no address can hold) sends the click without a session.
+function reviewerCookie(company: string, reviewer: string): Promise<string | undefined> {
+	const key = `${company}\n${reviewer}`;
+	let cookie = reviewerCookies.get(key);
+	if (cookie === undefined) {
+		cookie = signInAs(company, reviewer).then((person) => person.cookie);
+		reviewerCookies.set(key, cookie);
+		cookie.catch(() => reviewerCookies.delete(key));
+	}
+	return cookie.catch(() => undefined);
+}
 
 export async function review(token: string, decision: "approve" | "reject", reason?: string, extra: Record<string, unknown> = {}): Promise<Response> {
 	const body = JSON.stringify({ ...extra, token, decision, ...(reason === undefined ? {} : { reason }) });
-	return ledgerDesk.fetch(new IncomingRequest("http://localhost/review", { method: "POST", headers: { "content-type": "application/json" }, body }), env);
+	const named = namedIn(token);
+	const cookie = named === undefined ? undefined : await reviewerCookie(named.company, named.reviewer);
+	const headers: Record<string, string> = { "content-type": "application/json", origin: ORIGIN, ...(cookie === undefined ? {} : { cookie }) };
+	return ledgerDesk.fetch(new IncomingRequest("http://localhost/review", { method: "POST", headers, body }), env);
 }
 
 export const tokenOf = (link: string) => new URL(link, "http://localhost").searchParams.get("token") ?? "";

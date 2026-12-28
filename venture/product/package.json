@@ -19,6 +19,7 @@
     "prompts": "node scripts/prompts.ts",
     "build": "npm run rules && npm run prompts && npm run typecheck && cf build",
     "dev": "cf dev",
+    "dev:pages": "cf dev -- --var EMAIL_MODE:log",
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",
     "eval:report": "node eval/write-report.ts",
@@ -33,6 +34,8 @@
     "@neondatabase/serverless": "~1.2.2",
     "@openai/agents": "~0.23.2",
     "agents": "~0.35.1",
+    "better-auth": "~1.7.32",
+    "kysely": "~0.29.10",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -10,9 +10,10 @@ import { defineLedgerTool } from "./types";
 import { uploadNotDone, uploadRefused } from "./uploads";
 
 // A little over 5 MB once decoded, so the door, not this schema, refuses a file over 5 MB, and says so.
-const MAX_BASE64_CHARACTERS = 7_200_000;
+// The chat (src/api.ts) reads a photo with the same limit and decoder.
+export const MAX_BASE64_CHARACTERS = 7_200_000;
 
-function bytesOf(base64: string): Uint8Array | undefined {
+export function bytesOf(base64: string): Uint8Array | undefined {
 	try {
 		const binary = atob(base64);
 		return Uint8Array.from(binary, (char) => char.charCodeAt(0));

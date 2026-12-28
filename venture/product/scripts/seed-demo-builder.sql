@@ -1,5 +1,6 @@
 -- The fixed test company, demo-builder (spec.md, section 2): a made-up house builder with three
--- sites, until sign-in comes in step 20. Not a real firm, person or payment.
+-- sites. From step 20, its made-up people can sign in (the last part below). Not a real firm, person
+-- or payment.
 --
 -- For Neon's dev branch only, never production: it isn't in migrations/, so neither the tests nor
 -- another branch ever gets it. I apply it myself, as the owner role, after
@@ -42,5 +43,47 @@ insert into members (company, principal, role, active) values
 	('demo-process', 'reviewer:demo', 'reviewer', true),
 	('demo-process', 'founder:demo', 'founder', true)
 on conflict (company, principal) do nothing;
+
+commit;
+
+-- From step 20 (spec.md, sections 13.2 and 13.5): the made-up builder and our made-up reviewer can sign
+-- in, and a made-up founder too, with a code sent to a made-up address under .test, which no one can own. The local dev server
+-- prints such a code only when EMAIL_MODE is "log" (src/email.ts), as npm run worker:jobs and npm run
+-- week:run start it, so they can click an approval as our reviewer (jobs/reviewer.ts). Both made-up
+-- companies are companies to sign in to, and all three people are members of both, with the principals
+-- they already have: their rows in members name them, then Better Auth's member rows are added, which
+-- the database copies into members (migration 0004). So this needs migrations/0004_customer_door.sql
+-- applied first. Not real people.
+begin;
+
+insert into auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") values
+	('made-up-builder-demo', 'Made-up builder', 'builder@demo-builder.test', true, now(), now()),
+	('made-up-reviewer-demo', 'Made-up reviewer', 'reviewer@demo-builder.test', true, now(), now()),
+	('made-up-founder-demo', 'Made-up founder', 'founder@demo-builder.test', true, now(), now())
+on conflict (email) do nothing;
+
+set local app.company_id = 'demo-builder';
+insert into auth.organization (id, name, slug, "createdAt") values ('demo-builder', 'Made-up builder (demo)', 'demo-builder', now())
+on conflict (id) do nothing;
+update members set user_id = u.id from auth."user" u
+	where members.company = 'demo-builder' and members.user_id is null
+	and ((members.principal = 'builder:demo' and u.email = 'builder@demo-builder.test') or (members.principal = 'reviewer:demo' and u.email = 'reviewer@demo-builder.test')
+		or (members.principal = 'founder:demo' and u.email = 'founder@demo-builder.test'));
+insert into auth.member (id, "organizationId", "userId", role, "createdAt")
+	select 'made-up-member-' || m.company || '-' || m.role, m.company, m.user_id, m.role, now()
+	from members m where m.company = 'demo-builder' and m.principal in ('builder:demo', 'reviewer:demo', 'founder:demo') and m.user_id is not null
+on conflict ("organizationId", "userId") do nothing;
+
+set local app.company_id = 'demo-process';
+insert into auth.organization (id, name, slug, "createdAt") values ('demo-process', 'Made-up builder (process run)', 'demo-process', now())
+on conflict (id) do nothing;
+update members set user_id = u.id from auth."user" u
+	where members.company = 'demo-process' and members.user_id is null
+	and ((members.principal = 'builder:demo' and u.email = 'builder@demo-builder.test') or (members.principal = 'reviewer:demo' and u.email = 'reviewer@demo-builder.test')
+		or (members.principal = 'founder:demo' and u.email = 'founder@demo-builder.test'));
+insert into auth.member (id, "organizationId", "userId", role, "createdAt")
+	select 'made-up-member-' || m.company || '-' || m.role, m.company, m.user_id, m.role, now()
+	from members m where m.company = 'demo-process' and m.principal in ('builder:demo', 'reviewer:demo', 'founder:demo') and m.user_id is not null
+on conflict ("organizationId", "userId") do nothing;
 
 commit;

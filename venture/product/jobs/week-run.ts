@@ -24,6 +24,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { codeInLog, MADE_UP_REVIEWER, madeUpReviewer, type Send } from "./reviewer.ts";
 
 const PRODUCT = fileURLToPath(new URL("..", import.meta.url));
 const BIN = join(PRODUCT, "node_modules", ".bin");
@@ -139,9 +140,21 @@ async function decide(decision: "approve" | "reject"): Promise<RunState | undefi
 	}
 	const token = new URL(approval.link, BASE).searchParams.get("token") ?? "";
 	const reason = decision === "approve" ? "Made-up approval for step 19's run." : "Made-up rejection for step 19's run.";
-	const response = await fetch(`${BASE}/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, decision, reason }) });
-	console.log(`Our reviewer's ${decision === "approve" ? "approval" : "rejection"}: ${response.status} ${await response.text()}`);
-	if (!response.ok) return undefined;
+	// From step 20: our made-up reviewer signs in with the code this dev server prints, then clicks.
+	const send: Send = async (path, body, headers) => {
+		const response = await fetch(`${BASE}${path}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+		return { status: response.status, text: await response.text(), cookies: response.headers.getSetCookie() };
+	};
+	const reviewer = madeUpReviewer({
+		send,
+		codeFor: (email) => codeInLog(serverLog, email),
+		email: MADE_UP_REVIEWER.email,
+		origin: BASE,
+		sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+	});
+	const response = await reviewer.click({ token, decision, reason });
+	console.log(`Our reviewer's ${decision === "approve" ? "approval" : "rejection"}: ${response.status} ${response.text}`);
+	if (response.status !== 200) return undefined;
 	const after = await waitFor("the week's process to end", (now) => ended(now) || now.workflow?.status === "complete" || now.workflow?.status === "errored");
 	report(after);
 	return after;
@@ -345,6 +358,12 @@ async function startServer(live: boolean): Promise<void> {
 		`MODEL_MODE:${live ? "live" : "recorded"}`,
 		"--var",
 		"JOBS_DOOR:open",
+		// From step 20: sign-in codes printed in this server's log, for made-up addresses only, and the
+		// page's address this server's own, so our made-up reviewer can sign in (jobs/reviewer.ts).
+		"--var",
+		"EMAIL_MODE:log",
+		"--var",
+		`AUTH_BASE_URL:${BASE}`,
 		"--persist-to",
 		STORAGE,
 		"--show-interactive-dev-session",

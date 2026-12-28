@@ -6,6 +6,8 @@
 
 **Two words used below.** *Slice* means built in the MVP, in steps 16 to 24, even when a later step extends it. *Later* means not in the MVP: the step named teaches or builds it, and for some parts I decide then.
 
+**Since step 20 (my choice, 26 December 2026), builders sign in** with a 6-digit code, and answer in a chat on Ledger Desk's own page. Wherever this file says a builder uses a signed link, read "signed in". Our reviewer still approves through a signed link, and must be signed in too (`../spec.md`, section 13).
+
 ## The sketch
 
 ```text

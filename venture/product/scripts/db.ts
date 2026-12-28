@@ -29,12 +29,13 @@
 //   .dev.vars   DATABASE_URL: ledger_app, the direct connection (not the pooled one, whose host has
 //               "-pooler"): the door holds each command's claim with a lock on its own connection.
 //               APPROVAL_SECRET: signs our reviewer's links; made here once, if it isn't there yet.
+//               BETTER_AUTH_SECRET (from step 20): signs the session cookies; made here once too.
 //
 // db:roles finds Neon's admin connection in .env.local (NEON_ADMIN_DATABASE_URL, or
 // DATABASE_URL_UNPOOLED, which `npx neon@latest env pull` writes there), or else in .dev.vars,
 // where step 16 put the dev branch's DATABASE_URL. It moves that one out of .dev.vars into
 // .env.local, so the Worker's own file holds only the Worker's role. Run again, it gives both roles
-// new passwords and leaves APPROVAL_SECRET as it is.
+// new passwords and leaves APPROVAL_SECRET and BETTER_AUTH_SECRET as they are.
 //
 // Each command is safe to run again: db:roles gives new passwords and writes them down again,
 // db:migrate skips what it applied, db:seed-demo changes nothing the second time, and db:check
@@ -238,6 +239,9 @@ async function roles(): Promise<void> {
 			// The owner may make the tables in public; the app may not. The record of which migrations
 			// ran is kept apart, in ledger_meta, which the app can't see.
 			await client.query(`grant create on schema public to ${OWNER}`);
+			// From step 20: the owner may make a schema in this database, for Better Auth's own tables,
+			// `auth` (migrations/0004_customer_door.sql). The app may not.
+			await client.query(`DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO ${OWNER}', current_database()); END $$`);
 			await client.query("create schema if not exists ledger_meta");
 			await client.query(`grant usage, create on schema ledger_meta to ${OWNER}`);
 			await client.query("commit");
@@ -276,18 +280,25 @@ function writeConnections(admin: string, owner: string, app: string): void {
 	);
 	console.log(`Wrote .env.local: NEON_ADMIN_DATABASE_URL (Neon's admin role) and OWNER_DATABASE_URL (${OWNER}).`);
 
-	const approvalSecret = readEnv(DEV_VARS).values.get("APPROVAL_SECRET");
-	const newSecret = approvalSecret ? undefined : randomBytes(32).toString("base64url");
-	if (newSecret) secrets.push(newSecret);
+	// The secrets made here once each, if they aren't there yet: APPROVAL_SECRET (step 18) signs our
+	// reviewer's links, and BETTER_AUTH_SECRET (step 20) signs the session cookies.
+	const kept = readEnv(DEV_VARS).values;
+	const made: Record<string, string> = {};
+	for (const name of ["APPROVAL_SECRET", "BETTER_AUTH_SECRET"]) {
+		if (kept.get(name)) continue;
+		made[name] = randomBytes(32).toString("base64url");
+		secrets.push(made[name]);
+	}
 	const removed = writeEnv(
 		DEV_VARS,
 		["# Git-ignored: never commit it, open it in a chat or paste it anywhere. The names are in .dev.vars.example."],
-		{ DATABASE_URL: app, ...(newSecret ? { APPROVAL_SECRET: newSecret } : {}) },
+		{ DATABASE_URL: app, ...made },
 		(key) => ADMIN_KEYS.test(key),
 	);
+	const newNames = Object.keys(made);
 	console.log(
 		`Wrote .dev.vars: DATABASE_URL (${APP}, direct)` +
-			(approvalSecret ? ", and kept APPROVAL_SECRET as it was." : ", and a new APPROVAL_SECRET.") +
+			(newNames.length > 0 ? `, and a new ${newNames.join(" and a new ")}.` : ", and kept APPROVAL_SECRET and BETTER_AUTH_SECRET as they were.") +
 			(removed.length > 0 ? ` Removed from it, because the Worker needs none of Neon's admin keys: ${removed.join(", ")}.` : ""),
 	);
 }
@@ -409,8 +420,10 @@ async function check(): Promise<void> {
 		// Every table the migrations make must be there before anything else is checked.
 		const made = readdirSync(MIGRATIONS)
 			.filter((name) => name.endsWith(".sql"))
-			.flatMap((name) => [...readFileSync(new URL(name, MIGRATIONS), "utf8").matchAll(/^create table (?:if not exists )?([a-z_]+)/gim)].map((match) => match[1] ?? ""));
-		const missing = made.filter((name) => !tables.some((table) => table.name === name));
+			.flatMap((name) => [...readFileSync(new URL(name, MIGRATIONS), "utf8").matchAll(/^create table (?:if not exists )?((?:[a-z_]+\.)?"?[a-z_]+"?)/gim)].map((match) => (match[1] ?? "").replaceAll('"', "")));
+		// The sign-in tables are in a schema of their own, auth (migration 0004).
+		const { rows: signIn } = await client.query<{ name: string }>("select 'auth.' || c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'auth' and c.relkind = 'r'");
+		const missing = made.filter((name) => ![...tables, ...signIn].some((table) => table.name === name));
 		result(missing.length === 0, `the dev branch has every table the migrations make (${made.length - missing.length} of ${made.length})`);
 		if (missing.length > 0) fail("Stopped: run npm run db:migrate, then npm run db:seed-demo, then this check again.");
 		const companyTables = tables.filter((table) => table.name !== "releases");
@@ -426,10 +439,11 @@ async function check(): Promise<void> {
 
 		result((await count("members")) === 0 && (await count("company_settings")) === 0, "with no company set, it sees no company's rows");
 		const demo = await asCompany(client, "demo-builder", async () => ({
-			members: await count("members"),
+			// The four seeded ones: people invited while trying the pages may have joined them.
+			members: Number((await client.query<{ n: number }>("select count(*)::int as n from members where principal in ('builder:demo', 'agent:week-worker', 'reviewer:demo', 'founder:demo')")).rows[0]?.n),
 			settings: (await client.query<{ adapter: string; currency: string }>("select adapter, currency from company_settings")).rows,
 		}));
-		result(demo.members === 4, `as demo-builder, it sees its 4 members (it sees ${demo.members})`);
+		result(demo.members === 4, `as demo-builder, it sees its 4 seeded members (it sees ${demo.members})`);
 		result(demo.settings.length === 1 && demo.settings[0]?.adapter === "native-neon" && demo.settings[0]?.currency === "PKR", "as demo-builder, it sees its settings: native-neon, PKR");
 		const seenByOther = await asCompany(client, other, async () => (await count("members")) + (await count("company_settings")));
 		result(seenByOther === 0, "as another company, it sees none of demo-builder's rows");

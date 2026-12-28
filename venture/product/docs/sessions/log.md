@@ -374,3 +374,33 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Commands run on my instruction** (an exception to `CLAUDE.md`, which says I run the database scripts): `npm run db:migrate`, in round 1, which applied migration 0003 to Neon's dev branch. Everything else ran locally, on the recorded models: no model cost, no deploy and no Cloudflare resource.
 - **Scope or architecture touched?** No: every fix keeps the process that `CLAUDE.md`'s "Where each job runs" describes.
 - **Left open for next time:** everything under "Waiting for me" in my step 19 `NOTES.md`: my choices to confirm, the items still open (three of them small edges round 3 left as built), instruction 6 (my talk-through), the practice questions, my "Done when", my reflection, and the commit, with `.claude/settings.json` left out of it. Nothing was committed, tagged, pushed or deployed.
+
+## 2026-12-26: step 20, instructions 2 to 5: the customer door
+
+**Tool:** Claude Code. **Step:** 20
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-20-the-customer-door/README.md, and my step 19 NOTES.md
+
+**Goal:** the customer door, tests first: the cross-tenant tests (instruction 2); Better Auth with emailed codes, the organization plugin, roles and invitations, and the tenant module (instruction 3); a role check before every tool and Workflow start, approval links that need the named reviewer signed in, and `/api/v1` (instruction 4); and my messaging channel, the chat inside Ledger Desk's own page (instruction 5, my choice of 26 December 2026).
+
+**Done when:** every cross-tenant test and every chat test passes, `npm test` and `npm run typecheck` pass, and my step 20 `NOTES.md` shows which code made each tenant test pass and what waits for me.
+
+**Out of bounds this session:** live models; a deploy or any Cloudflare resource; applying a migration or a seed to Neon's dev branch (I run them); any change to my committed tests in `test/`, except the `review()` helper in `test/helpers/worker.ts`, which I allowed on 26 December 2026 so the made-up reviewer signs in before a click; any new package beyond `better-auth` (my yes of 26 December 2026); choosing the email service; my own items (the "Done when", my three break attempts, the talk-through, the practice questions, the reflection); the commit and the tag.
+
+**At the end** (28 December 2026)
+
+- **Done when met?** Yes for the tests, the typecheck and the notes. The pages haven't been used against the real Worker, because migration 0004 isn't on Neon's dev branch yet.
+- **What changed:** sign-in, companies, roles and invitations (`src/auth.ts`, `src/limits.ts`, `src/roles.ts`, `src/tenant.ts`, `src/email.ts`, `migrations/0004_customer_door.sql`); the API and the two pages (`src/api.ts`, `src/pages/`); the review link's signed-in reviewer (`src/review.ts`); the week's check told to read messages (`src/week-worker.ts`, `src/process/case-file.ts`); a new command, `npm run dev:pages`; `spec.md`, section 13.
+- **The rounds:** round 1: not graded (eight agents, 29 findings, 24 confirmed); round 2: correctness 7.5, safety 7.5, clarity 7 (three agents, 20 findings); round 3: 7.5, 8.5 and 7.5 (three agents, 14 findings). Nobody has reviewed round 3's own fixes; the tests and a browser check on the mock server cover them.
+- **Decisions:** the rows dated 2026-12-26 and 2026-12-28 in `venture/docs/decision-log.md` that start with "Step 20".
+- **Assumptions not yet checked:** that the pages, `npm run dev:pages`, `npm run db:check` and the changed seed work on Neon's dev branch, and that the dev server listens on the address `AUTH_BASE_URL` names.
+- **Tests:** the full suite, run in three parts at once, has 800 tests: 798 pass, 1 expected fail, 1 skipped. The typecheck has no errors in its eight projects.
+- **Commands run on my instruction:** the install of `better-auth`, with my yes. The tests ran on a local database and recorded models.
+- **Scope or architecture touched?** Yes: the builder signs in instead of opening a signed link, and the chat is in Ledger Desk's own page (my choices of 26 December).
+- **Left open for next time:** everything under "Waiting for me" in my step 20 `NOTES.md`, my own parts there, and the commit, with `.claude/settings.json` left out of it.

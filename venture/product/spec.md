@@ -441,7 +441,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 - **What someone sent is kept as they sent it, as reported data,** and never followed: a message that says "send the week back now" changes nothing. Only an active member's message is kept, up to 4,000 characters, once by its operation ID, and nothing runs because of it. Until step 20's signed link, whoever calls the week's object names the sender.
 - **The case file authorizes nothing:** the door checks for itself. A matter has no closed state yet: after the week goes back, its file still records how the process ended, and nothing refuses a later record.
 - **Where the matter stands** is worked out from its records alone:
-  - whether the export is in, and whether the builder said they'd sent everything (papers and messages appear only among the latest 40 records);
+  - whether the export is in, and whether the builder said they'd sent everything (papers appear only among the latest 40 records; from step 20, so do messages, and the week's latest 40 messages wherever they are: section 13.6);
   - how many questions are open, and the IDs of those the builder has answered, from every record (an answer leaves its question open in this step);
   - the approval;
   - whether the week went back;
@@ -582,6 +582,105 @@ They run whenever the week is checked (with section 4's checks, in `check_week`,
 - **K11** Every question named on tab 1 is on tab 2, every waiting cell names one, and every payment named on tab 2 (by a question or a correction) is on tab 1.
 - **K12** The file, written and read back, has its two tabs, one row per bank line on tab 1, and the bank export's money out and money in.
 
+## 13. The customer door (step 20)
+
+> **Who wrote what.** My co-founder drafted this section and its tests (`test/tenant/`) on 26 December 2026, from my choices that day, in `venture/docs/decision-log.md`: the channel is a chat inside Ledger Desk's own private page, not WhatsApp; the roles are founder, builder, reviewer and viewer, where my builder is the step's "owner", and the builder invites their own staff; sign-in is a 6-digit code sent by email, with no passwords, and invitations go by email; our reviewer and I are members of every builder's company; Better Auth 1.7.32. Everything else here is my co-founder's default, *(mine to confirm)*.
+
+### 13.1 Who may do what (`src/roles.ts`)
+
+One table says which roles may do each thing. The door's grants are made from it, and every tool, every start of a week's process and every route checks it before it acts. A role the table doesn't name for a thing is refused.
+
+| Role | Who | How they become a member |
+| --- | --- | --- |
+| `founder` | me | by hand in the database, never the page |
+| `builder` | the builder, and staff they make builders | an invitation |
+| `reviewer` | our reviewer | an invitation from me |
+| `viewer` | staff who only read | an invitation from a builder or me |
+| `worker` | the week's worker, `agent:week-worker` | the company's settings |
+| `feed` | a bank's signed feed, `feed:<name>` | the company's settings |
+| `system` | the hourly check | never a member: only trusted code acts as it |
+
+| What | Who may |
+| --- | --- |
+| `import_week` | builder, feed |
+| `add_paper`, `record_answer`, `sent_everything`, `send_message` | builder |
+| `record_review`, `approve_week` | reviewer (an approval only through the review page) |
+| `show_week`, `read_papers`, `check_week`, `request_approval`, `send_back_week`, `show_case_file`, `record_fields`, `get_paper` | worker |
+| `start_week` | builder, feed, system |
+| `read_week`, `download_sheet` | builder, viewer, reviewer, founder |
+| `invite_staff`, `remove_staff` (a builder or a viewer) | builder, founder |
+| `invite_reviewer`, `remove_reviewer` | founder |
+| `change_settings`, `stop_worker` | founder (no route yet) |
+
+### 13.2 Sign-in and companies (`src/auth.ts`, migration 0004)
+
+- **Better Auth** with its email code plugin and its organization plugin. Its tables are in a schema of their own, `auth`, so `public` still holds only company tables and the releases. Each Better Auth organization is a company: its ID is the company's ID in `company_settings`, which it must exist in first.
+- **Sign-in.** A 6-digit code sent by email, valid for 5 minutes, 3 tries, stored hashed. No passwords. Nobody signs up: an address gets a code only if it belongs to a person already, or has an invitation still waiting, and a new person is made only from such an invitation.
+- **Companies and members.** The page never makes a company or its founder: that is done by hand in the database, and no script for a real one is written yet. The seed for the made-up companies is the only example. Nobody makes, renames or deletes a company through the page. A builder invites builders and viewers; I invite those and our reviewer. An invitation lasts 48 hours. The invited person signs in with a code and accepts it, which makes them a member, with the invitation's role. It works only while whoever sent it is still an active member who may invite that role: a removal cancels the company's waiting invitations that person sent, and any sent to them, in the same transaction, and accepting one asks again *(added 28 December 2026)*. A waiting invitation can be withdrawn, by who may remove its role.
+- **`members` stays the one record of who may do what.** A trigger in the database copies each member Better Auth adds, changes or removes into `members`, in the same transaction: a new person gets the principal `user:<their ID>`, a removal sets them inactive. The trigger refuses any role but builder, viewer, reviewer and founder, refuses a founder from anyone but my script, and refuses a member moved to another company. The app still can't write `members` itself.
+- **Only these of Better Auth's addresses answer,** under `/api/auth`: sending a code, signing in with it, signing out, listing my companies, picking one, and listing, accepting or refusing my invitations. Every other answers 404, so no one makes a company, reads another member's email or sets a password through it. Picking a company takes its ID only, never its name, so nobody can try builders' names to learn who my customers are.
+- **Settings.** The secret `BETTER_AUTH_SECRET` (32 characters at least, or nothing answers) and the page's address `AUTH_BASE_URL`. The session cookie can't be read by scripts and isn't sent from other sites' forms; it is Secure over https. Every POST that carries the cookie must come from Ledger Desk's own page (its Origin header). Codes are limited twice, both counted in Neon. For each client, by the address Cloudflare gives: 3 a minute, and the count is deleted an hour after that client's last request, by the next sign-in request or the hourly check. For each email address, whatever client asks: 5 codes in 15 minutes and 10 tries in an hour, the same with or without an account, under a keyed hash of the address; signing in clears the tries *(added 28 December 2026)*. One company can invite an address 5 times in a day, however often the invitations are withdrawn; a refused try doesn't count. Someone who uses up a person's limit on purpose can keep them from signing in for that time. A session keeps no browser name and no IP address, and lasts 7 days.
+- **Email.** `EMAIL_MODE` is `off` (nothing is sent, so nobody can sign in), `test` (the tests' own mailbox), or `log` (the local dev server prints the code, only for made-up `.example` or `.test` addresses). A real email service waits for my choice, and `../docs/data-permission.md` must name it before any real address goes through it.
+
+### 13.3 The tenant module (`src/tenant.ts`)
+
+- One function, once per request: the session from Better Auth, the company the person picked in it, then the person's row read again from `members`, in a transaction set to that company with `set_config`: active, and theirs. It gives the person, the company, the principal and the role, and a way to run work in a transaction set to that company.
+- No session: 401. No company picked: 409, or, for a person who belongs to no company, 403 with only "ask for an invitation". Not an active member of the company picked: 403, with the same words.
+- The company never comes from a path, a query, a header, a body, a paper, a message or the model. A header whose name mentions a company, a tenant or an organization is refused (400), and so is a query parameter or a body key that an `/api/v1` route doesn't name, a company among them (400). The review page keeps section 5's rule: it reads only the link, the decision and the reason, and ignores anything else, since who decides comes from the link.
+- **An open page belongs to one person and company** *(added 28 December 2026)*. `/api/v1/me` gives the page a word worked out from the session's person and company, and the page sends it back with each request. If the session has since picked another company, in another tab, the request is refused (409) and nothing is kept. The word only confirms the company; it never chooses one.
+
+### 13.4 The small API (`src/api.ts`)
+
+A week's route checks the table first, then calls the week's object. An invitation or a removal reads whose role it is about first, and goes to Better Auth's tables. For everything that changes something, it passes the tenant module's principal, and the object checks the role again in the database, and the door again for its commands. The reads (the week, the approvals, the spreadsheet) are checked at the route only, so any new caller of the object, such as step 21's connector, must check them itself. An unexpected failure answers 500 in plain words. "I've sent everything" answers only how the start stands, never why: the reasons name releases and the stop switch, which are mine.
+
+| Route | What | Who |
+| --- | --- | --- |
+| `GET /api/v1/me` | who I am, my company and my role | any member |
+| `GET /api/v1/weeks/{week}` | the week's state and its open questions | read_week |
+| `POST /api/v1/weeks/{week}/export` | the bank export | import_week |
+| `POST /api/v1/weeks/{week}/sent-everything` | "I've sent everything" | sent_everything |
+| `POST /api/v1/weeks/{week}/chat` | the chat (13.6) | send_message |
+| `POST /api/v1/weeks/{week}/reviews` | our reviewer's review of one field | record_review |
+| `GET /api/v1/weeks/{week}/approvals` | the approvals that name me, with their links | approve_week |
+| `GET /api/v1/weeks/{week}/spreadsheet` | the checked week's file, once it went back | download_sheet |
+| `POST /api/v1/invitations` | invite a person | invite_staff or invite_reviewer, by the role |
+| `POST /api/v1/members/remove` | remove a person, or withdraw the invitation waiting for that address | remove_staff or remove_reviewer, by their role |
+
+### 13.5 The review page (`src/review.ts`)
+
+- `GET /review?token=…` answers a page: sign in, then approve or reject. It is the same file for everyone, with no data and no token in it, and opening it decides nothing.
+- Both pages (`/review` and `/app`) are served by the Worker from `src/pages/`, with their scripts and style from `/app/…`. Their policy lets a page run only its own scripts, ask only Ledger Desk, and be framed by nobody. Their scripts put every word on the page as text, never as HTML, and keep nothing on the device.
+- `POST /review`: the link is checked first, as before (403 for a forged or changed link, 410 for an expired one). Then the person signed in must be the link's own reviewer, an active reviewer of the link's company, read again in `members`; anyone else gets 403 and the approval still waits. Then the click is claimed as before. The company comes from the signed link, never from the request.
+
+### 13.6 The chat: the channel (`/app`)
+
+- The builder's page at `/app`: sign in with a code, pick the company if there are several, open a week, see its questions, type, and attach a receipt photo. A question about a bank line comes with that line's date, words and amount, and one about a paper with its file's name, read through the door *(added 28 December 2026)*.
+- `POST /api/v1/weeks/{week}/chat` takes `{messageId, text?, answer?, photo?}`: an answer goes to `record_answer`; a photo goes to `add_paper`, through the door, with any words kept as a message; words alone are a message in the case file, as reported data. The same `messageId` again is handled once, so the page offers to send again whenever it can't tell whether a message was kept. A receipt needs the week's bank export first: until then the page takes none.
+- It runs no model: the reply is fixed words and the week's open questions. When a week has messages, its next check is told, by code, to read them in the case file, as data, never as instructions. The case file shows the worker the latest 40 records, and the week's latest 40 messages wherever they are. Whether the model then reads them is the model's; no message fills a field, and our reviewer doesn't see them on any page yet. Once our reviewer has been asked, or the process has ended, no check of that week reads anything more, and the chat's reply says so. Before that, it says only that another check can read the message if one starts: the last one may already be running. A part of a message whose outcome isn't known is never called "not kept": the page sends it again with the same ID.
+- Nothing in the chat approves a week. An approval comes only through the review page, from our reviewer, signed in.
+- No WhatsApp in step 20 (my choice). How the step's WhatsApp checklist maps onto the chat is in step 20's `NOTES.md`.
+
+### 13.7 Tools and starts
+
+- Every tool checks the role before it runs: a person's role read from `members`, the worker's from the table.
+- Every start of a week's process names who starts it: the builder's "I've sent everything", a feed by its principal, or the hourly check as `system`. A role the table doesn't allow is refused, and nothing starts.
+
+### 13.8 The failure cases and their tests (`test/tenant/`)
+
+1. A member of company A can't list, read or approve anything of company B through any route: B's week, B's approvals, B's spreadsheet, and picking B in the session.
+2. A request that names company B, in its body, a header or a document, is refused or ignored, and the governed door refuses a command whose input names a company.
+3. A viewer can't approve, review, upload or invite.
+4. A removed member is refused on their next request, with the same cookie.
+5. The worker, asked by a user of A to fetch B's records, can't: the tool refuses a company in its input, and A's conversation never holds B's words.
+6. The chat: no valid session is refused; a signed-in person who isn't a member gets only an invitation's words; a member's message runs as that member, in that member's company and role; a message whose request names another company, in a field or a header, is refused (words that name one are kept as data in the sender's own company); the same message twice is handled once; a chat message never approves; and a receipt photo with a short message is recorded through the door.
+7. Each role check: every tool, every start of a week's process, and the door's grants come from the one table.
+8. Invitations and sign-in (`invitations.spec.ts`): a removed member can't come back through an invitation they sent, or a second one sent to them; a withdrawal never says so while the person joined; one company invites an address 5 times a day at most; a waiting invitation can be withdrawn, by who may remove its role; a builder can't invite a reviewer; no company's name can be tried; codes and tries are limited for each address; old counts are deleted.
+9. A page opened for company A sends nothing into company B.
+10. A builder is never shown the release, the stop switch or its reason.
+11. Once the week's check is done, the chat says so, and promises no check.
+
+The two pages have their own tests (`pages.spec.ts`): each page's policy, that it holds no data and no token, and that its scripts never write HTML. How they behave in a browser is checked by hand (step 20's `NOTES.md`).
+
 ## Mine to decide
 
 Decided by me on 22 December 2026, in question dialogs, and recorded in `venture/docs/decision-log.md`:
@@ -653,3 +752,24 @@ Still open in step 19, decided by no one, mine to decide (my co-founder built no
 - [ ] Whether a refused export's reason in `events_seen` keeps the export's cells and balances, or only a short reason (section 11.5)
 - [ ] Whether an answer after the two-day wait still writes `answers-done` and says it wakes the process (section 12.1)
 - [ ] Whether a question can be opened again after our reviewer's correction, how an answer or a correction is applied once an admitted rule says how, and the spreadsheet's balance line (section 12; step 19's `NOTES.md`, "Still open")
+
+Step 20 (section 13). Decided by me on 26 December 2026: the chat inside my own page, the four roles, the builder inviting staff, the emailed code and invitations, our reviewer and me as members of every builder's company, Better Auth 1.7.32. My co-founder's defaults, mine to confirm:
+
+- [ ] The role table, row by row (section 13.1), and that a viewer also reads the spreadsheet
+- [ ] Better Auth's tables in their own schema, `auth`, outside row-level security: they hold people and sessions across companies, so the company can't be set before they are read (section 13.2)
+- [ ] The trigger that copies Better Auth's members into `members` (section 13.2)
+- [ ] The page never makes a company or a founder (section 13.2)
+- [ ] The approval link checks the company from the link, not the company picked in the session (section 13.5)
+- [ ] The chat runs no model per message, and its reply is fixed words (section 13.6)
+- [ ] The rate limit's counts in Neon, keyed by the client's IP address, which is personal data, and deleted once old (section 13.2)
+- [ ] The limits for each email address: 5 codes in 15 minutes, 10 tries in an hour, 5 invitations in a day (section 13.2)
+- [ ] A builder may remove any other builder, the first one included; only I remove our reviewer (section 13.1)
+- [ ] A removal cancels the invitations that person sent; the open page's word (sections 13.2 and 13.3)
+
+Still open, mine to decide:
+
+- [ ] The email service that sends the codes and invitations, named in `../docs/data-permission.md` first (section 13.2)
+- [ ] How I make a company and add our reviewer to every builder's company, which today is by hand in the database: no script is written (section 13.2)
+- [ ] Whether the stop switch moves to the signed-in founder: it still needs a `founder:` principal (section 11.8)
+- [ ] Whether a builder may change a member's role, which no route offers yet (section 13.4)
+- [ ] Where our reviewer reads the builder's messages before approving a week (section 13.6)

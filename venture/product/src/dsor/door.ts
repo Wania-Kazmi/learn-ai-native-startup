@@ -39,6 +39,7 @@ import { inWeek, isIsoWeek } from "../week/dates";
 import { importFingerprint, weekFingerprint } from "../week/fingerprint";
 import type { BankLine } from "../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType } from "../week/media";
+import { grantsFor, refusalOf } from "../roles";
 import { createFakeAdapter } from "./adapters/fake";
 import { createNativeNeonAdapter, type NativeNeonEnv } from "./adapters/native-neon";
 import { PORT_OPERATIONS, PortError, type BuilderRecordsPort, type ImportWeekInput, type PaperInfo, type PortOperation, type Tenant } from "./port";
@@ -107,17 +108,12 @@ export interface Door {
 	reconcile(caller: Caller, request: ReconcileRequest): Promise<CommandAnswer>;
 }
 
-// The role contract (spec.md, section 3): what each role may do. Anything not named is denied.
-const GRANTS: Readonly<Record<string, readonly string[]>> = {
-	builder: ["import_week", "add_paper"],
-	worker: ["record_fields", "send_back_week"],
-	reviewer: [],
-	founder: [],
-	// From step 19 (spec.md, section 11.5): a bank's signed feed, its own member of the company, may
-	// only import the week's export.
-	feed: ["import_week"],
-};
-const QUERY_GRANTS: Readonly<Record<string, readonly string[]>> = { worker: ["show_week", "get_paper"] };
+// The role contract (spec.md, section 3): what each role may do. Anything not named is denied. From
+// step 20 (spec.md, section 13.1), both are made from the one table in src/roles.ts, so they are what
+// they were: a builder imports and adds papers, a feed only imports, the worker records fields, sends
+// a week back and reads, and our reviewer, a viewer and I do nothing here.
+export const GRANTS: Readonly<Record<string, readonly string[]>> = grantsFor(PORT_OPERATIONS);
+export const QUERY_GRANTS: Readonly<Record<string, readonly string[]>> = grantsFor(["show_week", "get_paper"]);
 
 const ESU = { outcome: "EVIDENCE_STORE_UNAVAILABLE" } as const;
 
@@ -373,7 +369,7 @@ export function createDoor(env: DoorEnv): Door {
 		if (!member) return deny(null, "FORBIDDEN", "Who is calling isn't a member of this company.");
 		const role = member.role;
 		if (!member.active) return deny(role, "FORBIDDEN", "Who is calling is no longer an active member of this company.");
-		if (!(GRANTS[role] ?? []).includes(operation)) return deny(role, "FORBIDDEN", `The role contract doesn't let a ${role} ${operation}.`);
+		if (!(GRANTS[role] ?? []).includes(operation)) return deny(role, "FORBIDDEN", refusalOf(role, operation));
 		const settings = await store.settings();
 		if (!settings) return deny(role, "FORBIDDEN", "This company has no settings.");
 		const port = portFor(store, settings.adapter);
@@ -804,7 +800,7 @@ export function createDoor(env: DoorEnv): Door {
 				};
 				if (!member?.active) return refuse("FORBIDDEN", "Who is calling isn't an active member of this company.");
 				if (!(QUERY_GRANTS[member.role] ?? []).includes(request.operation)) {
-					return refuse("FORBIDDEN", `The role contract doesn't let a ${member.role} ${request.operation}.`);
+					return refuse("FORBIDDEN", refusalOf(member.role, request.operation));
 				}
 				const settings = await store.settings();
 				const port = settings ? portFor(store, settings.adapter) : undefined;

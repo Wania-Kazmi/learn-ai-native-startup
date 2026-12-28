@@ -10,3 +10,18 @@ DATABASE_URL=
 # From step 18: the secret that signs our reviewer's approval links. A long random value, made on
 # this Mac, never written anywhere else. npm run db:roles makes it once, if it isn't there yet.
 APPROVAL_SECRET=
+
+# From step 19: the secret each bank feed's own key is made from (src/process/feed.ts). Only a feed
+# that posts its signed events to this Mac's dev server needs it; npm run week:run doesn't. A long
+# random value, made on this Mac and never written anywhere else.
+FEED_SECRET=
+
+# From step 20: the secret that signs the session cookies of people signed in (src/auth.ts). At least
+# 32 characters, made on this Mac, never written anywhere else. npm run db:roles makes it once, if it
+# isn't there yet. npm run worker:jobs and npm run week:run -- --approve need it, to sign in our
+# made-up reviewer.
+BETTER_AUTH_SECRET=
+
+# The other settings the Worker reads, such as EMAIL_MODE and AUTH_BASE_URL, aren't secrets: their
+# values for this Mac are in cloudflare.config.ts, and the runners set their own when they start the
+# dev server.

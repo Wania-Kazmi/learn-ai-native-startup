@@ -149,7 +149,7 @@ export async function feedEndpoint(request: Request, env: Env): Promise<Response
 
 interface FeedWorker {
 	importWeek(principal: string, csv: string, fileName: string, operationId: string): Promise<{ status: string; reason?: unknown }>;
-	tryStart(): Promise<unknown>;
+	tryStart(by: string): Promise<unknown>;
 }
 
 // The Queue's consumer. A message is acknowledged once its event was dealt with, now or before; one
@@ -184,7 +184,10 @@ async function acceptOnce(env: Env, event: QueuedEvent): Promise<void> {
 	const records = processRecords(env, event.company);
 	if ((await records.seeEvent("bank-feed", event.eventId, event.week)) !== "received") return;
 	const worker = exports.WeekWorker.getByName(weekObjectName(event.company, event.week)) as unknown as FeedWorker;
-	const imported = await worker.importWeek(`feed:${event.feed}`, event.csv, event.fileName, `event:${event.eventId}`);
+	// The feed acts as its own member, by its principal, for the import and the start (spec.md, sections
+	// 11.5 and 13.7).
+	const feed = `feed:${event.feed}`;
+	const imported = await worker.importWeek(feed, event.csv, event.fileName, `event:${event.eventId}`);
 	if (imported.status === "refused") {
 		await records.eventDone("bank-feed", event.eventId, "refused", String(imported.reason ?? "refused"), Date.now());
 		return;
@@ -197,6 +200,6 @@ async function acceptOnce(env: Env, event: QueuedEvent): Promise<void> {
 	}
 	if (imported.status !== "imported") throw new Error(`its export wasn't imported (${imported.status}): ${String(imported.reason ?? "")}`);
 	await holdAt("event:imported");
-	await worker.tryStart();
+	await worker.tryStart(feed);
 	await records.eventDone("bank-feed", event.eventId, "done", null, Date.now());
 }

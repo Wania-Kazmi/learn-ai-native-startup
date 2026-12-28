@@ -1,6 +1,11 @@
 // Our reviewer's click (spec.md, section 5): the page behind the approval link posts the link's token
-// and the decision, approve or reject, with a reason. The page itself comes with the customer door
-// in step 20.
+// and the decision, approve or reject, with a reason. From step 20, opening the link (a GET) answers
+// that page, src/pages/pages.ts, which decides nothing.
+//
+// - From step 20 (spec.md, section 13.5), the link alone no longer decides: once it is checked, the
+//   person signed in must be the link's own reviewer, an active reviewer of the link's company, read
+//   again in `members`. No session: 401. Anyone else: 403, and the approval still waits. The decision
+//   must come from Ledger Desk's own page (its Origin header).
 //
 // - Who decided what comes from the token alone: its company, week, approval and reviewer. Anything
 //   else in the body is ignored.
@@ -16,7 +21,9 @@
 import { exports } from "cloudflare:workers";
 import { z } from "zod";
 import { verifyLink } from "./approval-link";
+import { AuthNotSetUp } from "./auth";
 import { ledgerRecords } from "./ledger/records";
+import { fromOurPage, memberOf, signedIn } from "./tenant";
 import { weekObjectName } from "./week-worker";
 
 const Click = z.object({
@@ -28,9 +35,13 @@ const Click = z.object({
 const EXPIRED = "This link has expired.";
 const NOT_VALID = "This link isn't valid.";
 
-const answer = (status: number, words: string) => new Response(words, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
+const answer = (status: number, words: string, cookies: string[] = []) => {
+	const headers = new Headers({ "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+	for (const cookie of cookies) headers.append("set-cookie", cookie);
+	return new Response(words, { status, headers });
+};
 
-export async function review(request: Request, env: Env): Promise<Response> {
+export async function review(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
 	if (request.method !== "POST") return answer(405, "Send the decision with POST.");
 	let body: unknown;
 	try {
@@ -46,10 +57,26 @@ export async function review(request: Request, env: Env): Promise<Response> {
 	const link = await verifyLink(env.APPROVAL_SECRET, token, now);
 	if (!link.ok) return link.reason === "expired" ? answer(410, EXPIRED) : answer(403, NOT_VALID);
 	const { company, week, approval, reviewer, expires } = link.claims;
+	// Who is signed in, and whether they are the link's own reviewer in the link's company.
+	let person: { userId: string; cookies: string[] } | undefined;
+	try {
+		if (!fromOurPage(request, env)) return answer(403, "This decision didn't come from Ledger Desk's own page.");
+		person = await signedIn(request, env, ctx);
+	} catch (error) {
+		if (!(error instanceof AuthNotSetUp)) throw error;
+		console.error(`Sign-in isn't set up: ${error.message}`);
+		return answer(503, "Sign-in isn't set up here yet.");
+	}
+	if (person === undefined) return answer(401, "Sign in first, as the reviewer this link names.");
+	const cookies = person.cookies;
+	const member = await memberOf(env, company, person.userId);
+	if (member === undefined || member.role !== "reviewer" || member.principal !== reviewer) {
+		return answer(403, "Only the reviewer this link names, signed in, can decide this week.", cookies);
+	}
 	const { claim: claimed, forProcess } = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
-	if (claimed === "used") return answer(409, "This link has already been used.");
-	if (claimed === "expired") return answer(410, EXPIRED);
-	if (claimed === "refused") return answer(403, NOT_VALID);
+	if (claimed === "used") return answer(409, "This link has already been used.", cookies);
+	if (claimed === "expired") return answer(410, EXPIRED, cookies);
+	if (claimed === "refused") return answer(403, NOT_VALID, cookies);
 	// The decision is recorded, and nothing here can undo it. The week's worker is woken, three tries
 	// at most. If it isn't woken (every try failed, or its call no longer waits, as when its deadline
 	// passed a moment ago), the worker reads the record only when its deadline wakes it, if at all: a
@@ -62,12 +89,16 @@ export async function review(request: Request, env: Env): Promise<Response> {
 	// process asked for it comes from the claim itself, so these words never rest on a read that
 	// failed.
 	const woken = await wake(company, week, approval, decision);
-	if (decision === "reject") return answer(200, "Rejected. Nothing goes back.");
-	if (woken) return answer(200, "Approved. The worker has your answer and goes on with the week.");
+	if (decision === "reject") return answer(200, "Rejected. Nothing goes back.", cookies);
+	if (woken) return answer(200, "Approved. The worker has your answer and goes on with the week.", cookies);
 	if (forProcess) {
-		return answer(200, "Approved and recorded. The week's process couldn't be told now: the hourly check tells it, and your approval counts if it is still valid then.");
+		return answer(
+			200,
+			"Approved and recorded. The week's process couldn't be told now: the hourly check tells it, and your approval counts if it is still valid then.",
+			cookies,
+		);
 	}
-	return answer(200, "Approved and recorded, but the week's worker couldn't be told, so the week won't go back on this approval. A person must look at the week.");
+	return answer(200, "Approved and recorded, but the week's worker couldn't be told, so the week won't go back on this approval. A person must look at the week.", cookies);
 }
 
 // Whether the call that waits on this approval has the answer: delivered now, or before.

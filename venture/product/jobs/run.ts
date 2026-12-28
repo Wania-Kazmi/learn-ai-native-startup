@@ -30,6 +30,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Door, NotMeasured, runJob } from "./job.ts";
 import { JOB_COUNT, madeUpJob } from "./made-up.ts";
+import { codeInLog, MADE_UP_REVIEWER, madeUpReviewer, type Send } from "./reviewer.ts";
 import {
 	CAP_USD,
 	cappedUsd,
@@ -93,18 +94,22 @@ async function main(): Promise<void> {
 			return;
 		}
 		console.log(`Running ${todo.length} made-up job${todo.length === 1 ? "" : "s"}, one at a time, on the live models. Cap: US$${options.capUsd}.`);
+		const send: Send = async (path, body, headers) => {
+			if (stopping) throw new Error("npm run worker:jobs is stopping.");
+			const response = await fetch(`${BASE}${path}`, {
+				method: "POST",
+				headers: { "content-type": "application/json", ...headers },
+				body: JSON.stringify(body),
+				signal: AbortSignal.timeout(120_000),
+			});
+			return { status: response.status, text: await response.text(), cookies: response.headers.getSetCookie() };
+		};
+		const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+		// From step 20: our made-up reviewer signs in with the code the dev server prints, then clicks.
+		const reviewer = madeUpReviewer({ send, codeFor: (email) => codeInLog(serverLog, email), email: MADE_UP_REVIEWER.email, origin: BASE, sleep });
 		const door: Door = {
-			async post(path, body) {
-				if (stopping) throw new Error("npm run worker:jobs is stopping.");
-				const response = await fetch(`${BASE}${path}`, {
-					method: "POST",
-					headers: { "content-type": "application/json" },
-					body: JSON.stringify(body),
-					signal: AbortSignal.timeout(120_000),
-				});
-				return { status: response.status, text: await response.text() };
-			},
-			sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+			post: (path, body) => (path === "/review" ? reviewer.click(body) : send(path, body, {})),
+			sleep,
 			now: () => Date.now(),
 		};
 		const kept = [...records];
@@ -226,6 +231,12 @@ async function startServer(): Promise<void> {
 		"MODEL_MODE:live",
 		"--var",
 		"JOBS_DOOR:open",
+		// From step 20: sign-in codes printed in this server's log, for made-up addresses only, and the
+		// page's address this server's own, so our made-up reviewer can sign in (jobs/reviewer.ts).
+		"--var",
+		"EMAIL_MODE:log",
+		"--var",
+		`AUTH_BASE_URL:${BASE}`,
 		"--persist-to",
 		STORAGE,
 		"--show-interactive-dev-session",

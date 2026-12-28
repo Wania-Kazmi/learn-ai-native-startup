@@ -61,6 +61,16 @@ export default defineConfig({
 			// From step 19 (spec.md, section 11.5): the key the bank feeds' own keys are made from. A secret,
 			// set the same way as the others.
 			FEED_SECRET: bindings.secret(),
+			// From step 20 (spec.md, section 13.2): the key that signs the session cookies. At least 32
+			// characters, or nothing answers. A secret, set the same way as the others.
+			BETTER_AUTH_SECRET: bindings.secret(),
+			// The page's own address: the session cookie, the Origin check and the links in invitations are
+			// tied to it. No public address exists yet (workersDev is off), so it is the local dev server's,
+			// and it changes when the Worker gets one.
+			AUTH_BASE_URL: bindings.text<string>("http://localhost:8787"),
+			// Where sign-in codes and invitations go: "off" sends nothing, so nobody can sign in, until I
+			// choose an email service and ../docs/data-permission.md names it (spec.md, section 13.2).
+			EMAIL_MODE: bindings.text<"off" | "test" | "log">("off"),
 			// The Queue the bank feed's endpoint puts each event on, for the consumer below. Making it
 			// waits for my yes, as the bucket does.
 			EVENTS: bindings.queue({ name: "ledger-desk-events-staging" }),

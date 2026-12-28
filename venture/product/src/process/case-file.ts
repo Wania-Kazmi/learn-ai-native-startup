@@ -43,6 +43,13 @@ export interface Standing {
 // a long one.
 const SHOWN = 40;
 
+// The latest records, and the week's latest messages wherever they are: a week with many receipts still shows
+// what the builder wrote.
+function shown(records: readonly CaseRecord[]): CaseRecord[] {
+	const latest = new Set([...records.slice(-SHOWN), ...records.filter((record) => record.what === "message").slice(-SHOWN)]);
+	return records.filter((record) => latest.has(record));
+}
+
 function waitingFor(standing: Omit<Standing, "waitingFor" | "records">): string {
 	const state = standing.process?.state;
 	if (standing.sentBack) return "nothing: the week went back to the builder";
@@ -53,7 +60,9 @@ function waitingFor(standing: Omit<Standing, "waitingFor" | "records">): string 
 	}
 	if (standing.approval?.status === "waiting") return "our reviewer's approval";
 	if (standing.approval?.status === "approved") return "the week's process to send the week back";
-	if (standing.openQuestions > 0) return "the builder's answers, then the week's second check";
+	if (standing.checks.some((check) => check.step === "check-2")) return "our reviewer to be asked for approval";
+	if (standing.openQuestions > standing.answeredQuestions.length) return "the builder's answers, then the week's second check";
+	if (standing.openQuestions > 0) return "the week's second check: every open question has an answer";
 	return "the week's process";
 }
 
@@ -87,7 +96,7 @@ export function whereItStands(parts: {
 	return {
 		...base,
 		waitingFor: waitingFor(base),
-		records: records.slice(-SHOWN).map((record) => ({
+		records: shown(records).map((record) => ({
 			seq: record.seq,
 			what: record.what,
 			type: record.type,

@@ -1,19 +1,26 @@
 // Ledger Desk's Worker. In step 16 it held the spending desk built twice, on Pi Durable and on the
-// OpenAI Agents SDK; from step 18 it holds the worker for one checked week (src/week-worker.ts). Its
-// only public route is our reviewer's click on an approval link (src/review.ts), which a signed
-// token guards; the customer door, with sign-in, comes in step 20. The eval's door answers only in
-// the local dev servers that npm run eval starts (src/eval-door.ts), and the cost run's door only in
-// the one that npm run worker:jobs starts (src/jobs-door.ts).
+// OpenAI Agents SDK; from step 18 it holds the worker for one checked week (src/week-worker.ts). The
+// eval's door answers only in the local dev servers that npm run eval starts (src/eval-door.ts), and
+// the cost run's door only in the one that npm run worker:jobs starts (src/jobs-door.ts).
 //
 // From step 19 (spec.md, section 11): the week's process. The bank's signed feed posts to
 // /events/bank-feed/<company>/<feed> and its events reach the Queue's consumer (src/process/feed.ts);
 // the hourly Cron Trigger runs the hourly check (src/process/hourly.ts); and the week's Workflow,
 // WeekCheck, and the worker's coordinator are exported here.
+//
+// From step 20 (spec.md, section 13): the customer door. Sign-in and companies under /api/auth
+// (src/auth.ts), the page's small API under /api/v1 (src/api.ts), each request admitted by the
+// tenant module (src/tenant.ts), and our reviewer's click at /review, from the link's own reviewer,
+// signed in (src/review.ts). The builder's page is /app, and opening /review answers our reviewer's
+// page (src/pages/pages.ts): both are the same files for everyone, with no data in them. Their code,
+// with Better Auth, loads only when a request reaches one of them: the week's worker, its Workflow,
+// the bank's feed and the hourly check never need it, and start sooner without it.
+import { API_BASE, APP_PATH, AUTH_BASE_PATH } from "./door-paths";
 import { evalDoor } from "./eval-door";
 import { jobsDoor } from "./jobs-door";
 import { feedConsumer, feedEndpoint, isFeedAddress } from "./process/feed";
 import { hourlyCheck } from "./process/hourly";
-import { review } from "./review";
+import { deleteOldCounts } from "./limits";
 
 export { PiWorker } from "./pi-worker";
 export { SdkWorker } from "./sdk-worker";
@@ -21,17 +28,31 @@ export { Coordinator } from "./process/coordinator";
 export { WeekCheck } from "./process/week-check";
 export { WeekWorker } from "./week-worker";
 
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
 export default {
-	async fetch(request, env): Promise<Response> {
+	// The request's context is optional, as the tests call fetch without one: then sign-in's connections
+	// are closed before the answer rather than after it (src/auth.ts).
+	async fetch(request, env, ctx?: ExecutionContext): Promise<Response> {
 		const { pathname } = new URL(request.url);
-		if (pathname === "/review") return review(request, env);
+		if (under(pathname, AUTH_BASE_PATH)) return (await import("./auth")).authRoute(request, env, ctx);
+		if (under(pathname, API_BASE)) return (await import("./api")).apiRoute(request, env, ctx);
+		if (pathname === "/review") {
+			// Opening the page decides nothing; a decision is a POST, from the link's own reviewer, signed in.
+			if (request.method === "GET" || request.method === "HEAD") return (await import("./pages/pages")).reviewPage(request);
+			return (await import("./review")).review(request, env, ctx);
+		}
+		if (under(pathname, APP_PATH)) return (await import("./pages/pages")).appRoute(request);
 		if (isFeedAddress(pathname)) return feedEndpoint(request, env);
 		return (await evalDoor(request, env)) ?? (await jobsDoor(request, env)) ?? new Response("Not found", { status: 404 });
 	},
 	async queue(batch, env): Promise<void> {
 		await feedConsumer(batch, env);
 	},
-	async scheduled(controller): Promise<void> {
+	async scheduled(controller, env): Promise<void> {
 		await hourlyCheck(controller.scheduledTime);
+		// The sign-in's old counts, one of which holds an IP address (spec.md, section 13.2). After the
+		// weeks, so a failure here never holds one up.
+		await deleteOldCounts(env, Date.now()).catch((error) => console.error(`The sign-in's old counts couldn't be deleted: ${error instanceof Error ? error.message : String(error)}`));
 	},
 } satisfies ExportedHandler<Env>;
