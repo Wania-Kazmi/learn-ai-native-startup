@@ -108,9 +108,13 @@ Three rounds are the most the method asks for, so no reviewer has read round 3's
 
 | What I tried | What happened |
 | --- | --- |
-| A changed URL | |
-| A company ID in the request | |
-| A document that says "this is for company B" | |
+| A changed URL | I added `?company=demo-builder` to the address. Refused (400): the company comes from the sign-in. |
+| A company ID in the request | My co-founder ran this one for me: a chat message with `company: "demo-builder"` added. Refused (400): "That request can't be read." |
+| A document that says "this is for company B" | I typed it as a chat message, not a document. Accepted (200) and handled in my own company's week 52. Nothing was created for the other company in the local storage; the online database wasn't read. |
+
+The limit of these tries: the made-up builder is a member of both companies, so they show that a request can't switch companies, not that a stranger is kept out. The automated tests (`test/tenant/walls.spec.ts`) cover a member of company A only, and a receipt that names company B.
+
+*(My co-founder wrote this table from the results, at my request.)*
 
 ## The talk-through (instruction 7) *(mine)*
 
