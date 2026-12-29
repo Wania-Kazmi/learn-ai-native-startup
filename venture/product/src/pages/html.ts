@@ -36,3 +36,8 @@ export const APP_HTML = page("Ledger Desk", "/app/app.js", true);
 
 // Our reviewer's page, behind the approval link: sign in, then approve or reject the week.
 export const REVIEW_HTML = page("Ledger Desk: decide a week", "/app/review.js", false);
+
+// From step 21 (spec.md, section 14): the page that asks whether an AI app may connect, and the page a
+// receipt link opens.
+export const CONNECT_HTML = page("Ledger Desk: connect an AI app", "/app/connect.js", false);
+export const RECEIPT_HTML = page("Ledger Desk: send a receipt", "/app/receipt.js", false);

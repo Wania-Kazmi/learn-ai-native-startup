@@ -681,6 +681,26 @@ A week's route checks the table first, then calls the week's object. An invitati
 
 The two pages have their own tests (`pages.spec.ts`): each page's policy, that it holds no data and no token, and that its scripts never write HTML. How they behave in a browser is checked by hand (step 20's `NOTES.md`).
 
+## 14. The connector inside Claude and ChatGPT (step 21)
+
+*My co-founder's draft of 29 December 2026, from my four choices that day (decision log). Built on 29 December 2026, on this computer only: migration 0005 is on the tests' database and Neon's dev branch, and nothing is deployed.*
+
+- **One server at `/mcp`,** in the same Worker, that keeps nothing between calls. Its tools are in [docs/mcp-tools.md](docs/mcp-tools.md), each defined once in `src/tools/`.
+- **Sign-in:** the person signs in on Ledger Desk's own page, picks a company, and agrees to let the AI app in. The app gets a token for that one person, company and connector, which lasts an hour. *(mine to confirm)* An app may stay connected for 30 days without a new sign-in, and is asked for nothing it wasn't given. *(mine to confirm)*
+- **Only Claude and ChatGPT can connect,** each known by the document at its own address. No app can register itself, and no other address is read. *(mine to confirm)*
+- **The person is asked every time an app connects,** even after an earlier yes, and their yes counts only for the company the page showed.
+- **On every call** the membership is read again and the role is checked from the one table (section 13.1). A person removed since is refused, whatever their token says.
+- **No tool approves a week.** `get_review_link` gives our reviewer the signed link of section 5, and approval stays on the review page.
+- **A receipt link** names the company, the week and the builder, is signed, and lasts 15 minutes *(mine to confirm)*. Whoever holds it can add a receipt to that one week, and nothing else. The builder must still be an active member when it is used.
+- **`ask_books`** adds up money out only, in whole paisa, from the week's bank lines. It gives its dates, when it was read, and whether the week is finished. A payment with no category is "No category yet". With no bank export it gives no total.
+- **A viewer sees totals,** not the bank lines behind them, in `ask_books` and in the open questions *(mine to confirm)*. Ledger Desk's own page still shows a viewer the payment a question is about.
+- **Long answers are cut:** 30 open questions, 50 groups and 26 weeks at most, and the answer says so.
+- **The log** holds the company, the tool and a correlation ID, never what was asked or answered.
+
+- **A limit:** `list_weeks` and the week's report follow the week's process (section 11), so a week sent back on step 18's release still shows as waiting there. `get_week_status` and `ask_books` ask the door, and say it was sent back.
+
+The tests: `test/mcp/connector.spec.ts`, 1 to 10, and my co-founder's, `cofounder-tests/connector.spec.ts`.
+
 ## Mine to decide
 
 Decided by me on 22 December 2026, in question dialogs, and recorded in `venture/docs/decision-log.md`:

@@ -18,17 +18,20 @@ import { API_BASE } from "./door-paths";
 import { inCompany } from "./ledger/records";
 import { addressLimitFor, takeBack, withinAddressLimit } from "./limits";
 import type { ProcessRecord } from "./process/records";
+import { verifyReceiptLink } from "./receipt-link";
 import { type Action, may, refusalOf } from "./roles";
 import { sheetObjectKey, XLSX_TYPE } from "./sheet/week-sheet";
-import { admit, answer, type Tenant } from "./tenant";
+import { admit, answer, fromOurPage, type Tenant } from "./tenant";
 import { bytesOf, MAX_BASE64_CHARACTERS } from "./tools/add-paper";
 import { importWeek } from "./tools/import-week";
 import { recordReview } from "./tools/record-review";
+import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
 import { type BuilderQuestion, type WeekApproval, weekObjectName } from "./week-worker";
 
 export interface ApiEnv extends AuthEnv {
 	readonly PAPERS: R2Bucket;
+	readonly APPROVAL_SECRET: string;
 }
 
 type Answer = { status: string; [detail: string]: unknown };
@@ -107,6 +110,7 @@ export async function apiRoute(request: Request, env: ApiEnv, ctx?: ExecutionCon
 async function route(request: Request, env: ApiEnv, ctx?: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);
 	if (url.search !== "") return answer(400, { error: "These addresses take no query: your company comes from your sign-in." });
+	if (url.pathname === `${API_BASE}/receipts`) return receiptByLink(request, env);
 	const admission = await admit(request, env, ctx);
 	if (!admission.ok) return admission.response;
 	const tenant = admission.tenant;
@@ -154,6 +158,26 @@ async function route(request: Request, env: ApiEnv, ctx?: ExecutionContext): Pro
 		default:
 			return spreadsheet(env, tenant, week);
 	}
+}
+
+const LinkedReceipt = z.strictObject({ token: z.string().min(1).max(4000), fileName: z.string().min(1).max(255), base64: z.string().min(1).max(MAX_BASE64_CHARACTERS) });
+
+// A receipt sent through the connector's link (spec.md, section 14), the one route without a sign-in:
+// the signed link names the company, the week and the builder who asked for it. The week's object still
+// checks that they are an active builder. The same file sent again under the same name is the same
+// request; under another name it is a new one, which finds the receipt already kept.
+async function receiptByLink(request: Request, env: ApiEnv): Promise<Response> {
+	if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
+	if (!fromOurPage(request, env)) return answer(403, { error: "This request didn't come from Ledger Desk's own page." });
+	const parsed = LinkedReceipt.safeParse(await bodyOf(request));
+	if (!parsed.success) return answer(400, { error: "That request can't be read." });
+	const link = await verifyReceiptLink(env.APPROVAL_SECRET, parsed.data.token, Date.now());
+	if (!link.ok) return link.reason === "expired" ? answer(410, { error: "This link has expired. Ask for a new one in Claude or ChatGPT." }) : answer(403, { error: "This link isn't one of Ledger Desk's." });
+	const bytes = bytesOf(parsed.data.base64);
+	if (bytes === undefined || bytes.length === 0) return answer(400, { error: "The photo can't be read." });
+	const { company, week, principal } = link.claims;
+	const worker = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekForPeople;
+	return answer(200, await worker.addPaper(principal, bytes, parsed.data.fileName, `receipt-link:${principal}:${sha256Hex(JSON.stringify([parsed.data.fileName, parsed.data.base64]))}`));
 }
 
 async function readWeek(tenant: Tenant, week: string): Promise<Response> {

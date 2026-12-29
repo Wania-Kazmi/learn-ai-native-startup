@@ -28,7 +28,8 @@
 // key (DSOR-UNK-02). Only I settle what's left, by a reconciliation (DSOR-UNK-04a).
 //
 // Times that decide anything (an approval's expiry) are the Worker's own clock, passed to SQL.
-import { Client } from "@neondatabase/serverless";
+import type { Client } from "@neondatabase/serverless";
+import { connectionTo } from "../connection";
 import { z } from "zod";
 import { isAmount, isCurrency, isLineAmount, LINE_WHOLE_DIGITS, money, sum, toMinor } from "../money";
 import { ADMITTED_RULES } from "../rules/admitted";
@@ -339,7 +340,7 @@ export function createDoor(env: DoorEnv): Door {
 
 	async function connect(company: string): Promise<Store | undefined> {
 		try {
-			const client = new Client(env.DATABASE_URL);
+			const client = connectionTo(env.DATABASE_URL);
 			await client.connect();
 			return new Store(client, company);
 		} catch {

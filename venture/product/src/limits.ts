@@ -3,7 +3,7 @@
 // mailbox. Every address is counted the same, with an account or without, so a limit tells nobody who
 // has one. My co-founder's draft of 28 December 2026.
 import { createHmac } from "node:crypto";
-import { Client } from "@neondatabase/serverless";
+import { connectionTo } from "./connection";
 
 const MINUTE = 60 * 1000;
 const LIMITS = {
@@ -61,7 +61,7 @@ export async function deleteOld(database: Queries, now: number): Promise<void> {
 
 // The same, from the hourly check, so an address isn't kept only because nobody signs in.
 export async function deleteOldCounts(env: { readonly DATABASE_URL: string }, now: number): Promise<void> {
-	const client = new Client(env.DATABASE_URL);
+	const client = connectionTo(env.DATABASE_URL);
 	await client.connect();
 	try {
 		await deleteOld(client, now);

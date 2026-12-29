@@ -11,8 +11,8 @@
 import { isAPIError } from "better-auth/api";
 import { type AuthEnv, AuthNotSetUp, authSettings, withAuth } from "./auth";
 import { inCompany } from "./ledger/records";
+import { PAGE_HEADER, pageOf } from "./page-word";
 import { PEOPLE_ROLES, type PersonRole } from "./roles";
-import { sha256Hex } from "./week/canonical";
 
 export interface Tenant {
 	userId: string;
@@ -31,11 +31,6 @@ export type Admission = { ok: true; tenant: Tenant } | { ok: false; response: Re
 
 export const ASK_FOR_INVITATION = "Ask for an invitation.";
 const NAMES_A_COMPANY = /company|tenant|organi[sz]ation/i;
-// The header a page sends its word in, and the word itself: worked out from the session's person and
-// company. It only confirms, and never chooses, the company: a request whose word isn't the session's
-// is refused, so a page left open on one company can't send into another, picked since in another tab.
-const PAGE_HEADER = "x-ledger-desk-page";
-const pageOf = (userId: string, company: string) => sha256Hex(`${userId} ${company}`).slice(0, 32);
 const READS = new Set(["GET", "HEAD"]);
 
 // An answer in words, as JSON, that no cache keeps, with any cookies to carry.

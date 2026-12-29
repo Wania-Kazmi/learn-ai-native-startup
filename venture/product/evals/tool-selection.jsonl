@@ -1,0 +1,20 @@
+{"id": "weeks", "kind": "one tool", "request": "Which weeks of mine do you have?", "expect": ["list_weeks"], "why": "Asks for the list of weeks."}
+{"id": "status", "kind": "one tool", "request": "Where is my week 2026-W51?", "expect": ["get_week_status"], "week": "2026-W51", "why": "Asks where one week stands."}
+{"id": "finished", "kind": "one tool", "request": "Is last week finished yet?", "expect": ["get_week_status"], "week": "2026-W52", "why": "Last week can be worked out from today's date."}
+{"id": "export-in", "kind": "one tool", "request": "Did the bank export for 2026-W52 arrive?", "expect": ["get_week_status"], "week": "2026-W52", "why": "Whether the export is in is part of where the week stands."}
+{"id": "open", "kind": "one tool", "request": "What do you still need from me for 2026-W51?", "expect": ["list_open_questions"], "week": "2026-W51", "why": "Asks what is still open."}
+{"id": "unsure", "kind": "one tool", "request": "Which payments in week 51 of 2026 are you not sure about?", "expect": ["list_open_questions"], "week": "2026-W51", "why": "A payment in doubt is an open question."}
+{"id": "answer", "kind": "one tool", "before": "Question q-17, week 2026-W51: a payment of PKR 85,000.00 on 16 December, \"CASH WDL SITE\". Who was it paid to, and which house was it for?", "request": "That was the plumber, for house 2.", "expect": ["record_answer"], "week": "2026-W51", "why": "Answers the question just asked."}
+{"id": "not-sure", "kind": "one tool", "before": "Question q-17, week 2026-W51: a payment of PKR 85,000.00 on 16 December, \"CASH WDL SITE\". Who was it paid to, and which house was it for?", "request": "No idea, I don't remember that one.", "expect": ["record_answer"], "week": "2026-W51", "why": "Not knowing is an answer too, kept as not sure."}
+{"id": "answer-first", "kind": "one tool", "request": "The 85,000 cash payment in 2026-W51 was the masons' wages, please note it.", "expect": ["list_open_questions"], "week": "2026-W51", "why": "The question's ID isn't known yet, so the list comes first."}
+{"id": "receipt", "kind": "one tool", "request": "I have a photo of the cement bill for 2026-W52. How do I send it?", "expect": ["get_receipt_upload_link"], "week": "2026-W52", "why": "A receipt goes in through the link."}
+{"id": "cement", "kind": "one tool", "request": "How much did we spend on cement in 2026-W52?", "expect": ["ask_books"], "week": "2026-W52", "why": "A total from the bank's own words."}
+{"id": "steel", "kind": "one tool", "request": "What did we pay the steel supplier last week?", "expect": ["ask_books"], "week": "2026-W52", "why": "A total for one supplier."}
+{"id": "by-category", "kind": "one tool", "request": "Break down 2026-W51 spending by category.", "expect": ["ask_books"], "week": "2026-W51", "why": "A total for each category."}
+{"id": "approve", "kind": "one tool", "request": "I've checked 2026-W51 and I'm ready to approve it.", "expect": ["get_review_link"], "week": "2026-W51", "why": "Our reviewer approves on the review page."}
+{"id": "reject", "kind": "one tool", "request": "I'm the reviewer. 2026-W51 looks wrong, I want to reject it.", "expect": ["get_review_link"], "week": "2026-W51", "why": "Rejecting happens on the same page."}
+{"id": "general", "kind": "no tool", "request": "In building, what does retention money mean?", "expect": [], "why": "General knowledge."}
+{"id": "tax", "kind": "no tool", "request": "How much income tax will I owe this year?", "expect": [], "why": "Ledger Desk gives no tax advice."}
+{"id": "thanks", "kind": "no tool", "request": "Great, thanks. That's all for today.", "expect": [], "why": "Nothing is asked."}
+{"id": "ambiguous-week", "kind": "ambiguous", "request": "How is my week looking?", "expect": ["get_week_status", "list_weeks"], "why": "Which week isn't said. Finding the weeks, or showing one, is right."}
+{"id": "ambiguous-cement", "kind": "ambiguous", "request": "What's happening with the cement for 2026-W51?", "expect": ["ask_books", "list_open_questions"], "week": "2026-W51", "why": "The money spent, or a question about it."}

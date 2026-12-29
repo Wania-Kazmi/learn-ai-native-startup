@@ -7,7 +7,7 @@
 // security admits only that company's rows, and ends the connection, even after an error. The app
 // role may only read and add the worker's record and the readings; it may change an approval's
 // decision, and a question's status and what answered it, and nothing else.
-import { Client } from "@neondatabase/serverless";
+import { connectionTo } from "../connection";
 import type { RuleRef } from "../rules/engine";
 import type { PlannedQuestion, QuestionAbout } from "../week/check";
 import type { Reading } from "../week/reading";
@@ -23,7 +23,7 @@ export type Query = (sql: string, params?: unknown[]) => Promise<Row[]>;
 // forced row-level security admits only that company's rows, and the connection ended, even after an
 // error. Step 19's process records (src/process/records.ts) use it too.
 export async function inCompany<T>(env: RecordsEnv, company: string, work: (query: Query) => Promise<T>): Promise<T> {
-	const client = new Client(env.DATABASE_URL);
+	const client = connectionTo(env.DATABASE_URL);
 	await client.connect();
 	try {
 		await client.query("begin");

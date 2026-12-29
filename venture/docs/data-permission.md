@@ -22,6 +22,7 @@ The slice is one checked week ([architecture.md](../product/docs/architecture.md
 | The case file: who did what, and when | To show how the week was checked | Neon (mine) | The same | *(mine, with my adviser: records of work may need keeping longer than the papers)* |
 | The checked week's spreadsheet | What the builder buys | R2 (mine), until the builder has it | The same | *(mine)* |
 | Sign-in details for our reviewer and me | To sign in | Neon, Better Auth's tables (mine) | Me | While the account is open |
+| Which AI app a person connected, for which company, and their connection's tokens (kept as hashes), from step 21 | To let Claude or ChatGPT in as that person | Neon, Better Auth's tables (mine) | Me | A connection ends after 30 days without use; *(mine to decide when its rows are deleted)* |
 
 ## Where else it goes
 

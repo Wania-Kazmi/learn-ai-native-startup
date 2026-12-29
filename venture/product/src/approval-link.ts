@@ -15,7 +15,8 @@ export const LinkClaims = z.strictObject({
 });
 export type LinkClaims = z.infer<typeof LinkClaims>;
 
-export type LinkCheck = { ok: true; claims: LinkClaims } | { ok: false; reason: "invalid" | "expired" };
+export type Check<Claims> = { ok: true; claims: Claims } | { ok: false; reason: "invalid" | "expired" };
+export type LinkCheck = Check<LinkClaims>;
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 
@@ -35,14 +36,20 @@ function hmacKey(secret: string, use: "sign" | "verify"): Promise<CryptoKey> {
 	return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [use]);
 }
 
-export async function signLink(secret: string, claims: LinkClaims): Promise<string> {
+export const signLink = (secret: string, claims: LinkClaims): Promise<string> => signClaims(secret, claims);
+
+export const verifyLink = (secret: string, token: string, now: number): Promise<LinkCheck> => verifyClaims(LinkClaims, secret, token, now);
+
+// The signing itself, shared with the receipt link (src/receipt-link.ts). Each kind of link has its own
+// purpose, and its schema refuses every other.
+export async function signClaims(secret: string, claims: { purpose: string; expires: number }): Promise<string> {
 	if (secret.length === 0) throw new Error("The approval secret is missing.");
 	const body = toBase64url(new TextEncoder().encode(JSON.stringify(claims)));
 	const mac = await crypto.subtle.sign("HMAC", await hmacKey(secret, "sign"), new TextEncoder().encode(body));
 	return `${body}.${toBase64url(new Uint8Array(mac))}`;
 }
 
-export async function verifyLink(secret: string, token: string, now: number): Promise<LinkCheck> {
+export async function verifyClaims<Claims extends { expires: number }>(schema: z.ZodType<Claims>, secret: string, token: string, now: number): Promise<Check<Claims>> {
 	const invalid = { ok: false, reason: "invalid" } as const;
 	if (secret.length === 0 || typeof token !== "string") return invalid;
 	const parts = token.split(".");
@@ -63,7 +70,7 @@ export async function verifyLink(secret: string, token: string, now: number): Pr
 	} catch {
 		return invalid;
 	}
-	const parsed = LinkClaims.safeParse(claims);
+	const parsed = schema.safeParse(claims);
 	if (!parsed.success) return invalid;
 	if (now >= parsed.data.expires) return { ok: false, reason: "expired" };
 	return { ok: true, claims: parsed.data };

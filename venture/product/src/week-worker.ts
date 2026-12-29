@@ -70,7 +70,9 @@ import { isWait, type ToolContext, type ToolDefinition } from "./tools/types";
 import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
 import type { BankLine } from "./week/import";
+import { aboutWords } from "./sheet/week-sheet";
 import type { PaperMediaType } from "./week/media";
+import type { BankWeek } from "./tools/for-people";
 import { parseReaderAnswer } from "./week/reading";
 
 // At most 12 tool rounds a run (spec.md, section 7).
@@ -163,7 +165,9 @@ interface KeptRelease {
 // A question for the builder, with the bank line it is about, or the name of the paper's file.
 export interface BuilderQuestion {
 	id: string;
+	// Why it is asked, and what is asked, in the spreadsheet's own words.
 	reason: string;
+	asks: string;
 	line?: Omit<BankLine, "id">;
 	fileName?: string;
 }
@@ -653,7 +657,7 @@ export class WeekWorker extends DurableObject<Env> {
 			});
 		const view = seen?.outcome === "OK" ? seen.value : undefined;
 		return open.map(({ id, reason, about }) => {
-			const asked: BuilderQuestion = { id, reason };
+			const asked: BuilderQuestion = { id, reason, asks: aboutWords(about).question };
 			if (about.kind === "field") {
 				const line = view?.lines.find((one) => one.id === about.line);
 				if (line) asked.line = { date: line.date, words: line.words, direction: line.direction, amount: line.amount, currency: line.currency };
@@ -663,6 +667,20 @@ export class WeekWorker extends DurableObject<Env> {
 			}
 			return asked;
 		});
+	}
+
+	// The week's bank lines and the fields filled for them, for a person who asks how the money was spent
+	// (spec.md, section 14). The door lets only the worker read a week, so this object reads it as the
+	// worker, once the members say that this person's role may read it.
+	async bankWeek(principal: string): Promise<BankWeek> {
+		const { company, week } = this.#parts();
+		const role = await this.process.activeRole(principal);
+		if (!may(role, "read_week")) return { status: "refused", reason: refusalOf(role, "read_week") };
+		const seen = await this.door.query({ company, principal: WORKER_PRINCIPAL }, { operation: "show_week", input: { week } });
+		if (seen.outcome === "EVIDENCE_STORE_UNAVAILABLE") return { status: "unavailable" };
+		if (seen.outcome !== "OK") return { status: "no-export" };
+		const { lines, fields, sentBack } = seen.value;
+		return { status: "read", readAt: Date.now(), sentBack, lines, fields: fields.map(({ line, field, value }) => ({ line, field, value })) };
 	}
 
 	// The week's process as Ledger Desk's records hold it: its ID, run and state.

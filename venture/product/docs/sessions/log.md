@@ -404,3 +404,21 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Commands run on my instruction:** the install of `better-auth`, with my yes. The tests ran on a local database and recorded models.
 - **Scope or architecture touched?** Yes: the builder signs in instead of opening a signed link, and the chat is in Ledger Desk's own page (my choices of 26 December).
 - **Left open for next time:** everything under "Waiting for me" in my step 20 `NOTES.md`, my own parts there, and the commit, with `.claude/settings.json` left out of it.
+
+## 2026-12-29: step 21, the connector's design (instructions 1 and 2)
+
+**Tool:** Claude Code. **Step:** 21
+
+**Goal:** my choices for the connector, and its tools on paper (`docs/mcp-tools.md`), then the failing tests and the server, once I've said yes to its packages.
+
+**Done when:** `docs/mcp-tools.md` covers every tool's description, inputs, output, errors and hints, and my choices are in the decision log. For the build: the tests in `test/mcp/`, `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session, unless I say yes:** any new package; a deploy or any Cloudflare resource; a migration on Neon; live models; my own items.
+
+**At the end of the build** (instruction 4, 29 December 2026)
+
+- **Done when met?** For the build, yes. Instructions 5 to 8 are still to do.
+- **What changed:** AI apps' sign-in (`src/auth.ts`, `migrations/0005_connector.sql`), the connector (`src/mcp.ts`, `src/tools/for-people.ts`), the receipt link (`src/receipt-link.ts`, `src/api.ts`), two pages, `spec.md` section 14, `docs/mcp-tools.md`.
+- **Assumptions not yet checked:** that Claude and ChatGPT connect. (Both pages were tried in a browser and migration 0005 applied on Neon's dev branch, the same day.)
+- **Tests:** in my step 21 `NOTES.md`.
+- **Left open for next time:** the MCP Inspector, then a deploy, Claude and ChatGPT, each with my yes.

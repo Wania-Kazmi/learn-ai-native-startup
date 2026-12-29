@@ -157,7 +157,7 @@ export function admittedCategories(rules: RulesToApply): Set<string> {
 const minor = (amount: string, currency: string) => toMinor(money(amount, currency));
 const total = (amounts: readonly string[], currency: string) => fromMinor(amounts.reduce((sum, amount) => sum + minor(amount, currency), 0n), currency).amount;
 
-function aboutWords(about: QuestionAbout): { about: string; question: string } {
+export function aboutWords(about: QuestionAbout): { about: string; question: string } {
 	switch (about.kind) {
 		case "field":
 			return { about: FIELD_LABEL[about.field], question: FIELD_QUESTION[about.field] };

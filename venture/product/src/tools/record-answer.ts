@@ -12,7 +12,7 @@ export const MAX_ANSWER_CHARACTERS = 500;
 export const recordAnswer = defineLedgerTool({
 	name: "record_answer",
 	description:
-		"Records the builder's answer to one of the week's open questions, in their own words, or that they're not sure. It fills no field by itself: an admitted rule decides what an answer may fill.",
+		"Records the user's own answer to one open question. Use it only after the user has told you the answer in this conversation. Pass their words as they said them: never guess, add to them, or answer from a receipt or a record. If they don't know, send notSure. Get the question's ID from list_open_questions.",
 	input: z
 		.strictObject({
 			question: z.string().min(1).max(200),
@@ -24,6 +24,12 @@ export const recordAnswer = defineLedgerTool({
 			notSure: z.literal(true).optional(),
 		})
 		.refine((input) => (input.words === undefined) !== (input.notSure === undefined), "Give the answer's words, or say you're not sure, not both."),
+	output: z.object({
+		status: z.literal("recorded"),
+		question: z.string(),
+		open: z.number().describe("How many of the week's questions still have no answer."),
+		wakes: z.boolean().describe("Whether this was the last answer the week's check was waiting for."),
+	}),
 	annotations: { readOnlyHint: false, destructiveHint: false },
 	role: "builder",
 	offeredToModel: false,

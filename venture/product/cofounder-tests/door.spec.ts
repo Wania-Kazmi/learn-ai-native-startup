@@ -422,11 +422,20 @@ describe("what the app may do to each of the 24 tables, in the database itself (
 	// From step 20 (spec.md, section 13.2; migration 0004): of Better Auth's tables, the app may change
 	// only the columns its sign-in routes change. Never a person's email, a member's role or company, a
 	// company, or what an invitation offers.
+	// From step 21 (section 14; migration 0005), also those the connector's sign-in changes: never whether
+	// an AI app is switched off, may skip the person's agreement, or belongs to someone.
+	const CONNECTOR_COLUMNS = [
+		"oauthAccessToken.revoked",
+		...["applicationType", "backchannelLogoutSessionRequired", "backchannelLogoutUri", "clientDiscoveryId", "clientId", "clientSecret", "contacts", "createdAt", "dpopBoundAccessTokens", "grantTypes", "icon", "jwks", "jwksUri", "metadata", "name", "policy", "postLogoutRedirectUris", "redirectUris", "requirePKCE", "responseTypes", "scopes", "softwareId", "softwareStatement", "softwareVersion", "subjectType", "tokenEndpointAuthMethod", "tos", "updatedAt", "uri"].map((column) => `oauthClient.${column}`),
+		...["requestedUserInfoClaims", "resources", "scopes", "updatedAt"].map((column) => `oauthConsent.${column}`),
+		...["revoked", "rotatedAt", "rotationReplayExpiresAt", "rotationReplayResponse"].map((column) => `oauthRefreshToken.${column}`),
+	];
 	it("the app may change only these columns of the sign-in tables", async () => {
 		expect(await updatableColumns("auth")).toEqual([
 			"addressLimit.count",
 			"addressLimit.endsAt",
 			"invitation.status",
+			...CONNECTOR_COLUMNS,
 			"rateLimit.count",
 			"rateLimit.lastRequest",
 			"session.activeOrganizationId",
@@ -453,6 +462,7 @@ describe("what the app may do to each of the 24 tables, in the database itself (
 		// before it (Better Auth removes those then). Since 28 December it also deletes the counts of
 		// codes and tries once they are over, since one holds an IP address. Nothing else, and it empties
 		// nothing.
-		expect(tables).toEqual(["account delete", "addressLimit delete", "invitation", "member delete", "organization", "rateLimit delete", "session delete", "user", "verification delete"]);
+		// From step 21, the connector's tokens too.
+		expect(tables).toEqual(["account delete", "addressLimit delete", "invitation", "jwks", "member delete", "oauthAccessToken delete", "oauthClient", "oauthClientAssertion", "oauthClientResource", "oauthConsent", "oauthRefreshToken delete", "oauthResource", "organization", "rateLimit delete", "session delete", "user", "verification delete"]);
 	});
 });

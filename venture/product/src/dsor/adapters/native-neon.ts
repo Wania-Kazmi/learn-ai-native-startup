@@ -12,7 +12,8 @@
 //   key up first: the same key gives the first answer and writes nothing more. A write that is
 //   refused (a PortError) keeps nothing, its key included.
 // - A paper's file goes to R2 before its row, so a row never names a file that isn't there.
-import { Client } from "@neondatabase/serverless";
+import type { Client } from "@neondatabase/serverless";
+import { connectionTo } from "../../connection";
 import type { FieldRecord } from "../../week/check";
 import type { BankLine, Control } from "../../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType, type PaperMediaType } from "../../week/media";
@@ -65,7 +66,7 @@ export function createNativeNeonAdapter(env: NativeNeonEnv, shared?: Client): Bu
 			}
 		};
 		if (shared) return run(shared);
-		const client = new Client(env.DATABASE_URL);
+		const client = connectionTo(env.DATABASE_URL);
 		await client.connect();
 		try {
 			return await run(client);

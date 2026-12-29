@@ -213,6 +213,16 @@ export function processRecords(env: RecordsEnv, company: string) {
 	return {
 		company,
 
+		// The company's weeks, newest first, with how many questions still wait for the builder.
+		weeks(most: number): Promise<{ week: string; state: ProcessState; openQuestions: number }[]> {
+			return transaction(async (query) => {
+				const rows = await query("select week, state from processes where company = $1 order by week desc limit $2", [company, most]);
+				const weeks: { week: string; state: ProcessState; openQuestions: number }[] = [];
+				for (const row of rows) weeks.push({ week: String(row.week), state: row.state as ProcessState, openQuestions: await unanswered(query, company, String(row.week)) });
+				return weeks;
+			});
+		},
+
 		process(week: string): Promise<ProcessRecord | undefined> {
 			return transaction((query) => read(query, week));
 		},
@@ -406,12 +416,16 @@ export function processRecords(env: RecordsEnv, company: string) {
 		// nothing (spec.md, section 12.1).
 		recordAnswer(week: string, answer: { question: string; words: string | null; at: number; by: string; key: string }): Promise<AnswerRecorded> {
 			return transaction(async (query) => {
-				await ensure(query, week);
-				const [row] = await query(`select ${PROCESS_COLUMNS} from processes where company = $1 and week = $2 for update`, [company, week]);
 				const [member] = await query("select role from members where company = $1 and principal = $2 and active", [company, answer.by]);
 				if (member?.role !== "builder") return { status: "refused", reason: "Only the company's builder answers its questions." };
-				const [question] = await query("select status, about ->> 'kind' as kind from questions where company = $1 and week = $2 and id = $3", [company, week, answer.question]);
-				if (question === undefined || question.kind === "week") return { status: "refused", reason: `${answer.question} isn't one of this week's questions for the builder.` };
+				const theQuestion = () => query("select status, about ->> 'kind' as kind from questions where company = $1 and week = $2 and id = $3", [company, week, answer.question]);
+				const [asked] = await theQuestion();
+				if (asked === undefined || asked.kind === "week") return { status: "refused", reason: `${answer.question} isn't one of this week's questions for the builder.` };
+				// Only now the week's own row, so a refused answer for a mistyped week makes no week. The
+				// question's status is read again under the row's lock.
+				await ensure(query, week);
+				const [row] = await query(`select ${PROCESS_COLUMNS} from processes where company = $1 and week = $2 for update`, [company, week]);
+				const [question = asked] = await theQuestion();
 				if (question.status !== "open") return { status: "refused", reason: `${answer.question} is already settled.` };
 				await addCaseRecord(query, company, week, {
 					id: `answer:${answer.key}`,

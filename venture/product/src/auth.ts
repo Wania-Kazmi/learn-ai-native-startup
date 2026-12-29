@@ -11,19 +11,31 @@
 //   "production", which a Worker doesn't set).
 // - Only the routes in AUTH_ROUTES answer. Every other answers 404, so nobody makes a company, reads
 //   another member's email, or sets a password through Better Auth.
+//
+// From step 21 (spec.md, section 14), it also lets a person connect an AI app to one company. Better
+// Auth's `mcp` plugin is the sign-in service Claude and ChatGPT talk to: they send the person to
+// /app/connect, the person agrees for the company picked in their session, and the app gets a token
+// that names that person, that company and the connector, and lasts an hour.
+// - An AI app is known by its own address (a Client ID Metadata Document), and only Claude's and
+//   ChatGPT's are read. No app can register itself.
+// - The person is asked every time an app connects, even if they agreed before.
+import { cimd } from "@better-auth/cimd";
+import { mcp } from "@better-auth/mcp";
 import { Pool } from "@neondatabase/serverless";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { createAccessControl } from "better-auth/plugins/access";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { jwt } from "better-auth/plugins/jwt";
 import { organization } from "better-auth/plugins/organization";
 import { PostgresDialect, type PostgresPool } from "kysely";
 import { z } from "zod";
-import { AUTH_BASE_PATH } from "./door-paths";
+import { AUTH_BASE_PATH, CONNECT_PAGE, MCP_PATH } from "./door-paths";
 import { type EmailEnv, sendEmail } from "./email";
 import { inCompany } from "./ledger/records";
 import { addressLimitFor, deleteOld, withinAddressLimit } from "./limits";
-import { may } from "./roles";
+import { PAGE_HEADER, pageOf } from "./page-word";
+import { may, PEOPLE_ROLES } from "./roles";
 
 export interface AuthEnv extends EmailEnv {
 	readonly DATABASE_URL: string;
@@ -70,8 +82,61 @@ export function authSettings(env: AuthEnv): AuthSettings {
 		throw new AuthNotSetUp("AUTH_BASE_URL must be the page's own address, such as http://localhost:8787.");
 	}
 	if (url.protocol !== "https:" && url.protocol !== "http:") throw new AuthNotSetUp("AUTH_BASE_URL must start with https:// or http://.");
+	// Better Auth's connector sign-in takes plain http only on this computer.
+	if (url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) throw new AuthNotSetUp("AUTH_BASE_URL must start with https:// anywhere but on this computer.");
 	if (!env.DATABASE_URL) throw new AuthNotSetUp("DATABASE_URL is missing.");
 	return { secret, baseURL: url.origin };
+}
+
+// The connector's own address: what a token is for.
+export const connectorAddress = (settings: AuthSettings) => `${settings.baseURL}${MCP_PATH}`;
+// Who issues the tokens.
+export const issuerOf = (settings: AuthSettings) => `${settings.baseURL}${AUTH_BASE_PATH}`;
+
+// What an app may ask for: to use the connector, and to stay connected (a refresh token, 30 days).
+export const CONNECTOR_SCOPE = "ledger-desk";
+const SCOPES = [CONNECTOR_SCOPE, "offline_access"];
+const TOKEN_SECONDS = 60 * 60;
+
+// The AI apps that may connect, by the address of the document that says who they are, as their own
+// documentation gives it (checked 29 December 2026). Any other address is refused before it is read, so
+// nobody can have this Worker fetch an address of their choosing.
+const AI_APPS: Readonly<Record<string, string>> = { "claude.ai": "/oauth/", "chatgpt.com": "/oauth/" };
+export function isKnownAiApp(address: string): boolean {
+	try {
+		const url = new URL(address);
+		const path = Object.hasOwn(AI_APPS, url.host) ? AI_APPS[url.host] : undefined;
+		return url.protocol === "https:" && path !== undefined && url.pathname.startsWith(path);
+	} catch {
+		return false;
+	}
+}
+
+// Reads an AI app's document, or its public keys. Better Auth asks for a transport that pins the
+// address it looked up, which a Worker's fetch can't do; instead, only the hosts above are ever asked,
+// over HTTPS, and a redirect is never followed.
+async function readAiApp(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+	const address = input instanceof Request ? input.url : String(input);
+	const url = new URL(address);
+	if (url.protocol !== "https:" || !Object.hasOwn(AI_APPS, url.host)) throw new Error("Only Claude's and ChatGPT's own addresses are read.");
+	try {
+		return await fetch(address, { ...init, redirect: "manual" });
+	} catch (error) {
+		// Says that the app couldn't be reached, in the code Better Auth knows, so what was last read of it
+		// is used for a while. Its own time limit it recognises by itself.
+		if (init?.signal?.aborted) throw error;
+		throw Object.assign(new Error("The AI app's address couldn't be reached."), { code: "ECONNRESET" });
+	}
+}
+
+// The company a person agrees for: the one picked in their session, where they are an active member with
+// a person's role. Without one, nothing is agreed.
+async function companyAgreedFor(env: AuthEnv, userId: string, company: unknown): Promise<string> {
+	if (typeof company === "string" && company !== "") {
+		const rows = await inCompany(env, company, (query) => query("select role from members where company = $1 and user_id = $2 and active", [company, userId]));
+		if ((PEOPLE_ROLES as readonly string[]).includes(String((rows[0] as { role?: string } | undefined)?.role))) return company;
+	}
+	throw new APIError("FORBIDDEN", { message: "Pick a company you belong to first.", code: "NO_COMPANY_PICKED" });
 }
 
 type Background = ((promise: Promise<unknown>) => void) | undefined;
@@ -121,6 +186,8 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 		// counts the same. The client's address is the one Cloudflare gives.
 		rateLimit: { enabled: true, storage: "database" },
 		telemetry: { enabled: false },
+		// Where a person lands when an AI app's request can't be read.
+		onAPIError: { errorURL: `${settings.baseURL}${CONNECT_PAGE}` },
 		advanced: {
 			ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
 			disableOriginCheck: false,
@@ -188,6 +255,32 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 					await sendEmail(env, { kind: "invitation", to: email, invitation: id, company: company.id, role, link });
 				},
 			}),
+			// Signs the access tokens. Its own /token route, which would give any session a token, is off.
+			jwt({ disableSettingJwtHeader: true, disabledPaths: ["/token"], jwt: { issuer: issuerOf(settings) } }),
+			mcp({
+				loginPage: CONNECT_PAGE,
+				consentPage: CONNECT_PAGE,
+				resource: connectorAddress(settings),
+				resourceSeedScope: "process",
+				scopes: SCOPES,
+				grantTypes: ["authorization_code", "refresh_token"],
+				accessTokenExpiresIn: TOKEN_SECONDS,
+				// An AI app asks from its own servers, for every company at once, so its address must not run
+				// out for all of them. What protects a code or token is that nobody can guess it.
+				rateLimit: { token: { window: 60, max: 600 }, revoke: { window: 60, max: 600 } },
+				postLogin: {
+					page: CONNECT_PAGE,
+					// The page itself has the person pick a company before they can agree.
+					shouldRedirect: () => false,
+					consentReferenceId: ({ user, session }) => companyAgreedFor(env, user.id, session.activeOrganizationId),
+				},
+				// The company the person agreed for goes in the token, and never changes in it.
+				customAccessTokenClaims({ referenceId }) {
+					if (referenceId === undefined) throw new APIError("FORBIDDEN", { message: "No company was agreed for." });
+					return { company: referenceId };
+				},
+			}),
+			cimd({ fetchClientMetadataResource: readAiApp, metadataProfile: "mcp-2026-07-28", isMetadataDocumentUrlAllowed: isKnownAiApp, metadataStaleIfError: "24h" }),
 		],
 	});
 }
@@ -200,6 +293,8 @@ export type LedgerAuth = ReturnType<typeof makeAuth>;
 export async function withAuth<T>(env: AuthEnv, ctx: ExecutionContext | undefined, work: (auth: LedgerAuth, pool: Pool) => Promise<T>): Promise<T> {
 	const settings = authSettings(env);
 	const pool = new Pool({ connectionString: env.DATABASE_URL });
+	// As in src/connection.ts: a connection that drops while idle fails no request.
+	pool.on("error", () => undefined);
 	const pending: Promise<unknown>[] = [];
 	const background: Background = ctx === undefined ? undefined : (promise) => void pending.push(promise);
 	try {
@@ -223,6 +318,14 @@ export const AUTH_ROUTES: Readonly<Record<string, "GET" | "POST">> = {
 	"/organization/list-user-invitations": "GET",
 	"/organization/accept-invitation": "POST",
 	"/organization/reject-invitation": "POST",
+	// From step 21: what an AI app and the page that asks the person need, and nothing else. No route
+	// registers an app, lists tokens or lists apps.
+	"/oauth2/authorize": "GET",
+	"/oauth2/consent": "POST",
+	"/oauth2/token": "POST",
+	"/oauth2/revoke": "POST",
+	"/oauth2/public-client": "GET",
+	"/jwks": "GET",
 };
 
 // The bodies of the routes that take one, read strictly: a sign-in code only, no other field a new
@@ -235,9 +338,47 @@ const BODIES: Readonly<Record<string, z.ZodType>> = {
 	"/organization/set-active": z.strictObject({ organizationId: z.string().min(1).max(100) }),
 	"/organization/accept-invitation": z.strictObject({ invitationId: z.string().min(1).max(100) }),
 	"/organization/reject-invitation": z.strictObject({ invitationId: z.string().min(1).max(100) }),
+	"/oauth2/consent": z.strictObject({ accept: z.boolean(), oauth_query: z.string().min(1).max(8000) }),
 };
 
 const words = (status: number, text: string) => new Response(JSON.stringify({ error: text }), { status, headers: { "content-type": "application/json" } });
+
+// An app's request to connect always asks the person, so nobody is connected to a company they didn't
+// see on the page, even if they agreed to this app before. An app's wish for a fresh sign-in is left
+// out: the page always says who is signed in and offers to sign out.
+function askEveryTime(request: Request): Request {
+	const url = new URL(request.url);
+	url.searchParams.set("prompt", "consent");
+	url.searchParams.delete("max_age");
+	return new Request(url, request);
+}
+
+// A person agrees only for the company their page showed: the page's word must be the session's (the
+// company could have been changed since, in another tab).
+async function agreedOnTheirPage(auth: LedgerAuth, request: Request): Promise<Response | undefined> {
+	const found = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } });
+	if (found === null) return words(401, "Sign in first.");
+	const company = found.session.activeOrganizationId;
+	if (typeof company !== "string" || company === "") return words(409, "Pick a company first.");
+	if (request.headers.get(PAGE_HEADER) !== pageOf(found.user.id, company)) return words(409, "Your sign-in now opens another company, so nothing was agreed. Reload this page.");
+	return undefined;
+}
+
+// The public addresses where an AI app learns how to sign a person in.
+export async function discoveryRoute(request: Request, env: AuthEnv, ctx?: ExecutionContext): Promise<Response> {
+	if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+	return whenSetUp(() => withAuth(env, ctx, (auth) => auth.handler(request)));
+}
+
+async function whenSetUp(work: () => Promise<Response>): Promise<Response> {
+	try {
+		return await work();
+	} catch (error) {
+		if (!(error instanceof AuthNotSetUp)) throw error;
+		console.error(`Sign-in isn't set up: ${error.message}`);
+		return words(503, "Sign-in isn't set up here yet.");
+	}
+}
 
 export async function authRoute(request: Request, env: AuthEnv, ctx?: ExecutionContext): Promise<Response> {
 	const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length).replace(/\/+$/, "");
@@ -246,14 +387,21 @@ export async function authRoute(request: Request, env: AuthEnv, ctx?: ExecutionC
 	if (request.method !== method) return new Response(null, { status: 405, headers: { allow: method } });
 	const body = BODIES[path];
 	let email: string | undefined;
+	let agrees = false;
 	if (body !== undefined) {
 		const parsed = body.safeParse(await request.clone().json().catch(() => undefined));
 		if (!parsed.success) return words(400, "That request can't be read.");
 		email = (parsed.data as { email?: string }).email;
+		agrees = path === "/oauth2/consent" && (parsed.data as { accept?: boolean }).accept === true;
 	}
-	try {
-		return await withAuth(env, ctx, async (auth, pool) => {
+	return whenSetUp(() =>
+		withAuth(env, ctx, async (auth, pool) => {
 			await deleteOld(pool, Date.now());
+			if (path === "/oauth2/authorize") return auth.handler(askEveryTime(request));
+			if (agrees) {
+				const refused = await agreedOnTheirPage(auth, request);
+				if (refused !== undefined) return refused;
+			}
 			const limit = email === undefined ? undefined : addressLimitFor(authSettings(env).secret, path, email);
 			if (limit === undefined) return auth.handler(request);
 			if (!(await withinAddressLimit(pool, limit))) return words(429, "Too many tries for this address. Wait a while, then try again.");
@@ -261,12 +409,6 @@ export async function authRoute(request: Request, env: AuthEnv, ctx?: ExecutionC
 			// Signed in: their earlier wrong tries no longer count.
 			if (path === "/sign-in/email-otp" && response.ok) await pool.query(`delete from auth."addressLimit" where key = $1`, [limit.key]);
 			return response;
-		});
-	} catch (error) {
-		if (error instanceof AuthNotSetUp) {
-			console.error(`Sign-in isn't set up: ${error.message}`);
-			return words(503, "Sign-in isn't set up here yet.");
-		}
-		throw error;
-	}
+		}),
+	);
 }

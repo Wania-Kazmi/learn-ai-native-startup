@@ -4,6 +4,7 @@
 // and send_back_week). The week's Durable Object runs the builder's two uploads on the builder's
 // behalf. The MCP server lists the same ones in step 21. The one that only reads comes first.
 import { addPaper } from "./add-paper";
+import { askBooks, getReceiptUploadLink, getReviewLink, getWeekStatus, listOpenQuestions, listWeeks, type PersonTool } from "./for-people";
 import { checkWeek } from "./check-week";
 import { importWeek } from "./import-week";
 import { readPapers } from "./read-papers";
@@ -32,3 +33,8 @@ export const ALL_TOOLS: readonly ToolDefinition<unknown>[] = [...TOOLS, ...PROCE
 // A person's own actions from step 19, which the week's object runs for them: the builder's answers
 // and our reviewer's reviews. Never offered to the model, so not in ALL_TOOLS, which Pi registers.
 export const PERSON_TOOLS: readonly ToolDefinition<unknown>[] = [recordAnswer, recordReview];
+
+// What a person may use from their own Claude or ChatGPT (step 21; spec.md, section 14): the connector
+// (src/mcp.ts) lists these and nothing else, and adds only the week. record_answer is the same tool the
+// page's chat uses.
+export const CONNECTOR_TOOLS: readonly (PersonTool | ToolDefinition<unknown>)[] = [listWeeks, getWeekStatus, listOpenQuestions, recordAnswer, getReceiptUploadLink, askBooks, getReviewLink];

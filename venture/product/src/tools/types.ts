@@ -77,6 +77,8 @@ export interface ToolDefinition<Input = unknown> {
 	readonly name: string;
 	readonly description: string;
 	readonly input: z.ZodType<Input>;
+	// The shape of its answer's data, for the connector's list (from step 21).
+	readonly output?: z.ZodType;
 	readonly annotations: { readonly readOnlyHint: boolean; readonly destructiveHint: false };
 	readonly role: Role;
 	readonly offeredToModel: boolean;

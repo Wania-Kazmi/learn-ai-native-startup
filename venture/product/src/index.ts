@@ -15,7 +15,10 @@
 // page (src/pages/pages.ts): both are the same files for everyone, with no data in them. Their code,
 // with Better Auth, loads only when a request reaches one of them: the week's worker, its Workflow,
 // the bank's feed and the hourly check never need it, and start sooner without it.
-import { API_BASE, APP_PATH, AUTH_BASE_PATH } from "./door-paths";
+//
+// From step 21 (spec.md, section 14): the connector inside Claude and ChatGPT at /mcp (src/mcp.ts), and
+// the public addresses where an AI app learns how to sign a person in (src/auth.ts).
+import { API_BASE, APP_PATH, AUTH_BASE_PATH, DISCOVERY_PATHS, MCP_PATH } from "./door-paths";
 import { evalDoor } from "./eval-door";
 import { jobsDoor } from "./jobs-door";
 import { feedConsumer, feedEndpoint, isFeedAddress } from "./process/feed";
@@ -36,6 +39,8 @@ export default {
 	async fetch(request, env, ctx?: ExecutionContext): Promise<Response> {
 		const { pathname } = new URL(request.url);
 		if (under(pathname, AUTH_BASE_PATH)) return (await import("./auth")).authRoute(request, env, ctx);
+		if (DISCOVERY_PATHS.includes(pathname)) return (await import("./auth")).discoveryRoute(request, env, ctx);
+		if (pathname === MCP_PATH) return (await import("./mcp")).mcpRoute(request, env, ctx);
 		if (under(pathname, API_BASE)) return (await import("./api")).apiRoute(request, env, ctx);
 		if (pathname === "/review") {
 			// Opening the page decides nothing; a decision is a POST, from the link's own reviewer, signed in.

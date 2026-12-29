@@ -12,7 +12,9 @@
 //   signed in (src/review.ts).
 import { APP_JS } from "./app-js";
 import { COMMON_JS } from "./common-js";
-import { APP_HTML, REVIEW_HTML } from "./html";
+import { CONNECT_JS } from "./connect-js";
+import { APP_HTML, CONNECT_HTML, RECEIPT_HTML, REVIEW_HTML } from "./html";
+import { RECEIPT_JS } from "./receipt-js";
 import { REVIEW_JS } from "./review-js";
 import { STYLE } from "./style";
 
@@ -37,6 +39,10 @@ const JS = "text/javascript; charset=utf-8";
 
 const FILES: Readonly<Record<string, File>> = {
 	"/app": { body: APP_HTML, type: HTML },
+	"/app/connect": { body: CONNECT_HTML, type: HTML },
+	"/app/connect.js": { body: CONNECT_JS, type: JS },
+	"/app/receipt": { body: RECEIPT_HTML, type: HTML },
+	"/app/receipt.js": { body: RECEIPT_JS, type: JS },
 	"/app/common.js": { body: COMMON_JS, type: JS },
 	"/app/app.js": { body: APP_JS, type: JS },
 	"/app/review.js": { body: REVIEW_JS, type: JS },

@@ -37,7 +37,7 @@ LAYER 4    Neon (records, case files) · R2 (papers) · Durable Objects · Workf
 | --- | --- | --- | --- |
 | A private page, opened from a signed link | The builder uploads the week's bank export, receipt photos and a chat export, answers the questions there, and downloads the spreadsheet | Slice: my choice, 22 December 2026 | 18 (signed links), 20 (the customer door) |
 | The review screen | Our reviewer sees every line with its evidence, then accepts or corrects each field | Slice | 20 (sign-in and roles), 22 (the screen as an MCP App) |
-| Claude and ChatGPT, through the connector | The same tools inside someone's own AI app | Slice: steps 21 to 23 build it, because the academy builds both faces. Who uses it first is mine to decide | 21, 22, 23, 34, 40 |
+| Claude and ChatGPT, through the connector | The same tools inside someone's own AI app | Slice: steps 21 to 23 build it, because the academy builds both faces. Builders use it first (my choice, 29 December 2026) | 21, 22, 23, 34, 40 |
 | WhatsApp | Receipts and answers by message | Later: my builders don't use it in the slice. Step 20 teaches it, and I decide then whether to build it now | 20 |
 | Email | Files in, the spreadsheet out | Later | Not yet planned |
 | Schedules | A reminder when a builder hasn't answered | Later | 19, 29 |
@@ -51,7 +51,7 @@ Both faces are thin. They turn a channel's way of talking into calls to the core
   - Step 18 builds the wait in the worker; step 19 moves the week's process into the Workflow.
   - *Decided by me on 22 December 2026* (decision log): one conversation is one checked week, named `company:<company>:conversation:<week>`.
 - **Face 2, the MCP server at `/mcp`.** Stateless, made with `createMcpHandler`. It lists the same tool definitions the worker calls, shows the review screen as an MCP App, and follows long work with Tasks, Events and confirmations. Slice: steps 21 to 23.
-  - *Mine to decide by step 21:* who uses it first: our reviewer, builders who already use Claude or ChatGPT, or both.
+  - *Decided by me on 29 December 2026* (decision log): builders use it first. The tools are in [mcp-tools.md](mcp-tools.md).
 
 ## Layer 2: the core
 
@@ -212,7 +212,7 @@ The step asks for four checks. Four more things came up.
 | A builder's answer in the case file: *reported* or *confirmed* | Step 19 |
 | Whether builders sign in, or use the signed link alone; and how our reviewer and I, who work for every builder, get one company per request from the session, never from the request | Step 20 |
 | Whether step 20 builds WhatsApp for my builders now, or later | Step 20 |
-| Who uses the connector first | Step 21 |
+| ~~Who uses the connector first~~ Decided 29 December 2026: builders | Step 21 |
 | Who our reviewer is | Before the first pilot week |
 | My foundation: Pi Durable, the OpenAI Agents SDK or Claude Managed Agents | After step 16's live run |
 | Where my Neon project and R2 papers are kept | Before the first real record |
