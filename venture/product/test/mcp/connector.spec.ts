@@ -17,7 +17,11 @@ const TOOLS = {
 	get_receipt_upload_link: { readOnly: false, input: ["week"] },
 	ask_books: { readOnly: true, input: ["by", "supplier", "week"] },
 	get_review_link: { readOnly: true, input: ["week"] },
+	// Step 22's two, for the screen only (my yes, 30 December 2026).
+	save_answer_draft: { readOnly: false, input: ["notSure", "question", "week", "words"] },
+	send_answers: { readOnly: false, input: ["answers", "sendId", "week"] },
 } as const;
+const HIDDEN = ["save_answer_draft", "send_answers"];
 
 const connected = async (company: string, role: "builder" | "viewer" | "reviewer") => {
 	if (role === "viewer") {
@@ -46,21 +50,26 @@ afterEach(() => {
 
 describe("the connector (spec.md, section 14)", () => {
 	it(
-		"1. lists the seven tools from the shared layer, each with tight inputs, an output shape and honest hints",
+		"1. lists the seven tools from the shared layer and the screen's two hidden ones, each with tight inputs, an output shape and honest hints",
 		async () => {
 			const a = await seedCompany();
 			const token = await connected(a, "builder");
 			const listed = (await ask<{ tools: ListedTool[] }>(token, "tools/list")).result?.tools ?? [];
 			expect(listed.map((tool) => tool.name).sort()).toEqual(Object.keys(TOOLS).sort());
-			const { CONNECTOR_TOOLS, recordAnswer } = await import("../../src/tools");
+			const { CONNECTOR_TOOLS, recordAnswer, SCREEN_TOOLS } = await import("../../src/tools");
 			expect(CONNECTOR_TOOLS).toContain(recordAnswer);
+			expect(CONNECTOR_TOOLS).toHaveLength(7);
+			expect(SCREEN_TOOLS.map(({ name }) => name).sort()).toEqual(HIDDEN);
 			for (const tool of listed) {
 				const expected = TOOLS[tool.name as keyof typeof TOOLS];
-				expect(tool.description, tool.name).toBe(CONNECTOR_TOOLS.find((one) => one.name === tool.name)?.description);
+				expect(tool.description, tool.name).toBe([...CONNECTOR_TOOLS, ...SCREEN_TOOLS].find((one) => one.name === tool.name)?.description);
 				expect(Object.keys(tool.inputSchema.properties ?? {}).sort(), tool.name).toEqual([...expected.input]);
 				expect(tool.inputSchema.additionalProperties, tool.name).toBe(false);
 				expect(tool.outputSchema, tool.name).toBeDefined();
 				expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: expected.readOnly, destructiveHint: false });
+				// The hidden ones say so, and no other tool is hidden from the model.
+				if (HIDDEN.includes(tool.name)) expect(tool._meta?.ui?.visibility, tool.name).toEqual(["app"]);
+				else expect(tool._meta?.ui?.visibility ?? ["model"], tool.name).toContain("model");
 			}
 		},
 		LONG,

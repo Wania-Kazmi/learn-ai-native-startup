@@ -6,6 +6,7 @@
 // (CONNECTOR_TOOLS, below). The one that only reads comes first.
 import { addPaper } from "./add-paper";
 import { askBooks, getReceiptUploadLink, getReviewLink, getWeekStatus, listOpenQuestions, listWeeks, type PersonTool } from "./for-people";
+import { saveAnswerDraft, sendAnswers } from "./for-the-screen";
 import { checkWeek } from "./check-week";
 import { importWeek } from "./import-week";
 import { readPapers } from "./read-papers";
@@ -39,3 +40,8 @@ export const PERSON_TOOLS: readonly ToolDefinition<unknown>[] = [recordAnswer, r
 // (src/mcp.ts) lists these and nothing else, and adds only the week. record_answer is the same tool the
 // page's chat uses.
 export const CONNECTOR_TOOLS: readonly (PersonTool | ToolDefinition<unknown>)[] = [listWeeks, getWeekStatus, listOpenQuestions, recordAnswer, getReceiptUploadLink, askBooks, getReviewLink];
+
+// What only the week's screen calls (step 22; docs/screens.md). The connector marks them hidden from the
+// model; an AI app that doesn't know screens may still offer them, so each says not to call it. Listed
+// apart, so the tool-choice eval never offers them.
+export const SCREEN_TOOLS: readonly PersonTool[] = [saveAnswerDraft, sendAnswers];

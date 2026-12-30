@@ -102,3 +102,7 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
 
 - **Each builder's own Claude or ChatGPT account will hold what these tools return.** `venture/docs/data-permission.md` says no real builder's week is opened there until those accounts and their terms are named.
 - **No rule is approved yet, so spend by category will answer "No category yet" for every payment.** Spend by supplier works without rules.
+
+## Since step 22
+
+`list_open_questions` also opens a screen, and two more tools serve only that screen: `save_answer_draft` and `send_answers`. They are in [screens.md](screens.md).

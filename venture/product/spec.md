@@ -701,6 +701,17 @@ The two pages have their own tests (`pages.spec.ts`): each page's policy, that i
 
 The tests: `test/mcp/connector.spec.ts`, 1 to 10, and my co-founder's, `cofounder-tests/connector.spec.ts`.
 
+## 15. The screen inside Claude and ChatGPT (step 22)
+
+My co-founder's draft of 30 December 2026, from my choices that day. The design is in [docs/screens.md](docs/screens.md); the tests are in `test/screens/`.
+
+- `list_open_questions` opens the week's screen, `ui://ledger-desk/week.html`, and still answers fully in words. The screen loads nothing from any address.
+- Two more tools serve only the screen and are marked hidden from the model: `save_answer_draft` and `send_answers`. Hiding isn't protection: each call checks the person, the company and the role.
+- **Nothing is recorded until Send.** Each answer has an operation ID made from the person, the press of Send, the question and the words, so trying again records it once. An answer never goes on top of one given elsewhere since: it is refused.
+- **Drafts** are in the Durable Object `ReviewDraft`, one for each person in each company, and go at the latest 30 days after their last change.
+- **The size:** at most 30 questions, 100 payments and 64 KB in the AI app. Our reviewer's page has no such limit.
+- **Our reviewer's page** gets the same week from `POST /review/week`, only for the signed-in reviewer the link names. It only reads. The screen in the chat approves nothing.
+
 ## Mine to decide
 
 Decided by me on 22 December 2026, in question dialogs, and recorded in `venture/docs/decision-log.md`:

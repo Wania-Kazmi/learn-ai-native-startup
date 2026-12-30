@@ -1,0 +1,11 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		/* The screens run in a browser, not in the Workers runtime. */
+		"lib": ["es2024", "dom", "dom.iterable"],
+		"jsx": "react-jsx",
+		"types": ["node"]
+	},
+	"include": ["./**/*.ts", "./**/*.tsx", "../test/screens/**/*.tsx", "../scripts/screens.ts"],
+	"exclude": []
+}

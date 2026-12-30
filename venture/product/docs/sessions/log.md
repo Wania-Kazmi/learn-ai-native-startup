@@ -474,4 +474,23 @@ One entry per AI session on the product, newest last, each copied from [template
 - **What changed:** `src/tools/for-people.ts`, `src/mcp.ts`, `src/auth.ts`, `src/api.ts`, `src/process/records.ts`, `src/pages/receipt-js.ts`, twelve tests in `cofounder-tests/connector.spec.ts`, and `spec.md`, `docs/mcp-tools.md` and `docs/architecture.md`.
 - **Grades after three rounds:** correctness 8.7, safety 9.3, clarity 8.5 (step 21's `NOTES.md`).
 - **Tests:** 852 pass, 1 expected fail, 1 skipped, in five parts side by side (the two largest with `--testTimeout 30000`). The typecheck has no errors in its nine projects.
-- **Left open:** the upload of these fixes, and items 5 to 7 under "Waiting for me" in step 21's `NOTES.md`.
+- **Uploaded** to the staging Worker with my yes, and checked from outside only.
+- **Left open:** items 5 to 7 under "Waiting for me" in step 21's `NOTES.md`.
+
+## 2026-12-30: step 22, instructions 1 to 4: the first screen
+
+**Tool:** Claude Code. **Step:** 22
+
+**Goal:** the week's open questions as a screen inside Claude and ChatGPT, with a complete text answer behind it.
+
+**Done when:** the screen tests in `test/screens/` pass, and so do `npm test` and `npm run typecheck`.
+
+**Out of bounds this session, unless I say yes:** any deploy; live models; a migration; approving a week in the chat.
+
+**Result:** built, 30 December 2026
+
+- **What changed:** new `screens/`, `src/screens/data.ts`, `src/review-draft.ts`, `src/tools/for-the-screen.ts`, `scripts/screens.ts`, `test/screens/`, `vitest.screens.config.mts` and `docs/screens.md`; `src/mcp.ts`, `src/review.ts`, `src/tools/for-people.ts`, `src/week-worker.ts` and the review page; a new Durable Object, `ReviewDraft`, in `cloudflare.config.ts`.
+- **Packages, with my yes:** `@modelcontextprotocol/ext-apps` 2.2.0, `react` and `react-dom` 19.3.1; for building and testing only, `esbuild`, `jsdom`, Testing Library and React's types.
+- **Decisions:** three rows in `venture/docs/decision-log.md`.
+- **Tests:** 870 passed, 1 expected fail, 1 skipped, run in parts; all ten typechecks clean. 18 of the 870 are new for the screen.
+- **Left open:** the upload, which also creates the new Durable Object; Claude and ChatGPT with their screenshots; the end-of-step review.

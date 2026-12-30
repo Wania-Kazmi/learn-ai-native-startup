@@ -110,6 +110,7 @@ export interface ListedTool {
 	inputSchema: { properties?: Record<string, unknown>; additionalProperties?: unknown };
 	outputSchema?: unknown;
 	annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean };
+	_meta?: { ui?: { resourceUri?: string; visibility?: string[] } };
 }
 
 export async function call(token: string, name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {

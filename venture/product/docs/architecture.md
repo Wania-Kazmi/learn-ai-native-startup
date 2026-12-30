@@ -51,7 +51,7 @@ Both faces are thin. They turn a channel's way of talking into calls to the core
   - Step 18 builds the wait in the worker; step 19 moves the week's process into the Workflow.
   - *Decided by me on 22 December 2026* (decision log): one conversation is one checked week, named `company:<company>:conversation:<week>`.
 - **Face 2, the MCP server at `/mcp`.** Stateless, made with `createMcpHandler`. It lists seven tools for people from the same shared layer as the worker's, `src/tools/`, shows the review screen as an MCP App, and follows long work with Tasks, Events and confirmations. Slice: steps 21 to 23.
-  - *Decided by me on 29 December 2026* (decision log): builders use it first. The tools are in [mcp-tools.md](mcp-tools.md).
+  - *Decided by me on 29 December 2026* (decision log): builders use it first. The tools are in [mcp-tools.md](mcp-tools.md). Since step 22 the week's questions open as a screen there, described in [screens.md](screens.md).
 
 ## Layer 2: the core
 

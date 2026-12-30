@@ -24,6 +24,7 @@ import { verifyLink } from "./approval-link";
 import { AuthNotSetUp } from "./auth";
 import { ledgerRecords } from "./ledger/records";
 import { fromOurPage, memberOf, signedIn } from "./tenant";
+import { type AskedWeek, showWeekScreen } from "./tools/for-people";
 import { weekObjectName } from "./week-worker";
 
 const Click = z.object({
@@ -41,22 +42,11 @@ const answer = (status: number, words: string, cookies: string[] = []) => {
 	return new Response(words, { status, headers });
 };
 
-export async function review(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
-	if (request.method !== "POST") return answer(405, "Send the decision with POST.");
-	let body: unknown;
-	try {
-		body = await request.json();
-	} catch {
-		return answer(400, "The request's body isn't JSON.");
-	}
-	const click = Click.safeParse(body);
-	if (!click.success) return answer(400, "The request needs the link's token and a decision, approve or reject.");
-	const { token, decision } = click.data;
-	const reason = click.data.reason?.trim() || null;
-	const now = Date.now();
+// The link's own reviewer, signed in, or the answer that refuses: for the decision, and for reading the week.
+async function theReviewer(request: Request, env: Env, ctx: ExecutionContext | undefined, token: string, now: number) {
 	const link = await verifyLink(env.APPROVAL_SECRET, token, now);
 	if (!link.ok) return link.reason === "expired" ? answer(410, EXPIRED) : answer(403, NOT_VALID);
-	const { company, week, approval, reviewer, expires } = link.claims;
+	const { company, reviewer } = link.claims;
 	// Who is signed in, and whether they are the link's own reviewer in the link's company.
 	let person: { userId: string; cookies: string[] } | undefined;
 	try {
@@ -73,6 +63,43 @@ export async function review(request: Request, env: Env, ctx?: ExecutionContext)
 	if (member === undefined || member.role !== "reviewer" || member.principal !== reviewer) {
 		return answer(403, "Only the reviewer this link names, signed in, can decide this week.", cookies);
 	}
+	return { ...link.claims, cookies };
+}
+
+// POST /review/week (step 22; docs/screens.md): the week the link names, as its screen shows it, for the
+// link's own reviewer to read before deciding. A POST, so the token is in no address. It decides nothing.
+export async function reviewWeek(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+	if (request.method !== "POST") return answer(405, "Send the link's token with POST.");
+	const asked = z.strictObject({ token: z.string().min(1).max(4096) }).safeParse(await request.json().catch(() => undefined));
+	if (!asked.success) return answer(400, "The request needs the link's token.");
+	const now = Date.now();
+	const checked = await theReviewer(request, env, ctx, asked.data.token, now);
+	if (checked instanceof Response) return checked;
+	const { company, week, reviewer, cookies } = checked;
+	const object = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as AskedWeek;
+	const shown = await showWeekScreen({ week, principal: reviewer, role: "reviewer", asked: object, address: (path) => path, now: () => now, whole: true });
+	if (shown.data === undefined) return answer(404, shown.text, cookies);
+	const headers = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
+	for (const cookie of cookies) headers.append("set-cookie", cookie);
+	return new Response(JSON.stringify(shown.data), { headers });
+}
+
+export async function review(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+	if (request.method !== "POST") return answer(405, "Send the decision with POST.");
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return answer(400, "The request's body isn't JSON.");
+	}
+	const click = Click.safeParse(body);
+	if (!click.success) return answer(400, "The request needs the link's token and a decision, approve or reject.");
+	const { token, decision } = click.data;
+	const reason = click.data.reason?.trim() || null;
+	const now = Date.now();
+	const checked = await theReviewer(request, env, ctx, token, now);
+	if (checked instanceof Response) return checked;
+	const { company, week, approval, reviewer, expires, cookies } = checked;
 	const { claim: claimed, forProcess } = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
 	if (claimed === "used") return answer(409, "This link has already been used.", cookies);
 	if (claimed === "expired") return answer(410, EXPIRED, cookies);

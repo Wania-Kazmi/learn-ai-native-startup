@@ -11,10 +11,12 @@ import type { Money } from "../money";
 import { sum, toMinor } from "../money";
 import { ENDED, type ProcessState } from "../process/ids";
 import type { ListedWeek, ReviewStatus } from "../process/records";
-import type { Action, PersonRole } from "../roles";
+import { type Action, may, type PersonRole } from "../roles";
+import { type DraftAnswer, MOST_PAYMENTS, WeekData, withinBudget } from "../screens/data";
 import type { FieldRecord } from "../week/check";
 import { isoWeekDays } from "../week/dates";
 import type { BankLine } from "../week/import";
+import { WEEK_SCREEN_URI } from "./for-the-screen";
 
 export interface PersonAnswer {
 	// A short summary, in words.
@@ -49,6 +51,10 @@ export interface PersonContext {
 	// The full address of one of Ledger Desk's own pages.
 	address(path: string): string;
 	now(): number;
+	// This person's own half-finished answers for this week (src/review-draft.ts).
+	readonly drafts: { read(): Promise<DraftAnswer[]>; save(draft: DraftAnswer): Promise<void>; sent(questions: string[]): Promise<void> };
+	// Records this person's own answer, once for each press of Send.
+	record(answer: DraftAnswer, sendId: string): Promise<{ status: string; reason?: unknown }>;
 }
 
 export interface PersonTool {
@@ -62,6 +68,8 @@ export interface PersonTool {
 	readonly action: Action;
 	// Whether it is about one week, which the connector then asks for.
 	readonly aboutAWeek: boolean;
+	// The screen it opens, or, with visibility ["app"], the screen that alone may see it (step 22).
+	readonly ui?: { readonly resourceUri: string; readonly visibility?: readonly ["app"] };
 	ask(input: Record<string, unknown>, context: PersonContext): Promise<PersonAnswer>;
 }
 
@@ -194,26 +202,28 @@ export const listOpenQuestions: PersonTool = {
 	description:
 		"Lists what Ledger Desk still needs to know about one week, each with its ID and the payment or receipt it is about. Use it when the user asks what is still open, and before record_answer, which needs a question's ID.",
 	input: z.strictObject({}),
-	output: z.object({
-		week: z.string(),
-		open: z.number().describe("How many are open in all. At most 30 are listed; the rest follow once these are answered."),
-		questions: z.array(
-			z.object({
-				id: z.string(),
-				asks: z.string().describe("What to ask the user."),
-				reason: z.string().describe("Why Ledger Desk has to ask."),
-				payment: z.object({ date: z.string(), bankWords: z.string(), direction: z.enum(["in", "out"]), amount: z.string(), currency: z.string() }).optional(),
-				receiptFile: z.string().optional(),
-			}),
-		),
-	}),
+	output: WeekData,
 	annotations: READS,
 	action: "read_week",
 	aboutAWeek: true,
-	async ask(_input, { week, principal, role, asked, now }) {
-		const [process, open, approvals] = await Promise.all([asked.processState(), asked.builderQuestions(), asked.approvals()]);
+	ui: { resourceUri: WEEK_SCREEN_URI },
+	ask: (_input, context) => showWeekScreen(context),
+};
+
+// The week as the screen shows it, and the same in words (docs/screens.md). Our reviewer's page asks for
+// it too (src/review.ts): it has no drafts, and shows the whole week, as our reviewer decides on it.
+export async function showWeekScreen({ week, principal, role, asked, now, address, drafts, whole = false }: Omit<PersonContext, "drafts" | "weeks" | "receiptLink" | "record"> & Partial<Pick<PersonContext, "drafts">> & { whole?: boolean }): Promise<PersonAnswer> {
+		const canAnswer = may(role, "record_answer") && drafts !== undefined;
+		const [process, open, approvals, books, begun] = await Promise.all([
+			asked.processState(),
+			asked.builderQuestions(),
+			asked.approvals(),
+			// A viewer sees totals, not bank lines. The questions still come if the payments can't be read.
+			role === "viewer" ? undefined : asked.bankWeek(principal).catch(() => undefined),
+			canAnswer ? drafts.read() : [],
+		]);
 		if (process === undefined) return nothingIn(week);
-		const questions = open.slice(0, MOST_QUESTIONS).map(({ id, asks, reason, line, fileName }) => ({
+		const questions = open.slice(0, whole ? open.length : MOST_QUESTIONS).map(({ id, asks, reason, line, fileName }) => ({
 			id,
 			asks,
 			reason,
@@ -225,10 +235,43 @@ export const listOpenQuestions: PersonTool = {
 		const latest = latestReview(approvals, now());
 		const over = ENDED.includes(process.state) || latest === "rejected" || latest === "expired" || (open.length === 0 && process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)));
 		const none = over ? `No questions are open for ${week}.` : `No questions are open for ${week} so far. More may come from its check: use get_week_status to see what it waits for.`;
-		const text = questions.length === 0 ? none : `${count(open.length, "open question")} for ${week}.${open.length > questions.length ? ` The first ${questions.length} are listed; the rest follow once these are answered.` : ""} ${DATA_NOTE}`;
-		return { text, data: { week, open: open.length, questions } };
-	},
-};
+		const lines = books?.status === "read" ? books.lines : [];
+		const days = isoWeekDays(week);
+		const most = whole ? lines.length : MOST_PAYMENTS;
+		// A draft whose question was answered some other way has nothing left to wait for.
+		const settled = begun.filter(({ question }) => !open.some(({ id }) => id === question)).map(({ question }) => question);
+		if (settled.length > 0) await drafts?.sent(settled).catch(() => undefined);
+		let next = "More questions may come from the week's check.";
+		if (over) next = "Nothing more to answer.";
+		else if (process.exportInAt === null) next = "Questions come once the week's bank export is in. The builder adds it on Ledger Desk's page.";
+		else if (process.state === "waiting" && process.sentEverythingAt === null && latest === undefined) next = `Questions come from the week's check. It starts once the builder presses "I've sent everything" on Ledger Desk's page.`;
+		const full: WeekData = {
+			week,
+			from: days?.first ?? "",
+			to: days?.last ?? "",
+			stands: standsOf({ state: process.state, exportIn: process.exportInAt !== null, sentEverything: process.sentEverythingAt !== null, review: latest }),
+			open: open.length,
+			questions,
+			payments: lines.slice(0, most).map(({ id, date, words, direction, amount, currency }) => ({ id, date, bankWords: words, direction, amount, currency })),
+			paymentsLeftOut: Math.max(0, lines.length - most),
+			paymentsAre: role === "viewer" ? "not-for-this-role" : books?.status === "read" ? "listed" : books?.status === "no-export" ? "not-in" : "unavailable",
+			next,
+			// In the order the questions are asked, and only for those still open.
+			draft: questions.flatMap(({ id }) => begun.filter(({ question }) => question === id)),
+			canAnswer,
+			canReview: may(role, "approve_week") && approvals.some((one) => one.reviewer === principal && one.status === "waiting" && one.expiresAt > now()),
+			page: address(`/app#week=${week}`),
+		};
+		const data = whole ? full : withinBudget(full);
+		const listed = data.questions.length;
+		const text = [
+			questions.length === 0 ? none : `${count(open.length, "open question")} for ${week}.${open.length > listed ? ` The first ${listed} are listed; the rest follow once these are answered.` : ""}`,
+			...(data.paymentsLeftOut === 0 ? [] : [`${count(data.paymentsLeftOut, "payment")} not listed here.`]),
+			...(data.draft.length === 0 ? [] : [`The user began ${count(data.draft.length, "answer")} on the screen and has not sent ${data.draft.length === 1 ? "it" : "them"}: ask before recording any.`]),
+			...(questions.length === 0 ? [] : [DATA_NOTE]),
+		].join(" ");
+		return { text, data };
+}
 
 export const getReceiptUploadLink: PersonTool = {
 	name: "get_receipt_upload_link",

@@ -16,6 +16,7 @@ import { CONNECT_JS } from "./connect-js";
 import { APP_HTML, CONNECT_HTML, RECEIPT_HTML, REVIEW_HTML } from "./html";
 import { RECEIPT_JS } from "./receipt-js";
 import { REVIEW_JS } from "./review-js";
+import SCREENS from "../generated/screens.json";
 import { STYLE } from "./style";
 
 const POLICY = [
@@ -46,6 +47,9 @@ const FILES: Readonly<Record<string, File>> = {
 	"/app/common.js": { body: COMMON_JS, type: JS },
 	"/app/app.js": { body: APP_JS, type: JS },
 	"/app/review.js": { body: REVIEW_JS, type: JS },
+	// From step 22: the week's screen, on our reviewer's page (docs/screens.md).
+	"/app/week-screen.js": { body: SCREENS.pageScript, type: JS },
+	"/app/week-screen.css": { body: SCREENS.style, type: "text/css; charset=utf-8" },
 	"/app/style.css": { body: STYLE, type: "text/css; charset=utf-8" },
 };
 

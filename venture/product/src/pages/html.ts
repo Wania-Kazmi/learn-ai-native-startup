@@ -2,7 +2,7 @@
 // December 2026. Each is the same file for everyone, signed in or not: it holds no data, and no script
 // or style of its own, only links to Ledger Desk's own files (src/pages/pages.ts).
 
-function page(title: string, script: string, who: boolean): string {
+function page(title: string, script: string, who: boolean, style = ""): string {
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -12,7 +12,7 @@ function page(title: string, script: string, who: boolean): string {
 <meta name="color-scheme" content="light">
 <title>${title}</title>
 <link rel="stylesheet" href="/app/style.css">
-<script type="module" src="${script}"></script>
+${style === "" ? "" : `<link rel="stylesheet" href="${style}">\n`}<script type="module" src="${script}"></script>
 </head>
 <body>
 <div class="shell">
@@ -35,7 +35,7 @@ ${who ? '<div class="bar__who" id="who"></div>' : ""}
 export const APP_HTML = page("Ledger Desk", "/app/app.js", true);
 
 // Our reviewer's page, behind the approval link: sign in, then approve or reject the week.
-export const REVIEW_HTML = page("Ledger Desk: decide a week", "/app/review.js", false);
+export const REVIEW_HTML = page("Ledger Desk: decide a week", "/app/review.js", false, "/app/week-screen.css");
 
 // From step 21 (spec.md, section 14): the page that asks whether an AI app may connect, and the page a
 // receipt link opens.

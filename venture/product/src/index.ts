@@ -26,6 +26,7 @@ import { hourlyCheck } from "./process/hourly";
 import { deleteOldCounts } from "./limits";
 
 export { PiWorker } from "./pi-worker";
+export { ReviewDraft } from "./review-draft";
 export { SdkWorker } from "./sdk-worker";
 export { Coordinator } from "./process/coordinator";
 export { WeekCheck } from "./process/week-check";
@@ -42,6 +43,8 @@ export default {
 		if (DISCOVERY_PATHS.includes(pathname)) return (await import("./auth")).discoveryRoute(request, env, ctx);
 		if (pathname === MCP_PATH) return (await import("./mcp")).mcpRoute(request, env, ctx);
 		if (under(pathname, API_BASE)) return (await import("./api")).apiRoute(request, env, ctx);
+		// From step 22 (docs/screens.md): the week the link names, for its own reviewer to read.
+		if (pathname === "/review/week") return (await import("./review")).reviewWeek(request, env, ctx);
 		if (pathname === "/review") {
 			// Opening the page decides nothing; a decision is a POST, from the link's own reviewer, signed in.
 			if (request.method === "GET" || request.method === "HEAD") return (await import("./pages/pages")).reviewPage(request);

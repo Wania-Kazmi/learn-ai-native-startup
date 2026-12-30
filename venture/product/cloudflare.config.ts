@@ -116,6 +116,11 @@ export default defineConfig(({ mode }) => {
 				Coordinator: exports.durableObject({
 					storage: "sqlite",
 				}),
+				// From step 22: a person's half-finished answers (src/review-draft.ts), one object for each person
+				// in each company, named "org:<company>:user:<user>".
+				ReviewDraft: exports.durableObject({
+					storage: "sqlite",
+				}),
 				// From step 19: the week's process (src/process/week-check.ts), one Workflow per checked week,
 				// started by the week's worker with a stable ID (spec.md, section 11.1).
 				WeekCheck: exports.workflow({ name: "week-check" }),

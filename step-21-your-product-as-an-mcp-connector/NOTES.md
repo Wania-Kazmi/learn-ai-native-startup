@@ -97,7 +97,7 @@ On 30 December 2026 my co-founder ran it with separate AI reviewers that could o
 
 Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests weren't changed.
 
-**The grades stop short of 9.5.** Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The fixes are on my computer only: the online version still runs the code from before the review.
+**The grades stop short of 9.5.** Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The fixes went online the same day, with my yes. From outside, the pages open, a stranger is told to sign in, the internal doors are closed, and an upload too large for a receipt is refused. Asked again in ChatGPT afterwards, the list of weeks says the bank export is in, and the earlier connection still worked. Claude hasn't been asked again since.
 
 **Found and left open, for me to decide:** items 5 to 7 below.
 
@@ -110,4 +110,3 @@ Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests
 5. **Whether an app's connection should end for good after 30 days.** Today each renewal starts another 30, so an app in use never asks again. A fixed end needs a new migration.
 6. **A daily limit on emails, before I use my own domain.** One address can be sent up to 480 sign-in codes a day, and one builder can invite any number of different addresses. A daily limit for each address would stop the flood, but someone could use it up to keep a person out for the day.
 7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat.
-8. **Uploading the review's fixes** to the online version.

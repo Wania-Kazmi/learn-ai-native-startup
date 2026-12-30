@@ -9,6 +9,7 @@ export const REVIEW_JS = String.raw`// Our reviewer's page at /review (spec.md, 
 // - What the page shows about the link is for reading only: Ledger Desk checks the link, the person
 //   signed in and their role again when the decision arrives.
 import { call, card, el, problem, say, show, signInForm, signOut, when } from "/app/common.js";
+import { showWeek } from "/app/week-screen.js";
 
 const main = document.getElementById("main");
 const token = new URLSearchParams(location.search).get("token") || "";
@@ -47,7 +48,13 @@ async function start() {
   const session = await call("GET", "/api/auth/organization/list");
   if (session.status === 401) return show(main, card("Decide a week", "", aboutTheLink()), signInForm("Sign in as the reviewer this link names. Then you approve or reject the week.", start));
   if (!session.ok) return show(main, problem(session.words || "Ledger Desk couldn't open this page.", start));
-  show(main, decision());
+  // The week itself comes first (step 22), read as the reviewer the link names. The decision still can be
+  // sent without it: Ledger Desk checks everything again when it arrives.
+  const place = el("section", { class: "card", "aria-label": "The week" }, el("p", { class: "quiet" }, "Opening the week…"));
+  show(main, place, decision());
+  const week = await call("POST", "/review/week", { token: token });
+  if (week.ok && week.data) showWeek(place, week.data);
+  else place.replaceChildren(el("p", { class: "note", role: "status" }, week.words || "The week can't be shown now. Don't approve a week you haven't seen."));
 }
 
 async function signInAgain() {

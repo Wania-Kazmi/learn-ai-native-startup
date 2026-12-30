@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 // The tests run the Worker as cloudflare.config.ts describes it, in the Workers runtime, with these
 // changes:
@@ -20,6 +20,8 @@ import { defineConfig } from "vitest/config";
 // So the tests need no real sign-in, no key and no network, and they cost nothing.
 export default defineConfig({
 	test: {
+		// The screens' own tests run in a simulated browser: vitest.screens.config.mts.
+		exclude: [...configDefaults.exclude, "test/screens/**/*.tsx"],
 		globalSetup: ["./test/setup/postgres.ts"],
 		setupFiles: ["./test/setup/neon-local.ts"],
 	},

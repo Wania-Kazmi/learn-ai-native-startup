@@ -522,7 +522,16 @@ export class WeekWorker extends DurableObject<Env> {
 	// leaves no question waiting wakes the week's process, through the outbox, which is sent at once.
 	// The page's API names the builder from the sign-in; the members say, in the answer's own
 	// transaction, whether they are an active one.
-	async answer(principal: string, input: { question: string; words?: string; notSure?: true }, operationId: string): Promise<Upload> {
+	// The week's screen (step 22) asks for `unlessAnswered`: a screen left open must not put an old answer
+	// on top of a newer one given elsewhere. The same operation sent again still finds its own answer.
+	async answer(principal: string, input: { question: string; words?: string; notSure?: true }, operationId: string, unlessAnswered = false): Promise<Upload> {
+		if (unlessAnswered) {
+			const refused = await this.#roleRefuses(principal, "record_answer");
+			if (refused !== undefined) return refused;
+			const own = `answer:${String(this.ctx.storage.kv.get(`${UPLOAD_KEPT}${operationId}:record_answer`))}`;
+			const given = (await this.process.caseFile(this.#parts().week)).filter((record) => record.what === "answer" && record.body.question === input.question);
+			if (given.length > 0 && !given.some(({ id }) => id === own)) return { status: "refused", reason: "This question was already answered somewhere else, so this answer wasn't kept." };
+		}
 		const answer = await this.#upload(recordAnswer, input, principal, operationId);
 		if (answer.status === "recorded" && answer.wakes === true) {
 			await this.#relay().catch((error) => console.error(`The week's outbox couldn't be sent now: ${message(error)}`));
