@@ -17,6 +17,7 @@ import { type AuthEnv, authSettings, INVITABLE_ROLES, withAuth } from "./auth";
 import { API_BASE } from "./door-paths";
 import { inCompany } from "./ledger/records";
 import { addressLimitFor, takeBack, withinAddressLimit } from "./limits";
+import { readAtMost } from "./process/feed";
 import type { ProcessRecord } from "./process/records";
 import { verifyReceiptLink } from "./receipt-link";
 import { type Action, may, refusalOf } from "./roles";
@@ -75,6 +76,14 @@ const WEEK_ROUTE = /^\/api\/v1\/weeks\/([^/]+)(?:\/(export|sent-everything|chat|
 
 async function bodyOf(request: Request): Promise<unknown> {
 	return request.json().catch(() => undefined);
+}
+
+function jsonOf(body: Uint8Array): unknown {
+	try {
+		return JSON.parse(new TextDecoder().decode(body));
+	} catch {
+		return undefined;
+	}
 }
 
 const unreadable = (tenant: Tenant, why = "That request can't be read.") => answer(400, { error: why }, tenant.cookies);
@@ -162,6 +171,11 @@ async function route(request: Request, env: ApiEnv, ctx?: ExecutionContext): Pro
 
 const LinkedReceipt = z.strictObject({ token: z.string().min(1).max(4000), fileName: z.string().min(1).max(255), base64: z.string().min(1).max(MAX_BASE64_CHARACTERS) });
 
+// The largest such request: the file, and room for the token and the file's name. A phone on a slow
+// connection gets a minute to send it.
+const MOST_RECEIPT_BYTES = MAX_BASE64_CHARACTERS + 8 * 1024;
+const RECEIPT_DEADLINE_MS = 60_000;
+
 // A receipt sent through the connector's link (spec.md, section 14), the one route without a sign-in:
 // the signed link names the company, the week and the builder who asked for it. The week's object still
 // checks that they are an active builder. The same file sent again under the same name is the same
@@ -169,7 +183,10 @@ const LinkedReceipt = z.strictObject({ token: z.string().min(1).max(4000), fileN
 async function receiptByLink(request: Request, env: ApiEnv): Promise<Response> {
 	if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
 	if (!fromOurPage(request, env)) return answer(403, { error: "This request didn't come from Ledger Desk's own page." });
-	const parsed = LinkedReceipt.safeParse(await bodyOf(request));
+	// Anyone can post here, so no more is read than a receipt can need.
+	const read = await readAtMost(request, MOST_RECEIPT_BYTES, RECEIPT_DEADLINE_MS);
+	if (!read.ok) return read.why === "too-large" ? answer(413, { error: "That file is over 5 MB. Send a smaller photo." }) : answer(408, { error: "The receipt took too long to arrive. Try again on a better connection." });
+	const parsed = LinkedReceipt.safeParse(jsonOf(read.body));
 	if (!parsed.success) return answer(400, { error: "That request can't be read." });
 	const link = await verifyReceiptLink(env.APPROVAL_SECRET, parsed.data.token, Date.now());
 	if (!link.ok) return link.reason === "expired" ? answer(410, { error: "This link has expired. Ask for a new one in Claude or ChatGPT." }) : answer(403, { error: "This link isn't one of Ledger Desk's." });
@@ -177,7 +194,19 @@ async function receiptByLink(request: Request, env: ApiEnv): Promise<Response> {
 	if (bytes === undefined || bytes.length === 0) return answer(400, { error: "The photo can't be read." });
 	const { company, week, principal } = link.claims;
 	const worker = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekForPeople;
-	return answer(200, await worker.addPaper(principal, bytes, parsed.data.fileName, `receipt-link:${principal}:${sha256Hex(JSON.stringify([parsed.data.fileName, parsed.data.base64]))}`));
+	const kept = await worker.addPaper(principal, bytes, parsed.data.fileName, `receipt-link:${principal}:${sha256Hex(JSON.stringify([parsed.data.fileName, parsed.data.base64]))}`);
+	return answer(200, kept.status === "added" ? kept : { status: kept.status, reason: receiptWords(kept) });
+}
+
+// Why a receipt wasn't kept, for the person at the page: the door's own words hold codes and names
+// that are Ledger Desk's.
+function receiptWords(kept: Answer): string {
+	const why = String(kept.reason ?? "");
+	if (kept.status !== "refused") return "Ledger Desk can't tell yet whether your receipt was kept. Send it again in a moment: the same file is kept once.";
+	if (why.includes("(CONFLICT)")) return "This week already went back, so it takes no more receipts. Ask Ledger Desk about a late one.";
+	if (why.includes("isn't a JPEG")) return "That file isn't a photo or PDF Ledger Desk can read. Send a JPEG, PNG, GIF or WebP photo, or a PDF.";
+	if (why.includes("over 5 MB")) return "That file is over 5 MB. Send a smaller photo.";
+	return "Your receipt wasn't kept. Ask for a new link in Claude or ChatGPT, and send it again.";
 }
 
 async function readWeek(tenant: Tenant, week: string): Promise<Response> {

@@ -38,7 +38,7 @@ LAYER 4    Neon (records, case files) · R2 (papers) · Durable Objects · Workf
 | A private page, opened from a signed link | The builder uploads the week's bank export, receipt photos and a chat export, answers the questions there, and downloads the spreadsheet | Slice: my choice, 22 December 2026 | 18 (signed links), 20 (the customer door) |
 | The review screen | Our reviewer sees every line with its evidence, then accepts or corrects each field | Slice | 20 (sign-in and roles), 22 (the screen as an MCP App) |
 | Claude and ChatGPT, through the connector | The same tools inside someone's own AI app | Slice: steps 21 to 23 build it, because the academy builds both faces. Builders use it first (my choice, 29 December 2026) | 21, 22, 23, 34, 40 |
-| WhatsApp | Receipts and answers by message | Later: my builders don't use it in the slice. Step 20 teaches it, and I decide then whether to build it now | 20 |
+| WhatsApp | Receipts and answers by message | Later: my builders don't use it in the slice. Not in step 20 (decided 26 December 2026): the channel is a chat on Ledger Desk's own page | 20 |
 | Email | Files in, the spreadsheet out | Later | Not yet planned |
 | Schedules | A reminder when a builder hasn't answered | Later | 19, 29 |
 
@@ -50,14 +50,14 @@ Both faces are thin. They turn a channel's way of talking into calls to the core
   - In the slice it has each paper read and starts the week's Workflow. The Workflow waits for the builder's answers and our reviewer, through signed links, with nothing running while it waits.
   - Step 18 builds the wait in the worker; step 19 moves the week's process into the Workflow.
   - *Decided by me on 22 December 2026* (decision log): one conversation is one checked week, named `company:<company>:conversation:<week>`.
-- **Face 2, the MCP server at `/mcp`.** Stateless, made with `createMcpHandler`. It lists the same tool definitions the worker calls, shows the review screen as an MCP App, and follows long work with Tasks, Events and confirmations. Slice: steps 21 to 23.
+- **Face 2, the MCP server at `/mcp`.** Stateless, made with `createMcpHandler`. It lists seven tools for people from the same shared layer as the worker's, `src/tools/`, shows the review screen as an MCP App, and follows long work with Tasks, Events and confirmations. Slice: steps 21 to 23.
   - *Decided by me on 29 December 2026* (decision log): builders use it first. The tools are in [mcp-tools.md](mcp-tools.md).
 
 ## Layer 2: the core
 
 | Part | What it does in the slice | Slice or later | Step |
 | --- | --- | --- | --- |
-| One tool layer, `src/tools/` | Each tool once: its name, description, Zod schema, the role it needs, and its code. The worker calls it; the MCP server lists it. Step 18's tools (spec.md, section 4, my co-founder's draft, mine to confirm): `import_week` and `add_paper`, the builder's uploads, which the model isn't offered; `show_week`, `read_papers`, `check_week`, `request_approval` and `send_back_week`, the worker's. Recording an answer and a review waits for step 19 | Slice | 18, 21 |
+| One tool layer, `src/tools/` | Each tool once: its name, description, Zod schema, the role it needs, and its code. The worker is offered its own, and the MCP server lists seven for people; `record_answer` is the same one the page's chat uses. Step 18's tools (spec.md, section 4, my co-founder's draft, mine to confirm): `import_week` and `add_paper`, the builder's uploads, which the model isn't offered; `show_week`, `read_papers`, `check_week`, `request_approval` and `send_back_week`, the worker's. Recording an answer and a review waits for step 19 | Slice | 18, 21 |
 | The rule engine | Code, not a model. A field (What for, Site, Category) is filled only from evidence: an admitted rule that quotes its evidence (a paper, a tied message or the bank's own words), or the builder's answer or our reviewer's correction with its basis, applied as an admitted rule says. Otherwise it's a question. It keeps the review desk's 20 invariants ([SPEC.md](../../prototype/review-desk/SPEC.md), section 13), and applies answers and a reviewer's actions as its section 8.8 does | Slice | 18 |
 | The model's part | Reading only: a receipt photo or a message becomes a reading, which also says what kind of paper or message it is. An unsure reading is never evidence, and no field's value comes from a model | Slice | 18 |
 | KSoR, SSoR and DSoR | The three records, below | Slice | 17 to 20 |
@@ -139,7 +139,7 @@ One matter per checked week (step 19 builds `matters` and `case_records` in Neon
 | Check | In the slice | Slice or later | Step |
 | --- | --- | --- | --- |
 | The signed link | My code signs each link with the company, the week, the person's role and what the link is for, and lets it expire. Each link is also stored, so the door checks it in the database on every call and I can cancel it. The company comes from it, never from what the page sends. As built in step 18, only our reviewer's approval link exists, and it isn't stored: it is signed again from the approval's row, names our reviewer, works once and for 24 hours, and the review page checks it against that row. The door checks the approval itself when the week goes back. Storing links, and cancelling one, aren't built yet | Slice | 18, 20 |
-| Sign-in, companies and roles | Better Auth with the organization plugin: our reviewer and me, and builders too if I decide they sign in. Step 20 makes approval links need the named reviewer signed in to the right company | Slice | 20 |
+| Sign-in, companies and roles | Better Auth with the organization plugin: our reviewer, me and the builders, who all sign in (decided 26 December 2026). Step 20 makes approval links need the named reviewer signed in to the right company | Slice | 20 |
 | The tenant module and forced row-level security | One function finds the user, the company and the role once per request and sets the company on the database transaction. Neon's row-level security is forced | Slice | 18, 20, 30 |
 | The cross-tenant suite | One builder can never reach another's week, paper, reading or answer, in any store. It runs in CI | Slice: begun in step 18 against both adapters, proved in every store in step 30 | 18, 20, 30 |
 | The record of what happened | The door's decision records. A full audit log later | Slice: decision records. Later: the audit log | 18, 33 |
@@ -210,8 +210,8 @@ The step asks for four checks. Four more things came up.
 | ~~Which side of the door readings, questions, answers and reviews sit on~~ Decided 22 December 2026: outside the door, in my Neon | Step 18 |
 | ~~Whether every week needs our reviewer's approval, and where that rule lives~~ Decided 22 December 2026: every week, in the door's code, with a link that works for 24 hours | Step 18 |
 | A builder's answer in the case file: *reported* or *confirmed* | Step 19 |
-| Whether builders sign in, or use the signed link alone; and how our reviewer and I, who work for every builder, get one company per request from the session, never from the request | Step 20 |
-| Whether step 20 builds WhatsApp for my builders now, or later | Step 20 |
+| ~~Whether builders sign in, and how our reviewer and I get one company per request~~ Decided 26 December 2026: builders sign in; our reviewer and I are members of every builder's company, and the one picked on the page is the session's | Step 20 |
+| ~~Whether step 20 builds WhatsApp for my builders~~ Decided 26 December 2026: not in step 20; the channel is a chat on Ledger Desk's own page | Step 20 |
 | ~~Who uses the connector first~~ Decided 29 December 2026: builders | Step 21 |
 | Who our reviewer is | Before the first pilot week |
 | My foundation: Pi Durable, the OpenAI Agents SDK or Claude Managed Agents | After step 16's live run |

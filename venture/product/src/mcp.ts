@@ -20,7 +20,7 @@ import { type AuthEnv, AuthNotSetUp, authSettings, CONNECTOR_SCOPE, connectorAdd
 import { MCP_PATH, RECEIPT_PAGE } from "./door-paths";
 import { processRecords } from "./process/records";
 import { RECEIPT_LINK_MS, signReceiptLink } from "./receipt-link";
-import { may, type PersonRole, refusalOf } from "./roles";
+import { type Action, may, type PersonRole, refusalOf } from "./roles";
 import { ADMITTED_RULES } from "./rules/admitted";
 import { admittedCategories } from "./sheet/week-sheet";
 import { memberOf } from "./tenant";
@@ -58,6 +58,15 @@ export const INSTRUCTIONS = [
 ].join(" ");
 
 const LIST_MOST = 27;
+
+// What a person reads when their role may not do a thing: who may, and what to do. The table's own
+// words (src/roles.ts) name things no AI app knows.
+const NOT_YOURS: Partial<Record<Action, string>> = {
+	add_paper: "Only a builder in your company can send receipts. Ask them.",
+	record_answer: "Only a builder in your company can answer questions. Ask them.",
+	approve_week: "Only our reviewer can open the review link. Use get_week_status to see where the week stands.",
+};
+const notYours = (role: PersonRole, action: string) => NOT_YOURS[action as Action] ?? refusalOf(role, action);
 
 // What an AI app must send for a tool: the tool's own input, and the week, which is the only thing the
 // connector adds. A field the tool doesn't name is still refused. The tool-choice eval reads it too.
@@ -167,7 +176,7 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 			async (given: Record<string, unknown>) => {
 				const { week = "", ...input } = given as { week?: string } & Record<string, unknown>;
 				const answer = await logged(tool.name, async () => {
-					if (!may(role, action)) return { text: refusalOf(role, action), isError: true };
+					if (!may(role, action)) return { text: notYours(role, action), isError: true };
 					if (own) return tool.ask(input, contextFor(week));
 					return recordTheirAnswer(objectOf(week), principal, input as { question: string; words?: string; notSure?: true });
 				});
@@ -212,7 +221,7 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 				return { resources: done.map((week) => ({ uri: `ledger-desk://weeks/${week}/report`, name: `Checked week ${week}`, mimeType: "text/plain" })) };
 			},
 		}),
-		{ title: "A checked week", description: "One week's totals and open questions, once it was approved and sent back.", mimeType: "text/plain" },
+		{ title: "A checked week", description: "One week's totals and its questions without an answer, once it was approved and sent back.", mimeType: "text/plain" },
 		async (uri, variables) => {
 			const week = String(variables.week);
 			const answer = await logged("resource:week-report", async () => {
@@ -256,7 +265,7 @@ async function recordTheirAnswer(week: WeekObject, principal: string, input: { q
 	return { text: `The answer is kept. Questions still without an answer: ${open}. An answer fills nothing in by itself.`, data: { status, question, open, wakes } };
 }
 
-// A checked week as text: its totals both ways, and what stayed open.
+// A checked week as text: its totals both ways, and how many questions got no answer.
 async function report(context: PersonContext): Promise<PersonAnswer> {
 	const process = await context.asked.processState();
 	if (process?.state !== "sent-back") return { text: `${context.week} hasn't been approved and sent back, so it has no report.`, isError: true };
@@ -268,5 +277,5 @@ async function report(context: PersonContext): Promise<PersonAnswer> {
 		parts.push(`By ${by}\n${books.text}\n${groups.map(({ name, total }) => `- ${name}: ${currency} ${total}`).join("\n")}`);
 	}
 	const open = (await context.asked.builderQuestions()).length;
-	return { text: [`Checked week ${context.week}`, ...parts, `Questions still open: ${open}`].join("\n\n") };
+	return { text: [`Checked week ${context.week}`, ...parts, `Questions without an answer: ${open}. An answer fills nothing in by itself, so an answered question may still be unsettled.`].join("\n\n") };
 }

@@ -39,7 +39,7 @@ function form(done) {
     main,
     card(
       "Send a receipt",
-      "It is kept with the records of week " + link.week + ". This link works until " + when(link.expires) + ".",
+      "It is kept with the records of week " + link.week + ". This link works until " + when(link.expires) + ". If our reviewer already has the week, a new receipt stops it from going back until a person looks at it.",
       el(
         "form",
         {

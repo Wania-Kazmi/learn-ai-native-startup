@@ -2,7 +2,8 @@
 // offeredToModel, and a conversation's release names the ones its model is offered: five on
 // week-worker.v1 (step 18's), four on week-worker.v2 (the week's process's, without request_approval
 // and send_back_week). The week's Durable Object runs the builder's two uploads on the builder's
-// behalf. The MCP server lists the same ones in step 21. The one that only reads comes first.
+// behalf. The MCP server lists none of these, but the people's own, from this same folder
+// (CONNECTOR_TOOLS, below). The one that only reads comes first.
 import { addPaper } from "./add-paper";
 import { askBooks, getReceiptUploadLink, getReviewLink, getWeekStatus, listOpenQuestions, listWeeks, type PersonTool } from "./for-people";
 import { checkWeek } from "./check-week";

@@ -457,4 +457,21 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Created on Cloudflare:** the Worker `ledger-desk-staging`, one bucket, one queue and five secrets, by my own upload; the second upload with my yes.
 - **Checked:** the Inspector, Claude and ChatGPT (step 21's `NOTES.md`). Both apps gave the same right total.
 - **Tests:** 840 pass, 1 expected fail, 1 skipped, the main part with `--testTimeout 30000`. With the usual 5 seconds, four in `test/sdk-model.spec.ts` failed on a slow start. The typecheck has no errors.
-- **Left open:** in both apps, answering an open question, spend by category and a receipt link; the tool-choice score, which waits for AI credits; the end-of-step review.
+- **Left open:** in both apps, answering an open question, spend by category and a receipt link; the tool-choice score, which waits for AI credits.
+
+## 2026-12-30: step 21, instruction 8: the end-of-step review
+
+**Tool:** Claude Code. **Step:** 21
+
+**Goal:** the connector reviewed for correctness, safety and clarity, and what is real fixed.
+
+**Done when:** every finding is fixed or named as open, and every test and typecheck passes.
+
+**Out of bounds this session, unless I say yes:** any deploy; live models; a migration.
+
+**Result:** done, 30 December 2026
+
+- **What changed:** `src/tools/for-people.ts`, `src/mcp.ts`, `src/auth.ts`, `src/api.ts`, `src/process/records.ts`, `src/pages/receipt-js.ts`, twelve tests in `cofounder-tests/connector.spec.ts`, and `spec.md`, `docs/mcp-tools.md` and `docs/architecture.md`.
+- **Grades after three rounds:** correctness 8.7, safety 9.3, clarity 8.5 (step 21's `NOTES.md`).
+- **Tests:** 852 pass, 1 expected fail, 1 skipped, in five parts side by side (the two largest with `--testTimeout 30000`). The typecheck has no errors in its nine projects.
+- **Left open:** the upload of these fixes, and items 5 to 7 under "Waiting for me" in step 21's `NOTES.md`.

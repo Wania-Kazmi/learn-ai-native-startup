@@ -1,6 +1,6 @@
 # The connector's tools (step 21)
 
-> **Who wrote what.** My co-founder drafted this on 29 December 2026 from my four choices that day ([decision log](../../docs/decision-log.md)). The step asks me to write the descriptions myself, so each one is mine to confirm or rewrite. Built on 29 December 2026, on my computer only.
+> **Who wrote what.** My co-founder drafted this on 29 December 2026 from my four choices that day ([decision log](../../docs/decision-log.md)). The step asks me to write the descriptions myself, so each one is mine to confirm or rewrite. Built on 29 December 2026. Online on staging since 30 December 2026, with made-up data only, and tried in the MCP Inspector (on my computer), Claude and ChatGPT.
 
 A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT and signs in. The AI app reads the descriptions below to choose a tool.
 
@@ -35,14 +35,15 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
 ### `get_week_status`
 
 - **Description for the model:** "Shows where one week stands: whether its bank export is in, whether the builder said everything is sent, how many questions are open, and whether the checked spreadsheet is ready. Use it for 'where is my week?' or 'is it finished?'. Not for the questions themselves: use list_open_questions."
-- **Output:** those facts, and what the user can do next.
+- **Output:** those facts, and what the user can do next. A week sent back on step 18's release has no spreadsheet, and the answer says so.
 - **If the week is unknown:** "Nothing has come in for that week. Use list_weeks to see the weeks there are."
 
 ### `list_open_questions`
 
 - **Description for the model:** "Lists what Ledger Desk still needs to know about one week, each with its ID and the payment or receipt it is about. Use it when the user asks what is still open, and before record_answer, which needs a question's ID."
 - **Output:** how many are open, then up to 30 of them: each one's ID, what to ask, why, and the payment's date, words and amount or the receipt's file name. A viewer doesn't see the payment.
-- **If there is nothing:** "No questions are open for this week."
+- **If there is nothing:** "No questions are open for this week so far", because questions come from the week's check. Once the check is over, "No questions are open for this week."
+- **If the week is unknown:** the same words as `get_week_status`.
 
 ### `record_answer`
 
@@ -57,6 +58,8 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
 - **Output:** the link, and when it stops working.
 - **If the bank export isn't in:** "Add the bank export for that week on Ledger Desk's page first."
 - **If the week's check is over:** it says so, and gives no link.
+- **If our reviewer has the week now:** it gives the link, with a warning that a new receipt stops the week from going back on this approval.
+- **If a review ended without sending the week back, on step 18's release:** it gives the link, and says a person must look at the week before it is checked again.
 
 ### `ask_books`
 
@@ -66,20 +69,21 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
   - Money with no category yet is its own group, "No category yet". It is never guessed.
   - A supplier is the bank's own words. Two spellings are two groups, and the answer says so.
   - A week that isn't finished is called unfinished.
+  - A total for one supplier names the words it looked for, and says a payment under other words isn't counted.
 - **If the bank export isn't in:** it gives no total, and says why.
 
 ### `get_review_link`
 
 - **Description for the model:** "Gives our reviewer the private link to approve or reject one week on Ledger Desk's review page. Use it when the reviewer asks to approve, reject or finish a week. It approves nothing: only the reviewer can, on that page."
 - **Output:** the link, and when it stops working.
-- **If nothing waits for them:** "No approval is waiting for you for this week."
+- **If nothing waits for them:** "No approval is waiting for you for this week. Use get_week_status to see where it stands."
 
 ## Resources (things the AI app may read)
 
 | Resource | What it holds |
 | --- | --- |
 | The categories | The categories Ledger Desk can use, from the rules my accountant approved. Until one is approved, it says there are none |
-| The week's report | The checked week's totals by category and by supplier, and how many questions stayed open, once it has been approved and sent back |
+| The week's report | The checked week's totals by category and by supplier, and how many questions got no answer, once it has been approved and sent back |
 
 ## The one prompt (a request the user picks from a menu)
 

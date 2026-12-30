@@ -200,6 +200,19 @@ async function addOutboxEvent(query: Query, company: string, event: OutboxEvent)
 	);
 }
 
+export type ReviewStatus = "waiting" | "approved" | "rejected" | "expired";
+
+// One of a company's weeks, as a list shows it.
+export interface ListedWeek {
+	week: string;
+	state: ProcessState;
+	exportIn: boolean;
+	sentEverything: boolean;
+	// Its latest approval, as it stands now: on step 18's release, only this tells how its review went.
+	review?: ReviewStatus;
+	openQuestions: number;
+}
+
 export function processRecords(env: RecordsEnv, company: string) {
 	const transaction = <T>(work: (query: Query) => Promise<T>): Promise<T> => inCompany(env, company, work);
 	// The week's record, made the first time anything happens to the week.
@@ -214,11 +227,20 @@ export function processRecords(env: RecordsEnv, company: string) {
 		company,
 
 		// The company's weeks, newest first, with how many questions still wait for the builder.
-		weeks(most: number): Promise<{ week: string; state: ProcessState; openQuestions: number }[]> {
+		weeks(most: number): Promise<ListedWeek[]> {
 			return transaction(async (query) => {
-				const rows = await query("select week, state from processes where company = $1 order by week desc limit $2", [company, most]);
-				const weeks: { week: string; state: ProcessState; openQuestions: number }[] = [];
-				for (const row of rows) weeks.push({ week: String(row.week), state: row.state as ProcessState, openQuestions: await unanswered(query, company, String(row.week)) });
+				const rows = await query(
+					`select p.week, p.state, p.export_in_at is not null as export_in, p.sent_everything_at is not null as sent_everything,
+					   (select case when a.status = 'waiting' and a.expires_at <= ${atParam(3)} then 'expired' else a.status end
+					    from approvals a where a.company = p.company and a.week = p.week order by a.requested_at desc, a.id desc limit 1) as review
+					 from processes p where p.company = $1 order by p.week desc limit $2`,
+					[company, most, Date.now()],
+				);
+				const weeks: ListedWeek[] = [];
+				for (const row of rows) {
+					const week = String(row.week);
+					weeks.push({ week, state: row.state as ProcessState, exportIn: row.export_in === true, sentEverything: row.sent_everything === true, ...(row.review == null ? {} : { review: row.review as ReviewStatus }), openQuestions: await unanswered(query, company, week) });
+				}
 				return weeks;
 			});
 		},

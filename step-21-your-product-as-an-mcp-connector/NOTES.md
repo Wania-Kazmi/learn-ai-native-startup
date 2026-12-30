@@ -76,9 +76,38 @@ The Inspector used a token from the small stand-in app, because Ledger Desk lets
 
 **A gap I should know about:** signing out of Ledger Desk doesn't disconnect an AI app, and there is no "Disconnect" button on Ledger Desk's page yet. A person disconnects in the AI app itself; removing them from the company stops it at once.
 
+## The end-of-step review (instruction 8)
+
+On 30 December 2026 my co-founder ran it with separate AI reviewers that could only read files, checked each finding in the code, and fixed what was real. No reviewer found a way from one company to another.
+
+| Round | Correctness | Safety | Clarity | Findings |
+| --- | --- | --- | --- | --- |
+| 1 | 8 | 8.5 | 7.5 | 19, some of them the same problem |
+| 2, after round 1's fixes | 8.5 | 9 | 8.4 | 9, two of them reported twice |
+| 3, the newest changes | 8.7 | 9.3 | 8.5 | 4, one of them reported twice |
+
+**Fixed:**
+
+- **What the tools say.** The list of weeks said a bank export was missing when it was in. A total for one supplier read as the whole week's. "No questions are open" was said of a week that never came in. A week on step 18's release that was rejected, expired or sent back was shown as waiting, or offered a spreadsheet that doesn't exist.
+- **A receipt link** now warns when our reviewer already has the week, because a new receipt stops it from going back on that approval.
+- **Someone removed** from a company: their AI app gets no new token, and being invited back doesn't revive the old connection.
+- **The receipt address,** which anyone can post to, reads no more than one receipt's worth of data.
+- **Refusals** and the receipt page's messages are in plain words.
+- **Documents** that still said the connector wasn't online, or listed decisions I had already made as open.
+
+Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests weren't changed.
+
+**The grades stop short of 9.5.** Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The fixes are on my computer only: the online version still runs the code from before the review.
+
+**Found and left open, for me to decide:** items 5 to 7 below.
+
 ## Waiting for me
 
 1. The "Done when" sentence and my answer above.
 2. The tool descriptions.
 3. The *(mine to fill in)* columns of today's rows in the decision log.
-4. My co-founder's defaults, in `venture/product/spec.md`, section 14: an app's token lasts an hour and its connection 30 days, a receipt link lasts 15 minutes, a viewer sees totals without the bank lines behind them, and only Claude and ChatGPT can connect.
+4. My co-founder's defaults, in `venture/product/spec.md`, section 14: an app's token lasts an hour, its connection ends after 30 days without use, a receipt link lasts 15 minutes, a viewer sees totals without the bank lines behind them, and only Claude and ChatGPT can connect.
+5. **Whether an app's connection should end for good after 30 days.** Today each renewal starts another 30, so an app in use never asks again. A fixed end needs a new migration.
+6. **A daily limit on emails, before I use my own domain.** One address can be sent up to 480 sign-in codes a day, and one builder can invite any number of different addresses. A daily limit for each address would stop the flood, but someone could use it up to keep a person out for the day.
+7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat.
+8. **Uploading the review's fixes** to the online version.

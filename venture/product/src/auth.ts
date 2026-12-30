@@ -93,7 +93,8 @@ export const connectorAddress = (settings: AuthSettings) => `${settings.baseURL}
 // Who issues the tokens.
 export const issuerOf = (settings: AuthSettings) => `${settings.baseURL}${AUTH_BASE_PATH}`;
 
-// What an app may ask for: to use the connector, and to stay connected (a refresh token, 30 days).
+// What an app may ask for: to use the connector, and to stay connected (a refresh token, which
+// ends after 30 days without use: each renewal starts another 30).
 export const CONNECTOR_SCOPE = "ledger-desk";
 const SCOPES = [CONNECTOR_SCOPE, "offline_access"];
 const TOKEN_SECONDS = 60 * 60;
@@ -129,13 +130,16 @@ async function readAiApp(input: string | URL | Request, init?: RequestInit): Pro
 	}
 }
 
+// Whether a person is an active member of a company, with a person's role.
+async function belongsTo(env: AuthEnv, userId: string, company: string): Promise<boolean> {
+	const rows = await inCompany(env, company, (query) => query("select role from members where company = $1 and user_id = $2 and active", [company, userId]));
+	return (PEOPLE_ROLES as readonly string[]).includes(String((rows[0] as { role?: string } | undefined)?.role));
+}
+
 // The company a person agrees for: the one picked in their session, where they are an active member with
 // a person's role. Without one, nothing is agreed.
 async function companyAgreedFor(env: AuthEnv, userId: string, company: unknown): Promise<string> {
-	if (typeof company === "string" && company !== "") {
-		const rows = await inCompany(env, company, (query) => query("select role from members where company = $1 and user_id = $2 and active", [company, userId]));
-		if ((PEOPLE_ROLES as readonly string[]).includes(String((rows[0] as { role?: string } | undefined)?.role))) return company;
-	}
+	if (typeof company === "string" && company !== "" && (await belongsTo(env, userId, company))) return company;
 	throw new APIError("FORBIDDEN", { message: "Pick a company you belong to first.", code: "NO_COMPANY_PICKED" });
 }
 
@@ -244,10 +248,13 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 							throw new APIError("BAD_REQUEST", { message: "An invitation is for one role: builder, viewer or reviewer.", code: "ROLE_NOT_INVITABLE" });
 						}
 					},
-					async beforeAcceptInvitation({ invitation }) {
+					async beforeAcceptInvitation({ invitation, user }) {
 						if (!(await inviterStillMay(env, invitation))) {
 							throw new APIError("FORBIDDEN", { message: "This invitation no longer works. Ask for a new one.", code: "INVITER_MAY_NOT_INVITE" });
 						}
+						// Someone coming back starts anew: an AI app they connected before they were removed
+						// must ask them again. If this fails, so does joining.
+						await pool.query(`delete from auth."oauthRefreshToken" where "userId" = $1 and "referenceId" = $2`, [user.id, invitation.organizationId]);
 					},
 				},
 				async sendInvitationEmail({ id, role, email, organization: company }) {
@@ -274,9 +281,14 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 					shouldRedirect: () => false,
 					consentReferenceId: ({ user, session }) => companyAgreedFor(env, user.id, session.activeOrganizationId),
 				},
-				// The company the person agreed for goes in the token, and never changes in it.
-				customAccessTokenClaims({ referenceId }) {
-					if (referenceId === undefined) throw new APIError("FORBIDDEN", { message: "No company was agreed for." });
+				// The company the person agreed for goes in the token, and never changes in it. Their place in
+				// it is read again, so a person removed since gets no new token, in the OAuth words that tell the
+				// app its connection is over (RFC 6749, section 5.2). A database that can't be read is no such
+				// refusal: it fails, and the app may try again.
+				async customAccessTokenClaims({ user, referenceId }) {
+					if (referenceId === undefined || !user || !(await belongsTo(env, user.id, referenceId))) {
+						throw new APIError("BAD_REQUEST", { error: "invalid_grant", error_description: "This person isn't an active member of the company this connection was made for." });
+					}
 					return { company: referenceId };
 				},
 			}),

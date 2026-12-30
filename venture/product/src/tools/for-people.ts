@@ -10,6 +10,7 @@ import { z } from "zod";
 import type { Money } from "../money";
 import { sum, toMinor } from "../money";
 import { ENDED, type ProcessState } from "../process/ids";
+import type { ListedWeek, ReviewStatus } from "../process/records";
 import type { Action, PersonRole } from "../roles";
 import type { FieldRecord } from "../week/check";
 import { isoWeekDays } from "../week/dates";
@@ -42,7 +43,7 @@ export interface PersonContext {
 	readonly role: PersonRole;
 	readonly week: string;
 	readonly asked: AskedWeek;
-	weeks(): Promise<{ week: string; state: ProcessState; openQuestions: number }[]>;
+	weeks(): Promise<ListedWeek[]>;
 	// A signed link of this person's own, for this week.
 	receiptLink(): Promise<{ link: string; expiresAt: number }>;
 	// The full address of one of Ledger Desk's own pages.
@@ -84,6 +85,21 @@ const STATE_WORDS: Record<ProcessState, string> = {
 	"outcome-unknown": "How the last step ended isn't known yet. A person must settle it.",
 	failed: "The check failed. A person must look at it.",
 };
+// Where a week stands, in the same words wherever it is said. On step 18's release the state stays
+// "waiting" to the end, so there the week's latest approval says how far it came.
+const REVIEW_WORDS: Record<ReviewStatus, string> = {
+	waiting: "Checked. Waiting for our reviewer.",
+	approved: "Approved by our reviewer.",
+	rejected: STATE_WORDS.rejected,
+	expired: STATE_WORDS["review-expired"],
+};
+function standsOf({ state, exportIn, sentEverything, review }: Pick<ListedWeek, "state" | "exportIn" | "sentEverything"> & { review?: ReviewStatus | undefined }): string {
+	if (state !== "waiting") return STATE_WORDS[state];
+	if (review !== undefined) return REVIEW_WORDS[review];
+	if (!exportIn) return STATE_WORDS.waiting;
+	return sentEverything ? "Everything is sent. It is with Ledger Desk." : "The bank export is in. Waiting for the builder to say everything is sent.";
+}
+const nothingIn = (week: string) => cannot(`Nothing has come in for ${week}. Use list_weeks to see the weeks there are.`);
 const State = z.enum(Object.keys(STATE_WORDS) as [ProcessState, ...ProcessState[]]);
 const count = (many: number, one: string) => `${many} ${one}${many === 1 ? "" : "s"}`;
 
@@ -101,7 +117,7 @@ export const listWeeks: PersonTool = {
 	aboutAWeek: false,
 	async ask(_input, { weeks }) {
 		const found = await weeks();
-		const data = { weeks: found.slice(0, MOST_WEEKS).map(({ week, state, openQuestions }) => ({ week, state, stands: STATE_WORDS[state], openQuestions })) };
+		const data = { weeks: found.slice(0, MOST_WEEKS).map((one) => ({ week: one.week, state: one.state, stands: standsOf(one), openQuestions: one.openQuestions })) };
 		if (found.length === 0) return { text: "No week has come in yet. Add a bank export on Ledger Desk's page.", data };
 		const more = found.length > MOST_WEEKS ? ` Only the newest ${MOST_WEEKS} are listed.` : "";
 		return { text: `${count(data.weeks.length, "week")}, newest first.${more}`, data };
@@ -129,30 +145,38 @@ export const getWeekStatus: PersonTool = {
 	aboutAWeek: true,
 	async ask(_input, { week, principal, role, asked, address, now }) {
 		const [process, questions, approvals] = await Promise.all([asked.processState(), asked.builderQuestions(), asked.approvals()]);
-		if (process === undefined) return cannot(`Nothing has come in for ${week}. Use list_weeks to see the weeks there are.`);
+		if (process === undefined) return nothingIn(week);
 		const exportIn = process.exportInAt !== null;
 		const sentEverything = process.sentEverythingAt !== null;
 		const review = approvals.find((approval) => approval.status === "waiting" && approval.expiresAt > now());
-		// On step 18's release the week goes back without the week's process, so its approval says so.
-		const spreadsheetReady = process.state === "sent-back" || (process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)));
+		const latest = latestReview(approvals, now());
+		// Only the week's process writes a spreadsheet. On step 18's release a week goes back without one.
+		const spreadsheetReady = process.state === "sent-back";
+		const wentBackWithout = process.state === "waiting" && (await sentBackWithoutProcess(asked, principal));
 		const page = address(`/app#week=${week}`);
 		let next = "Nothing for now.";
 		if (spreadsheetReady) next = `Download the spreadsheet on Ledger Desk's page: ${page}`;
-		else if (ENDED.includes(process.state)) next = role === "reviewer" || role === "founder" ? "Look at this week: its check ended without sending it back." : "Ask Ledger Desk's reviewer: a person must look at this week.";
+		else if (wentBackWithout) next = "Nothing: this week was approved and sent back, but it has no spreadsheet to download here.";
+		else if (ENDED.includes(process.state) || (process.state === "waiting" && (latest === "rejected" || latest === "expired"))) next = role === "reviewer" || role === "founder" ? "Look at this week: its check ended without sending it back." : "Ask Ledger Desk's reviewer: a person must look at this week.";
 		else if (review !== undefined) next = review.reviewer === principal ? "Approve or reject it on the review page: use get_review_link." : "Our reviewer is looking at it. Nothing to do for now.";
+		else if (process.state === "waiting" && latest === "approved") next = "Nothing to add: it was approved, but hasn't gone back yet. If it stays like this, a person at Ledger Desk must look at it.";
 		else if (!exportIn) next = `The builder adds the week's bank export on Ledger Desk's page: ${page}`;
 		else if (questions.length > 0) next = "The builder answers the open questions: use list_open_questions.";
 		else if (!sentEverything && process.state === "waiting") next = `The builder sends any receipts, then presses "I've sent everything" on Ledger Desk's page: ${page}`;
-		let stands = STATE_WORDS[process.state];
-		if (process.state === "waiting" && spreadsheetReady) stands = STATE_WORDS["sent-back"];
-		else if (process.state === "waiting" && exportIn && sentEverything) stands = "Everything is sent. It is with Ledger Desk.";
-		else if (process.state === "waiting" && exportIn) stands = "The bank export is in. Waiting for the builder to say everything is sent.";
+		const stands = wentBackWithout ? STATE_WORDS["sent-back"] : standsOf({ state: process.state, exportIn, sentEverything, review: latest });
 		return {
 			text: `${week}: ${stands} ${count(questions.length, "open question")}. Next: ${next}`,
 			data: { week, state: process.state, stands, exportIn, sentEverything, openQuestions: questions.length, spreadsheetReady, next },
 		};
 	},
 };
+
+// How the week's latest approval stands now: the approvals come oldest first.
+function latestReview(approvals: readonly { status: string; expiresAt: number }[], now: number): ReviewStatus | undefined {
+	const last = approvals.at(-1);
+	if (last === undefined) return undefined;
+	return last.status === "waiting" && last.expiresAt <= now ? "expired" : (last.status as ReviewStatus);
+}
 
 async function sentBackWithoutProcess(asked: AskedWeek, principal: string): Promise<boolean> {
 	const approved = (await asked.approvals()).some(({ status }) => status !== "waiting");
@@ -186,8 +210,9 @@ export const listOpenQuestions: PersonTool = {
 	annotations: READS,
 	action: "read_week",
 	aboutAWeek: true,
-	async ask(_input, { week, role, asked }) {
-		const open = await asked.builderQuestions();
+	async ask(_input, { week, principal, role, asked, now }) {
+		const [process, open, approvals] = await Promise.all([asked.processState(), asked.builderQuestions(), asked.approvals()]);
+		if (process === undefined) return nothingIn(week);
 		const questions = open.slice(0, MOST_QUESTIONS).map(({ id, asks, reason, line, fileName }) => ({
 			id,
 			asks,
@@ -196,7 +221,11 @@ export const listOpenQuestions: PersonTool = {
 			...(line === undefined || role === "viewer" ? {} : { payment: { date: line.date, bankWords: line.words, direction: line.direction, amount: line.amount, currency: line.currency } }),
 			...(fileName === undefined ? {} : { receiptFile: fileName }),
 		}));
-		const text = questions.length === 0 ? `No questions are open for ${week}.` : `${count(open.length, "open question")} for ${week}.${open.length > questions.length ? ` The first ${questions.length} are listed; the rest follow once these are answered.` : ""} ${DATA_NOTE}`;
+		// Questions come from the week's check, so none yet doesn't mean nothing is needed.
+		const latest = latestReview(approvals, now());
+		const over = ENDED.includes(process.state) || latest === "rejected" || latest === "expired" || (open.length === 0 && process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)));
+		const none = over ? `No questions are open for ${week}.` : `No questions are open for ${week} so far. More may come from its check: use get_week_status to see what it waits for.`;
+		const text = questions.length === 0 ? none : `${count(open.length, "open question")} for ${week}.${open.length > questions.length ? ` The first ${questions.length} are listed; the rest follow once these are answered.` : ""} ${DATA_NOTE}`;
 		return { text, data: { week, open: open.length, questions } };
 	},
 };
@@ -212,13 +241,18 @@ export const getReceiptUploadLink: PersonTool = {
 	annotations: { readOnlyHint: false, destructiveHint: false },
 	action: "add_paper",
 	aboutAWeek: true,
-	async ask(_input, { week, asked, receiptLink }) {
+	async ask(_input, { week, principal, asked, receiptLink, now }) {
 		const process = await asked.processState();
 		if (process === undefined || process.exportInAt === null) return cannot(`Add the bank export for ${week} on Ledger Desk's page first.`);
-		if (ENDED.includes(process.state)) return cannot(`The check of ${week} is over, so it takes no more receipts here.`);
+		if (ENDED.includes(process.state) || (process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)))) return cannot(`The check of ${week} is over, so it takes no more receipts here. Ask Ledger Desk about a late one.`);
+		// A receipt changes the week, so an approval asked for before it no longer fits (spec.md, section 11.4).
+		const latest = latestReview(await asked.approvals(), now());
+		let warning = "";
+		if (latest === "waiting" || latest === "approved") warning = " Tell the user first: our reviewer has this week now. A new receipt changes it, so it won't go back on this approval, and a person must look at it.";
+		else if (latest !== undefined) warning = " Tell the user first: this week's review has ended without sending it back. The receipt is kept, but a person must look at the week before it is checked again.";
 		const { link, expiresAt } = await receiptLink();
 		return {
-			text: `Open this link to add a receipt to ${week}. It works for 15 minutes, for anyone who has it, so don't share it: ${link}`,
+			text: `Open this link to add a receipt to ${week}. It works for 15 minutes, for anyone who has it, so don't share it: ${link}${warning}`,
 			data: { week, link, expiresAt: new Date(expiresAt).toISOString() },
 		};
 	},
@@ -284,7 +318,7 @@ export const askBooks: PersonTool = {
 		const finished = books.sentBack;
 		const asOf = new Date(books.readAt).toISOString();
 		const said = [
-			out.length === 0 && supplier !== undefined ? `No payment out in ${week} has "${supplier}" in the bank's words.` : `Money out from ${days.first} to ${days.last}: ${currency} ${total}, in ${count(out.length, "payment")}.`,
+			out.length === 0 && supplier !== undefined ? `No payment out in ${week} has "${supplier}" in the bank's words.` : `Money out from ${days.first} to ${days.last}${supplier === undefined ? "" : `, only payments with "${supplier}" in the bank's words`}: ${currency} ${total}, in ${count(out.length, "payment")}.${supplier === undefined ? "" : " A payment under other words isn't counted."}`,
 			finished ? "The week is finished." : "The week is not finished, so this can still change.",
 			by === "supplier" ? "A supplier is the bank's own words: two spellings are two groups." : `"${NO_CATEGORY}" means no approved rule gives one: it is never guessed.`,
 			...(groupsLeftOut === 0 ? [] : [`The largest ${MOST_GROUPS} groups are listed, and ${groupsLeftOut} smaller ones left out; the total covers them all.`]),
@@ -309,7 +343,7 @@ export const getReviewLink: PersonTool = {
 	aboutAWeek: true,
 	async ask(_input, { week, principal, asked, address, now }) {
 		const waiting = (await asked.approvals()).find((approval) => approval.reviewer === principal && approval.status === "waiting" && approval.expiresAt > now());
-		if (waiting === undefined) return cannot(`No approval is waiting for you for ${week}.`);
+		if (waiting === undefined) return cannot(`No approval is waiting for you for ${week}. Use get_week_status to see where it stands.`);
 		const link = address(waiting.link);
 		const expiresAt = new Date(waiting.expiresAt).toISOString();
 		return { text: `Open this link, sign in, and approve or reject ${week} there. It works until ${expiresAt}. Nothing is approved yet: ${link}`, data: { week, link, expiresAt } };
