@@ -20,6 +20,7 @@
     "build": "npm run rules && npm run prompts && npm run typecheck && cf build",
     "dev": "cf dev",
     "dev:pages": "cf dev -- --var EMAIL_MODE:log --var MODEL_MODE:recorded",
+    "dev:email": "cf dev -- --var EMAIL_MODE:resend --var MODEL_MODE:recorded",
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",
     "eval:report": "node eval/write-report.ts",

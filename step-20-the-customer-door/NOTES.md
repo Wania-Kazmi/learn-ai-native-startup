@@ -121,7 +121,7 @@ The limit of these tries: the made-up builder is a member of both companies, so 
 ## Waiting for me
 
 1. **Commands on Neon's dev branch, in this order, before the pages work for real:** `npm run db:roles` (it also makes `BETTER_AUTH_SECRET`), `npm run db:migrate`, `npm run db:seed-demo`. Then `npm run dev:pages`, and sign in at `/app` as `builder@demo-builder.test`; the code is printed in the terminal. Pick the company "Made-up builder (process run)": the other one is on the older release, whose weeks never start.
-2. **The email service** that sends codes and invitations. Until I choose one and name it in `venture/docs/data-permission.md`, no real person can sign in. That page also needs a line for the builder's and their staff's sign-in addresses: today it names only our reviewer's and mine.
+2. **A domain of my own for the emails.** I chose Resend on 30 December 2026, and `venture/docs/data-permission.md` names it. Until I own a domain, it delivers only to my own address, so no one else can sign in yet.
 3. **My co-founder's defaults** in `venture/product/spec.md`, "Mine to decide", step 20.
 4. **How I make a real company, my own sign-in and our reviewer's:** by hand in the database today. No script is written; the seed makes only the made-up ones.
 5. **The stop switch** still asks for a `founder:` name, not my sign-in.

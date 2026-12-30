@@ -68,9 +68,14 @@ export default defineConfig({
 			// tied to it. No public address exists yet (workersDev is off), so it is the local dev server's,
 			// and it changes when the Worker gets one.
 			AUTH_BASE_URL: bindings.text<string>("http://localhost:8787"),
-			// Where sign-in codes and invitations go: "off" sends nothing, so nobody can sign in, until I
-			// choose an email service and ../docs/data-permission.md names it (spec.md, section 13.2).
-			EMAIL_MODE: bindings.text<"off" | "test" | "log">("off"),
+			// Where sign-in codes and invitations go (spec.md, section 13.2): "off" sends nothing, so nobody
+			// can sign in; "resend" sends them through Resend, my choice of 30 December 2026.
+			EMAIL_MODE: bindings.text<"off" | "test" | "log" | "resend">("off"),
+			// Who the emails are from. This is Resend's own test sender, which reaches only the address my
+			// Resend account was opened with. It changes when I own a domain.
+			EMAIL_FROM: bindings.text<string>("Ledger Desk <onboarding@resend.dev>"),
+			// Resend's key, allowed to send and nothing else. A secret, set the same way as the others.
+			RESEND_API_KEY: bindings.secret(),
 			// The Queue the bank feed's endpoint puts each event on, for the consumer below. Making it
 			// waits for my yes, as the bucket does.
 			EVENTS: bindings.queue({ name: "ledger-desk-events-staging" }),

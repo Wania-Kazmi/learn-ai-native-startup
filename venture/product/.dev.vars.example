@@ -22,6 +22,10 @@ FEED_SECRET=
 # made-up reviewer.
 BETTER_AUTH_SECRET=
 
+# From 30 December 2026: Resend's key, which sends the sign-in codes and invitations (src/email.ts).
+# Made on Resend's API keys page with "Sending access" only. Only npm run dev:email needs it.
+RESEND_API_KEY=
+
 # The other settings the Worker reads, such as EMAIL_MODE and AUTH_BASE_URL, aren't secrets: their
 # values for this Mac are in cloudflare.config.ts, and the runners set their own when they start the
 # dev server.

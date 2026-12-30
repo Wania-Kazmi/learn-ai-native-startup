@@ -422,3 +422,21 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Assumptions not yet checked:** that Claude and ChatGPT connect. (Both pages were tried in a browser and migration 0005 applied on Neon's dev branch, the same day.)
 - **Tests:** in my step 21 `NOTES.md`.
 - **Left open for next time:** the MCP Inspector, then a deploy, Claude and ChatGPT, each with my yes.
+
+## 2026-12-30: sending the sign-in emails with Resend
+
+**Tool:** Claude Code. **Step:** 20's email service, needed by step 21
+
+**Goal:** sign-in codes and invitations sent by a real email service, my choice.
+
+**Done when:** `npm test` and `npm run typecheck` pass, `venture/docs/data-permission.md` names the service, and a code reaches my own inbox.
+
+**Out of bounds this session, unless I say yes:** a new package; a deploy; an email to anyone but me.
+
+**So far** (30 December 2026)
+
+- **What changed:** `src/email.ts` has a `resend` mode, with `EMAIL_FROM` and the secret `RESEND_API_KEY`; `npm run dev:email`; eleven tests in `cofounder-tests/email.spec.ts`; `spec.md`, section 13.2. No new package.
+- **Checked for real** (30 December 2026, on my computer, `npm run dev:email`): I was invited as a builder of the made-up company, asked for a code, signed in with it and accepted. Resend took both emails, and the log had no error.
+- **Tests:** 840 pass, 1 expected fail, 1 skipped, in four parts. Three in `test/sdk-model.spec.ts` failed when all four ran at once (a 5-second limit), and passed when that part ran alone. The typecheck has no errors in its nine projects.
+- **Left on Neon's dev branch:** my own address, as a builder of the made-up company `demo-process`.
+- **The tool-choice check** still has no score: refused for lack of credits on two accounts. It waits.

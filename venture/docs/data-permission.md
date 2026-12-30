@@ -21,7 +21,8 @@ The slice is one checked week ([architecture.md](../product/docs/architecture.md
 | Fields, questions, the builder's answers and our reviewer's reviews | The week's result | Neon (mine) | The builder's own people, our reviewer and me | *(mine)* |
 | The case file: who did what, and when | To show how the week was checked | Neon (mine) | The same | *(mine, with my adviser: records of work may need keeping longer than the papers)* |
 | The checked week's spreadsheet | What the builder buys | R2 (mine), until the builder has it | The same | *(mine)* |
-| Sign-in details for our reviewer and me | To sign in | Neon, Better Auth's tables (mine) | Me | While the account is open |
+| Sign-in details for our reviewer, me, and the builder and their staff: email address, name if given, role | To sign in | Neon, Better Auth's tables (mine) | Me | While the account is open |
+| Each sign-in code and invitation email: the person's address, a code that works for 5 minutes, or their role and an invitation link that works for 48 hours | To let the person in | Sent through Resend, my email service from 30 December 2026 | Resend, and me in its dashboard | 30 days in Resend, by its documentation of 30 December 2026 |
 | Which AI app a person connected, for which company, and their connection's tokens (kept as hashes), from step 21 | To let Claude or ChatGPT in as that person | Neon, Better Auth's tables (mine) | Me | A connection ends after 30 days without use; *(mine to decide when its rows are deleted)* |
 
 ## Where else it goes
@@ -29,6 +30,7 @@ The slice is one checked week ([architecture.md](../product/docs/architecture.md
 - **The model provider.** Each receipt photo and chat message goes with the model call that reads it. By default, Anthropic deletes API inputs and outputs within 30 days, with exceptions such as calls flagged under its Usage Policy. Whether those terms cover calls paid through Cloudflare's Unified Billing is unchecked ([foundation memo](foundation-memo.md)). That needs checking before any builder's paper is read.
 - **AI Gateway's logs.** The gateway logs prompts and replies by default. Logging can be turned off, but calls paid through Unified Billing are still logged with their details, not their text (foundation memo).
 - **Claude or ChatGPT, if the connector or the review screen is used there** (steps 21 to 23). What a tool returns or the screen shows (bank lines, readings, quotes, answers) enters that AI app's conversation, under the terms of the account that opens it: Anthropic's for Claude, OpenAI's for ChatGPT. Until I name those accounts and terms here, no real builder's week is opened through them.
+- **Resend sends the sign-in codes and invitations** (my choice, 30 December 2026). It gets the person's email address and the email's words, never a bank line, a paper, a message or the company's name. Its documentation says it keeps customer data in the United States, and emails for 30 days on the free plan. Until I own a domain it delivers only to my own address. Before the first email to anyone else, I read its data agreement and tell the builder about it in the permission request below.
 - **Cloudflare and Neon** hold the stores above, in my accounts. Where they keep the data is mine to choose before the first real record.
 
 ## Other people in the papers
@@ -49,6 +51,7 @@ Receipts and messages name people who never agreed to anything: suppliers, labou
 - The model provider's terms for calls through Unified Billing, and the gateway's log setting.
 - If the connector or the review screen is used for a real week: which Claude or ChatGPT accounts open it, and their terms.
 - Where Neon and R2 keep the data.
+- A domain of my own for the sign-in emails, and Resend's data agreement read. The permission request below doesn't name Resend yet.
 - What my adviser says about the rules that apply to the builders and to me.
 
 ## The permission request *(draft, to send once I have a pilot builder)*
