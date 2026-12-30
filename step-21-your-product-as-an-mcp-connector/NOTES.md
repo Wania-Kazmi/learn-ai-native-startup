@@ -47,11 +47,32 @@ Built on 29 December 2026, on my computer only. My 10 tests pass, and so do my c
 - A receipt went in through the link. The same one under another name was found, and not added twice.
 - This run also explained an old log message, "Network connection lost": the database driver reports a closed connection, and nothing listened. `src/connection.ts` now does, and the log is quiet.
 
-**Not checked yet:** the MCP Inspector, and Claude and ChatGPT themselves.
+**The MCP Inspector** (instruction 5, 30 December 2026, version 2.21.0 from the command line, by my co-founder with my yes; the connector on my computer, the made-up builder, Neon's dev branch):
+
+| Tried | Result |
+| --- | --- |
+| Connect with no token, or a made-up one | Told to sign in |
+| List the tools | All seven, each with its hints and an output schema |
+| `list_weeks`, `get_week_status`, `list_open_questions`, `ask_books`, `get_receipt_upload_link` | Each answered for the made-up company |
+| `get_review_link`, as a builder | Refused: only a reviewer may |
+| `record_answer`, for a question that doesn't exist | Refused, and nothing kept |
+| `list_weeks` with a company in its input | Refused: no tool takes a company |
+
+The Inspector used a token from the small stand-in app, because Ledger Desk lets only Claude and ChatGPT ask a person to connect. So the Inspector's own sign-in wasn't tried, and neither was a real answer through `record_answer`: no question was open.
+
+**Online** (30 December 2026): the staging version runs on Cloudflare's free plan, with the recorded models and Neon's dev branch, so made-up data only. I ran the first upload myself, and said yes to the second. From outside, the pages open, a stranger is told to sign in, and the internal doors are closed.
+
+**In Claude** (30 December 2026, `claude.png`): I added Ledger Desk as a custom connector, signed in and allowed it for the made-up company. Asked how week 2026-W52 is going and what was spent by supplier, Claude used Ledger Desk and answered with the right total, PKR 164,500.00 in 3 payments, and the right next step. Signing in worked on the free plan; whether it always fits the 10 ms of computing time for each request isn't measured.
+
+**In ChatGPT** (30 December 2026, `chatgpt.png`): I added Ledger Desk as a custom MCP server and asked the same question in a new chat. ChatGPT answered with the same total, PKR 164,500 in 3 payments (85,000, 48,000 and 31,500), and the same next step.
+
+**Not checked in either app:** answering an open question, spend by category, and a receipt link.
 
 **Tool choice (instruction 6): built, not measured yet.** Twenty made-up requests are in `venture/product/evals/tool-selection.jsonl`, drafted by my co-founder with the tool each one expects *(mine to confirm)*. `npm run eval:tools` asks a live model each one and writes the score. The first try, on 29 December 2026, got no answer to any request: my Cloudflare account has no AI credits. So there is no score, and the script now stops at the first refusal. Two more tries on 30 December 2026, on two other accounts, were refused for the same reason. It waits until I buy credits (my choice that day). Twenty requests should cost about one US cent.
 
 **A clash between two tests:** `npm test` in one go can fail now and then with "Invalid OTP". My test 5 in `test/week-worker.spec.ts` moves its clock a day ahead and signs our reviewer in, and the sign-in library then deletes other tests' fresh codes from the database they share. My co-founder proved it with a throwaway test. Sign-in itself isn't at fault. Until I choose a fix, that file is run apart from the rest.
+
+**A slow start in another test** (30 December 2026): in my `test/sdk-model.spec.ts`, the first test that asks the Pi worker loads all of it, about 3 seconds alone and over the 5-second limit when the whole suite has just been rebuilt. It then spoils the next few. They pass alone, and with `--testTimeout 30000`. The fix is a longer limit, in that test or for all; which one is mine to choose.
 
 **A gap I should know about:** signing out of Ledger Desk doesn't disconnect an AI app, and there is no "Disconnect" button on Ledger Desk's page yet. A person disconnects in the AI app itself; removing them from the company stops it at once.
 

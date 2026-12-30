@@ -440,3 +440,21 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Tests:** 840 pass, 1 expected fail, 1 skipped, in four parts. Three in `test/sdk-model.spec.ts` failed when all four ran at once (a 5-second limit), and passed when that part ran alone. The typecheck has no errors in its nine projects.
 - **Left on Neon's dev branch:** my own address, as a builder of the made-up company `demo-process`.
 - **The tool-choice check** still has no score: refused for lack of credits on two accounts. It waits.
+
+## 2026-12-30: step 21, instruction 5: the Inspector, online, Claude and ChatGPT
+
+**Tool:** Claude Code. **Step:** 21
+
+**Goal:** the connector tested in the MCP Inspector, then in Claude and ChatGPT, for a made-up company.
+
+**Done when:** each of the three answers from a tool, with `claude.png` and `chatgpt.png` in the step's folder.
+
+**Out of bounds this session, unless I say yes:** any deploy; live models; a paid plan; real data.
+
+**Result:** done, 30 December 2026
+
+- **What changed:** `cloudflare.config.ts` has a `staging` mode (recorded models, a public address, emails on once the address is given in `LEDGER_DESK_URL`). Without `--mode staging`, nothing changes.
+- **Created on Cloudflare:** the Worker `ledger-desk-staging`, one bucket, one queue and five secrets, by my own upload; the second upload with my yes.
+- **Checked:** the Inspector, Claude and ChatGPT (step 21's `NOTES.md`). Both apps gave the same right total.
+- **Tests:** 840 pass, 1 expected fail, 1 skipped, the main part with `--testTimeout 30000`. With the usual 5 seconds, four in `test/sdk-model.spec.ts` failed on a slow start. The typecheck has no errors.
+- **Left open:** in both apps, answering an open question, spend by category and a receipt link; the tool-choice score, which waits for AI credits; the end-of-step review.
