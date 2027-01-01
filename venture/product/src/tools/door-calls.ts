@@ -53,9 +53,14 @@ export function notCommitted(answer: NotCommitted, doing: string): ToolAnswer {
 				isError: true,
 			};
 		case "EXECUTING":
-			return { text: `${doing} is still running in another call. Nothing new was done.`, isError: true };
+			return { text: `${doing} is still running in another call. Nothing new was done.`, isError: true, unfinished: true };
 		case "EVIDENCE_STORE_UNAVAILABLE":
-			return { text: `${doing} wasn't done: the door can't record its evidence now.`, isError: true };
+			// The door may not even have looked up what an earlier try with the same key did.
+			return {
+				text: `${doing} couldn't be confirmed: the door can't be reached, or can't record its evidence, now. Nothing was done in this try. Whether an earlier try did it can't be told until the door answers.`,
+				isError: true,
+				unfinished: true,
+			};
 		case "IDEMPOTENCY_CONFLICT":
 			return { text: `${doing} was refused: its key was already used for a different request.`, isError: true };
 	}
@@ -66,12 +71,21 @@ const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 // What a query that didn't answer means, in words.
 function queryRefused(answer: Exclude<QueryAnswer<unknown>, { outcome: "OK" }>, doing: string): ToolAnswer {
 	if (answer.outcome === "DENIED") return { text: `${doing} was refused (${answer.code}): ${answer.reason}`, isError: true };
-	return { text: `${doing} wasn't possible: the door can't record its evidence now.`, isError: true };
+	return { text: `${doing} wasn't possible: the door can't record its evidence now.`, isError: true, unfinished: true };
 }
+
+// A read the door couldn't answer now is asked again, twice, a moment apart: it changes nothing.
+const READ_AGAIN_MS = [200, 1000];
 
 // The week as the builder's records hold it now, through the door.
 export async function readWeek(context: ToolContext): Promise<{ ok: true; view: WeekView } | { ok: false; answer: ToolAnswer }> {
-	const answer = await context.door.query(context.caller, { operation: "show_week", input: { week: context.week } });
+	const ask = () => context.door.query(context.caller, { operation: "show_week", input: { week: context.week } });
+	let answer = await ask();
+	for (const delay of READ_AGAIN_MS) {
+		if (answer.outcome !== "EVIDENCE_STORE_UNAVAILABLE") break;
+		await new Promise((resolve) => setTimeout(resolve, delay));
+		answer = await ask();
+	}
 	if (answer.outcome !== "OK") return { ok: false, answer: queryRefused(answer, `Reading the week ${context.week}`) };
 	return { ok: true, view: answer.value };
 }

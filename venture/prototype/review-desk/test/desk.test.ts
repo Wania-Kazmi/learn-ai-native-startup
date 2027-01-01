@@ -286,6 +286,21 @@ describe("each hard check catches the damage it is there for", () => {
     expect(failed).toContain(TRIPS[how]);
   });
 
+  // My co-founder's, 31 December 2026: K3 and K8 had no damage of their own above, though SPEC.md says every check has.
+  it.each([
+    ["K3", "change_amount"],
+    ["K8", "false_quote"],
+  ] as const)("%s fails too, on %s", (id, how) => {
+    expect(recheck(week, [], sabotage(good, how)).find((check) => check.id === id)!.passed).toBe(false);
+  });
+
+  it("K8 fails on a value that came from a model", () => {
+    const damaged = structuredClone(good);
+    const field = damaged.payments.find((p) => p.site.state === "supported")!.site as unknown as { by: string };
+    field.by = "model";
+    expect(recheck(week, [], damaged).filter((check) => !check.passed).map((check) => check.id)).toEqual(["K8"]);
+  });
+
   it("never changes the real result when it makes a damaged copy", () => {
     const before = JSON.stringify(good);
     for (const how of Object.keys(TRIPS) as Sabotage[]) sabotage(good, how);

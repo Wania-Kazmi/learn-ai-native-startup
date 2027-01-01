@@ -112,6 +112,12 @@ export function buildWorkbook(input: WeekInput, result: DeskResult): Workbook {
       fields.flatMap(([, f]) => (f.state === "supported" ? f.evidence : [])),
       questions,
     );
+    // What says something else is on the sheet too, never only on the screen.
+    const against = evidenceWords(
+      fields.flatMap(([, f]) => (f.state === "supported" ? (f.differsFrom ?? []) : [])),
+      questions,
+    );
+    if (against.length > 0) evidence.push(`Says something else: ${against.join("; ")}`);
     const why = fields.filter(([, f]) => f.state === "supported").map(([name, f]) => `${FIELD_WORDS[name]}: ${f.state === "supported" ? f.why : ""}`);
     const open = questions.filter((q) => q.state !== "answered" && q.settles.some((s) => s.lineId === p.line.id)).map((q) => `Q${q.number}`);
     const drafts = [...new Set(fields.flatMap(([, f]) => (f.state === "supported" ? f.ruleIds.filter((id) => ruleById(id)?.draft) : [])))];
@@ -190,7 +196,7 @@ export function buildWorkbook(input: WeekInput, result: DeskResult): Workbook {
     const line = lineOf.get(q.lineId)!;
     const about = [...new Set(q.settles.filter((s) => s.lineId === q.lineId).map((s) => FIELD_WORDS[s.field]))].join(", ");
     const offered = q.choices.map((choice, i) => `${String.fromCharCode(65 + i)}) ${choice.label}`).join("  ");
-    const status = q.state === "answered" ? "Answered" : q.state === "not_sure" ? "Not sure yet" : "Open";
+    const status = q.answer?.takenBack ? "Taken back by our reviewer" : q.state === "answered" ? "Answered" : q.state === "not_sure" ? "Not sure yet" : "Open";
     const answerText = q.answer && q.state === "answered" ? (q.answer.text ? `${q.answer.label}: ${q.answer.text}` : q.answer.label) : "";
     return [
       `Q${q.number}`,

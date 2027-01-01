@@ -2,6 +2,8 @@
 
 Ledger Desk's first offer is one week of checked payment records for one small house builder. The builder sends a bank export, receipt photos and the messages that matter. Ledger Desk sends back one spreadsheet with two tabs, checked payments and questions, and my accountant checks it. This module works out what that one job costs Ledger Desk, line by line, and the contribution at a given price.
 
+*(31 December 2026, my co-founder's note: who checks a customer's week is still open. My accountant has agreed to review the rules, not every customer's week (`venture/docs/founders.md`, version 2). Where this spec says my accountant checks a week, read "whoever reviews it".)*
+
 > **Who wrote what.** My co-founder (Claude Code) drafted this spec on 17 December 2026 from two decisions of mine: one job is one checked week (`venture/docs/plan.md`), and the worker runs on Claude Haiku 5.5 (my step 6 choice, `venture/toolkit/tiny-worker/eval-report.md`). Everything marked *default* is my co-founder's suggestion, mine to confirm or change. Every number marked guessed waits for my interviews or my accountant. I commit this spec before any code exists, and the code may not change it.
 
 ## Labels
@@ -82,7 +84,7 @@ One builder with three houses under way. Where an answer will come from my inter
 | Runtime per job | $0.01 | Guessed. At pilot size, Cloudflare's included allowances cover the usage, so one more job adds almost nothing |
 | WhatsApp messages Ledger Desk sends per job | 3: asking for the records, a reminder, the finished week | Guessed. While I sell this as a service from my own phone, they cost nothing |
 | My accountant's minutes to check one week | 60 | Guessed: ask my accountant |
-| What an hour of review costs | Rs 1,500 | Guessed. Two 2026 job ads for qualified accountants offered PKR 150,000 to 180,000 and PKR 150,000 to 300,000 a month: about Rs 870 to 1,730 an hour at 173 hours a month, before employer costs. My accountant and I left fees open (`venture/docs/founders.md`), so it stays a guess |
+| What an hour of review costs | Rs 1,500 | Guessed. Two 2026 job ads for qualified accountants offered PKR 150,000 to 180,000 and PKR 150,000 to 300,000 a month (links not kept): about Rs 870 to 1,730 an hour at 173 hours a month, before employer costs. My accountant and I left fees open (`venture/docs/founders.md`), so it stays a guess |
 | Jobs per month for one builder | 4.33 (52 weeks ÷ 12) | Guessed: a builder who buys every week |
 | Rupees per dollar | 276.4044 | Quoted: State Bank of Pakistan, weighted average customer selling rate, 11 December 2026 |
 
@@ -94,7 +96,7 @@ One builder with three houses under way. Where an answer will come from my inter
 | Claude Haiku 5.5, prompts over 100,000 tokens | $0.50 in, $2.50 out | Quoted: same page |
 | Claude Sonnet 5.5 | $2 in, $10 out | Quoted: same page. Not in the base case: it's there so a kind of work can move to another model |
 | Claude Opus 5.5 | $4 in, $20 out | Quoted: same page. Not in the base case, as above |
-| A WhatsApp utility message to a Pakistani number | $0.015 | Quoted, second-hand: a messaging vendor's blog (3 September 2026) and a news report (15 September 2026). Meta's own rate card wasn't readable |
+| A WhatsApp utility message to a Pakistani number | $0.015 | Quoted, second-hand: a messaging vendor's blog (3 September 2026) and a news report (15 September 2026), links not kept. Meta's own rate card wasn't readable |
 
 ## The three tests I want *(the step's three, mine to confirm)*
 

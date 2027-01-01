@@ -111,7 +111,7 @@ I asked my co-founder to go on through the night with its recommended options. W
 
 ## End-of-step review (instruction 7)
 
-My co-founder ran the end-of-step prompt on 25 December, while I was away: the tests, then the submission checklist item by item, then a grade out of 10 for each area, with its evidence. Seven agents read the code, the tests and these notes (they could read, nothing more), and my co-founder checked each finding in the code before fixing it. The grades are my co-founder's; my own read of them waits for me.
+My co-founder ran the end-of-step prompt, the Dr. Gilsdorf rounds, on 25 December, while I was away: the tests, then the submission checklist item by item, then a grade out of 10 for each area, with its evidence. Seven agents read the code, the tests and these notes (they could read, nothing more), and my co-founder checked each finding in the code before fixing it. The grades are my co-founder's; my own read of them waits for me.
 
 **Round 1: correctness 8.5; safety, tenant isolation and privacy 9; clarity 6.5.**
 
@@ -149,7 +149,7 @@ My co-founder ran the end-of-step prompt on 25 December, while I was away: the t
 - **Tests:** twelve new ones: six in `test/case-file.spec.ts` (16 in all) and six in `test/process-edges.spec.ts` (30 in all), all my co-founder's drafts. My co-founder checked that each new test of a fix fails without that fix: each did.
 - **Run after round 2:** `npx vitest run`: 35 files, 760 tests: 758 pass, 1 expected fail, 1 skipped. `npm run typecheck`: no errors.
 
-**Round 3, the last: correctness 9.5; safety, tenant isolation and privacy 9.5; clarity 8.5.** Four agents read the code after round 2's fixes: three graded an area each, and one went through the submission checklist. None of their 18 findings was of middling or high weight, and my co-founder checked each one in the code. Paths below start at `venture/product/`.
+**Round 3, the last: correctness 9.5/10; safety, tenant isolation and privacy 9.5/10; clarity 8.5/10.** Four agents read the code after round 2's fixes: three graded an area each, and one went through the submission checklist. None of their 18 findings was of middling or high weight, and my co-founder checked each one in the code. Paths below start at `venture/product/`.
 
 - **Correctness, 9.5.** Round 2's fixes hold, and add no bug: on `week-worker.v1`, `send_back_week` records its decision before the door (`decide`, `src/tools/send-back-week.ts:45`; tests at `test/case-file.spec.ts:469` and `:541`); the relay refuses a bad row for itself only (`src/week-worker.ts:685` and `:705`; `test/process-edges.spec.ts:631` and `:656`); the feed stops reading after 10 seconds (`readAtMost`, `src/process/feed.ts:90`; `test/process-edges.spec.ts:843` and `:854`); and the budget's three waits end the process over-budget (`src/process/week-check.ts:47` and `:561`; `test/process-edges.spec.ts:471` and `:525`). Its caveats were small: three tests couldn't fail if their rule broke (the v1 decision's documents, its click time, and the first over-budget test's words); an answer after the two-day wait still says it wakes the process; and a send-back tried again after a crash, when the week can't be read, never records `sent_back`.
 - **Safety, tenant isolation and privacy, 9.5.** The walls held in every test (`test/process-edges.spec.ts:604` and `:656`, `test/web-events.spec.ts:181`, `test/case-file.spec.ts:598`, `test/week-check.spec.ts:190` and `:223`), and round 2's three conditions for 9.5 are met. Two small gaps: a `process-recorded` row for another run of the same week would have made a second process for it (only a bug, or a row written by hand, could make one); and a refused export's reason, kept in `events_seen`, can quote the export's cells and balances, which no line of the spec named.
@@ -171,6 +171,17 @@ My co-founder ran the end-of-step prompt on 25 December, while I was away: the t
 **What my co-founder couldn't verify:** anything on Cloudflare itself (nothing was deployed: Workflows, Queues and Cron ran in the local runtime, where a waiting Workflow reports `running`, not `waiting`); a real bank's feed; the real models (every run used recorded answers); and my accountant's view of any rule. The real run of instruction 5 came before all three rounds of fixes, and wasn't repeated: repeating it is mine to say yes to.
 
 **What the three rounds kept finding** (my co-founder's facts, for my own "What I'd do differently"): a decision recorded before its action was missed twice (the worker's decision to fill fields in round 1, and v1's send-back in round 2); the spec and these notes drifted from the code in every round; and the reviews caught real problems the tests had missed, such as an outbox row that named another company's process (round 1) and a refused row that held back our reviewer's click (round 2).
+
+## Since then: the review of steps 0 to 21 (31 December 2026)
+
+My co-founder reviewed this step's code again with the rest (`venture/docs/review-steps-00-21.md`). What changed, or is out of date above:
+
+- **A failing step is tried for longer,** up to about an hour and a half, and up to about eleven hours for the steps that end a week. One that fails on every try now ends the week, with a question for a person. Before, the week stayed "being checked" for good.
+- **A check whose tools couldn't do their work runs again,** three runs at most, and is never recorded as done.
+- **The hourly schedule has a test of its own** (`venture/product/cofounder-tests/schedule.spec.ts`), and stops visiting a week that is over.
+- **Online:** the queues, the papers bucket and the first version went up on 30 December 2026, each with my yes. How a person ends a week's process that is under way is still open.
+- **Another real run** (`npm run week:run`) needs another made-up week: 2026-W51 already went back, and a week never runs twice. How the runner stops when it is interrupted has changed since, and no real run has checked that.
+- **The "ask" rule of item 3 below** is one of seven, listed in the review.
 
 ## Waiting for me
 
@@ -212,7 +223,7 @@ Every line marked *(mine to confirm)* in `spec.md`, sections 11 and 12, waits fo
 
 ## Practice questions *(mine)*
 
-Score out of twelve (the step has twelve questions, though its checklist says ten), and the domains of any misses:
+Score out of twelve, and the domains of any misses:
 
 ## What I'd do differently *(mine)*
 

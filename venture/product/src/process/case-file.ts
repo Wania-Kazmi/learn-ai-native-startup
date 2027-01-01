@@ -50,7 +50,7 @@ function shown(records: readonly CaseRecord[]): CaseRecord[] {
 	return records.filter((record) => latest.has(record));
 }
 
-function waitingFor(standing: Omit<Standing, "waitingFor" | "records">): string {
+function waitingFor(standing: Omit<Standing, "waitingFor" | "records">, unanswered: number): string {
 	const state = standing.process?.state;
 	if (standing.sentBack) return "nothing: the week went back to the builder";
 	if (state !== undefined && state !== "waiting" && state !== "starting" && state !== "started") return `nothing: the week's process ended as ${state}, and a person decides what happens next`;
@@ -61,7 +61,7 @@ function waitingFor(standing: Omit<Standing, "waitingFor" | "records">): string 
 	if (standing.approval?.status === "waiting") return "our reviewer's approval";
 	if (standing.approval?.status === "approved") return "the week's process to send the week back";
 	if (standing.checks.some((check) => check.step === "check-2")) return "our reviewer to be asked for approval";
-	if (standing.openQuestions > standing.answeredQuestions.length) return "the builder's answers, then the week's second check";
+	if (unanswered > 0) return "the builder's answers, then the week's second check";
 	if (standing.openQuestions > 0) return "the week's second check: every open question has an answer";
 	return "the week's process";
 }
@@ -71,6 +71,8 @@ export function whereItStands(parts: {
 	process: ProcessRecord | undefined;
 	records: readonly CaseRecord[];
 	openQuestions: number;
+	// Which ones they are, when the caller knows: an answer may be to a question that is settled since.
+	open?: readonly string[];
 	approvals: readonly ApprovalRecord[];
 }): Standing {
 	const { week, process, records, openQuestions } = parts;
@@ -93,9 +95,10 @@ export function whereItStands(parts: {
 		approval: latestApproval === undefined ? null : { id: latestApproval.id, status: latestApproval.status, reviewer: latestApproval.reviewer },
 		sentBack: records.some((record) => record.what === "sent_back"),
 	};
+	const unanswered = parts.open === undefined ? openQuestions - base.answeredQuestions.length : parts.open.filter((id) => !base.answeredQuestions.includes(id)).length;
 	return {
 		...base,
-		waitingFor: waitingFor(base),
+		waitingFor: waitingFor(base, unanswered),
 		records: shown(records).map((record) => ({
 			seq: record.seq,
 			what: record.what,

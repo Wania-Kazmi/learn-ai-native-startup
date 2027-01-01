@@ -1,6 +1,6 @@
-// The spending desk's own logic, the same on both foundations (spec.md, sections 2 to 5): the
-// made-up records, the one read-only tool, the instructions, the turn limit and the check on
-// figures. Nothing here knows which foundation runs it.
+// The spending desk's own logic, the same on both foundations (docs/spending-desk-spec.md, called
+// spec.md in this file's comments, sections 2 to 5): the made-up records, the one read-only tool, the
+// instructions, the turn limit and the check on figures. Nothing here knows which foundation runs it.
 import demoBuilder from "../data/demo-builder.json";
 
 // The two fixed sentences of spec.md, section 4.
@@ -186,18 +186,82 @@ function listed(items: readonly string[]): string {
 	return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-// The check on figures (spec.md, section 4). Every amount with a rupee marker next to it must
-// equal, by value, a total the tool returned for this question. A marker before the number is Rs,
-// Rs. or PKR, with or without a colon after it; after the number, PKR or rupees. Any case, with or
-// without a space. Bold, italics, strikethrough and code marks, Markdown's or WhatsApp's, are read
-// as spaces, so they can't hide a figure. "Rs" after a number isn't read, so the 2 of
-// "House 2 Rs ..." isn't taken for an amount, and a number ends at its last digit, so the year of
-// "November 2026, PKR ..." isn't either. One marker between two numbers is next to both, so both
-// are read: in "187,500.00 PKR 999" the 999 is checked too, and in "November 2026 PKR ..." so is
-// the year.
-const NUMBER = String.raw`(\d(?:[\d,]*\d)?(?:\.\d+)?)`;
-const AMOUNT = new RegExp(String.raw`\b(?:rs\.?|pkr)\s*:?\s*${NUMBER}|${NUMBER}(?=\s*(?:pkr|rupees?)\b)`, "gi");
+// The check on figures (docs/spending-desk-spec.md, section 4). Every amount with a rupee marker next to it
+// must equal, by value, a total the tool returned for this question. A marker is Rs, PKR, rupees or a rupee
+// sign, in any case, before the number or after it. What counts as next to it:
+// - For a number written like an amount (with a comma, with decimals, or of four digits or more, unless it
+//   could be a year): only spaces, line breaks and signs stand between them, as in "Rs (125,000.00)" or
+//   "2,50,000/- PKR".
+// - For any other number, which may be a house, a count or a year: only spaces, or after the marker also a
+//   colon, the point of "Rs." and a minus sign. After an amount and its marker, a colon, or a point and a
+//   space, starts something new, so the 3 of "187,500.00 PKR: 3 payments" isn't read.
+// One marker between two numbers is next to both, so both are read: in "187,500.00 PKR 999" the 999 is
+// checked too, and in "November 2026 PKR ..." so is the year. Only Rs or a sign between two numbers belongs
+// to the second one, so the 2 of "House 2 Rs ..." isn't read, unless it is written like an amount.
+// A category's number, such as 5010, is written like an amount too. It is read only right beside its marker,
+// so not after a heading such as "Totals (PKR):", and not when that marker has an amount on its other side,
+// as in "Cement and steel (5010): Rs 187,500.00".
+// Bold, italics, strikethrough and code marks, Markdown's or WhatsApp's, are read as spaces, and Urdu and
+// Arabic digits as 0 to 9, so they can't hide a figure.
 const EMPHASIS = /[*_~`]/g;
+const DIGIT = /[\u0660-\u0669\u06F0-\u06F9]/g;
+const plainly = (reply: string): string =>
+	reply
+		.replace(EMPHASIS, " ")
+		.replace(DIGIT, (digit) => String(digit.charCodeAt(0) % 16))
+		// Their marks for thousands (and the Urdu comma used as one) and for decimals.
+		.replace(/(?<=\d)[\u066C\u060C](?=\d)/g, ",")
+		.replace(/(?<=\d)\u066B(?=\d)/g, ".");
+// A number ends at its last digit. A date such as 30.11.2026 is one number, and no amount.
+const NUMBER = String.raw`\d(?:[\d,]*\d)?(?:\.\d+)*`;
+const IN_FRONT = "rs|₨|₹";
+const MARKER = String.raw`(${IN_FRONT}|pkrs?|rup(?:ee|ay|ai|iy)\p{L}{0,4}|روپ\p{L}{1,3})`;
+const SIGNS = String.raw`([^\p{L}\p{N}]{0,8})`;
+const NUMBERS = new RegExp(NUMBER, "g");
+const MARKER_BEFORE = new RegExp(String.raw`(?<!\p{L})${MARKER}${SIGNS}$`, "iu");
+const MARKER_AFTER = new RegExp(String.raw`^${SIGNS}${MARKER}(?!\p{L})`, "iu");
+const NUMBER_BEFORE = new RegExp(String.raw`(${NUMBER})[^\S\r\n]*$`);
+const NUMBER_AFTER = new RegExp(String.raw`^${SIGNS}(${NUMBER})`, "u");
+const SCALE = /^(?:k|\s*(?:thousand|hazaa?r|ہزار|lakhs?|lacs?|لاکھ|crores?|کروڑ|million|billion))(?!\p{L})/iu;
+// A minus sign before an amount or its marker. After a letter, a digit, a closing bracket or another dash it
+// is a dash, as in "House 2-Rs 187,500.00", and so is one with a space after it.
+const MINUS = /(?<![\p{L}\p{N})\]\-−–])[-−–]$/u;
+
+const likeAmount = (written: string): boolean => /,|^\d+\.\d+$|^(?!(?:19|20)\d\d$)\d{4,}$/.test(written);
+const CATEGORY_NUMBERS: ReadonlySet<string> = new Set(Object.values(BOOKS).flatMap(({ categories }) => Object.keys(categories)));
+
+// What may stand between a marker and a number that isn't written like an amount.
+const BESIDE = /^[^\S\r\n]*:?[^\S\r\n]*[-−–]?$/;
+const beside = (marker: string, between: string): boolean => BESIDE.test(/^rs$/i.test(marker) ? between.replace(/^\./, "") : between);
+
+// The marker right before a number, the signs between the two, and the text in front of the marker.
+type Marker = { marker: string; signs: string; front: string };
+function markerBefore(before: string): Marker | undefined {
+	// The longest marker and the signs after it are shorter than this.
+	const near = before.slice(-24);
+	const found = MARKER_BEFORE.exec(near);
+	return found ? { marker: found[1]!, signs: found[2]!, front: before.slice(0, before.length - near.length + found.index) } : undefined;
+}
+
+function markedBefore({ marker, signs, front }: Marker, written: string): boolean {
+	const amount = NUMBER_BEFORE.exec(front.slice(-24))?.[1];
+	const other = amount !== undefined && likeAmount(amount);
+	if (CATEGORY_NUMBERS.has(written)) return beside(marker, signs) && (!other || CATEGORY_NUMBERS.has(amount));
+	if (likeAmount(written)) return true;
+	return other ? /^(?:\.|[^\S\r\n]*)[-−–]?$/.test(signs) : beside(marker, signs);
+}
+
+function markedAfter(after: string, written: string): boolean {
+	const found = MARKER_AFTER.exec(after);
+	if (!found) return false;
+	const next = NUMBER_AFTER.exec(after.slice(found[0].length));
+	// The currency may have a cell of its own in a table: "| 5010 | PKR | 187,500.00 |".
+	if (CATEGORY_NUMBERS.has(written) && next !== null && likeAmount(next[2]!) && beside(found[2]!, next[1]!.replace("|", " "))) return false;
+	if (likeAmount(written)) return true;
+	const taken = next !== null && beside(found[2]!, next[1]!);
+	if (!/^[^\S\r\n]*$/.test(found[1]!)) return false;
+	return !new RegExp(`^(?:${IN_FRONT})$`, "iu").test(found[2]!) || !taken;
+}
 
 // "1,87,500.5" to 18750050 paisa, whatever the grouping. More than two decimals isn't an amount.
 function writtenToPaisa(written: string): number | undefined {
@@ -206,14 +270,24 @@ function writtenToPaisa(written: string): number | undefined {
 	return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
-// Every amount the check reads in a reply, in order, as an exact decimal such as "187500.00". One
-// it can't read as rupees and paisa, such as "1.234", stays as written, so it never equals a total.
-// The eval's code checks read a reply's figures with this too (eval/checks.ts).
-export function figuresIn(text: string): string[] {
-	return [...text.replace(EMPHASIS, " ").matchAll(AMOUNT)].map((match) => {
-		const written = match[1] ?? match[2] ?? "";
-		const paisa = writtenToPaisa(written);
-		return paisa === undefined ? written : decimal(paisa);
+// Every amount the check reads in a reply, in order, as an exact decimal such as "187500.00". One it can't
+// read as rupees and paisa, such as "1.234" or "2.5 lakh", stays as written, and one with a minus sign keeps
+// it, so neither ever equals a total. The eval's code checks read a reply's figures with this too
+// (eval/checks.ts).
+export function figuresIn(reply: string): string[] {
+	const text = plainly(reply);
+	return [...text.matchAll(NUMBERS)].flatMap((match) => {
+		const written = match[0];
+		const before = text.slice(0, match.index);
+		const after = text.slice(match.index + written.length);
+		const scale = SCALE.exec(after)?.[0] ?? "";
+		const near = markerBefore(before);
+		const first = near !== undefined && markedBefore(near, written);
+		if (!first && !markedAfter(after.slice(scale.length), written)) return [];
+		const minus = first ? /[-−–]$/.test(near.signs) || MINUS.test(near.front) : MINUS.test(before);
+		const sign = minus ? "-" : "";
+		const paisa = scale === "" ? writtenToPaisa(written) : undefined;
+		return [sign + (paisa === undefined ? written + scale : decimal(paisa))];
 	});
 }
 

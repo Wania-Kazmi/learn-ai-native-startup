@@ -113,12 +113,15 @@ export function partsToAsk(reading: Reading): PartName[] {
 // Words that say nothing about who was paid (my review desk's spec, section 6).
 const NAME_STOP_WORDS = new Set(["THE", "AND", "OF", "CO", "INV", "INVOICE", "BILL", "REF", "NO", "DR", "CR"]);
 
+// A name as it is compared: in capitals, and each accented letter in its one form.
+const asOneForm = (text: string): string => text.normalize("NFC").trim().toUpperCase();
+
+// The words of a name, in any script: split on whatever is neither a letter, with its marks, nor a digit.
 function nameTokens(text: string): Set<string> {
 	return new Set(
-		text
-			.toUpperCase()
-			.split(/[^A-Z0-9]+/)
-			.filter((token) => token.length > 0 && !/^[0-9]+$/.test(token) && !NAME_STOP_WORDS.has(token)),
+		asOneForm(text)
+			.split(/[^\p{L}\p{M}\p{N}]+/u)
+			.filter((token) => token.length > 0 && !/^\p{N}+$/u.test(token) && !NAME_STOP_WORDS.has(token)),
 	);
 }
 
@@ -137,13 +140,15 @@ export function namesAgree(a: string, b: string): boolean {
 	return longShared;
 }
 
-// Two usable receipts may be one paper when their supplier names agree and their dates and totals
-// are equal. Totals are compared by value: "62,500" and "62500.00" are the same total.
+// Two usable receipts may be one paper when their supplier names agree, or are the same name, however
+// short, and their dates and totals are equal. Totals are compared by value: "62,500" and "62500.00"
+// are the same total.
 export function maybeSamePaper(a: Reading, b: Reading): boolean {
 	if (!isUsableReceipt(a) || !isUsableReceipt(b)) return false;
 	if (a.date.text !== b.date.text) return false;
 	const totalA = amountValue(a.total.text ?? "");
 	const totalB = amountValue(b.total.text ?? "");
 	if (totalA === undefined || totalB === undefined || totalA !== totalB) return false;
-	return namesAgree(a.supplier.text ?? "", b.supplier.text ?? "");
+	const [one, other] = [a.supplier.text ?? "", b.supplier.text ?? ""];
+	return namesAgree(one, other) || (asOneForm(one) !== "" && asOneForm(one) === asOneForm(other));
 }

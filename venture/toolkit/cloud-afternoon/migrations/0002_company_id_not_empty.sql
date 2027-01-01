@@ -15,7 +15,7 @@
 --
 -- Safe to run twice: it adds the rule only when it isn't there yet. It stops, with nothing changed,
 -- unless it runs as toolkit_owner. Adding the rule also checks every row already in notes, and
--- stops if one breaks it. The test for this rule in test/wall.spec.ts is skipped until it exists.
+-- stops if one breaks it. The test for this rule in test/wall.spec.ts fails until it exists.
 --
 -- One statement only: the script sends the whole file at once, without its last semicolon.
 -- Keep every comment above the statement.

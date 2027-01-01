@@ -29,7 +29,7 @@
 //
 // Times that decide anything (an approval's expiry) are the Worker's own clock, passed to SQL.
 import type { Client } from "@neondatabase/serverless";
-import { connectionTo } from "../connection";
+import { connectionTo, endConnection } from "../connection";
 import { z } from "zod";
 import { isAmount, isCurrency, isLineAmount, LINE_WHOLE_DIGITS, money, sum, toMinor } from "../money";
 import { ADMITTED_RULES } from "../rules/admitted";
@@ -40,6 +40,7 @@ import { inWeek, isIsoWeek } from "../week/dates";
 import { importFingerprint, weekFingerprint } from "../week/fingerprint";
 import type { BankLine } from "../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType } from "../week/media";
+import { canBeKept, NOT_KEPT_WORDS } from "../week/text";
 import { grantsFor, refusalOf } from "../roles";
 import { createFakeAdapter } from "./adapters/fake";
 import { createNativeNeonAdapter, type NativeNeonEnv } from "./adapters/native-neon";
@@ -260,15 +261,16 @@ const Amount = z.string().refine(isAmount, "must be an amount with exactly two d
 // A bank line's amount: one the builder's records can hold (src/money.ts).
 const LineAmount = z.string().refine(isLineAmount, `must be an amount above zero, with exactly two decimals and at most ${LINE_WHOLE_DIGITS} digits before the point`);
 const Currency = z.string().refine(isCurrency, "must be a currency code of three capital letters");
+const FileName = z.string().min(1).max(255).refine(canBeKept, NOT_KEPT_WORDS);
 const INPUTS = {
 	import_week: z.strictObject({
 		week: Week,
-		fileName: z.string().min(1).max(255),
+		fileName: FileName,
 		lines: z.array(
 			z.strictObject({
 				id: z.string().regex(/^L\d{2,}$/),
 				date: z.string(),
-				words: z.string().min(1),
+				words: z.string().min(1).refine(canBeKept, NOT_KEPT_WORDS),
 				direction: z.enum(["in", "out"]),
 				amount: LineAmount,
 				currency: Currency,
@@ -279,7 +281,7 @@ const INPUTS = {
 		closing: Amount.optional(),
 		fingerprint: z.string(),
 	}),
-	add_paper: z.strictObject({ week: Week, fileName: z.string().min(1).max(255), bytes: z.instanceof(Uint8Array) }),
+	add_paper: z.strictObject({ week: Week, fileName: FileName, bytes: z.instanceof(Uint8Array) }),
 	record_fields: z.strictObject({
 		week: Week,
 		fields: z
@@ -694,7 +696,7 @@ export function createDoor(env: DoorEnv): Door {
 			if (error instanceof StoreError) return ESU;
 			throw error;
 		} finally {
-			await store.client.end().catch(() => undefined);
+			await endConnection(store.client);
 		}
 	}
 

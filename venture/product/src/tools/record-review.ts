@@ -17,6 +17,7 @@ import { z } from "zod";
 import type { ReviewInput } from "../process/records";
 import { FIELDS } from "../rules/load";
 import { fieldFingerprint } from "../sheet/week-sheet";
+import { canBeKept, NOT_KEPT_WORDS } from "../week/text";
 import { defineLedgerTool } from "./types";
 import { uploadRefused } from "./uploads";
 
@@ -33,6 +34,7 @@ export const recordReview = defineLedgerTool({
 				.string()
 				.max(200)
 				.refine((text) => text.trim() !== "", "The corrected value is empty.")
+				.refine(canBeKept, NOT_KEPT_WORDS)
 				.optional(),
 			basis: z
 				.strictObject({
@@ -41,7 +43,8 @@ export const recordReview = defineLedgerTool({
 					quote: z
 						.string()
 						.max(500)
-						.refine((text) => text.trim() !== "", "The quote is empty."),
+						.refine((text) => text.trim() !== "", "The quote is empty.")
+						.refine(canBeKept, NOT_KEPT_WORDS),
 				})
 				.optional(),
 		})

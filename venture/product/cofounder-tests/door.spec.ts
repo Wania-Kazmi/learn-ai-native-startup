@@ -4,6 +4,7 @@
 // where a test names `native-neon`. Made-up data only.
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
+import { notCommitted } from "../src/tools/door-calls";
 import { asApp, asOwner, decisions, PRINCIPALS, seedApproval, seedCompany, seedNamedCompany, setMemberActive, type Role } from "../test/helpers/db";
 import { loadFake } from "../test/helpers/fake";
 import { importFingerprint, weekFingerprint } from "../test/helpers/fingerprint";
@@ -211,6 +212,21 @@ describe("a week is imported once (spec.md, section 8.3)", () => {
 			expect(await port.importWeek(tenant, first, theExport)).toEqual(summary);
 			expect(await port.listBankLines(tenant, WEEK)).toEqual(IMPORTED_LINES);
 		});
+	});
+});
+
+describe("words no record can hold (31 December 2026)", () => {
+	it("are refused before anything is tried, on native-neon: a NUL left the import OUTCOME_UNKNOWN every time, and half a character was kept as another one", async () => {
+		const door = await loadDoor();
+		const company = await seedCompany({ adapter: "native-neon" });
+		const withWords = async (words: string) => {
+			const lines = IMPORTED_LINES.map((line, index) => (index === 0 ? { ...line, words } : line));
+			return { ...theExport, lines, fingerprint: await importFingerprint(lines) };
+		};
+		for (const input of [await withWords("CEMENT\u0000"), await withWords("CEMENT \uD800"), { ...theExport, fileName: "week\u0000.csv" }]) {
+			expect(await door.command(as(company, "builder"), { operation: "import_week", key: key(), input })).toMatchObject({ outcome: "DENIED", code: "INVALID" });
+		}
+		expect(await door.command(as(company, "builder"), { operation: "import_week", key: key(), input: theExport })).toMatchObject({ outcome: "COMMITTED" });
 	});
 });
 
@@ -464,5 +480,15 @@ describe("what the app may do to each of the 24 tables, in the database itself (
 		// nothing.
 		// From step 21, the connector's tokens too.
 		expect(tables).toEqual(["account delete", "addressLimit delete", "invitation", "jwks", "member delete", "oauthAccessToken delete", "oauthClient", "oauthClientAssertion", "oauthClientResource", "oauthConsent", "oauthRefreshToken delete", "oauthResource", "organization", "rateLimit delete", "session delete", "user", "verification delete"]);
+	});
+});
+
+describe("a command whose answer can't be known now (the review of 31 December 2026)", () => {
+	it("is never called not done: an earlier try with the same key may have done it", () => {
+		const { text, isError, unfinished } = notCommitted({ outcome: "EVIDENCE_STORE_UNAVAILABLE" }, "Recording the fields");
+		expect(text).toBe(
+			"Recording the fields couldn't be confirmed: the door can't be reached, or can't record its evidence, now. Nothing was done in this try. Whether an earlier try did it can't be told until the door answers.",
+		);
+		expect({ isError, unfinished }).toEqual({ isError: true, unfinished: true });
 	});
 });

@@ -2,7 +2,7 @@
   "name": "ledger-desk",
   "version": "0.0.0",
   "private": true,
-  "description": "Ledger Desk's one codebase, from step 16 on: one small worker built on two foundations",
+  "description": "Ledger Desk's one codebase, from step 16 on: the worker that checks a builder's week, its pages and its MCP connector",
   "type": "module",
   "engines": {
     "node": "24.x"
@@ -20,8 +20,8 @@
     "build:screens": "node scripts/screens.ts",
     "build": "npm run rules && npm run prompts && npm run build:screens && npm run typecheck && cf build",
     "dev": "cf dev",
-    "dev:pages": "cf dev -- --var EMAIL_MODE:log --var MODEL_MODE:recorded",
-    "dev:email": "cf dev -- --var EMAIL_MODE:resend --var MODEL_MODE:recorded",
+    "dev:pages": "cf dev -- --var EMAIL_MODE:log --var MODEL_MODE:recorded --var RECORDED_CHECK:yes",
+    "dev:email": "cf dev -- --var EMAIL_MODE:resend --var MODEL_MODE:recorded --var RECORDED_CHECK:yes",
     "cf-typegen": "cf workers types",
     "eval": "node eval/run.ts",
     "eval:report": "node eval/write-report.ts",

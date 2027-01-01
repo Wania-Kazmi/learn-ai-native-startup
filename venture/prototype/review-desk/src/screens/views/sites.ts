@@ -5,10 +5,10 @@
 import { siteText } from "../../core/values.ts";
 import { formatMoney } from "../format.ts";
 import { cx, h } from "../h.ts";
-import { sitesTable } from "../models.ts";
+import { restsOnNothing, sitesTable, waitingSentence } from "../models.ts";
 import { linkButton, mark, statusLine, stopBar, topbar, type Ctx } from "../parts.ts";
 import { routeHash } from "../router.ts";
-import { WORDS, sitesHeading, sitesWaiting } from "../words.ts";
+import { WORDS, sitesHeading } from "../words.ts";
 
 const money = (minor: number): string => formatMoney(minor);
 
@@ -113,7 +113,6 @@ export function renderSites(ctx: Ctx): HTMLElement {
   );
   const paper = summary.byBasis.find((b) => b.key === "paper")?.outMinor ?? 0;
   const word = (summary.byBasis.find((b) => b.key === "answer")?.outMinor ?? 0) + 0;
-  const nothing = summary.byBasis.find((b) => b.key === "nothing")?.outMinor ?? 0;
 
   return h(
     "div",
@@ -149,7 +148,7 @@ export function renderSites(ctx: Ctx): HTMLElement {
             h("span", { class: cx("num", table.inSameAsBank && "compared") }, money(table.inMinor)),
             ".",
           ),
-          table.waitingPayments > 0 ? h("div", { class: "btnrow" }, h("span", {}, sitesWaiting(table.waitingPayments)), linkButton(WORDS.sites.goToQuestions, { name: "questions" })) : null,
+          waitingSentence(table.waiting) ? h("div", { class: "btnrow" }, h("span", {}, waitingSentence(table.waiting)), linkButton(WORDS.sites.goToQuestions, { name: "questions" })) : null,
         ),
       ),
       h(
@@ -165,8 +164,8 @@ export function renderSites(ctx: Ctx): HTMLElement {
             "p",
             {},
             `Of the ${money(summary.outMinor)} paid out, ${money(paper)} rests on a paper the builder sent. `,
-            word > 0 ? `${money(word)} rests on the builder's word alone, with no paper yet. ` : "",
-            nothing > 0 ? `${money(nothing)} rests on nothing yet and waits for an answer.` : "Nothing waits for an answer.",
+            word > 0 ? `${money(word)} rests on the builder's word alone. ` : "",
+            restsOnNothing(result),
           ),
         ),
       ),

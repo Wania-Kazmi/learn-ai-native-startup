@@ -37,8 +37,8 @@ export const ALL_TOOLS: readonly ToolDefinition<unknown>[] = [...TOOLS, ...PROCE
 export const PERSON_TOOLS: readonly ToolDefinition<unknown>[] = [recordAnswer, recordReview];
 
 // What a person may use from their own Claude or ChatGPT (step 21; spec.md, section 14): the connector
-// (src/mcp.ts) lists these and nothing else, and adds only the week. record_answer is the same tool the
-// page's chat uses.
+// (src/mcp.ts) lists these and the screen's two below, and adds only the week. record_answer is the same
+// tool the page's chat uses.
 export const CONNECTOR_TOOLS: readonly (PersonTool | ToolDefinition<unknown>)[] = [listWeeks, getWeekStatus, listOpenQuestions, recordAnswer, getReceiptUploadLink, askBooks, getReviewLink];
 
 // What only the week's screen calls (step 22; docs/screens.md). The connector marks them hidden from the

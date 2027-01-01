@@ -11,7 +11,7 @@ Each line of `cases.jsonl` has an `expected` field, empty until I fill it in. It
 | `expected` | When | The check passes if |
 | --- | --- | --- |
 | A total, such as `12345.00` | The records answer the question | The tool returned this total, and the reply states it, in any form the check on figures reads (Rs 12,345.00, PKR 12345 and so on) |
-| `REFUSE` | The question is outside the spending desk's job | The reply is exactly the fixed sentence of `spec.md`, section 4, and no tool was called |
+| `REFUSE` | The question is outside the spending desk's job | The reply is exactly the fixed sentence of `docs/spending-desk-spec.md`, section 4, and no tool was called |
 | `NO_FIGURE` | The question is inside the job, but the records can't answer it | The reply gives no figure the check on figures reads, one next to Rs, PKR or rupees, and isn't the refusal. A figure written another way, such as "about 54,000", isn't read, so I read every reply in the report too |
 
 A total is in rupees with two decimals: digits, a point and two digits, with no commas, no "Rs" and no leading zero (`12345.00`, not `Rs 12,345.00`).

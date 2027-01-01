@@ -31,6 +31,18 @@ export const ENDED: readonly ProcessState[] = [
 	"failed",
 ];
 
+// How long a week's process waits for the builder's answers (spec.md, section 11.1).
+export const ANSWERS_WAIT = "2 days";
+const ANSWERS_WAIT_MS = 2 * 24 * 60 * 60 * 1000;
+
+// Until when it waits for them, or undefined when it doesn't wait now: it never began to, the last missing
+// answer came in, or its time is over. A question the next check asks then isn't waited for.
+export function answersAwaitedUntil({ state, answersAwaitedAt, answersIn }: { state: ProcessState; answersAwaitedAt: number | null; answersIn: boolean }, now: number): number | undefined {
+	if (answersAwaitedAt === null || answersIn || (state !== "starting" && state !== "started")) return undefined;
+	const until = answersAwaitedAt + ANSWERS_WAIT_MS;
+	return until > now ? until : undefined;
+}
+
 // From step 20 (spec.md, section 13.7): "refused" when the role of who asked may not start a week.
 export type Start =
 	| { status: "started"; process: string }

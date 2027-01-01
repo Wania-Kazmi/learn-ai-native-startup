@@ -8,25 +8,36 @@ import { MAIN_MODEL } from "./src/models.ts";
 // Staging (30 December 2026): the online test version, for connecting Claude and ChatGPT with made-up
 // data. Only `cf deploy --mode staging` uses it, and I say yes to each deploy. Its address holds my
 // account's workers.dev name, so it isn't written here: LEDGER_DESK_URL gives it on the command line.
-// Without the address, nobody can sign in.
 const STAGING_URL = process.env.LEDGER_DESK_URL ?? "";
+const isAddress = (text: string) => URL.canParse(text) && text === new URL(text).origin && text.startsWith("https://");
 
 export default defineConfig(({ mode }) => {
 	const staging = mode === "staging";
+	// Nothing is built or uploaded for the online version without its address and its mode together, and
+	// this computer's own settings are never uploaded: nobody could sign in to what that put online.
+	if (staging ? !isAddress(STAGING_URL) : STAGING_URL !== "" || process.argv[2] === "deploy") {
+		throw new Error("The online test version needs both: LEDGER_DESK_URL, its address (https:// and its name, nothing after it), and --mode staging.");
+	}
+	// The Workflow, the Queue and the papers' bucket have names of their own on this computer too, so nothing
+	// built from its settings can take over the online version's.
+	const place = staging ? "staging" : "local";
 	return {
 		// No accountId here: my fork is public. A cf command that reaches Cloudflare is pinned with
 		// CLOUDFLARE_ACCOUNT_ID=<account id> in front of it instead.
 		worker: {
-			// Nothing is deployed in step 16. When something is, staging comes first.
-			name: "ledger-desk-staging",
+			// The only Worker online so far: the test version (step 21). There is no production Worker yet. The
+			// one on this computer has another name, so nothing built from its settings, by whatever command,
+			// can take the online one's place. A cf command that reaches the online one names it:
+			// --worker ledger-desk-staging.
+			name: staging ? "ledger-desk-staging" : "ledger-desk-local",
 			// The installed Workers runtime's own date (workerd 1.20261216), which is no later than
 			// today in UTC: Cloudflare refuses a later date.
+			// From 2026-08-04 on, the date alone turns on Node's APIs, such as AsyncLocalStorage, which
+			// agents and @openai/agents use, so the old compatibility flag for them isn't needed.
 			compatibilityDate: "2026-12-16",
-			// agents and @openai/agents use Node's APIs, such as AsyncLocalStorage.
-			compatibilityFlags: ["nodejs_compat"],
 			entrypoint,
-			// No public address yet. Anyone who found one could run the workers and spend model money.
-			// The customer door, with sign-in, comes first (step 20). From step 21, staging has one.
+			// A public address only for staging (step 21), behind the customer door's sign-in (step 20).
+			// Nothing there can spend model money: it runs the recorded models.
 			workersDev: staging,
 			previewUrls: false,
 			observability: {
@@ -38,6 +49,10 @@ export default defineConfig(({ mode }) => {
 				// use the test models in src/recorded.ts.
 				// Staging runs the recorded ones too, so nothing online can spend model money.
 				MODEL_MODE: bindings.text<"live" | "recorded">(staging ? "recorded" : "live"),
+				// "yes" wherever the recorded models run with no test to give their answers: on staging, and on
+				// my Mac with npm run dev:pages and dev:email. The week's check then takes one fixed step
+				// (src/fixed-check.ts), so a made-up week gets its questions, for free.
+				RECORDED_CHECK: bindings.text<"yes" | "no">(staging ? "yes" : "no"),
 				// The AI binding, for live runs only: through it the workers reach Workers AI and, through AI
 				// Gateway, other vendors' models, billed by Cloudflare from my prepaid credits (Unified
 				// Billing: docs/spending-desk-spec.md, section 6, and spec.md, section 7). Every call through it
@@ -48,16 +63,19 @@ export default defineConfig(({ mode }) => {
 				// and nothing else: the eval starts a dev server with PI_MODEL set to the economy model.
 				PI_MODEL: bindings.text<string>(MAIN_MODEL),
 				SDK_MODEL: bindings.text<string>(MAIN_MODEL),
-				// The eval's door (src/eval-door.ts): shut, except in the local dev servers that npm run eval
-				// starts with it open.
+				// The evals' door (src/eval-door.ts): shut, except in the local dev servers that npm run eval
+				// and npm run eval:tools start with it open.
 				EVAL_DOOR: bindings.text<"open" | "closed">("closed"),
-				// The cost run's door (src/jobs-door.ts, step 18): shut, except in the local dev server that
-				// npm run worker:jobs starts with it open.
+				// The runners' door (src/jobs-door.ts, step 18): shut, except in the local dev servers that
+				// npm run worker:jobs and npm run week:run start with it open.
 				JOBS_DOOR: bindings.text<"open" | "closed">("closed"),
 				// From step 18 (spec.md, section 6). The Worker's connection to Neon, as ledger_app, the role
 				// that owns no table and can't bypass row-level security. It must be Neon's direct connection,
 				// not the "-pooler" one: the door holds a lock on its connection from a command's claim to its
-				// outcome. A secret: I set it myself with cf workers secrets update, never in a file.
+				// outcome. A secret: I set it myself with cf workers secrets update, never in a file, and name
+				// the online Worker in that command (--worker ledger-desk-staging). Staging uses the same role
+				// on the same branch as my Mac, and npm run db:roles gives that role a new password: after it,
+				// I set staging's secret again, or nothing online can reach its records.
 				DATABASE_URL: bindings.secret(),
 				// The key that signs our reviewer's approval links. A secret, set the same way.
 				APPROVAL_SECRET: bindings.secret(),
@@ -74,23 +92,21 @@ export default defineConfig(({ mode }) => {
 				// characters, or nothing answers. A secret, set the same way as the others.
 				BETTER_AUTH_SECRET: bindings.secret(),
 				// The page's own address: the session cookie, the Origin check and the links in invitations are
-				// tied to it. No public address exists yet (workersDev is off), so it is the local dev server's,
-				// and it changes when the Worker gets one.
-				AUTH_BASE_URL: bindings.text<string>(staging && STAGING_URL !== "" ? STAGING_URL : "http://localhost:8787"),
+				// tied to it. The local dev server's, except on staging, whose address LEDGER_DESK_URL gives.
+				AUTH_BASE_URL: bindings.text<string>(staging ? STAGING_URL : "http://localhost:8787"),
 				// Where sign-in codes and invitations go (spec.md, section 13.2): "off" sends nothing, so nobody
 				// can sign in; "resend" sends them through Resend, my choice of 30 December 2026.
-				EMAIL_MODE: bindings.text<"off" | "test" | "log" | "resend">(staging && STAGING_URL !== "" ? "resend" : "off"),
+				EMAIL_MODE: bindings.text<"off" | "test" | "log" | "resend">(staging ? "resend" : "off"),
 				// Who the emails are from. This is Resend's own test sender, which reaches only the address my
 				// Resend account was opened with. It changes when I own a domain.
 				EMAIL_FROM: bindings.text<string>("Ledger Desk <onboarding@resend.dev>"),
 				// Resend's key, allowed to send and nothing else. A secret, set the same way as the others.
 				RESEND_API_KEY: bindings.secret(),
-				// The Queue the bank feed's endpoint puts each event on, for the consumer below. Making it
-				// waits for my yes, as the bucket does.
-				EVENTS: bindings.queue({ name: "ledger-desk-events-staging" }),
-				// The papers' files, under org:<company>/papers/<sha256>. Nothing is deployed in step 18, so
-				// the bucket isn't made yet: making it waits for my yes.
-				PAPERS: bindings.r2({ name: "ledger-desk-papers-staging" }),
+				// The Queue the bank feed's endpoint puts each event on, for the consumer below. Made with my
+				// yes on 30 December 2026 (step 21), as the bucket was.
+				EVENTS: bindings.queue({ name: `ledger-desk-events-${place}` }),
+				// The papers' files, under org:<company>/papers/<sha256>.
+				PAPERS: bindings.r2({ name: `ledger-desk-papers-${place}` }),
 			},
 			// Step 16's two workers: one object per conversation, named "<company>/<conversation>", whose
 			// part before the first "/" is the company (docs/spending-desk-spec.md, section 3). The week's
@@ -123,12 +139,13 @@ export default defineConfig(({ mode }) => {
 				}),
 				// From step 19: the week's process (src/process/week-check.ts), one Workflow per checked week,
 				// started by the week's worker with a stable ID (spec.md, section 11.1).
-				WeekCheck: exports.workflow({ name: "week-check" }),
+				WeekCheck: exports.workflow({ name: staging ? "week-check" : "week-check-local" }),
 			},
-			// From step 19 (spec.md, sections 11.5 and 11.7): the bank feed's events, each tried five times,
-			// a minute apart, then kept on a dead-letter queue for a person; and the hourly check.
+			// From step 19 (spec.md, sections 11.5 and 11.7): the bank feed's events, each delivered, then
+			// tried up to five more times, a minute apart, then kept on a dead-letter queue for a person; and
+			// the hourly check.
 			triggers: [
-				triggers.queue({ name: "ledger-desk-events-staging", maxBatchSize: 10, maxBatchTimeout: 5, maxRetries: 5, retryDelay: 60, deadLetterQueue: "ledger-desk-events-staging-dlq" }),
+				triggers.queue({ name: `ledger-desk-events-${place}`, maxBatchSize: 10, maxBatchTimeout: 5, maxRetries: 5, retryDelay: 60, deadLetterQueue: `ledger-desk-events-${place}-dlq` }),
 				triggers.scheduled({ schedule: "0 * * * *" }),
 			],
 		},

@@ -1,4 +1,4 @@
-// What Ledger Desk's two pages share, served at /app/common.js (spec.md, sections 13.5 and 13.6). My
+// What Ledger Desk's pages share, served at /app/common.js (spec.md, sections 13.5 and 13.6). My
 // co-founder's draft of 28 December 2026. Plain JavaScript for the browser, kept here as text, so it
 // holds no backtick and no dollar-brace.
 export const COMMON_JS = String.raw`// Ledger Desk's pages: what the builder's page and our reviewer's page share.
@@ -82,15 +82,17 @@ export async function call(method, path, body) {
   try {
     response = await fetch(path, options);
   } catch (error) {
-    return { status: 0, ok: false, data: null, words: "Not sent: check your connection, then try again." };
+    // What was sent may have arrived, and only its answer been lost, so this never says "not sent".
+    return { status: 0, ok: false, data: null, words: "Ledger Desk didn't answer: check your connection, then try again." };
   }
   const type = response.headers.get("content-type") || "";
   let data = null;
   let words = "";
   if (type.indexOf("application/json") !== -1) data = await response.json().catch(() => null);
   else if (type.indexOf("text/plain") !== -1) words = (await response.text().catch(() => "")).trim();
-  // An answer cut off on its way says nothing certain: the caller asks again.
-  if (response.ok && data === null) return { status: 0, ok: false, data: null, words: "Ledger Desk's answer didn't arrive whole. Try again." };
+  // An answer cut off on its way says nothing certain: the caller asks again. Our reviewer's decision is
+  // answered in plain words, with no data: that answer is whole.
+  if (response.ok && data === null && words === "") return { status: 0, ok: false, data: null, words: "Ledger Desk's answer didn't arrive whole. Try again." };
   if (words === "" && data !== null && typeof data === "object") {
     if (typeof data.error === "string") words = data.error;
     else if (typeof data.message === "string") words = data.message;
@@ -142,6 +144,7 @@ function codeNotSent(sent) {
   if (sent.status === 429) return "Too many codes asked for. Wait a few minutes, then try again.";
   if (sent.status === 503) return "Sign-in isn't set up here yet.";
   if (sent.status === 0) return sent.words;
+  if (sent.status >= 500) return "Ledger Desk couldn't send a code now. Try again in a moment.";
   return "No code was sent to that address. Check it and try again.";
 }
 
@@ -222,7 +225,9 @@ export function signInForm(lead, signedIn) {
           const known = signed.data && typeof signed.data === "object" ? wordFor(CODE_WORDS, signed.data.code, "") : "";
           if (known) say(note, known, true);
           else if (signed.status === 429) say(note, "Too many tries. Wait a while, then try again.", true);
-          else if (signed.status === 0) say(note, signed.words, true);
+          // The code may have been used up by a sign-in whose answer was lost.
+          else if (signed.status === 0) say(note, signed.words + " If the code no longer works, ask for a new one.", true);
+          else if (signed.status >= 500) say(note, "Ledger Desk couldn't sign you in now. Try again in a moment.", true);
           else say(note, "That code didn't work. Check it, or ask for a new one.", true);
           input.select();
         },

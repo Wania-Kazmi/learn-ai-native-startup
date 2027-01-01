@@ -49,7 +49,7 @@
 - Set up my private outreach list outside the repo.
 - Make the six choices at the end of `outreach.md`. Choice 3, what my accountant sees, I make with my accountant.
 - In `consent.md`: set the date by which I delete raw notes and recordings, and decide what I do if someone says no to notes.
-- Before interview 1: make the eight choices in `problem.md`'s "Before interview 1".
+- Before interview 1: make the nine choices in `problem.md`'s "Before interview 1" (the ninth was added on 31 December 2026).
 
 ## To do
 
@@ -62,4 +62,22 @@
 - [ ] Rehearse an interview with my co-founder (instruction 5) *(mine)*
 - [ ] Decision log: this step's main decision, made by me before my co-founder argues the other side *(mine)*
 - [ ] Practice questions on my own: my score and the domains I missed, here *(mine)*
-- [ ] End-of-step rounds and Gilsdorf grades, "Done when" in my own words, what I'd do differently, and my reflection *(mine, later)*
+- [x] My co-founder ran the end-of-step rounds with AI readers on 31 December 2026; the grades are under "Gilsdorf grades", for me to accept or change
+- [ ] "Done when" in my own words, what I'd do differently, and my reflection *(mine, later)*
+
+## Gilsdorf grades *(mine, with evidence)*
+
+*My co-founder's end-of-step review of 31 December 2026, for me to read and to accept or change. It ran with the review of steps 0 to 22 (`venture/docs/review-steps-00-21.md`). In each of three rounds, AI readers that could only read files graded this step, and my co-founder checked each finding against the files and fixed what was real. No person has graded it.*
+
+| Area | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| Correctness | 8.5 | 9.0 | 9.3 |
+| Safety and privacy | 8.5 | 9.0 | 9.4 |
+| Clarity for a reader | 8.7 | 8.8 | 9.1 |
+
+The last round, in the academy's words: correctness 9.3/10, safety 9.4/10, clarity 9.1/10. Each round graded the work as it stood when the round began, so what was fixed after round 3 isn't graded: the academy allows three rounds.
+
+- **Correctness.** The messages, the session's agenda and the nine choices before interview 1 say the same thing in every file.
+- **Safety.** The tracker is one header row of ten coded columns, with no room for a name. Wherever my accountant is asked for an introduction, the client is asked first.
+- **Clarity.** One line at the top of `outreach.md` says which message goes first.
+- **What held it below 9.5.** One message was longer than my own rule, and one line named an old version: corrected after round 3. The debrief skill's newest privacy line has never been tested: that takes one run, which only I can approve.

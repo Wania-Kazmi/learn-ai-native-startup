@@ -1,7 +1,8 @@
 // Ledger Desk's Worker. In step 16 it held the spending desk built twice, on Pi Durable and on the
 // OpenAI Agents SDK; from step 18 it holds the worker for one checked week (src/week-worker.ts). The
-// eval's door answers only in the local dev servers that npm run eval starts (src/eval-door.ts), and
-// the cost run's door only in the one that npm run worker:jobs starts (src/jobs-door.ts).
+// evals' door answers only in the local dev servers that npm run eval and npm run eval:tools start
+// (src/eval-door.ts), and the runners' door only in those that npm run worker:jobs and npm run week:run
+// start (src/jobs-door.ts).
 //
 // From step 19 (spec.md, section 11): the week's process. The bank's signed feed posts to
 // /events/bank-feed/<company>/<feed> and its events reach the Queue's consumer (src/process/feed.ts);
@@ -10,11 +11,12 @@
 //
 // From step 20 (spec.md, section 13): the customer door. Sign-in and companies under /api/auth
 // (src/auth.ts), the page's small API under /api/v1 (src/api.ts), each request admitted by the
-// tenant module (src/tenant.ts), and our reviewer's click at /review, from the link's own reviewer,
-// signed in (src/review.ts). The builder's page is /app, and opening /review answers our reviewer's
-// page (src/pages/pages.ts): both are the same files for everyone, with no data in them. Their code,
-// with Better Auth, loads only when a request reaches one of them: the week's worker, its Workflow,
-// the bank's feed and the hourly check never need it, and start sooner without it.
+// tenant module (src/tenant.ts), or by its signed link for a receipt sent through one, and our
+// reviewer's click at /review, from the link's own reviewer, signed in (src/review.ts). The builder's
+// page is /app, and opening /review answers our reviewer's page (src/pages/pages.ts): both are the same
+// files for everyone, with no data in them. Their code, with Better Auth, loads only when a request
+// reaches one of them: the week's worker, its Workflow, the bank's feed and the hourly check never need
+// it, and start sooner without it.
 //
 // From step 21 (spec.md, section 14): the connector inside Claude and ChatGPT at /mcp (src/mcp.ts), and
 // the public addresses where an AI app learns how to sign a person in (src/auth.ts).
@@ -58,9 +60,11 @@ export default {
 		await feedConsumer(batch, env);
 	},
 	async scheduled(controller, env): Promise<void> {
-		await hourlyCheck(controller.scheduledTime);
-		// The sign-in's old counts, one of which holds an IP address (spec.md, section 13.2). After the
-		// weeks, so a failure here never holds one up.
-		await deleteOldCounts(env, Date.now()).catch((error) => console.error(`The sign-in's old counts couldn't be deleted: ${error instanceof Error ? error.message : String(error)}`));
+		// The weeks, and the sign-in's old counts, one of which holds an IP address (spec.md, section 13.2).
+		// Side by side, and each waited for whatever the other does, so neither a failure nor a long list of
+		// weeks keeps the other from being done. A list that can't be read still fails the hour.
+		const counts = deleteOldCounts(env, Date.now()).catch((error) => console.error(`The sign-in's old counts couldn't be deleted: ${error instanceof Error ? error.message : String(error)}`));
+		const [weeks] = await Promise.allSettled([hourlyCheck(controller.scheduledTime), counts]);
+		if (weeks.status === "rejected") throw weeks.reason;
 	},
 } satisfies ExportedHandler<Env>;

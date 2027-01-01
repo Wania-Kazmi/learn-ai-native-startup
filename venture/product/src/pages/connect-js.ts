@@ -33,8 +33,10 @@ async function start() {
   if (!me.ok) return show(main, problem(me.words || "Ledger Desk couldn't open this page.", start));
   openedAs(me.data.page);
   const answers = await Promise.all([call("GET", "/api/auth/oauth2/public-client?client_id=" + encodeURIComponent(app)), call("GET", "/api/auth/organization/list")]);
-  if (!answers[0].ok) return show(main, card("Start from Claude or ChatGPT", "Ledger Desk doesn't know this app. Go back and connect again."));
-  ask(me.data, String(answers[0].data.client_name || "An AI app"), nameOf(answers[1], me.data.company));
+  const known = answers[0];
+  if (known.status === 0 || known.status === 429 || known.status >= 500) return show(main, problem(known.words || "Ledger Desk couldn't open this page.", start));
+  if (!known.ok) return show(main, card("Start from Claude or ChatGPT", "Ledger Desk doesn't know this app. Go back and connect again."));
+  ask(me.data, String(known.data.client_name || "An AI app"), nameOf(answers[1], me.data.company));
 }
 
 function nameOf(listed, company) {

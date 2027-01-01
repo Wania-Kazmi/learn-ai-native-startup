@@ -1,4 +1,4 @@
-# Spec: the worker for one checked week (steps 18 and 19)
+# Spec: the worker for one checked week (steps 18 to 22)
 
 > **Who wrote what.** My co-founder (Claude Code) drafted this spec and its tests on 22 and 23 December 2026. It started from:
 > - my five choices of 22 December, in `venture/docs/decision-log.md`: one conversation per checked week; every week waits for our reviewer, with the rule in the door's code; approval links that work for 24 hours; Neon's driver, with the database tests on my Mac; Ledger Desk's own records outside the door;
@@ -11,7 +11,20 @@
 >
 > I commit this spec, its tests, the made-up records (`data/`) and the test models (`src/recorded.ts`) before any worker code exists, and the code may not change them.
 >
-> Step 16's spec, for the spending desk, is now `docs/spending-desk-spec.md`, unchanged. Step 16's code and tests still cite it as "spec.md".
+> Step 16's spec, for the spending desk, is now `docs/spending-desk-spec.md`, unchanged but for later notes marked in it (its sections 4 and 6, and its list at the end). Step 16's test files (`worker`, `conversation`, `core`, `eval-door` and `eval-golden`) still cite it as "spec.md".
+
+**What is where** *(added by my co-founder, 31 December 2026)*
+
+| Step | Sections |
+| --- | --- |
+| 18, the worker | 1 to 10 |
+| 19, the week's process, the answers and the spreadsheet | 11 and 12 |
+| 20, the customer door | 13 |
+| 21, the connector | 14 |
+| 22, the screen | 15 |
+| What is still open | "Mine to decide", at the end |
+
+## In one page *(mine to write by hand: step 17, instruction 5)*
 
 ## 1. The job
 
@@ -33,10 +46,20 @@ The builder's uploads (the bank export and the papers) come in before the check,
 - **One week:** the bank export of one account for one week, as a CSV file, and receipt photos. The made-up week is `data/week-2026-W51.csv`, 14 to 20 December 2026. Its money is in PKR.
 - **A week's name** is its ISO week, such as `2026-W51`, and the week's Durable Object is named `company:<company>:conversation:<week>`.
 - **Money** is an exact decimal with a currency: an amount with exactly two decimals (`"85000.00"`) and a three-letter currency code (`"PKR"`). It's added in whole paisa, never in floating point. Two amounts in different currencies are never added.
-- **The import** gives the week's lines, `L01` onwards in bank order, each with its date, words, direction (in or out), amount and currency; its control totals (how many lines, money out and money in); and its opening and closing balances. One bad row refuses the whole file, naming the row.
+- **The import** gives the week's lines, `L01` onwards in bank order, each with its date, words, direction (in or out), amount and currency; its control totals (how many lines, money out and money in); and its opening and closing balances. One bad row refuses the whole file, naming the row. The rest of this point is my co-founder's draft of 31 December 2026 (`cofounder-tests/import.spec.ts`):
+  - **These are bad rows too:** a row that doesn't fit the header, an amount under a column with no name, a quotation mark out of place, a cell that runs over more than one line, an amount cut in two at its own comma, a character that isn't text, and a last amount where the file seems to be cut off. Read on anyway, they could turn 1,500.00 into 1.00, or two payments into one, and the totals would still agree. A file that Excel saved is read the way Excel writes it: in blocks of 16 rows, each without its empty last columns.
+  - **Some files are refused as a whole:** a payment above the header row, a header that names a column twice, every row off by the same stray comma, and cells separated by semicolons or tabs. The refusal says which, and what to do.
+  - **An opening or closing balance is never a payment,** also when the bank gives it a date like the payments. The row's first cell or its description must say exactly that, or "brought forward" or "carried forward", with or without the word "balance", or "b/f" or "c/f". Every day in such a row is passed over, a value date too, and what is left must be one amount. Above the header row the description names a balance only when the row's Date cell holds a day. The page says which balance it read, since a balance isn't one of the payments.
+  - **What the import can't see:** a file cut off exactly at the end of a row, or inside its last amount when no other amount has decimals or the file has no other amount; one comma too many or too few in a last row that stands alone in Excel's block of 16; and a payment whose words are exactly one of the balance names above, which is read as a balance. Balances in the file show all of these, so a file with balances is the better one to send.
+  - **A balance below zero isn't read yet,** and the refusal says so. *(Reading an account that is overdrawn: mine to decide.)*
+  - **A date that can be read two ways,** such as 03/04/2026: when no row of the file proves which comes first, the day or the month, the import asks. It never works it out from the week.
+  - **Balances are followed from the first row down.** So a file with balances that lists the newest payment first is refused, and says why. *(Reading such a file: mine to decide.)*
+  - **A refusal names twenty faults at most,** then says how many more there are.
 - **The import's fingerprint** is `sha256:` and the SHA-256, in lowercase hex, of the canonical JSON (RFC 8785) of the lines, in bank order, each with its ID, date, words, direction, amount and currency. The door keeps it, with the control totals, when the week is imported, and refuses an import whose lines don't give its control totals, its fingerprint or its closing balance.
 
 ## 3. Who may do what (the role contract)
+
+*(My co-founder's note, 31 December 2026: since step 20, the table that counts is section 13.1's, in `src/roles.ts`, except for a reconciliation, which the door itself allows only to me. This one is step 18's, for what the door is asked.)*
 
 | Role | May |
 | --- | --- |
@@ -48,15 +71,15 @@ The builder's uploads (the bank export and the papers) come in before the check,
 
 - The company comes from the Durable Object's name (and, from step 20, the sign-in), never from a tool's input, the request, a document, a message or the model.
 - Each role comes from the company's `members` table, checked again when a command runs, never from the caller's name (DSOR-IDN-04a). Someone who isn't a member, or is no longer active, is refused (DSOR-IDN-03a).
-- Anything not in this table is denied, and the refusal is recorded (DSOR-AUT-01b). That includes a reconciliation asked for by anyone but me.
+- Anything not in this table is denied, and the refusal is recorded (DSOR-AUT-01b). That includes a reconciliation asked for by anyone but me. *(My co-founder's note, 31 December 2026: the door records every refusal it makes. From step 20, a person whose role doesn't allow something is refused before the door is asked, and that refusal isn't recorded. Whether it should be: mine to decide.)*
 
 ## 4. The tools
 
-Each tool is defined once in `src/tools/`: its name, its description for the model, its input schema (Zod), whether it only reads or changes something, the role it needs, and its code. The MCP server reuses them in step 21.
+Each tool is defined once in `src/tools/`: its name, its description for the model, its input schema (Zod), whether it only reads or changes something, the role it needs, and its code. *(Corrected 31 December 2026: the MCP server of step 21 lists tools of its own, written for people and their AI apps, defined in the same folder. It shares only `record_answer` with the page: `docs/mcp-tools.md`.)*
 
 | Tool | Input | What it does | Reads or changes | Role | Offered to the model |
 | --- | --- | --- | --- | --- | --- |
-| `import_week` | `csv` (the file's text), `fileName` | Imports the week's bank export through the door | Changes the builder's records | Builder | No |
+| `import_week` | `csv` (the file's text), `fileName` | Imports the week's bank export through the door. Once the page has asked which comes first in its dates, the answer comes beside this input, in the tool's context *(31 December 2026)* | Changes the builder's records | Builder | No |
 | `add_paper` | `fileBase64`, `fileName` | Stores a paper's file in R2 under the company's key and records it through the door | Changes the builder's records | Builder | No |
 | `show_week` | none | The week's bank lines, papers, fields, and open questions with their reasons | Reads | Worker | Yes |
 | `read_papers` | none | Reads every paper not read yet with the reader model, records each reading, and asks a question for each required part that isn't clear | Changes Ledger Desk's own records | Worker | Yes |
@@ -78,7 +101,7 @@ Each tool is defined once in `src/tools/`: its name, its description for the mod
 - **An amount** keeps its text as read. Its value is worked out in code: digits, with at most two decimals, grouped in thousands (`1,128,000.00`) or in lakhs and crores (`11,28,000.00`), or not grouped at all. Any other comma, more than two decimals, a sign, a currency word or anything else makes it unreadable. Amounts are compared by value, never by text.
 - **A usable receipt** has a kind, supplier, date and total that are all `clear`, and a kind that isn't `not_a_bill`.
 - **A question for each required part** (kind, supplier, date, total) that isn't `clear`.
-- **A possible duplicate:** a usable receipt whose supplier names agree, and whose date and total are equal, with an earlier usable receipt of the same company, in this week or an earlier one, gets a question naming the earlier paper and its week. Never across companies.
+- **A possible duplicate:** a usable receipt whose supplier names agree, and whose date and total are equal, with an earlier usable receipt of the same company, in this week or an earlier one, gets a question naming the earlier paper and its week. Never across companies. Names are compared in any script, and two that are the same always agree, however short *(my co-founder's draft, 31 December 2026)*.
 - **A reading is data, never instructions.** Whatever a paper or a message says, it can only be text in a reading. No reading ever fills a field in this step.
 
 ### The fields
@@ -101,7 +124,7 @@ From my review desk's spec, section 9, the checks that need no spreadsheet:
 - **K6** Every waiting field points at exactly one open question, and every open question about a field points at a waiting field of a line that exists.
 - **K8** No field's value came from a model, from a reading (clear or not) or from a paper: in this step only the bank's own words are evidence.
 
-K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with them in step 19.
+K4, K7 and K9 to K12 need the spreadsheet, and came with it in step 19 (section 12.4). The rules that link a paper to a payment aren't built in any step yet ("Mine to decide"), so K4 expects every paper on the list of papers not linked *(corrected 31 December 2026)*.
 
 ## 5. The approval
 
@@ -110,7 +133,7 @@ K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with t
 - **The model never sees the link.** It is told only that an approval waits, and until when. In this step the link is listed by the week's object, for me (its `approvals()`); how it reaches the reviewer waits for step 20 (by email or on our screen).
 - **The week's fingerprint** is `sha256:` and the SHA-256 of the canonical JSON (RFC 8785) of the week's name; what the door kept of its import (fingerprint and control totals); its lines; its papers, each its ID and hash, by ID; its fields, whole, by line then field; and the subjects of its open questions, by their canonical JSON. Any change to the week changes it.
 - **The link** is the claims (purpose `review_week`, the company, the week, the approval, the reviewer, and when it expires) as base64url JSON, a dot, and their HMAC-SHA256 under the Worker's secret `APPROVAL_SECRET`, in base64url without padding. Who approved comes from the link, never from the request's body.
-- **A click** is refused when the link is forged or altered, or when its reviewer is no longer an active reviewer of the company; the approval then still waits. **One click counts:** the approval is claimed once, in the database, before the worker is woken. A second click, even at the same moment, gets "this link has already been used".
+- **A click** is refused when the link is forged or altered, or when its reviewer is no longer an active reviewer of the company; the approval then still waits. **One click counts:** the approval is claimed once, in the database, before the worker is woken. A second click, even at the same moment, gets "this link has already been used", and is told which decision counted *(my co-founder's, 31 December 2026)*.
 - **Approve:** the worker sends the week back, once.
 - **Reject:** the reviewer's reason reaches the worker, and nothing is sent back or changed.
 - **No answer in 24 hours:** the approval is recorded as expired, the worker says it wasn't approved, the week gets an open question for a person ("not approved in 24 hours"), and nothing is sent back. A click on the link after that gets "this link has expired". Every expiry is judged by the Worker's own clock, passed to the database, never by the database's `now()`.
@@ -129,8 +152,8 @@ K4, K7 and K9 to K12 need the linking rules and the spreadsheet, and come with t
 | The releases | Neon, one table every company shares | Me, by migration; the app may only read them |
 | Who may do what (`members`) and each company's settings | Neon | Me, by migration, until step 20; the app may only read them |
 
-- **Every table that holds a company's rows** has a `company` column, forced row-level security, and policies that admit only the company the transaction is set to (`app.company_id`). `releases` is the only table without a company. The app connects as `ledger_app`, a role I make myself on Neon, outside the migrations: it owns no table, isn't a superuser and can't bypass row-level security. The migrations only grant to it.
-- **The Worker reaches Neon only through Neon's driver** (`@neondatabase/serverless`), with one connection over WebSockets for each request or command, ended when it's done, even after an error.
+- **Every table that holds a company's rows** has a `company` column, forced row-level security, and policies that admit only the company the transaction is set to (`app.company_id`). In the schema `public`, `releases` is the only table without a company. From step 20, Better Auth's tables have a schema of their own, `auth`, which row-level security doesn't cover (section 13.2). The app connects as `ledger_app`, a role I make myself on Neon, outside the migrations: it owns no table, isn't a superuser and can't bypass row-level security. The migrations only grant to it.
+- **The Worker reaches Neon only through Neon's driver** (`@neondatabase/serverless`), over WebSockets. Each piece of work (a door's command, a change to the records, a sign-in) opens a connection of its own and ends it when it's done, even after an error, so one request may open several. Ending one takes a second at most, because the driver's own ending never returns once a connection has dropped *(31 December 2026)*.
 - **The adapter is chosen per company** from its settings: `native-neon`, or `fake`, which only the tests may choose. Outside the tests (the setting `ALLOW_FAKE_ADAPTER` isn't `yes`), a company set to `fake` is refused.
 - **The idempotency claim** is scoped to the company, the caller, the operation and the key, with the payload's hash (DSOR-IDM-01b). The same payload replays the first answer, a refusal included (DSOR-IDM-01c); another payload is `IDEMPOTENCY_CONFLICT` (DSOR-IDM-01d). The claim is held, from the claim to the outcome, by a lock on the command's own connection: a second call with the same key while the first runs answers `EXECUTING` at once and runs nothing (DSOR-IDM-04). A crash frees the lock, so an intent with no outcome whose call no longer runs is `OUTCOME_UNKNOWN` (DSOR-EXE-04b).
 - **The key the door passes to the builder's records** is `dk:` and the SHA-256 of the canonical JSON of its own claim (company, caller, operation and key) (DSOR-IDM-03), so two callers who use the same key never share a write. The port can look a write up by that key, for a reconciliation.
@@ -234,6 +257,7 @@ An admitted document holds a section headed `## Bank words` with one table:
 - **Phrase:** one or more phrases separated by ", or ", matched as whole words, side by side and in order, in upper case. "OFFICE RENT" fits "BACK OFFICE RENT PAID", but not "OFFICE NEW RENT", "RENT OFFICE" or "OFFICERENT".
 - **Direction:** `in` or `out`.
 - **What for, Site, Category:** a value, or `ask: <the question>`, which makes that field a question.
+- **Where it stands** *(my co-founder's draft, 31 December 2026, mine to confirm)*: the document is in `rules/`, the one folder where only my accountant approves. A table on any other page stops the build.
 
 This format is my co-founder's draft. My accountant and I write the rows; the rows in my review desk's spec, section 8.1, are drafts and none is admitted.
 
@@ -243,7 +267,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 
 ### 11.1 One Workflow per checked week
 
-- **The Workflow** is `WeekCheck` (its name in Cloudflare is `week-check`), in `src/process/week-check.ts`.
+- **The Workflow** is `WeekCheck` (its name in Cloudflare is `week-check`), in `src/process/week-check.ts`. *(My co-founder's, 31 December 2026:)* that is its name online. On my Mac it is `week-check-local`, so my Mac's settings can't take the online version's place.
 - **A process is one run of one week of one company.** Run 1 comes first; a second run is a person's choice, never the code's.
 - **Its ID** is `company_<company>_check_<week>_r<run>`, such as `company_demo-builder_check_2026-W51_r1`. A Workflow ID may hold only letters, digits, `-` and `_`, so it has no colons. A company's ID may hold only letters, digits and `-`, at most 40 of them (`src/process/ids.ts`), so its process ID keeps to what a Workflow ID allows: a company with any other ID, one with `_` included, can't have a process. *(The exact form: mine to confirm.)*
 - **The process record** is a row of `processes` in Neon: its company, week, run, ID and state. It is the lasting guard, because an ID protects only while its instance is kept (three days on the Workers Free plan). States:
@@ -252,7 +276,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   - then one end state: `sent-back`, `rejected`, `review-expired`, `blocked` (a hard check failed), `changed` (the week changed after our reviewer approved it), `stopped`, `over-budget`, `outcome-unknown` (the door can't say whether the week went back, so a person settles it) or `failed`.
   - *(The state names: mine to confirm.)*
 - **The Workflow acts only for the company and week its ID names.** Before its first step it checks its own ID against its parameters. If they differ, it stops with an error that isn't retried, and does nothing.
-- **Its steps, in order.** Each step's name is fixed, because Cloudflare keys its saved result by name. Each saves a small result: IDs, counts and states. The exception is a step that can end the process (`ask our reviewer`, `check the approval`, `write the spreadsheet` and `send the week back`): its ending holds the words told to the conversation, which can name the week's totals against the export's, a field's value and its quote, or our reviewer's reason for a rejection, and the process's output holds them too. Cloudflare keeps them as long as it keeps the instance, so step 30's deletion must reach them. *(Keeping those words out of every saved result, and building them only when the conversation is told: mine to decide.)* The endings built outside any step (the budget running out, the stop switch before a model step, a check that didn't finish) have fixed words, with no figures, kept only in the process's output and in the question they leave.
+- **Its steps, in order.** Each step's name is fixed, because Cloudflare keys its saved result by name. Each saves a small result: IDs, counts and states. The exception is a step that can end the process (`ask our reviewer`, `check the approval`, `write the spreadsheet` and `send the week back`): its ending holds the words told to the conversation, which can name the week's totals against the export's, a field's value and its quote, or our reviewer's reason for a rejection, and the process's output holds them too. Cloudflare keeps them as long as it keeps the instance, so step 30's deletion must reach them. *(Keeping those words out of every saved result, and building them only when the conversation is told: mine to decide.)* The endings built outside any step (the budget running out, the stop switch before a model step, a check that didn't finish, a step that failed on every try) have fixed words that hold nothing of the builder's: the budget's ending names the model budget's own figures, and no other names any. Every ending's words are also kept in the question it leaves, in the week's object and in its conversation *(corrected 31 December 2026)*.
   1. `check the week`: the week's Durable Object runs one message that asks the worker to read the papers and check the week.
   2. `start waiting for the builder's answers`, then `wait for the builder's answers`, only if a question is open: up to 2 days, for the event `answers-done`, unless every question of the builder's is answered by the time the process starts to wait (section 11.3).
   3. `check the week again`, only if a question was open after the first check.
@@ -262,10 +286,16 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   7. `decide to send the week back`, then `write the spreadsheet`, then `check the stop switch before sending the week back`, then `send the week back`.
   8. `leave a question for a person`, when the ending leaves one, then `tell the conversation`, then `end the process`.
 
-  When the day's budget is used up (section 11.8), a model step waits for the next UTC day in steps of its own, at most three times: `wait for the next day's budget (1) to check the week`, then `check the week, after waiting for the budget (1)`, then (2) and (3); and the same for `check the week again`.
-- **A model step** is one message to the week's Durable Object, with the operation ID `<process ID>.check-1` for the first check and `<process ID>.check-2` for the second, so a step that is tried again finds its run instead of starting another. The step waits for the run's result, which the worker's record keeps (section 7).
-- **Retries.** A model step is tried 3 times, 30 seconds apart; any other step 5 times, as Cloudflare's default. Each try may last 15 minutes at most. *(mine to confirm)*
-- **The step list is a promise to every process under way.** An instance waiting days for answers or our reviewer runs on with whatever code is deployed when it wakes, and replays its saved steps by name, so a step added ahead of ones it already finished would run out of order (a stop switch read after the week went back, say). A change that adds, removes or reorders steps, or changes what a step saves that a later step reads, is deployed only when no process is under way: each has ended, or a person has terminated it. *(How a person terminates one, and which state its record then gets: mine to decide before the first deploy.)*
+  When the day's budget is used up (section 11.8), a model step waits for the next UTC day in steps of its own, at most three times: `wait for the next day's budget (1) to check the week`, then `check the week, after waiting for the budget (1)`, then (2) and (3); and the same for `check the week again`. How long each wait lasts is worked out in the step before it and saved with its answer, so a restart after the wait replays the same length *(31 December 2026)*.
+- **A model step** is one message to the week's Durable Object, with the operation ID `<process ID>.check-1` for the first check and `<process ID>.check-2` for the second, so a step that is tried again finds its run instead of starting another, unless that run made no check (below). The step waits for the run's result, which the worker's record keeps (section 7).
+- **Retries** *(my co-founder's new default, 31 December 2026: mine to confirm)*. A step that fails is tried again after longer and longer pauses: a model step up to 7 more times, over about an hour; any other step up to 9 more, over about an hour and a half; and the steps that end a process up to 12 more, over about eleven hours. Each try may last 15 minutes at most. Before, a model step had 3 tries and any other step Cloudflare's default, so a database out of reach for a few minutes could leave a week stuck.
+- **A step that fails on every try ends the process** as `failed`, with a question for a person. Once the send-back was begun, it ends as `outcome-unknown` instead, because nobody can tell yet whether the week went back. Before, the week stayed "being checked" for good. *(Same draft: `cofounder-tests/process-failures.spec.ts`.)*
+- **A check that couldn't do its work isn't a check.** The step's next try then starts one more run, `<process ID>.check-1.2`, then `.3`, and so on, when:
+  - a tool of the run says it couldn't finish: the database or the reader was out of reach for a while, or nobody can tell whether the door recorded the fields. The new run reads the week first and records only what isn't there; the door's command is never repeated;
+  - or the model's service broke the run off, so it ended without an answer.
+
+  At most three such runs count, because each may cost money: if the third can't check the week either, the process ends `failed`. A run in which the model never answered, and which cost nothing, isn't counted: it is made again for as long as the step is tried, about an hour. A paper that still can't be read by then is named as unread, and doesn't stop the week. *(Same draft; the model's service and the uncounted runs were added in the review's second look, 31 December 2026.)*
+- **The step list is a promise to every process under way.** An instance waiting days for answers or our reviewer runs on with whatever code is deployed when it wakes, and replays its saved steps by name, so a step added ahead of ones it already finished would run out of order (a stop switch read after the week went back, say). A change that adds, removes or reorders steps, or changes what a step saves that a later step reads, is deployed only when no process is under way: each has ended, or a person has terminated it. *(How a person terminates one, and which state its record then gets: mine to decide. The first deploy, on 30 December 2026, came before I decided it, with made-up data only.)*
 
 ### 11.2 Starting a week, once
 
@@ -337,7 +367,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 
 ### 11.5 The bank's signed feed (web events)
 
-- **A made-up bank posts a week's export** to `POST /events/bank-feed/<company>/<feed>`. The body is JSON: `eventId`, `type` (`export.ready`), `week`, `fileName` and `csv`. A key the body doesn't name, such as a company, is refused.
+- **A made-up bank posts a week's export** to `POST /events/bank-feed/<company>/<feed>`. The body is JSON: `eventId`, `type` (`export.ready`), `week`, `fileName` and `csv`. A key the body doesn't name, such as a company, is refused. *(31 December 2026: the event has no place yet to say which comes first in the file's dates, the day or the month, so an export whose dates can be read two ways is refused. To settle before the first real feed.)*
 - **The signature** is the header `x-ledger-signature: sha256=<hex>`: the HMAC-SHA256 of the body's raw bytes under the feed's key.
   - The feed's key is the HMAC-SHA256 of `bank-feed:<company>:<feed>` under the Worker's secret `FEED_SECRET`, the root secret of every feed. I give each bank only its own feed's key, never `FEED_SECRET`, which stays in the Worker. *(How I work a feed's key out and hand it over: mine to plan before the first real feed. No command does it yet.)*
   - The endpoint works the key out and checks the signature in constant time (`crypto.subtle.verify`).
@@ -350,7 +380,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   - `408` for a body that hasn't all arrived within 10 seconds, refused the same way.
 
   It does no slow work.
-- **The Queue** is `ledger-desk-events-staging`, bound as `EVENTS`, with this Worker as its consumer. A Queue delivers each message at least once.
+- **The Queue** is `ledger-desk-events-staging` online *(my co-founder's, 31 December 2026: and `ledger-desk-events-local` on my Mac)*, bound as `EVENTS`, with this Worker as its consumer. A Queue delivers each message at least once.
 - **The consumer,** for each message:
   1. records the event's ID as `received` in `events_seen` (company, source and event ID, each held once), and drops an event already `done` or `refused`, before anything else;
   2. imports the export through the week's Durable Object, as the feed (`feed:<feed>`), with the operation ID `event:<event ID>`, so a second delivery gets the first answer and imports nothing more;
@@ -390,25 +420,27 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   - a record `starting` for more than 15 minutes;
   - a record `started` whose instance is missing, errored or terminated;
   - an ended record whose instance still runs;
-  - a week whose company has no offset, so no fallback.
+  - a week whose company has no offset, so no fallback;
+  - a week with no export in, though one was sent and nobody could tell then whether the door kept it. It is named once: the builder must send it again *(31 December 2026)*.
 
   The report goes to the Worker's logs.
 - **It never starts a week that has already run.**
+- **Beside the weeks, it deletes the sign-in's old counts** (section 13.2). Neither waits for the other or stops it, and a list of weeks that can't be read still fails the hour, so Cloudflare shows it *(31 December 2026)*.
 
 ### 11.8 The coordinator
 
 - **One Durable Object per worker,** `Coordinator`, named `worker:agent:week-worker`. Every read, decision and write is made with no `await` in between, in its own storage. It holds four things:
-  - **The budget:** model spend in US dollars, as the cost run counts it (`jobs/summary.ts`), per worker per UTC day.
+  - **The budget:** model spend in US dollars, as pi-ai estimates it from each call's tokens and its own price list (`ModelCall.costUsd`), per worker per UTC day. *(Corrected 31 December 2026: step 18's cost run counts more, the larger of two estimates plus Unified Billing's 5% fee, `jobs/summary.ts`.)*
     - `MODEL_BUDGET_USD_PER_DAY`, US$1.00 to start. *(mine to confirm)*
-    - Each model step reserves US$0.15 before its run and settles the run's cost after it. *(mine to confirm)*
+    - Each model step reserves US$0.15 before its run and settles the run's cost after it. *(mine to confirm)* A step tried again after its run was settled reserves nothing more: the settled run's name is kept for seven days to know it by *(31 December 2026)*.
     - A step that can't reserve waits until the next UTC day, at most three times. Then the process ends `over-budget`, with a question for a person, and its words say whether it was the first check that didn't run or the second. *(mine to confirm)*
   - **A lock per company and week:** held by the model step's operation ID (`<process ID>.check-1` or `.check-2`), for one model step, for 15 minutes at most, so two runs never check one week at once. The day's reservation is held under the same name.
   - **The stop switch:** it stops new work and lets a running step finish.
     - It is checked before every start and every step with consequences: `check the week`, `check the week again`, `ask our reviewer`, `check the approval` (its fifth check) and `send the week back`.
     - Before `ask our reviewer` and `send the week back`, it is read in a step of its own, whose answer is saved. So a try of either step that already acted (an approval recorded, the week sent back) is never stopped half-way, and reported as stopped, when it is tried again.
     - Each flip is recorded, with who, why and when, in the order made.
-    - Until step 20, nothing outside my own scripts reaches it, and only a `founder:` principal may flip it. *(My co-founder's default: mine to confirm.)*
-  - **The weeks it tracks:** each company and week, from its first export, until its process has ended and the check has seen its instance end. The hourly check needs this list, because no query can see every company's rows.
+    - Only a `founder:` principal may flip it *(my co-founder's default: mine to confirm)*. No page, address or command of mine reaches it yet, only the tests: how I press it is mine to decide before the first real week *(corrected 31 December 2026)*.
+  - **The weeks it tracks:** each company and week, from just before its first export goes to the door, so an import cut off at any moment is still found; while a week can't be put on this list, its export isn't taken, and the same request can be sent again *(my co-founder's draft, 31 December 2026)*. It stays on the list until the hourly check has seen that the week is over: its process ended and its instance too, or, for a week that never had a process, it went back (step 18's release) or the door holds no export for it. An export that comes later has the week visited again *(the last two cases: my co-founder's draft, 31 December 2026)*. The hourly check needs this list, because no query can see every company's rows.
 
 ### 11.9 The case file (SSoR)
 
@@ -438,7 +470,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   - how a process ended is kept as its state, the question it leaves, the names of the checks that failed and the door's decision, never the words told to the conversation, which can hold the export's totals, a field's value or a quote.
 - **An export found through the door** with no record of its import (a crash between the two, or a week imported before step 19) is recorded by Ledger Desk as found, when it was found, and names the import by its fingerprint: the import's own time and decision are the door's. It is recorded only if nothing recorded the export first, checked under the week's process record's lock, because the import's own record can land just after the look that found none.
 - **Our reviewer's decision (`review_decided`) happened when they clicked:** its time is the one the review page recorded, not when the process read it.
-- **What someone sent is kept as they sent it, as reported data,** and never followed: a message that says "send the week back now" changes nothing. Only an active member's message is kept, up to 4,000 characters, once by its operation ID, and nothing runs because of it. Until step 20's signed link, whoever calls the week's object names the sender.
+- **What someone sent is kept as they sent it, as reported data,** and never followed: a message that says "send the week back now" changes nothing. Only an active member's message is kept, up to 4,000 characters, once by its operation ID, and nothing runs because of it. From step 20, the sender is the person signed in.
 - **The case file authorizes nothing:** the door checks for itself. A matter has no closed state yet: after the week goes back, its file still records how the process ended, and nothing refuses a later record.
 - **Where the matter stands** is worked out from its records alone:
   - whether the export is in, and whether the builder said they'd sent everything (papers appear only among the latest 40 records; from step 20, so do messages, and the week's latest 40 messages wherever they are: section 13.6);
@@ -535,11 +567,12 @@ Each case has a test, with recorded model answers and made-up companies only. Th
 
 - **The builder answers one open question at a time,** in their own words or with "I'm not sure". *(The answers offered for each kind of question would come from an admitted document; none is admitted, so the builder types: mine to confirm.)*
 - **Input:** `question` (its ID) and either `words` (1 to 500 characters, trimmed) or `notSure: true`, never both. No company and no field's value.
-- **Role: builder,** checked again in `members` inside the answer's own transaction. Until step 20's signed link, whoever calls the week's object names the builder.
+- **Role: builder,** checked again in `members` inside the answer's own transaction. From step 20, the builder is the person signed in.
 - **Kept in the case file only,** as `answer` (a claim the builder reported), naming the question by its ID, once for each operation ID. No new table: the case file is already append-only, so an earlier answer stays and the latest to a question is the one that counts. *(mine to confirm)*
 - **An answer fills a field only as an admitted rule says.** No document is admitted, so in this step no answer fills a field: the question stays open, with its answer beside it on the spreadsheet, for our reviewer and my accountant to see.
 - **Refused:** a question that isn't the week's, one already settled, one left for a person at Ledger Desk (about the week itself), and anyone who isn't an active builder of the company. A refusal leaves no record.
-- **When no open question of the builder's is left without an answer,** and the week's process has begun to wait for the builder's answers (section 11.3) and hasn't ended, the outbox gets `answers-done:<process ID>` in the same transaction as that answer, and it is sent at once. Answers to one week are taken one at a time (the week's process record is locked), so the last one always sees every other. Sending it wakes the process. An answer before the process waits wakes nothing: the process counts it when it starts to wait. An answer after the two days are over also writes the event, which then wakes nothing, because the process no longer waits for it; the answer's reply still says it wakes the process. *(Ending that, before step 20's page shows the reply to a builder: mine to decide.)*
+- **When no open question of the builder's is left without an answer,** and the week's process has begun to wait for the builder's answers (section 11.3) and hasn't ended, the outbox gets `answers-done:<process ID>` in the same transaction as that answer, and it is sent at once. Answers to one week are taken one at a time (the week's process record is locked), so the last one always sees every other. Sending it wakes the process. An answer before the process waits wakes nothing: the process counts it when it starts to wait. An answer after the two days are over also writes the event, which then wakes nothing, because the process no longer waits for it; the answer's data still says it wakes the process. The page's own words never say so, but the connector passes that data on. *(Ending that: mine to decide.)*
+- **An old page's answer never goes on top of a newer one:** the page's chat and the screen of step 22 are refused, in words, when the question was answered since. To change an answer, the builder says so: in Claude or ChatGPT there, which records the new answer over the old one (only in a chat whose AI knows the question: one of the first 30 it was given, or one answered on the screen opened there; for any other, as in a new chat, the builder writes a message on Ledger Desk's page), and on Ledger Desk's page in a message, which our reviewer reads with the week *(my co-founder's draft, 31 December 2026)*.
 - **`record_answer` is defined once, in `src/tools/record-answer.ts`,** with the role `builder`, and is never offered to the model: it is in `PERSON_TOOLS`, not in the tools Pi registers. *(Folding it into `TOOLS` waits for my change to `test/tools.spec.ts`: mine to confirm.)*
 
 ### 12.2 Our reviewer's reviews (`record_review`)
@@ -561,11 +594,11 @@ Each case has a test, with recorded model answers and made-up companies only. Th
   - The file written is the one that was read back and checked.
   - A try that ends without writing a spreadsheet removes the file a try before it put but didn't name in the case file (a crash between the two), so a week that changed or failed a check keeps none.
   - A file written for a week the door then refused to send back (it changed in between) stays named in the case file, as what was written. *(Whether the builder's page offers it: mine to decide in step 20; my co-founder's default is to offer only a week that went back.)*
-- **One `.xlsx` file with two tabs,** kept in the papers bucket under `org:<company>/sheets/<week>/<process ID>.xlsx`, so a second run keeps the first run's file *(mine to confirm)*, and named in the case file by its key and SHA-256 (`sheet_written`, observed), with counts only. A step tried again finds it named there and writes nothing. The builder downloads it through their signed link from step 20.
+- **One `.xlsx` file with two tabs,** kept in the papers bucket under `org:<company>/sheets/<week>/<process ID>.xlsx`, so a second run keeps the first run's file *(mine to confirm)*, and named in the case file by its key and SHA-256 (`sheet_written`, observed), with counts only. A step tried again finds it named there and writes nothing. From step 20, the builder downloads it on their page, signed in.
 - **Ledger Desk's own code writes it** (`src/sheet/`): a small ZIP writer that stores each part without compression, and the XML of each tab. No package. The same week always gives the same bytes. Text is written inline, never as a formula, so a description that starts with `=` is shown as it is.
 - **Dates are text** (`2026-12-14`), so they sort. **Amounts are numbers** with two decimals, written from their exact text. **A waiting cell is never blank and never holds a value:** it reads `Asked: Q3`.
 - **Tab 1, "Checked payments":**
-  - heading rows: the week; "Bank export: N lines, money out X, money in Y"; "This sheet: N lines, money out X, money in Y", added up from the sheet's own rows; "Balances: where the bank export gives them, they were checked when it was imported"; "Checked N of N. Waiting M."; money out by what it rests on; money out by site, with "Money in isn't taken off any site"; "This follows payments, not deliveries. Cash paid on site and unpaid bills are not in it. Don't use these figures to bill a client or to judge a house's profit."; and the limits: "Checked means an admitted rule finds the field in the bank's own words. It doesn't mean the payment was right, approved or allowed for tax. Nothing here was posted to any books. Nobody was paid. It isn't a tax filing, and it isn't signed off.";
+  - heading rows: the week; "Bank export: N lines, money out X, money in Y"; "This sheet: N lines, money out X, money in Y", added up from the sheet's own rows; "Balances: each one that follows an earlier balance in the bank export was checked against it when it was imported" *(my co-founder's correction, 31 December 2026: a file's first balance has nothing before it to be checked against)*; "Checked N of N. Waiting M."; money out by what it rests on; money out by site, with "Money in isn't taken off any site"; "This follows payments, not deliveries. Cash paid on site and unpaid bills are not in it. Don't use these figures to bill a client or to judge a house's profit."; and the limits: "Checked means an admitted rule finds the field in the bank's own words. It doesn't mean the payment was right, approved or allowed for tax. Nothing here was posted to any books. Nobody was paid. It isn't a tax filing, and it isn't signed off.";
   - then one row per bank line, in bank order, and a totals row: No. | Date | Bank description | Money out | Money in | Status | What for | What for rests on | Site | Site rests on | Category | Category rests on | Paper | Questions | Looked at;
   - Status is `Checked` when all three fields are supported, otherwise `Waiting`. "Rests on" is `Bank's words`, the only evidence in this step, or `Nothing yet`.
 - **Tab 2, "Questions to answer":** one row per question of the builder's, open or settled, in bank order, numbered Q1, Q2 and on: Question no. | Payment no. | Date | Bank description | Money out | Money in | About | Question | Why we ask | Who answers | Answer | Entered by | Status. Status is `Open`, `Answered, not applied yet` or `Settled by a rule`. A question left for a person at Ledger Desk isn't on it. *(mine to confirm)* Then the list "Papers not linked to a payment", each with its reason, and the list "Our reviewer's corrections, not applied yet".
@@ -611,6 +644,7 @@ One table says which roles may do each thing. The door's grants are made from it
 | `invite_staff`, `remove_staff` (a builder or a viewer) | builder, founder |
 | `invite_reviewer`, `remove_reviewer` | founder |
 | `change_settings`, `stop_worker` | founder (no route yet) |
+| `reconcile` | founder (checked in the door itself, not in `src/roles.ts`; no route yet) *(added 31 December 2026)* |
 
 ### 13.2 Sign-in and companies (`src/auth.ts`, migration 0004)
 
@@ -618,13 +652,13 @@ One table says which roles may do each thing. The door's grants are made from it
 - **Sign-in.** A 6-digit code sent by email, valid for 5 minutes, 3 tries, stored hashed. No passwords. Nobody signs up: an address gets a code only if it belongs to a person already, or has an invitation still waiting, and a new person is made only from such an invitation.
 - **Companies and members.** The page never makes a company or its founder: that is done by hand in the database, and no script for a real one is written yet. The seed for the made-up companies is the only example. Nobody makes, renames or deletes a company through the page. A builder invites builders and viewers; I invite those and our reviewer. An invitation lasts 48 hours. The invited person signs in with a code and accepts it, which makes them a member, with the invitation's role. It works only while whoever sent it is still an active member who may invite that role: a removal cancels the company's waiting invitations that person sent, and any sent to them, in the same transaction, and accepting one asks again *(added 28 December 2026)*. A waiting invitation can be withdrawn, by who may remove its role.
 - **`members` stays the one record of who may do what.** A trigger in the database copies each member Better Auth adds, changes or removes into `members`, in the same transaction: a new person gets the principal `user:<their ID>`, a removal sets them inactive. The trigger refuses any role but builder, viewer, reviewer and founder, refuses a founder from anyone but my script, and refuses a member moved to another company. The app still can't write `members` itself.
-- **Only these of Better Auth's addresses answer,** under `/api/auth`: sending a code, signing in with it, signing out, listing my companies, picking one, and listing, accepting or refusing my invitations. Every other answers 404, so no one makes a company, reads another member's email or sets a password through it. Picking a company takes its ID only, never its name, so nobody can try builders' names to learn who my customers are.
-- **Settings.** The secret `BETTER_AUTH_SECRET` (32 characters at least, or nothing answers) and the page's address `AUTH_BASE_URL`. The session cookie can't be read by scripts and isn't sent from other sites' forms; it is Secure over https. Every POST that carries the cookie must come from Ledger Desk's own page (its Origin header). Codes are limited twice, both counted in Neon. For each client, by the address Cloudflare gives: 3 a minute, and the count is deleted an hour after that client's last request, by the next sign-in request or the hourly check. For each email address, whatever client asks: 5 codes in 15 minutes and 10 tries in an hour, the same with or without an account, under a keyed hash of the address; signing in clears the tries *(added 28 December 2026)*. One company can invite an address 5 times in a day, however often the invitations are withdrawn; a refused try doesn't count. Someone who uses up a person's limit on purpose can keep them from signing in for that time. A session keeps no browser name and no IP address, and lasts 7 days.
+- **Only these of Better Auth's addresses answer,** under `/api/auth`: sending a code, signing in with it, signing out, listing my companies, picking one, and listing, accepting or refusing my invitations. From step 21, so do the ones an AI app and the page that asks the person need: `/oauth2/authorize`, `/oauth2/consent`, `/oauth2/token`, `/oauth2/revoke`, `/oauth2/public-client` and `/jwks`, and outside `/api/auth` the public addresses where an app finds them. Every other answers 404, so no one makes a company, reads another member's email or sets a password through it. Picking a company takes its ID only, never its name, so nobody can try builders' names to learn who my customers are.
+- **Settings.** The secret `BETTER_AUTH_SECRET` (32 characters at least, or nothing answers) and the page's address `AUTH_BASE_URL`. The session cookie can't be read by scripts and isn't sent from other sites' forms; it is Secure over https. Every POST that carries the cookie must come from Ledger Desk's own page (its Origin header). Codes are limited twice, both counted in Neon. For each client, by the address Cloudflare gives: 3 a minute, and the count is deleted an hour after that client's last request, by the next sign-in request or the hourly check. For each email address, whatever client asks: 5 codes in 15 minutes and 10 tries in an hour, the same with or without an account, under a keyed hash of the address; signing in clears the tries *(added 28 December 2026)*. A request the first limit already held back doesn't count against the address. What is posted to the sign-in is read up to 32 KB and for 10 seconds at most (`413` and `408`) *(both added 31 December 2026)*. One company can invite an address 5 times in a day, however often the invitations are withdrawn; a refused try doesn't count. Someone who uses up a person's limit on purpose can keep them from signing in for that time. A session keeps no browser name and no IP address. It ends after 7 days without use: while it is used, it is renewed once a day *(corrected 31 December 2026; whether it should also have a fixed end: mine to decide)*.
 - **Email.** `EMAIL_MODE` is `off` (nothing is sent, so nobody can sign in), `test` (the tests' own mailbox), `log` (the local dev server prints the code, only for made-up `.example` or `.test` addresses), or `resend` *(added 30 December 2026, my choice of service)*. With `resend`, each email is sent through Resend's API from `EMAIL_FROM`, with the secret `RESEND_API_KEY`, and tried once; a made-up address gets nothing. An email that fails, or a missing setting, is a line in the Worker's log with the status only, never the address, the code or Resend's own words. The person asking for a code sees the same answer either way, and whoever sends an invitation isn't told when its email fails. Until I own a domain, Resend delivers only to the address its account was opened with. `../docs/data-permission.md` names it.
 
 ### 13.3 The tenant module (`src/tenant.ts`)
 
-- One function, once per request: the session from Better Auth, the company the person picked in it, then the person's row read again from `members`, in a transaction set to that company with `set_config`: active, and theirs. It gives the person, the company, the principal and the role, and a way to run work in a transaction set to that company.
+- One function, once per request: the session from Better Auth, the company the person picked in it, then the person's row read again from `members`, in a transaction set to that company with `set_config`: active, and theirs. It gives the person, the company, the principal and the role. The records and the door then set that company on every transaction of their own *(corrected 31 December 2026)*.
 - No session: 401. No company picked: 409, or, for a person who belongs to no company, 403 with only "ask for an invitation". Not an active member of the company picked: 403, with the same words.
 - The company never comes from a path, a query, a header, a body, a paper, a message or the model. A header whose name mentions a company, a tenant or an organization is refused (400), and so is a query parameter or a body key that an `/api/v1` route doesn't name, a company among them (400). The review page keeps section 5's rule: it reads only the link, the decision and the reason, and ignores anything else, since who decides comes from the link.
 - **An open page belongs to one person and company** *(added 28 December 2026)*. `/api/v1/me` gives the page a word worked out from the session's person and company, and the page sends it back with each request. If the session has since picked another company, in another tab, the request is refused (409) and nothing is kept. The word only confirms the company; it never chooses one.
@@ -637,7 +671,7 @@ A week's route checks the table first, then calls the week's object. An invitati
 | --- | --- | --- |
 | `GET /api/v1/me` | who I am, my company and my role | any member |
 | `GET /api/v1/weeks/{week}` | the week's state and its open questions | read_week |
-| `POST /api/v1/weeks/{week}/export` | the bank export | import_week |
+| `POST /api/v1/weeks/{week}/export` | the bank export, and which comes first in its dates once the page has asked | import_week |
 | `POST /api/v1/weeks/{week}/sent-everything` | "I've sent everything" | sent_everything |
 | `POST /api/v1/weeks/{week}/chat` | the chat (13.6) | send_message |
 | `POST /api/v1/weeks/{week}/reviews` | our reviewer's review of one field | record_review |
@@ -645,18 +679,22 @@ A week's route checks the table first, then calls the week's object. An invitati
 | `GET /api/v1/weeks/{week}/spreadsheet` | the checked week's file, once it went back | download_sheet |
 | `POST /api/v1/invitations` | invite a person | invite_staff or invite_reviewer, by the role |
 | `POST /api/v1/members/remove` | remove a person, or withdraw the invitation waiting for that address | remove_staff or remove_reviewer, by their role |
+| `POST /api/v1/receipts` | a receipt sent through a receipt link (section 14): the one route with no sign-in, because its signed link names the person, the company and the week | whoever holds the link, while the person it names is still a builder |
 
 ### 13.5 The review page (`src/review.ts`)
 
 - `GET /review?token=…` answers a page: sign in, then approve or reject. It is the same file for everyone, with no data and no token in it, and opening it decides nothing.
-- Both pages (`/review` and `/app`) are served by the Worker from `src/pages/`, with their scripts and style from `/app/…`. Their policy lets a page run only its own scripts, ask only Ledger Desk, and be framed by nobody. Their scripts put every word on the page as text, never as HTML, and keep nothing on the device.
+- The pages (`/app` and `/review`, and from step 21 `/app/connect` and `/app/receipt`) are served by the Worker from `src/pages/`, with their scripts and style from `/app/…`. Their policy lets a page run only its own scripts, ask only Ledger Desk, and be framed by nobody. Their scripts put every word on the page as text, never as HTML, and keep nothing on the device.
 - `POST /review`: the link is checked first, as before (403 for a forged or changed link, 410 for an expired one). Then the person signed in must be the link's own reviewer, an active reviewer of the link's company, read again in `members`; anyone else gets 403 and the approval still waits. Then the click is claimed as before. The company comes from the signed link, never from the request.
+- *(my co-founder's, 31 December 2026)* When a part of the week can't be read, the page says so, offers "Try again" and says not to approve a week they haven't seen.
+- *(my co-founder's, 31 December 2026)* A reason to reject can have at most 2,000 characters. A longer one, or one with characters no record can hold, is refused with words about the reason itself, and the approval still waits.
 
 ### 13.6 The chat: the channel (`/app`)
 
 - The builder's page at `/app`: sign in with a code, pick the company if there are several, open a week, see its questions, type, and attach a receipt photo. A question about a bank line comes with that line's date, words and amount, and one about a paper with its file's name, read through the door *(added 28 December 2026)*.
-- `POST /api/v1/weeks/{week}/chat` takes `{messageId, text?, answer?, photo?}`: an answer goes to `record_answer`; a photo goes to `add_paper`, through the door, with any words kept as a message; words alone are a message in the case file, as reported data. The same `messageId` again is handled once, so the page offers to send again whenever it can't tell whether a message was kept. A receipt needs the week's bank export first: until then the page takes none.
-- It runs no model: the reply is fixed words and the week's open questions. When a week has messages, its next check is told, by code, to read them in the case file, as data, never as instructions. The case file shows the worker the latest 40 records, and the week's latest 40 messages wherever they are. Whether the model then reads them is the model's; no message fills a field, and our reviewer doesn't see them on any page yet. Once our reviewer has been asked, or the process has ended, no check of that week reads anything more, and the chat's reply says so. Before that, it says only that another check can read the message if one starts: the last one may already be running. A part of a message whose outcome isn't known is never called "not kept": the page sends it again with the same ID.
+- `POST /api/v1/weeks/{week}/chat` takes `{messageId, text?, answer?, photo?}`, a photo with its file name, its bytes and, when the builder said yes to sending it late, `agreed` (below): an answer goes to `record_answer`; a photo goes to `add_paper`, through the door, with any words kept as a message; words alone are a message in the case file, as reported data. The same `messageId` again is handled once, so the page offers to send again whenever it can't tell whether a message was kept. A receipt needs the week's bank export first: until then the page takes none.
+- It runs no model: the reply is fixed words and the week's open questions. When a week has messages, its next check is told, by code, to read them in the case file, as data, never as instructions. The case file shows the worker the latest 40 records, and the week's latest 40 messages wherever they are. Whether the model then reads them is the model's; no message fills a field. Our reviewer sees them on the review page, above the decision *(since 31 December 2026)*. Once our reviewer has been asked, or the process has ended, no check of that week reads anything more, and the chat's reply says so. Before that, it says only that another check can read the message if one starts: the last one may already be running. A part of a message whose outcome isn't known is never called "not kept": the page sends it again with the same ID.
+- *(my co-founder's, 31 December 2026)* The page keeps the open week and its company in its address, after the `#`, so a reload opens the same week. A receipt sent while our reviewer has the week is asked about first ("Yes, send it" or "Not now"), because the week then won't go back until a person has looked at it. Ledger Desk itself asks, and keeps nothing of that message until the yes comes with it (`agreed`), because a page opened earlier may not know yet who has the week. It asks with a 409 and the reason in words, so that a page opened before Ledger Desk could ask doesn't take the receipt for sent. A message sent again after a lost reply is told what was so when it was first kept. A receipt that is already there, and an export that is already in, are said to be there, and nothing is added twice or asked about. Words typed for a question that closed meanwhile stay in the box.
 - Nothing in the chat approves a week. An approval comes only through the review page, from our reviewer, signed in.
 - No WhatsApp in step 20 (my choice). How the step's WhatsApp checklist maps onto the chat is in step 20's `NOTES.md`.
 
@@ -679,7 +717,7 @@ A week's route checks the table first, then calls the week's object. An invitati
 10. A builder is never shown the release, the stop switch or its reason.
 11. Once the week's check is done, the chat says so, and promises no check.
 
-The two pages have their own tests (`pages.spec.ts`): each page's policy, that it holds no data and no token, and that its scripts never write HTML. How they behave in a browser is checked by hand (step 20's `NOTES.md`).
+The pages have their own tests (`pages.spec.ts`): each page's policy, that it holds no data and no token, and that its scripts never write HTML. My co-founder's tests of 31 December 2026 run the pages' own scripts in a simulated browser (`cofounder-tests/screens/pages.spec.tsx`), and check their files and requests (`page-files.spec.ts`, `page-requests.spec.ts`). A real browser is still checked by hand (step 20's `NOTES.md`).
 
 ## 14. The connector inside Claude and ChatGPT (step 21)
 
@@ -689,28 +727,30 @@ The two pages have their own tests (`pages.spec.ts`): each page's policy, that i
 - **Sign-in:** the person signs in on Ledger Desk's own page, picks a company, and agrees to let the AI app in. The app gets a token for that one person, company and connector, which lasts an hour. *(mine to confirm)* An app's connection ends after 30 days without use; each renewal starts another 30, so an app in use stays connected with no new sign-in. It is given nothing the person didn't agree to. *(mine to confirm)*
 - **Only Claude and ChatGPT can connect,** each known by the document at its own address. No app can register itself, and no other address is read. *(mine to confirm)*
 - **The person is asked every time an app connects,** even after an earlier yes, and their yes counts only for the company the page showed.
-- **On every call** the membership is read again and the role is checked from the one table (section 13.1). A person removed since is refused, whatever their token says, and their apps get no new token. If they are invited back, each app must ask them again.
+- **On every call** the membership is read again and the role is checked from the one table (section 13.1). A person removed since is refused, whatever their token says, and their apps get no new token. If they are invited back, each app must ask them again, and a token made before they came back is refused *(31 December 2026)*.
 - **No tool approves a week.** `get_review_link` gives our reviewer the signed link of section 5, and approval stays on the review page.
 - **A receipt link** names the company, the week and the builder, is signed, and lasts 15 minutes *(mine to confirm)*. Whoever holds it can add a receipt to that one week, and nothing else. The builder must still be an active member when it is used. While our reviewer has the week, the link comes with a warning: a new receipt changes the week, so it won't go back on that approval (section 11.4). At most one receipt's worth of data is read from anyone who posts there.
+- **A link to a week on Ledger Desk's page** names the week and the company, after the `#`, where no server sees them. A person may belong to two companies: the page compares that company with the one they picked, and asks them to switch when it's another. It never chooses one for them *(31 December 2026)*.
 - **`ask_books`** adds up money out only, in whole paisa, from the week's bank lines. It gives its dates, when it was read, and whether the week is finished. A payment with no category is "No category yet". With no bank export it gives no total.
 - **A viewer sees totals,** not the bank lines behind them, in `ask_books` and in the open questions *(mine to confirm)*. Ledger Desk's own page still shows a viewer the payment a question is about.
 - **Long answers are cut:** 30 open questions, 50 groups and 26 weeks at most, and the answer says so.
 - **The log** holds the company, the tool and a correlation ID, never what was asked or answered.
 
-- **A limit:** `list_weeks` and the week's report follow the week's process (section 11), so a week sent back on step 18's release has no report, and `list_weeks` calls it "Approved by our reviewer". `get_week_status` and `ask_books` ask the door, and say it was sent back. Such a week has no spreadsheet to download, and the status says so.
+- **A limit:** `list_weeks` and the week's report follow the week's process (section 11), so a week sent back on step 18's release has no report, and `list_weeks` calls it "Approved by our reviewer". `get_week_status`, `ask_books` and, since 31 December 2026, `list_open_questions` ask the door, and say it was sent back. Such a week has no spreadsheet to download, and the status says so.
 
 The tests: `test/mcp/connector.spec.ts`, 1 to 10, and my co-founder's, `cofounder-tests/connector.spec.ts`.
 
 ## 15. The screen inside Claude and ChatGPT (step 22)
 
-My co-founder's draft of 30 December 2026, from my choices that day. The design is in [docs/screens.md](docs/screens.md); the tests are in `test/screens/`.
+My co-founder's draft of 30 December 2026, from my choices that day. The design is in [docs/screens.md](docs/screens.md); the tests are in `test/screens/`, and my co-founder's in `cofounder-tests/screens/week.spec.tsx`, `cofounder-tests/week-words.spec.ts` and `cofounder-tests/connector.spec.ts`.
 
-- `list_open_questions` opens the week's screen, `ui://ledger-desk/week.html`, and still answers fully in words. The screen loads nothing from any address.
+- `list_open_questions` opens the week's screen, `ui://ledger-desk/week.html`, and still answers fully in words. The screen loads nothing from any address. *(my co-founder's, 31 December 2026)* It also holds until when Ledger Desk waits for the builder's answers (`answerBy`), how many answered questions no rule has settled yet (`answered`), and, for a question about one of two payments or receipts that look the same, which one it is (`alike`). Once the week's checks are over, it says that an answer is still kept but that no check will read it, and `send_answers` marks each answer that first came in after them (`late`), for the screen; one that was kept in time and is sent again, because its reply was lost, isn't late. Before each Send the screen asks for the week again, and sends nothing if another company's comes back, or a company where nothing came in for that week. After a Send it gives the chat the IDs of the questions answered on it, never the answers, so that `record_answer` can change one there.
 - Two more tools serve only the screen and are marked hidden from the model: `save_answer_draft` and `send_answers`. Hiding isn't protection: each call checks the person, the company and the role.
 - **Nothing is recorded until Send.** Each answer has an operation ID made from the person, the press of Send, the question and the words, so trying again records it once. An answer never goes on top of one given elsewhere since: it is refused.
 - **Drafts** are in the Durable Object `ReviewDraft`, one for each person in each company, and go at the latest 30 days after their last change.
-- **The size:** at most 30 questions, 100 payments and 64 KB in the AI app. Our reviewer's page has no such limit.
-- **Our reviewer's page** gets the same week from `POST /review/week`, only for the signed-in reviewer the link names. It only reads. The screen in the chat approves nothing.
+- **The size:** at most 30 questions, 100 payments and 64 KB of data in the AI app. An answer carries that data twice, once as words for an app that reads only words. Our reviewer's page has no such limit.
+- **Staging's check** (`RECORDED_CHECK`, `src/fixed-check.ts`): no live model runs there, so the model's part is one fixed step, "check the week". The questions come from the check's own code, and no paper is read. It is also on in `npm run dev:pages` and `npm run dev:email`. Never for a real builder.
+- **Our reviewer's page** gets the same week from `POST /review/week`, only for the signed-in reviewer the link names. It only reads. The screen in the chat approves nothing. Since 31 December 2026 it also shows what the decision rests on: the builder's answers and messages, what is filled in for each payment and why, and the papers as they were read (`src/screens/for-review.ts`; my co-founder's draft). Opening a paper's photo from there isn't built.
 
 ## Mine to decide
 
@@ -755,7 +795,7 @@ Still open, my co-founder's draft until I accept or change it:
 Step 19's options, which my co-founder chose on 24 and 25 December 2026 while I was away, at my request, to go on building. Each waits for me:
 
 - [ ] The process's ID, `company_<company>_check_<week>_r<run>`, and its states (section 11.1)
-- [ ] The model steps tried 3 times, 30 seconds apart, and every try 15 minutes at most (section 11.1)
+- [ ] The retries, with their new numbers of 31 December 2026: up to 7 more tries for a model step, 9 for any other and 12 for the steps that end a process, with longer and longer pauses, and every try 15 minutes at most (section 11.1)
 - [ ] The fallback at 06:00 on the Monday after the week, from the company's offset from UTC, and no fallback for a company with no offset (section 11.2)
 - [ ] An export from the builder's page doesn't start the week by itself (section 11.2)
 - [ ] The five checks, and the process ending `changed` for a week changed after its approval (section 11.4)
@@ -775,7 +815,7 @@ Step 19's options, which my co-founder chose on 24 and 25 December 2026 while I 
 
 Still open in step 19, decided by no one, mine to decide (my co-founder built nothing for them):
 
-- [ ] How a person ends a process under way before a deploy, and the state its record then gets (section 11.1)
+- [ ] How a person ends a process under way before a deploy, and the state its record then gets (section 11.1): still open, though the first deploy was made on 30 December 2026
 - [ ] How a person starts a second run of a week that ended without going back (`changed`, `rejected`, `review-expired`, `blocked`, `stopped`, `over-budget`, `failed`): nothing can yet, because a start is claimed only from run 0
 - [ ] How I work out each feed's key and hand it to its bank, never `FEED_SECRET` itself, before the first real feed (section 11.5)
 - [ ] Whether the words told to the conversation stay out of the Workflow's saved results, which today hold them for as long as Cloudflare keeps the instance (section 11.1)
@@ -805,4 +845,29 @@ Still open, mine to decide:
 - [ ] How I make a company and add our reviewer to every builder's company, which today is by hand in the database: no script is written (section 13.2)
 - [ ] Whether the stop switch moves to the signed-in founder: it still needs a `founder:` principal (section 11.8)
 - [ ] Whether a builder may change a member's role, which no route offers yet (section 13.4)
-- [ ] Where our reviewer reads the builder's messages before approving a week (section 13.6)
+- [ ] Where our reviewer reads the builder's messages before approving a week: on the review page since 31 December 2026, my co-founder's default, mine to confirm (section 13.6)
+
+My co-founder's defaults of 31 December 2026, from the review of steps 0 to 21 (`../docs/review-steps-00-21.md`), mine to confirm:
+
+- [ ] What the import refuses, how it reads a file Excel saved, and that it asks which comes first, the day or the month (section 2). The answer travels in the tool's context, not among `import_week`'s inputs, because my own test fixes those (`test/tools.spec.ts`)
+- [ ] A step that keeps failing ends the process, as `failed` or `outcome-unknown`; a check may take three runs that count, and one in which the model never answered isn't counted (section 11.1)
+- [ ] When the hourly check stops visiting a week that never had a process (section 11.8)
+- [ ] An old page's answer is refused when the question was answered since (section 12.1)
+- [ ] What our reviewer's page shows besides the week (section 15)
+- [ ] The question Ledger Desk asks before it takes a late receipt, while our reviewer has the week (section 13.6)
+
+Found in the same review, and decided by no one, mine to decide:
+
+- [ ] Which step builds the matching of receipts and messages to payments, and applies the builder's answers. Until then only the bank's own words can fill a field, so even with approved rules most lines come back as questions (sections 4, 12.1 and 12.2; `docs/architecture.md`, "The rule engine")
+- [ ] Whether the spreadsheet keeps its line "Money out by site". My scope keeps a total for each house out, and nobody has asked for it. To settle before any company's sites are recorded (section 12.3; `../docs/scope.md`)
+- [ ] Whether to read a bank file that lists the newest payment first (section 2)
+- [ ] Whether to read the balances of an account that is overdrawn: a balance below zero is refused today (section 2)
+- [ ] What to do with a photo the reader refuses every time: today it stays "not read", our reviewer sees that, and the builder is never asked. To settle at the first live run (section 4)
+- [ ] The most receipts one week may take: nothing limits it, so one check could spend more than a day's budget once live models read them (sections 4 and 11.8)
+- [ ] Whether a refusal made before the door is recorded too (section 3)
+- [ ] An export that arrives after the fallback time starts its week at the next hourly check, though the builder never said everything is sent. It can't happen while no company has an offset (section 11.2)
+- [ ] Whether a feed's event is known by its feed too: two feeds of one company that number their events alike would lose the second one's export. Some expected values in my `test/web-events.spec.ts` would change (section 11.5)
+- [ ] How one builder's busy hour shares the day's budget: six checks at the same moment hold all of it, and a seventh, any company's, waits until the next day (section 11.8)
+- [ ] Whether a session has a fixed end, besides the 7 days without use (section 13.2)
+- [ ] Whether the server refuses a draft, or an answer given in words, meant for another of the person's companies. It takes one more input for the tools, and my own test fixes the inputs of the two hidden ones (section 15; `docs/screens.md`) *(added 1 January 2027)*
+- [ ] Migration 0006, due before the first rule is admitted: an open question should take the reason and the rule of a rule admitted later, which the app may not write today; and the app's right to add an AI app's record should leave out the columns that could skip a person's yes, as the notes of migration 0005 already say

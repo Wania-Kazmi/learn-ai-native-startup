@@ -3,18 +3,19 @@
 // things cannot be compared, the answer is "unknown" or "none", never "agree".
 import type { Site } from "./types.ts";
 
-/** Upper case, split on anything that is not a letter or a digit. */
+/** Upper case, split on anything that is not a letter, with its marks, or a digit: in any script. */
 export function tokens(text: string): string[] {
   return text
+    .normalize("NFC")
     .toUpperCase()
-    .split(/[^A-Z0-9]+/)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter((token) => token.length > 0);
 }
 
 // Words that say nothing about who was paid.
 const NAME_STOP_WORDS = new Set(["THE", "AND", "OF", "CO", "INV", "INVOICE", "BILL", "REF", "NO", "DR", "CR"]);
 
-const isDigitsOnly = (token: string): boolean => /^[0-9]+$/.test(token);
+const isDigitsOnly = (token: string): boolean => /^\p{N}+$/u.test(token);
 
 /** The tokens of a name: no digit-only tokens and no stop words. */
 export function nameTokens(text: string): string[] {

@@ -57,7 +57,13 @@ It never changes a record, pays anyone, gives tax or bookkeeping advice, guesses
   - The worker reads every amount in the model's reply that has a rupee marker next to it:
     - before the number: `Rs`, `Rs.` or `PKR`;
     - after the number: `PKR` or `rupees`;
+    - *(my co-founder's, 31 December 2026, mine to confirm)* also `rupees` before the number, `Rs` after it, other spellings (`rupay`, `rupiye`, روپے) and a rupee sign on either side, because a made-up "250,000 Rs" got past the check. Urdu and Arabic digits are read as 0 to 9. In "House 2 Rs 187,500", only the second number is read;
     - in capitals or small letters, with or without a space.
+  - What may stand between the two *(my co-founder's, 31 December 2026, mine to confirm)*:
+    - beside a number written like an amount (with a comma, with decimals, or of four digits or more, unless it could be a year): a bracket, a sign or a line break too, as in "Rs (125,000.00)" or "2,50,000/- PKR";
+    - beside any other number, which may be a house, a count or a year: nothing but spaces, a colon after the marker, or a minus sign. So a right answer isn't held back for the 3 in "187,500.00 rupees: 3 payments";
+    - an amount with a minus sign, in front of the number or of its marker, is read, and never equals a total: nor does one in thousands, lakhs, crores or millions. The dash in "House 2 - Rs 187,500.00" is no minus sign;
+    - a category's number, such as 5010, is written like an amount, but isn't read when the marker beside it has an amount on its other side, nor after a heading that gives the currency. So "Cement and steel (5010): Rs 187,500.00" isn't held back, nor is a list under "Totals (PKR):" whose first word is 5010. A made-up figure with exactly a category's digits, in that one place, isn't caught either.
   - The amount may have paisa or not. It may use Western grouping (`187,500`), lakh grouping (`1,87,500`) or none (`187500`).
   - It compares each amount by value, in paisa, with the totals the tool returned **for this question**. Totals from earlier questions in the same conversation don't count. On Pi, totals the tool returned before a crash still count.
   - If every amount matches, or the reply has none, the builder gets the reply as the model wrote it, and `figuresChecked` is true.
@@ -67,7 +73,7 @@ It never changes a record, pays anyone, gives tax or bookkeeping advice, guesses
 
   - **Why:** the model can misread or make up a number, and a figure a builder relies on must come from the records.
   - **Its limits:**
-    - The check doesn't read a figure with no rupee marker next to it, such as "a total of 187,500".
+    - The check doesn't read a figure with no rupee marker next to it, such as "a total of 187,500" or "250k" alone, an amount in words, or a short form such as "2.5L rupees".
     - It doesn't check the house, category, dates or number of payments the reply puts beside a figure either.
     - The golden questions (instruction 5) can give a first look at these, if I include such cases.
 - **A question outside the job:** advice, tax, paying someone, changing a record or another company. The model is told to answer with exactly this sentence, with no figure and no tool call:
@@ -99,7 +105,7 @@ It never changes a record, pays anyone, gives tax or bookkeeping advice, guesses
 
 ### How the tests reach the model
 
-`src/recorded.ts` holds the two test models. Each worker uses them when its Worker runs with `MODEL_MODE=recorded`, which only the test setup sets. Each test writes its own answers into them:
+`src/recorded.ts` holds the two test models. Each worker uses them when its Worker runs with `MODEL_MODE=recorded`, which the test setup sets. *(Since steps 19 to 21, so do the week run, `npm run dev:pages` and `dev:email`, and the online test version: `cloudflare.config.ts`.)* Each test writes its own answers into them:
 
 - for Pi, with `recordedPi.setResponses(...)`;
 - for the SDK, with `useSdkModel(new ScriptedModel(...))`.
@@ -154,7 +160,7 @@ Decided by me on 20 December 2026, in a question dialog, and recorded in `ventur
 - [x] What the worker adds up: money spent, in the eight spending categories (section 1)
 - [x] What the check does with a figure the tool didn't return for this question: replace the reply (section 4)
 - [x] The main model: Claude Haiku 5.5, carried over from step 6 (section 6)
-- [x] The economy model: DeepSeek V4.1 Flash on Workers AI, though it costs three times Haiku 5.5's price per token (section 6)
+- [x] The economy model: DeepSeek V4.1 Flash on Workers AI, though it costs three times Haiku 5.5's price per token *(three times for tokens in and 2.4 times for tokens out: my co-founder's correction, 31 December 2026)* (section 6)
 - [x] How the real models are reached: AI Gateway, with Unified Billing (section 6)
 - [x] The SDK worker answers the golden questions live too, on the main model (section 6)
 

@@ -669,12 +669,11 @@ function checkQuestions(week: WeekInput, result: DeskResult): void {
     }
   }
 
-  const rowsInNumberOrder = [...result.questions]
-    .sort((a, b) => a.number - b.number)
-    .map((question) => rowOfLine.get(question.lineId) ?? 0);
-  expect(rowsInNumberOrder, "Questions are numbered in the bank's order.").toEqual(
-    [...rowsInNumberOrder].sort((a, b) => a - b),
-  );
+  // My co-founder's change, 31 December 2026: the list is in the bank's order, and a number no longer moves
+  // when a question is added, because a builder may answer by number (SPEC.md, section 10). The numbers of the
+  // first run are still in the bank's order (test/spec-traps.test.ts), and test/second-look.test.ts holds the rest.
+  const rowsAsListed = result.questions.map((question) => rowOfLine.get(question.lineId) ?? 0);
+  expect(rowsAsListed, "Questions are listed in the bank's order.").toEqual([...rowsAsListed].sort((a, b) => a - b));
 }
 
 /**

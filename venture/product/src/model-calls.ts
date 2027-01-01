@@ -59,6 +59,12 @@ export function callOf(reply: AssistantMessage, kind: ModelCall["kind"], run: st
 	};
 }
 
+// Whether a run did nothing: the model never answered in it, and no call of it was charged for.
+export function cameToNothing(calls: readonly ModelCall[], run: string): boolean {
+	const FAILED = ["error", "aborted", "no_reply"];
+	return calls.every((call) => call.run !== run || (FAILED.includes(call.stopReason) && call.costUsd === 0));
+}
+
 // A call that threw before the service replied: whatever it used, the service didn't say.
 export function callWithoutReply(kind: ModelCall["kind"], model: string, timestamp: number, error: unknown): ModelCall {
 	return {

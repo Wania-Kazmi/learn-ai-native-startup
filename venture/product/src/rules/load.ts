@@ -3,7 +3,9 @@
 // document ID (`knowledge/` and its path without `.md`) and its version (`sha256:` and the lock's
 // hash of its bytes). The loader stops:
 // - when the lock comes from a build that showed drafts (`drafts` isn't "hidden"), or doesn't say;
-// - when an admitted document is missing, or its bytes don't match the lock.
+// - when an admitted document is missing, or its bytes don't match the lock;
+// - when a Bank words table stands outside rules/, the one folder where only my accountant approves
+//   (venture/ksor/.ksor/governance.yaml).
 // It never loads a draft, nor a document taken down (one the lock admits to no one).
 //
 // scripts/admitted-rules.ts runs it with Node to write the generated rules that src/rules/admitted.ts
@@ -131,7 +133,9 @@ export function admittedRules(lock: KsorLock, docs: Readonly<Record<string, stri
 		const id = `knowledge/${entry.path.replace(/\.md$/, "")}`;
 		const version = `sha256:${entry.sha256}`;
 		documents.push({ id, path: entry.path, version });
-		bankWords.push(...bankWordsRows(text, id, version, entry.path));
+		const rows = bankWordsRows(text, id, version, entry.path);
+		if (rows.length > 0 && !entry.path.startsWith("rules/")) fail(`${entry.path} holds a Bank words table outside rules/, where my accountant's approval isn't asked for`);
+		bankWords.push(...rows);
 	}
 	return { format: 1, lock: lock.build_id, documents, bankWords };
 }

@@ -4,69 +4,42 @@ From step 16 on, this folder is the product: one Cloudflare Worker, built tests 
 
 The sections from "The slice" to "Trade-offs I accept" were drafted by my co-founder on 22 December 2026, from my choices that day and the academy's rails and defaults. All of it is my co-founder's draft until I read and commit it. Lines marked *(mine to confirm)*, and every question in `docs/architecture.md`'s "Still mine to decide", wait for me.
 
-**Since step 20 (my choice, 26 December 2026), builders sign in** with a 6-digit code, and answer in a chat on Ledger Desk's own page. Wherever this file says a builder uses a signed link, read "signed in". Our reviewer still approves through a signed link, and must be signed in too (`spec.md`, section 13).
+**Since step 20 (my choice, 26 December 2026), builders sign in** with a 6-digit code, and answer in a chat on Ledger Desk's own page. Wherever this file says a builder uses a signed link, read "signed in". Our reviewer still approves through a signed link, and must be signed in too (`spec.md`, section 13). One exception: the receipt link of step 21 works without a sign-in, for 15 minutes (`spec.md`, section 14).
 
 ## The slice (chosen 22 December 2026)
 
 - **One checked week for one small house builder.** In: one bank account's export for one week, receipt photos and the messages that matter. Out: one spreadsheet with two tabs, checked payments and questions to answer. Why: it's my first offer; whether a builder pays for it is what the pilot tests.
 - **Every bank line is on it, and the totals equal the bank export.** Why: a builder can see that nothing was dropped or changed.
 - **Our reviewer approves every week before it goes back,** through a signed link that works for 24 hours. The rule lives in the door's code (my choice, 22 December 2026). Why: my offer says a reviewer checks the evidence.
-- **Builders use a private page, opened from a signed link, to upload, answer and download.** The connector inside Claude and ChatGPT is built too (steps 21 to 23). Why: my pilot plan already has a private upload; WhatsApp, email and schedules wait (`docs/architecture.md`, "Channels").
+- **Builders use a private page, opened from a signed link, to upload, answer and download.** The connector inside Claude and ChatGPT is built too (steps 21 and 22; long work comes in step 23). Why: my pilot plan already has a private upload; WhatsApp, email and schedules wait (`docs/architecture.md`, "Channels").
 - **It posts to no books, pays nobody, files no tax and signs off no accounts.** Why: those aren't the offer.
 
 ## Architecture: one core, two faces
 
 - **Both faces call one core, in one Worker.** Face 1 is the standalone worker; face 2 is the MCP server at `/mcp`. Why: a rule written once reaches every channel, and one fix fixes both.
-- **Each tool is defined once, in `src/tools/`,** with its Zod schema and the role it needs. Why: the worker calls it and the MCP server lists it, so no tool exists in one face only.
+- **Each tool is defined once, in `src/tools/`,** with its Zod schema and the role it needs. The worker has its own, and the MCP server lists ones written for people; only `record_answer` serves both the page and the connector. Why: one definition and one role check, whoever calls it.
 - **One Durable Object per conversation, and a conversation is one checked week** (my choice, 22 December 2026), named `company:<company>:conversation:<week>`, with Pi's registry created inside it, never at module scope. Why: each conversation keeps its own state and survives a crash.
 - **One Workflow per business process:** checking one week is one Workflow (step 19). Why: a week can wait days for answers and our reviewer, and a Workflow survives restarts and runs nothing while it waits.
-- **Neon for every record, with forced row-level security,** and one tenant module that sets the company on each transaction (step 20). Why: a forgotten filter can't show one builder another's week.
+- **Neon for every record, with forced row-level security.** One tenant module finds the company once per request (step 20), and the records and the door set it on each of their transactions. Why: a forgotten filter can't show one builder another's week.
 - **The company comes from the signed link or the sign-in** (until step 20, a fixed made-up test company), and names the conversation's Durable Object (step 18). Never from a tool's input, the request, a document or the model. Why: a page, a paper or a model can be wrong or hostile.
-- **The role contract is checked in code:** the builder uploads, answers and downloads the checked week; our reviewer accepts or corrects each field *(mine to confirm)* and approves every week; I run the service. An approval comes only through a signed link or a signed-in screen, never a chat reply. Why: authority comes from the sign-in and the role, never from the model.
+- **The role contract is checked in code:** the builder uploads, answers and downloads the checked week; our reviewer accepts or corrects each field *(mine to confirm)* and approves every week; I run the service. An approval comes only through our reviewer's signed link, opened on Ledger Desk's review page by that reviewer, signed in: never by the link alone, on a screen in an AI app, or in a chat reply. Why: authority comes from the sign-in and the role, never from the model.
 - **A model only reads.** It turns a paper into a reading; no field's value ever comes from a model. Why: my review desk's rule (`../prototype/review-desk/SPEC.md`, section 13).
-- **A field is filled only from evidence:** an admitted rule that quotes its evidence (a paper, a tied message or the bank's own words), or the builder's answer or our reviewer's correction with its basis, applied as an admitted rule says. Otherwise it's a question. Why: a builder can trust a checked line only if it rests on a rule and a quote.
+- **A field is filled only from evidence:** an admitted rule that quotes its evidence (a paper, a tied message or the bank's own words), or the builder's answer or our reviewer's correction with its basis, applied as an admitted rule says. Otherwise it's a question. So far only the bank's own words count: matching receipts to payments isn't built, and an answer fills nothing yet (`spec.md`, sections 4 and 12.1). Why: a builder can trust a checked line only if it rests on a rule and a quote.
 - **A tool with side effects saves its idempotency key with `api.memo()` before the outside call.** Only then is it replay-safe; a tool that only reads may be marked `replay: "safe"`. Why: a crash and a rerun never do the thing twice.
 - **Money is an exact decimal with a currency,** added in whole paisa, never in floating point. Why: totals must equal the bank export to the smallest unit.
 
 ## Where each job runs (decided 24 December 2026)
 
-My choices of 24 December 2026 for step 19, drafted here by my co-founder; their rows are in `../docs/decision-log.md`. Lines marked *(mine to confirm)* are my co-founder's defaults.
+My choices for step 19, in short. The whole text, with my co-founder's defaults that wait for me, is in `docs/architecture.md`, under the same title.
 
-- **The week's Durable Object runs only the model's work:** reading the papers and checking the week, one run at a time, each run one step of the week's Workflow. Why: a run is short once nothing in it waits for a person.
-- **Checking one week is one Workflow** (`WeekCheck`). The week's worker starts it with a stable ID built from the company and the week, written only with the letters, digits, `-` and `_` that a Workflow ID allows, since it refuses colons *(the exact form: mine to confirm)*. Its steps, in order:
-  1. read and check;
-  2. wait for the builder's answers;
-  3. read and check again;
-  4. wait for our reviewer;
-  5. send the week back with its spreadsheet;
-  6. tell the conversation.
-
-  Each step's result is saved, and small: IDs and counts. A step that ends the process also saves the words told to the conversation, which can hold the week's totals or our reviewer's reason (`spec.md`, section 11.1). Why: the week's steps must run in order, survive a restart and happen once. *(As built, these six are 15 named steps, listed in `spec.md`, section 11.1, plus the waits for the next day's budget; a week that goes back runs 14 of them, since that ending leaves no question.)*
-- **A week starts when it's ready:** its export is in, and the builder has pressed "I've sent everything" on their signed link, or the fallback time has passed *(the day after the week ends, at 06:00 in the builder's own time, kept as an offset from UTC: mine to confirm)*. Why: the first check sees everything the builder sent, and nothing waits for an export.
-- **Every hour, a Cron Trigger** starts any week that is ready and hasn't started. It also compares the process records in Neon with the Workflows, reporting what doesn't match and fixing nothing. It never starts a week that has already run: a second run is a person's choice. Why: a start that failed is caught within the hour, and nothing restarts on its own.
-- **The builder's answers:** the Workflow waits up to 2 days, with nothing running, until every question is answered, then goes on to our reviewer with any still open. The answers come through the builder's signed link. Why: slower weeks for no guesses, within one week's rhythm.
-- **Our reviewer's approval waits inside the Workflow,** with `waitForEvent`, for the link's 24 hours.
-  - In a week's process, only the Workflow sends the week back, through the door. Before it does, trusted code checks five things: who approved, that they may, that the approval names this very week, that it is still valid, and that the worker hasn't been stopped.
-  - On the process's release, `week-worker.v2`, the model is no longer offered `request_approval` or `send_back_week`. Step 18's release, `week-worker.v1`, still offers them, and every company starts on it until I decide (`spec.md`, section 11.4).
-  - A rejection is recorded and the conversation told. Nothing goes back, and the week ends in a clear state, as it does when no review comes.
-
-  Why: a checked week is what the week's process produces, so approving it belongs to the process (the book's lesson 34.6), and sending it back is out of the model's reach.
-- **Web events: a made-up bank's signed feed delivers a week's export.**
-  - The endpoint checks the signature in constant time, puts the event on a Cloudflare Queue with its event ID, and answers at once.
-  - The consumer drops an event ID it has already seen, imports the export through the door, and has the week's worker start the week if it's ready.
-  - The feed is its own member of the company, allowed only to import, with its own key. The company comes from the key that verified the signature, never from the event.
-
-  Why: the endpoint does no slow work, and a Queue delivers each event at least once.
-- **An outbox in Neon,** written in the same transaction as each change that starts or wakes a week: an export imported, "I've sent everything", the last open question answered, a process recorded, and our reviewer's click. The consumer accepts each event once. Why: neither the change nor its event can happen without the other.
-- **One coordinator Durable Object per worker** holds four things:
-  - a budget, reserved before each model run and settled after it;
-  - a lock per company and week;
-  - a stop switch that halts new work while a running step finishes, checked before every step with consequences;
-  - the weeks it tracks, so the hourly check can visit every week.
-
-  *(Built with my co-founder's defaults, mine to confirm: US$1.00 of model use a day, US$0.15 reserved for each model step, at most three waits for the next day, and only a `founder:` principal flips the switch: `spec.md`, section 11.8.)* Why: many weeks share one worker's money and one off switch.
-- **The process ID, each lock and every event carry the company,** and nothing acts on an event for another company's week. Why: one builder's event must never start or change another's week.
-- **Step 19 also builds the rest my spec gives it:** the builder's answers (`record_answer`), our reviewer's corrections (`record_review`), the two-tab spreadsheet file, and the hard checks K4, K7 and K9 to K12. Why: my spec's section 9 puts them here.
+- **The week's Durable Object runs only the model's work,** one run at a time. Why: a run is short once nothing in it waits for a person.
+- **Checking one week is one Workflow** (`WeekCheck`). It starts once the export is in and the builder has said "I've sent everything", or the fallback time has passed, and only for a company on release `week-worker.v2`: every company starts on v1 until I decide (`spec.md`, section 11.4). It checks, waits up to 2 days for the builder's answers, checks again, waits up to 24 hours for our reviewer, and only then sends the week back. Why: its steps must run in order, survive a restart and happen once.
+- **A web event goes on a Queue, and its consumer accepts it once.** Why: the endpoint does no slow work, and a Queue can deliver an event twice.
+- **Every hour, a Cron Trigger** starts any ready week that hasn't started, and reports what doesn't match. It never starts a week that already ran. Why: a failed start is caught within the hour, and a second run is a person's choice.
+- **An outbox in Neon** holds each event that starts or wakes a week, written with the change itself. Why: neither can happen without the other.
+- **One coordinator Durable Object** holds the day's model budget, a lock for each week, the stop switch (which only the tests can press yet: `spec.md`, section 11.8) and the weeks to visit. Why: many weeks share one worker's money and one off switch.
+- **The process ID, each lock and every event carry the company.** Why: one builder's event must never touch another's week.
+- **A week under way replays its saved steps by name,** so a change to `src/process/week-check.ts` keeps each step's name and order, or is deployed only when no week is under way (`spec.md`, section 11.1).
 
 ## The three records
 
@@ -127,18 +100,19 @@ My choices of 24 December 2026 for step 19, drafted here by my co-founder; their
 
 ## Commands
 
-- `npm test` runs every test in the Workers runtime: mine in `test/`, and my co-founder's in `jobs/spec/` and `cofounder-tests/`.
+- `npm test` runs every test: mine in `test/` and my co-founder's in `jobs/spec/` and `cofounder-tests/`, in the Workers runtime, then the pages' and screens' in a simulated browser. One file: `npx vitest run test/<file>`.
 - `npm run typecheck` writes the Worker's types (`cf workers types`), then checks the code and the tests with TypeScript.
 - `npm run dev` starts the local dev server (`cf dev`). A question asked of it in live mode calls the real models, so ask me first.
 - `npm run dev:pages` is `npm run dev` with sign-in codes and invitations printed in its terminal, for made-up addresses only, so the pages at `/app` and `/review` can be used, and with the recorded models, so it never costs model money. Its records are on Neon's dev branch. Ask me first too.
 - `npm run dev:email` is `dev:pages` with the emails sent for real, through Resend, and none printed. It needs `RESEND_API_KEY` in `.dev.vars`. Until I own a domain, only my own address gets them. Ask me first too. *(Added by my co-founder, 30 December 2026.)*
-- `npm run eval` runs the golden questions against the real models, so it costs money: ask me each time.
+- `npm run eval` runs the golden questions against the real models, so it costs money: ask me each time. So does `npm run eval:tools`, which checks which of the connector's tools a model picks.
 - `npm run show:waiting` shows the week's object while it waits for our reviewer, on a made-up company with the recorded models. It's free.
-- `npm run rules` writes `src/generated/admitted-rules.json` from `venture/ksor/`'s lock and the documents it admits, and `npm run prompts` writes `src/generated/prompts.json` from `prompts/`. Both are free and local, and you run them: `rules` after `venture/ksor/` changes (an approval in it is mine to record), and `prompts` after a file in `prompts/` changes. A test, or the jobs runner, says when one is due. `npm run build` runs both, then `npm run typecheck` and `cf build`.
+- `npm run rules` writes `src/generated/admitted-rules.json` from `venture/ksor/`'s lock and the documents it admits, and `npm run prompts` writes `src/generated/prompts.json` from `prompts/`. Both are free and local, and you run them: `rules` after `venture/ksor/` changes (an approval in it is mine to record), and `prompts` after a file in `prompts/` changes. A test, or the jobs runner, says when one is due. `npm run build` runs both and `build:screens`, then `npm run typecheck` and `cf build`.
 - `npm run build:screens` builds the screen in `screens/` into `src/generated/screens.json`. It's free and local, and you run it after `screens/` changes; a test says when it's due. *(Added by my co-founder, 30 December 2026.)*
 - A reconciliation, which settles an unknown outcome by its key (the door's `reconcile`, for me only), has no command or screen yet; building one is mine to plan. Until then, an unknown outcome waits, and you tell me when you see one.
 - `npm run worker:jobs` runs step 18's fifty made-up jobs on the live models and Neon's dev branch, so it costs money: ask me each time. `npm run worker:jobs -- --check` makes no model call and no write, but starts the dev server, which reaches Cloudflare: ask me first too. `npm run worker:jobs -- --summary` only prints what the jobs so far used. It's free.
-- `npm run week:run` runs one week's whole process for the made-up company `demo-process` on the recorded models (free), with its records on Neon's dev branch and the Workflow in the local dev server, which reaches Cloudflare: ask me first, each time. `-- --approve` approves as our made-up reviewer, through the review page; `-- --history` saves the step history as `workflow.png`. `-- --live` uses the real models instead, so it costs money: never without my yes for that run.
-- `npm run db:roles`, `db:migrate` and `db:seed-demo` change Neon's dev branch: I run them myself, on my Mac. `npm run db:check` keeps nothing it writes, but reaches the dev branch: you run it only with my yes, each time.
+- `npm run week:run` runs one week's whole process for the made-up company `demo-process` on the recorded models (free), with its records on Neon's dev branch and the Workflow in the local dev server, which reaches Cloudflare: ask me first, each time. `-- --approve` approves as our made-up reviewer, through the review page; `-- --history` saves the step history as `workflow.png`. `-- --live` uses the real models instead, so it costs money: never without my yes for that run. Its week, 2026-W51, already went back, and a week never runs twice: another run needs another made-up week.
+- `npm run db:roles`, `db:migrate` and `db:seed-demo` change Neon's dev branch: I run them myself, on my Mac. `db:roles` gives the roles new passwords, so the online test version can't reach its records until I set its `DATABASE_URL` secret again. `npm run db:check` keeps nothing it writes, but reaches the dev branch: you run it only with my yes, each time.
+- **A deploy** of the online test version needs `LEDGER_DESK_URL` and `--mode staging` together, and my yes each time. Anything else is refused by `cloudflare.config.ts`, and the Worker on my Mac has another name, `ledger-desk-local`, so its settings can't take the online version's place *(31 December 2026)*. A `cf` command that reaches the online Worker names it: `--worker ledger-desk-staging`.
 - `npx cf auth login` signs me in to Cloudflare: I run it myself, with `!`.
 - You run every `cf` command for me, and I approve each one, except `cf workers secrets update`: I run that one myself, in a separate Terminal window, never with `!` in the chat and never with the value on the command line.

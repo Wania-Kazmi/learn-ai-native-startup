@@ -30,6 +30,13 @@ function required(name: "DATABASE_URL" | "OWNER_DATABASE_URL"): string {
 				"the wall's evidence is the last run recorded in step-05-the-cloud-in-an-afternoon/NOTES.md.",
 		);
 	}
+	// When the driver can't read an address, its error prints the whole of it, password included. So
+	// it is read here first, the way the driver reads it (its scheme, then the rest as a web address),
+	// and an address that can't be read is named by its setting only (added 31 December 2026).
+	const scheme = URL.canParse(value) ? new URL(value).protocol : "";
+	if (!/^postgres(ql)?:$/.test(scheme) || !URL.canParse(`http:${value.slice(scheme.length)}`)) {
+		throw new Error(`${name} in .dev.vars isn't a database address the driver can read. It should start with postgresql://. Its value isn't shown.`);
+	}
 	return value;
 }
 

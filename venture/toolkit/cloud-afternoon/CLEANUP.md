@@ -17,6 +17,11 @@ This is everything step 5 created, with how to delete each item. My co-founder n
 
 ## Last: after the end-of-step review (instruction 8)
 
+**Read this first (31 December 2026, from my co-founder's review of steps 0 to 21).** My product came after this list, and it uses some of the same things:
+- **The product has its own Neon project, `ledger-desk`. Never delete that one.** Row 3 is only about `ledger-desk-toolkit`, this exercise's project.
+- **The two sign-ins stay for now.** The product has used Neon's since step 16 and cf's since step 21. For rows 4 and 7, write "kept: the product uses it" and the date in the last column, and end them when I no longer build from this Mac. Wrangler's own sign-in, in row 7, may still be ended: only the read-only look at the online Workflow uses it.
+- Row 5's three files are this folder's own, not the product's, so they can go.
+
 **Before row 3:** the empty-id rule is in the live database since 11 December 2026 (`npm run db:no-empty-company`, which I ran myself), so all the wall tests run. Optionally, with my OK: `npm run db:unforce`, the tests (8 should fail), then `npm run db:force` straight after. Then I run all the tests once more and write the date and the result in `step-05-the-cloud-in-an-afternoon/NOTES.md`. After row 3, the wall tests (12 until 11 December 2026, 24 since) can't run any more, so that recorded run is the wall's evidence. The 9 local tests, the type checks and the build still run.
 
 | # | What | Where | How I delete it | How I check it's gone | Deleted on |

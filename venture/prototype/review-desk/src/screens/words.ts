@@ -179,7 +179,7 @@ export const WORDS = {
     what: "Give the desk one week of records: a bank export, photos of receipts and the few messages that matter. For each bank line it fills three fields, and it asks about the rest.",
     sampleTitle: "Sample week",
     openSample: "Open the sample week",
-    ownTitle: "Your own files",
+    ownTitle: "Practice files only",
     bankExport: "Bank export (needed)",
     photos: "Photos of receipts",
     messages: "Messages",
@@ -188,7 +188,7 @@ export const WORDS = {
     filesStay: FILES_STAY,
     checkFiles: "Check these files",
     openDesk: "Open the review desk",
-    aiOff: "Reading photos with AI is off on this page. Type what a paper says, or leave it. A payment with no reading becomes a question.",
+    aiOff: "Only a bank file can be loaded here. The houses and categories are the made-up builder's.",
     onAPhone: "On a phone?",
     answerAsBuilder: "Answer as the builder",
     getBack: "You get back one spreadsheet with two tabs: checked payments, and questions to answer.",
@@ -347,6 +347,7 @@ export const WORDS = {
       amount: "Amount",
       reference: "Number",
       cash: "Paid in cash",
+      linked: "Linked elsewhere",
     },
 
     // What one piece of evidence is. The keys are the core's Evidence kinds.
@@ -395,6 +396,8 @@ export const WORDS = {
     openBuilderPage: "Open the builder's page",
     openPayment: "Open the payment",
     preview: "What the builder sees",
+    previewNotSure: "The builder was not sure",
+    previewNotSureNote: "The builder's page does not ask this again. If they tell you, tap their answer here.",
     labels: {
       about: "About",
       known: "What we already have",
@@ -469,6 +472,12 @@ export const WORDS = {
     seeSpreadsheet: "See your spreadsheet",
     changeOne: "Go back and change one",
     nothingPaid: `${NOTHING_POSTED} ${NOBODY_PAID}`,
+  },
+
+  // The sample week open in two windows: the reviewer's desk beside the builder's page.
+  windows: {
+    changed: "This week changed in another window. This page shows it now.",
+    notUndone: "The week changed in another window. Nothing was taken back.",
   },
 
   // The Sites page: money out for each site, with what cannot be placed yet in its own group.
@@ -548,7 +557,7 @@ export const WORDS = {
     },
     guess: GUESS,
     wrongEvidenceIsAGuess: "A right value that rests on the wrong evidence counts as a guess.",
-    mustBeZero: "Guessed and Wrong must both be 0. A test fails the build when either is above 0.",
+    mustBeZero: "Guessed and Wrong must both be 0. A test fails when either is above 0.",
     // What a missing fact reads in the sentence about who wrote the expected answers.
     notYet: "not yet",
     // The other counts the page shows.
@@ -654,6 +663,8 @@ export const WORDS = {
     stop: STOP_SHEET,
     bankFile:
       "We could not read this bank file. It needs one row for each payment, with a date, the bank's words and an amount.",
+    bankFileLetters:
+      'Some letters in this file cannot be read, so a name in it could come out wrong. Open it in Excel or Google Sheets, save it as "CSV UTF-8", and load that file.',
     noLinesLoaded:
       "No lines were loaded. One bad row stops the whole file, because the totals could no longer be proved. Fix the file and load it again.",
     // The part of a row that has a problem. The keys are the core's names for the parts.
@@ -693,7 +704,7 @@ export const WORDS = {
     noAnswers: "No answers yet. Answer a question on the builder's page and it shows here.",
     noQuestionsForBuilder: "No questions wait for you. Thank you.",
     noPaymentsForSite: "No payments for this site this week.",
-    noWeek: "No week is open. Open the sample week, or check your own files.",
+    noWeek: "No week is open. Open the sample week, or load a practice bank file.",
     noUnusedReceipts: "No receipt is on this list. Every receipt is linked, a second photo or set aside.",
     noUnusedMessages: "Every message we read was used.",
     noTwins: "No two rows look the same.",
@@ -1001,6 +1012,11 @@ export function answeredHeading(answered: number): string {
   return `${WORDS.questions.states.answered}: ${answered}`;
 }
 
+/** "Taken back by our reviewer: 1": the heading of the answers that no longer count. */
+export function takenBackHeading(answers: number): string {
+  return `Taken back by our reviewer: ${answers}`;
+}
+
 /** The first line of the text that "Copy as a message" writes. The week arrives as its label. */
 export function copyIntro(weekLabel: string): string {
   return `Questions about your payments, ${weekLabel}. Please reply with the number of the question and your answer. If you are not sure, say so. We will not guess.`;
@@ -1054,6 +1070,11 @@ export function sitesWaiting(payments: number): string {
   return payments === 1 ? "1 payment waits for your answer." : `${payments} payments wait for your answers.`;
 }
 
+/** "1 payment waits for our reviewer." */
+export function reviewerWaiting(payments: number): string {
+  return payments === 1 ? "1 payment waits for our reviewer." : `${payments} payments wait for our reviewer.`;
+}
+
 /** One line of the money in list: "Line 14, House 3: 250,000.00" */
 export function moneyInLine(lineNo: number, site: string, amount: string): string {
   return `Line ${lineNo}, ${site}: ${amount}`;
@@ -1062,6 +1083,13 @@ export function moneyInLine(lineNo: number, site: string, amount: string): strin
 /** "Open the 3 payments behind this figure" */
 export function openPaymentsBehind(payments: number): string {
   return payments === 1 ? "Open the payment behind this figure" : `Open the ${payments} payments behind this figure`;
+}
+
+// ---------------------------------------------------------------- answers saved by an older version
+
+/** "1 saved action was not applied. See the list on the Send page." */
+export function savedNotApplied(actions: number): string {
+  return `${plural(actions, "saved action was", "saved actions were")} not applied. See the list on the Send page.`;
 }
 
 // ---------------------------------------------------------------- Score

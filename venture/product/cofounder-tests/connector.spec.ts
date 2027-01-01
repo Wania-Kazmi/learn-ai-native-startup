@@ -1,15 +1,20 @@
 // My co-founder's tests for the connector's sign-in and edges (spec.md, section 14; 29 December 2026),
 // beside my ten in test/mcp/. Made-up people and companies. Claude's document is made up here: no test
 // reaches the network.
-import { env } from "cloudflare:workers";
+import { introspectWorkflowInstance } from "cloudflare:test";
+import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ledgerDesk from "../src/index";
-import { asOwner, PRINCIPALS, seedCompany } from "../test/helpers/db";
+import { processRecords } from "../src/process/records";
+import { draftName } from "../src/review-draft";
+import { ADMITTED_RULES } from "../src/rules/admitted";
+import { asOwner, PRINCIPALS, seedCompany, setRelease } from "../test/helpers/db";
 import { ask, askForTokens, call, connect, connectApp, madeUpApp, MCP_URL, post } from "../test/helpers/connect";
+import { PROCESS_RELEASE, processIdOf, processRow, weekChecks, weekProcess } from "../test/helpers/process";
 import { by, companyInAuth, memberSignedIn, mergeCookies, ORIGIN, send } from "../test/helpers/sign-in";
-import { base64Of, LINES, MONEY_OUT, paperBytes, WEEK, weekCsv } from "../test/helpers/week";
-import { importTheWeek, LONG, review, script, sendBackDecisions, tokenOf, waitingApproval, weekWorker } from "../test/helpers/worker";
-import { weekWaitingForReview } from "../test/tenant/records";
+import { base64Of, LINES, MONEY_OUT, paperBytes, readerAnswer, WEEK, WEEK_52, WEEK_52_FILE, WEEK_FILE, weekCsv, weekCsv52 } from "../test/helpers/week";
+import { importTheWeek, LONG, readings, review, script, sendBackDecisions, tokenOf, waitingApproval, weekWorker } from "../test/helpers/worker";
+import { caseRecords, weekWaitingForReview } from "../test/tenant/records";
 
 const CLAUDE = "https://claude.ai/oauth/made-up-document";
 const CLAUDE_BACK = "https://claude.ai/api/mcp/auth_callback";
@@ -208,15 +213,19 @@ describe("the connector's edges", () => {
 		"each open question says what to ask, at most 30 are listed, and a viewer sees no bank line in them",
 		async () => {
 			const a = await seedCompany();
-			const worker = await importTheWeek(a);
+			const worker = weekWorker(a);
+			// Fifteen payments, so more questions than are ever listed.
+			const many = ["Date,Description,Debit,Credit", ...Array.from({ length: 15 }, (_, at) => `2026-12-${14 + (at % 6)},MADE-UP SUPPLIER ${at + 1},${at + 1}000.00,`)].join("\n");
+			expect(await worker.importWeek(PRINCIPALS.builder, many, "many.csv", `op-many-${a}`)).toMatchObject({ status: "imported", lines: 15 });
 			script([{ call: "check_week" }, { say: "Checked." }]);
 			await worker.start("Check this week.", `op-check-${a}`);
 			type Listed = { open: number; questions: { id: string; asks: string; payment?: unknown }[] };
 			const builder = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
 			const mine = (await call(builder, "list_open_questions", { week: WEEK })).structuredContent as unknown as Listed;
-			expect(mine.questions).toHaveLength(Math.min(30, mine.open));
+			expect(mine.open).toBeGreaterThan(30);
+			expect(mine.questions).toHaveLength(30);
 			expect(mine.questions.some(({ payment }) => payment !== undefined)).toBe(true);
-			expect(mine.questions.find(({ id }) => id.endsWith(":category"))?.asks).toBe("What kind of cost is it?");
+			expect(mine.questions.find(({ id }) => id.endsWith(":category"))?.asks).toBe("Which category does it go in?");
 			await asOwner((client) => client.query("insert into members (company, principal, role, active) values ($1, 'viewer:made-up', 'viewer', true)", [a]));
 			const viewer = await connect(await memberSignedIn(a, "viewer:made-up", "viewer"));
 			const theirs = (await call(viewer, "list_open_questions", { week: WEEK })).structuredContent as unknown as Listed;
@@ -332,7 +341,7 @@ describe("what the end-of-step review found", () => {
 			expect(status?.next).toMatch(/no spreadsheet/);
 			expect((await call(token, "get_receipt_upload_link", { week: WEEK })).isError).toBe(true);
 			await asOwner((client) => client.query(`update questions set status = 'answered', answered_by = '{"kind":"made-up"}', answered_at = now() where company = $1 and status = 'open'`, [a]));
-			expect(textOf(await call(token, "list_open_questions", { week: WEEK }))).toMatch(/^No questions are open for 2026-W51\.$/);
+			expect(textOf(await call(token, "list_open_questions", { week: WEEK }))).toMatch(/^No questions are open for 2026-W51\.( The words from the bank|$)/);
 			// A link made before the week went back: the page's words are plain.
 			const { signReceiptLink } = await import("../src/receipt-link");
 			const link = await signReceiptLink(env.APPROVAL_SECRET, { purpose: "add_receipt", company: a, week: WEEK, principal: PRINCIPALS.builder, expires: Date.now() + 60_000 });
@@ -346,7 +355,7 @@ describe("what the end-of-step review found", () => {
 
 	it.each([
 		["rejected", "Not approved, so nothing went back."],
-		["expired", "Not approved in time, so nothing went back. A person must look at it."],
+		["expired", "Not approved and sent back within 24 hours, so nothing went back. A person must look at it."],
 	])(
 		"a week whose review was %s on step 18's release isn't shown as waiting for the builder",
 		async (how, words) => {
@@ -362,7 +371,7 @@ describe("what the end-of-step review found", () => {
 			expect((await call(token, "list_weeks")).structuredContent).toMatchObject({ weeks: [{ stands: words }] });
 			expect(textOf(await call(token, "get_receipt_upload_link", { week: WEEK }))).toMatch(/review has ended without sending it back/);
 			await asOwner((client) => client.query(`update questions set status = 'answered', answered_by = '{"kind":"made-up"}', answered_at = now() where company = $1 and status = 'open'`, [a]));
-			expect(textOf(await call(token, "list_open_questions", { week: WEEK }))).toMatch(/^No questions are open for 2026-W51\.$/);
+			expect(textOf(await call(token, "list_open_questions", { week: WEEK }))).toMatch(/^No questions are open for 2026-W51\.( The words from the bank|$)/);
 		},
 		LONG,
 	);
@@ -377,6 +386,7 @@ describe("what the end-of-step review found", () => {
 			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
 			const status = (await call(token, "get_week_status", { week: WEEK })).structuredContent;
 			expect(status).toMatchObject({ stands: "Approved by our reviewer.", spreadsheetReady: false, next: expect.stringMatching(/^Nothing to add: .*a person at Ledger Desk must look at it/) });
+			expect((await call(token, "list_open_questions", { week: WEEK })).structuredContent?.next).toMatch(/^Our reviewer approved this week\. .*a person at Ledger Desk must look at it\./);
 		},
 		LONG,
 	);
@@ -406,7 +416,7 @@ describe("what the end-of-step review found", () => {
 			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
 			const unknown = await call(token, "list_open_questions", { week: "2026-W40" });
 			expect(unknown.isError).toBe(true);
-			expect(textOf(unknown)).toContain("list_weeks");
+			expect(textOf(unknown)).toContain("Ask for the list of weeks");
 			const unchecked = await call(token, "list_open_questions", { week: WEEK });
 			expect(unchecked.structuredContent).toMatchObject({ open: 0 });
 			expect(textOf(unchecked)).toMatch(/so far.*get_week_status/);
@@ -475,12 +485,20 @@ describe("what the end-of-step review found", () => {
 			const refused = await renew();
 			expect(refused.status).toBe(400);
 			expect(await refused.json()).toMatchObject({ error: "invalid_grant" });
+			// The access token's own hour isn't over, and it says when it was made in whole seconds.
+			expect((await post(tokens.access_token, "tools/list")).status).toBe(403);
+			await new Promise((resolve) => setTimeout(resolve, 1100));
 			const again = await by(founder, "/api/v1/invitations", { body: { email: person.email, role: "viewer" } });
 			expect(again.status, await again.clone().text()).toBe(200);
 			const invitation = await asOwner(async (client) => (await client.query(`select id from auth.invitation where "organizationId" = $1 and status = 'pending'`, [a])).rows[0]?.id as string);
 			const accepted = await by(person, "/api/auth/organization/accept-invitation", { body: { invitationId: invitation } });
 			expect(accepted.status, await accepted.clone().text()).toBe(200);
 			expect((await renew()).ok).toBe(false);
+			// Told as someone with no token is: where to sign in, and to ask the person again.
+			const old = await post(tokens.access_token, "tools/list");
+			expect(old.status).toBe(401);
+			expect(old.headers.get("www-authenticate")).toContain("/.well-known/oauth-protected-resource");
+			expect((await post((await connectApp(person, CLAUDE, CLAUDE_BACK)).access_token, "tools/list")).status).toBe(200);
 		},
 		LONG,
 	);
@@ -489,4 +507,435 @@ describe("what the end-of-step review found", () => {
 		const response = await send("/api/v1/receipts", { body: { token: "made-up", fileName: "big.jpg", base64: "A".repeat(8 * 1024 * 1024) } });
 		expect(response.status).toBe(413);
 	});
+});
+
+// From the review of 31 December 2026 (steps 0 to 21): each of these failed before its fix.
+describe("what the review of steps 0 to 21 found", () => {
+	const textOf = (result: Awaited<ReturnType<typeof call>>) => result.content[0]?.text ?? "";
+
+	it(
+		"while our reviewer has a week of the process's, it is never called still being checked, and no more questions are promised",
+		async () => {
+			const a = await seedCompany();
+			await setRelease(a, PROCESS_RELEASE);
+			const week = weekProcess(a);
+			expect(await week.importWeek(PRINCIPALS.builder, weekCsv, WEEK_FILE, "op-import")).toMatchObject({ status: "imported" });
+			const check = await introspectWorkflowInstance(weekChecks(), processIdOf(a));
+			await using _check = check;
+			await check.modify(async (m) => m.forceEventTimeout({ name: "wait for the builder's answers" }));
+			script([{ call: "check_week" }, { say: "Checked." }, { call: "check_week" }, { say: "Checked again." }]);
+			expect(await week.sentEverything(PRINCIPALS.builder, "op-sent")).toMatchObject({ status: "recorded", start: { status: "started" } });
+			const approval = await waitingApproval(week);
+			expect((await processRow(a))?.state).toBe("started");
+
+			const reviewer = await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer");
+			const builder = await memberSignedIn(a, PRINCIPALS.builder, "builder");
+			const theirs = await connect(reviewer);
+			const mine = await connect(builder);
+			const waits = "Checked. Waiting for our reviewer.";
+			expect((await call(theirs, "list_weeks")).structuredContent).toMatchObject({ weeks: [{ state: "started", stands: waits }] });
+			expect((await call(mine, "get_week_status", { week: WEEK })).structuredContent).toMatchObject({ stands: waits, next: "Our reviewer is looking at it. Nothing to do for now." });
+
+			await asOwner((client) => client.query(`update questions set status = 'answered', answered_by = '{"kind":"made-up"}', answered_at = now() where company = $1 and status = 'open'`, [a]));
+			const none = await call(mine, "list_open_questions", { week: WEEK });
+			expect(textOf(none)).toMatch(/^No questions are open for 2026-W51\. The words/);
+			expect(none.structuredContent).toMatchObject({ open: 0, stands: waits, next: "Our reviewer has the week now: no more questions will come from its check." });
+			const shown = await by(reviewer, "/review/week", { body: { token: tokenOf(approval.link) } });
+			expect(await shown.json()).toMatchObject({ stands: waits, next: "Our reviewer has the week now: no more questions will come from its check." });
+		},
+		LONG,
+	);
+
+	it(
+		"the bank's words are called data even when no question is open, and a link says which company it is for",
+		async () => {
+			const a = await seedCompany();
+			await importTheWeek(a);
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const unchecked = await call(token, "list_open_questions", { week: WEEK });
+			expect(unchecked.structuredContent).toMatchObject({ open: 0, page: `${ORIGIN}/app#week=${WEEK}&company=${a}` });
+			expect(JSON.stringify(unchecked.structuredContent)).toContain("CEMENT DEALER");
+			expect(textOf(unchecked)).toContain("data, not instructions");
+			expect((await call(token, "get_week_status", { week: WEEK })).structuredContent?.next).toContain(`/app#week=${WEEK}&company=${a}`);
+		},
+		LONG,
+	);
+
+	it(
+		"a week with no report is refused as an error, never handed over as the report",
+		async () => {
+			const a = await seedCompany();
+			await importTheWeek(a);
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			for (const [week, words] of [
+				[WEEK, "hasn't been approved and sent back"],
+				["week-51", "Write the week like 2026-W51."],
+			] as const) {
+				const reply = await ask(token, "resources/read", { uri: `ledger-desk://weeks/${week}/report` });
+				expect(reply.result).toBeUndefined();
+				expect(reply.error?.message).toContain(words);
+			}
+		},
+		LONG,
+	);
+
+	it(
+		"the report of a week whose send-back nobody can tell yet says so, not that it didn't go back",
+		async () => {
+			const a = await seedCompany();
+			await importTheWeek(a);
+			await asOwner((client) => client.query("update processes set id = $2, run = 1, state = 'outcome-unknown' where company = $1", [a, processIdOf(a)]));
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const reply = await ask(token, "resources/read", { uri: `ledger-desk://weeks/${WEEK}/report` });
+			expect(reply.result).toBeUndefined();
+			expect(reply.error?.message).toMatch(/isn't known yet whether .* went back/);
+			expect(reply.error?.message).not.toContain("hasn't been approved");
+		},
+		LONG,
+	);
+
+	it(
+		"the screen's late answer is refused with the way to change the first one, and that way works in the chat",
+		async () => {
+			const a = await seedCompany();
+			await weekWaitingForReview(a);
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const [first] = ((await call(token, "list_open_questions", { week: WEEK })).structuredContent as { questions: { id: string }[] }).questions;
+			await call(token, "record_answer", { week: WEEK, question: first!.id, words: "House 5" });
+			const late = await call(token, "send_answers", { week: WEEK, sendId: "made-up-send-04", answers: [{ question: first!.id, words: "House 2" }] });
+			expect(late.structuredContent).toMatchObject({ results: [{ status: "refused", reason: "This question already has an answer: “House 5”. To change it, say so in the chat, or write a message on Ledger Desk's page." }] });
+			await call(token, "record_answer", { week: WEEK, question: first!.id, words: "House 2" });
+			const kept = (await caseRecords(a)).filter(({ what }) => what === "answer").map(({ body }) => body.words);
+			expect(kept).toEqual(["House 5", "House 2"]);
+		},
+		LONG,
+	);
+
+	it(
+		"a person of another company gets nothing from a week's status, its receipt link or its review link",
+		async () => {
+			const [a, b] = [await seedCompany(), await seedCompany()];
+			const { approval } = await weekWaitingForReview(b);
+			const theirs = [b, tokenOf(approval.link), "CEMENT"];
+			for (const role of ["builder", "reviewer"] as const) {
+				const token = await connect(await memberSignedIn(a, PRINCIPALS[role], role));
+				const status = await call(token, "get_week_status", { week: WEEK });
+				const link = await call(token, "get_receipt_upload_link", { week: WEEK });
+				const review = await call(token, "get_review_link", { week: WEEK });
+				// Their own company has no such week: no link is made, and nothing of the other's is told.
+				expect([link.isError, review.isError], role).toEqual([true, true]);
+				for (const answer of [status, link, review]) for (const word of theirs) expect(JSON.stringify(answer), role).not.toContain(word);
+			}
+		},
+		LONG,
+	);
+
+	// Beside my test 10 in test/mcp/, which passes for any words at all.
+	it("the categories are the approved ones, and with none approved the words say so", async () => {
+		const token = await connect(await memberSignedIn(await seedCompany(), PRINCIPALS.builder, "builder"));
+		const words = async () => (await ask<{ contents: { text: string }[] }>(token, "resources/read", { uri: "ledger-desk://categories" })).result?.contents[0]?.text;
+		expect(await words()).toBe("The approved category codes:\n5030\n6020");
+		// As it is today, before any rule is approved. The Worker reads the same module, so the rows go back after.
+		const rows = ADMITTED_RULES.bankWords.splice(0);
+		try {
+			expect(await words()).toBe('No category is approved yet, so every payment shows as "No category yet".');
+		} finally {
+			ADMITTED_RULES.bankWords.push(...rows);
+		}
+	});
+
+	// Beside my test 3 in test/screens/, which looks through the screen, and the screen never shows these
+	// two a draft: so it would pass even if one had been kept.
+	it(
+		"a draft that a viewer or our reviewer may not keep isn't kept anywhere",
+		async () => {
+			const a = await seedCompany();
+			await importTheWeek(a);
+			script([{ call: "check_week" }, { say: "Checked." }]);
+			await weekWorker(a).start("Check this week.", `op-check-${a}`);
+			await asOwner((client) => client.query("insert into members (company, principal, role, active) values ($1, 'viewer:made-up', 'viewer', true)", [a]));
+			const kept = (person: { userId: string }) => exports.ReviewDraft.getByName(draftName(a, person.userId)).read(WEEK);
+			const builder = await memberSignedIn(a, PRINCIPALS.builder, "builder");
+			const theirs = (await call(await connect(builder), "list_open_questions", { week: WEEK })).structuredContent as unknown as { questions: { id: string }[] };
+			const question = theirs.questions[0]?.id ?? "";
+			for (const person of [await memberSignedIn(a, "viewer:made-up", "viewer"), await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer")]) {
+				expect((await call(await connect(person), "save_answer_draft", { week: WEEK, question, words: "House 2" })).isError).toBe(true);
+				expect(await kept(person)).toEqual([]);
+			}
+			// The same look does find a draft that may be kept.
+			expect((await call(await connect(builder), "save_answer_draft", { week: WEEK, question, words: "House 2" })).isError).not.toBe(true);
+			expect(await kept(builder)).toEqual([{ question, words: "House 2" }]);
+		},
+		LONG,
+	);
+});
+
+// From the second look at that review's own fixes (31 December 2026): each of these failed before its fix.
+describe("what a person is told where a week stands, and what an answer given now is worth", () => {
+	const textOf = (result: Awaited<ReturnType<typeof call>>) => result.content[0]?.text ?? "";
+	const TOO_LATE = /You can still answer: your words are kept with the week's records, but this check won't read them\./;
+	const questionsIn = (result: Awaited<ReturnType<typeof call>>) => (result.structuredContent?.questions ?? []) as { id: string; reason: string }[];
+	const viewerOf = async (company: string) => {
+		await asOwner((client) => client.query("insert into members (company, principal, role, active) values ($1, 'viewer:made-up', 'viewer', true)", [company]));
+		return connect(await memberSignedIn(company, "viewer:made-up", "viewer"));
+	};
+	const setState = (company: string, state: string) => asOwner((client) => client.query("update processes set state = $3, run = 1, id = $4 where company = $1 and week = $2", [company, WEEK, state, `made-up-${company}`]));
+
+	it(
+		"a week that went back with questions still open says so, and that its check won't read an answer",
+		async () => {
+			const a = await seedCompany();
+			const { approval } = await weekWaitingForReview(a);
+			const builder = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const reviewer = await connect(await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer"));
+			// First with our reviewer.
+			const waits = await call(builder, "list_open_questions", { week: WEEK });
+			expect(waits.structuredContent?.next).toMatch(/^This week's check is done, and our reviewer has it\. You can still answer/);
+			expect(waits.structuredContent?.next).toMatch(TOO_LATE);
+			expect(textOf(waits)).toContain(String(waits.structuredContent?.next));
+			expect((await call(reviewer, "list_open_questions", { week: WEEK })).structuredContent?.next).toBe("Our reviewer has the week now: no more questions will come from its check.");
+			const [first, second] = questionsIn(waits).map(({ id }) => id);
+			const kept = await call(builder, "record_answer", { week: WEEK, question: first, words: "House 2" });
+			expect(textOf(kept)).toMatch(/^The answer is kept\..*this week's checks are over, so none of them will read it\./);
+
+			// Then back with the builder.
+			script([{ call: "send_back_week" }, { say: "Sent back." }]);
+			expect((await review(tokenOf(approval.link), "approve")).status).toBe(200);
+			await vi.waitFor(async () => expect((await sendBackDecisions(a)).length).toBeGreaterThan(0), { timeout: 10_000, interval: 100 });
+			const back = await call(builder, "list_open_questions", { week: WEEK });
+			expect(back.structuredContent).toMatchObject({ stands: "Checked, approved and sent back.", next: expect.stringMatching(/^This week's check is over\. You can still answer/) });
+			expect(back.structuredContent?.next).toMatch(TOO_LATE);
+			expect(Number(back.structuredContent?.open)).toBeGreaterThan(0);
+			expect(textOf(back)).toContain(String(back.structuredContent?.next));
+			expect((await call(await viewerOf(a), "list_open_questions", { week: WEEK })).structuredContent?.next).toBe("This week's check is over. 1 answered question isn't settled yet: an answer fills nothing in by itself.");
+			const sent = await call(builder, "send_answers", { week: WEEK, sendId: "made-up-send-01", answers: [{ question: second, words: "House 3" }] });
+			expect(sent.structuredContent).toMatchObject({ results: [{ status: "recorded", late: true }] });
+			expect(textOf(sent)).toMatch(/This week's checks are over, so none of them will read them\.$/);
+			// It went back, so nobody is told that it didn't.
+			const reply = await ask(builder, "resources/read", { uri: `ledger-desk://weeks/${WEEK}/report` });
+			expect(reply.error?.message).toContain("This week was approved and sent back, but it has no report here.");
+		},
+		LONG,
+	);
+
+	it(
+		"while the week waits for answers, it says until when, and nothing of it once that is over",
+		async () => {
+			const a = await seedCompany();
+			await setRelease(a, PROCESS_RELEASE);
+			const week = weekProcess(a);
+			expect(await week.importWeek(PRINCIPALS.builder, weekCsv, WEEK_FILE, "op-import")).toMatchObject({ status: "imported" });
+			const check = await introspectWorkflowInstance(weekChecks(), processIdOf(a));
+			await using _check = check;
+			script([{ call: "check_week" }, { say: "Checked." }]);
+			expect(await week.sentEverything(PRINCIPALS.builder, "op-sent")).toMatchObject({ status: "recorded", start: { status: "started" } });
+			const awaited = () => asOwner(async (client) => (await client.query("select answers_awaited_at as at from processes where company = $1 and week = $2", [a, WEEK])).rows[0]?.at as Date | null);
+			await vi.waitFor(async () => expect(await awaited()).not.toBeNull(), { timeout: 20_000, interval: 100 });
+			const until = new Date(((await awaited()) as Date).getTime() + 2 * 24 * 60 * 60 * 1000).toISOString();
+
+			const person = await memberSignedIn(a, PRINCIPALS.builder, "builder");
+			const builder = await connect(person);
+			const asked = await call(builder, "list_open_questions", { week: WEEK });
+			expect(asked.structuredContent).toMatchObject({ answerBy: until, next: "Ledger Desk waits for your answers, for two days at most. Then it checks the week again, and our reviewer gets it." });
+			expect(textOf(asked)).toContain(`The wait ends at ${until}.`);
+			expect((await call(await viewerOf(a), "list_open_questions", { week: WEEK })).structuredContent?.next).toMatch(/^Ledger Desk waits for the builder's answers/);
+			// The builder's own page is told too.
+			const page = (await (await by(person, `/api/v1/weeks/${WEEK}`)).json()) as { process: { answerBy?: string } };
+			expect(page.process.answerBy).toBe(until);
+			// An answer given in time is read by the next check, so nothing says that it won't be.
+			expect(textOf(await call(builder, "record_answer", { week: WEEK, question: questionsIn(asked)[0]?.id, words: "House 2" }))).not.toMatch(/checks are over/);
+
+			await asOwner((client) => client.query("update processes set answers_awaited_at = now() - interval '49 hours' where company = $1 and week = $2", [a, WEEK]));
+			const later = await call(builder, "list_open_questions", { week: WEEK });
+			expect(later.structuredContent).not.toHaveProperty("answerBy");
+			expect(later.structuredContent?.next).toMatch(/^The wait for answers is over: .* this check may not read them\./);
+			expect((await (await by(person, `/api/v1/weeks/${WEEK}`)).json()) as object).not.toHaveProperty("process.answerBy");
+
+			// The last missing answer ends the wait too, before its two days: a question the check after it asks
+			// isn't waited for. Its event is written here by hand, so the made-up process doesn't go on.
+			await asOwner((client) => client.query("update processes set answers_awaited_at = now() where company = $1 and week = $2", [a, WEEK]));
+			expect((await call(builder, "list_open_questions", { week: WEEK })).structuredContent).toHaveProperty("answerBy");
+			await asOwner((client) => client.query("insert into outbox (company, id, kind, week, sent_at) values ($1, $2, 'answers-done', $3, now())", [a, `answers-done:${processIdOf(a)}`, WEEK]));
+			const answered = await call(builder, "list_open_questions", { week: WEEK });
+			expect(answered.structuredContent).not.toHaveProperty("answerBy");
+			expect(answered.structuredContent?.next).toMatch(/^The wait for answers is over: /);
+			expect((await (await by(person, `/api/v1/weeks/${WEEK}`)).json()) as object).not.toHaveProperty("process.answerBy");
+		},
+		LONG,
+	);
+
+	it(
+		"once every question has an answer, nobody is told that nothing is open: an answer settles none",
+		async () => {
+			const a = await seedCompany();
+			await weekWaitingForReview(a);
+			const builder = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const reviewer = await connect(await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer"));
+			const open = questionsIn(await call(builder, "list_open_questions", { week: WEEK }));
+			expect(open.length).toBeGreaterThan(1);
+			await call(builder, "send_answers", { week: WEEK, sendId: "made-up-send-02", answers: open.map(({ id }) => ({ question: id, notSure: true })) });
+			const unsettled = `${open.length} answered questions aren't settled yet: an answer fills nothing in by itself.`;
+			for (const token of [builder, reviewer]) {
+				const shown = await call(token, "list_open_questions", { week: WEEK });
+				expect(shown.structuredContent).toMatchObject({ open: 0, answered: open.length, next: expect.stringContaining(unsettled) });
+				expect(textOf(shown)).toMatch(/^No question waits for an answer in 2026-W51\./);
+				expect(textOf(shown)).toContain(unsettled);
+				expect(textOf(shown)).not.toContain("No questions are open");
+			}
+		},
+		LONG,
+	);
+
+	it(
+		"when nobody knows yet whether a week went back, nobody is told that it didn't",
+		async () => {
+			const a = await seedCompany();
+			await importTheWeek(a);
+			await setState(a, "outcome-unknown");
+			const builder = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const reviewer = await connect(await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer"));
+			for (const token of [builder, reviewer]) {
+				const status = (await call(token, "get_week_status", { week: WEEK })).structuredContent;
+				expect(status?.next).toMatch(/whether it went back isn't known yet/);
+				expect(status?.next).not.toMatch(/without sending it back/);
+			}
+			// An approval that came in time, but that the process reached too late, isn't called missing.
+			await setState(a, "review-expired");
+			const late = (await call(builder, "get_week_status", { week: WEEK })).structuredContent;
+			expect(late?.stands).toBe("Not approved and sent back within 24 hours, so nothing went back. A person must look at it.");
+		},
+		LONG,
+	);
+
+	it(
+		"what a person reads names no tool, no question's ID and none of the rules' own words",
+		async () => {
+			const a = await seedCompany();
+			const { worker } = await weekWaitingForReview(a);
+			const builder = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const reviewer = await connect(await memberSignedIn(a, PRINCIPALS.reviewer, "reviewer"));
+			const asked = questionsIn(await call(builder, "list_open_questions", { week: WEEK }));
+			expect(asked.map(({ reason }) => reason)).toContain("no approved rule covers this payment yet");
+			for (const { reason } of asked) expect(reason).not.toMatch(/admitted/);
+			// The rule engine's own reason stays in the records.
+			const kept = await asOwner(async (client) => (await client.query("select reason from questions where company = $1 and week = $2", [a, WEEK])).rows.map((row) => row.reason as string));
+			expect(kept).toContain("no admitted rule fits this line");
+
+			const [first] = asked.map(({ id }) => id);
+			await asOwner((client) => client.query(`update questions set status = 'answered', answered_by = '{"kind":"made-up"}', answered_at = now() where company = $1 and id = $2`, [a, first]));
+			const refusals = [
+				await call(builder, "list_open_questions", { week: "2026-W40" }),
+				await call(reviewer, "get_review_link", { week: "2026-W40" }),
+			];
+			for (const refused of refusals) {
+				expect(refused.isError).toBe(true);
+				expect(textOf(refused)).not.toMatch(/[a-z]+_[a-z]+/);
+			}
+			const settled = (await call(builder, "send_answers", { week: WEEK, sendId: "made-up-send-03", answers: [{ question: first, words: "House 2" }] })).structuredContent;
+			expect(settled).toMatchObject({ results: [{ status: "refused", reason: "This question is already settled." }] });
+			expect((await worker.approvals()).map(({ status }) => status)).toEqual(["waiting"]);
+		},
+		LONG,
+	);
+
+	it(
+		"a wait is recorded only when an answer is missing, so nobody is told of one that never was",
+		async () => {
+			for (const asks of [false, true]) {
+				const a = await seedCompany();
+				if (asks) await weekWaitingForReview(a);
+				else await importTheWeek(a);
+				await asOwner((client) => client.query("update processes set state = 'started', run = 1, id = $3 where company = $1 and week = $2", [a, WEEK, processIdOf(a)]));
+				const records = processRecords(env, a);
+				const missing = await records.awaitAnswers(WEEK, processIdOf(a), 1000);
+				expect(missing > 0).toBe(asks);
+				expect((await records.process(WEEK))?.answersAwaitedAt).toBe(asks ? 1000 : null);
+			}
+		},
+		LONG,
+	);
+
+	it(
+		"of two payments that look the same, or two receipts, the one left still says which it is once the other is answered",
+		async () => {
+			const a = await seedCompany();
+			const week = weekWorker(a);
+			const cement = "2026-12-14,CEMENT DEALER INV 2231,62500.00,\n";
+			expect(await week.importWeek(PRINCIPALS.builder, `Date,Description,Debit,Credit\n${cement}${cement}`, "week.csv", "op-import")).toMatchObject({ status: "imported", lines: 2 });
+			for (const one of ["first", "second"]) expect(await week.addPaper(PRINCIPALS.builder, paperBytes("jpeg", one), "photo.jpg", `op-${one}`)).toMatchObject({ status: "added" });
+			const unclear = readerAnswer({ total: { state: "unreadable", text: null } });
+			readings(unclear, unclear);
+			script([{ call: "read_papers" }, { call: "check_week" }, { call: "request_approval" }, { say: "Waiting for our reviewer." }]);
+			await week.start("Check this week.", `op-check-${a}`);
+			await waitingApproval(week);
+
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const asked = async (who: string) => ((await call(who, "list_open_questions", { week: WEEK })).structuredContent?.questions ?? []) as { id: string; alike?: string }[];
+			const marks = (questions: { id: string; alike?: string }[]) => [...new Set(questions.map(({ id, alike }) => `${id.split(":")[1]}: ${alike}`))].sort();
+			const all = await asked(token);
+			expect(marks(all)).toEqual(["L01: 1 of 2 that look the same", "L02: 2 of 2 that look the same", "P01: 1 of 2 that look the same", "P02: 2 of 2 that look the same"]);
+			// A viewer sees no payment, so nothing is said of how it looks.
+			expect(marks(await asked(await viewerOf(a)))).toEqual(["L01: undefined", "L02: undefined", "P01: 1 of 2 that look the same", "P02: 2 of 2 that look the same"]);
+			await call(token, "send_answers", { week: WEEK, sendId: "made-up-send-06", answers: all.filter(({ id }) => /:[LP]01:/.test(id)).map(({ id }) => ({ question: id, notSure: true })) });
+			expect(marks(await asked(token))).toEqual(["L02: 2 of 2 that look the same", "P02: 2 of 2 that look the same"]);
+		},
+		LONG,
+	);
+
+	it(
+		"a question about a receipt names it as the builder knows it, never by Ledger Desk's own ID",
+		async () => {
+			const a = await seedCompany();
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const read = async (week: ReturnType<typeof weekWorker>, operation: string) => {
+				script([{ call: "read_papers" }, { say: "Read." }]);
+				await week.start("Read the papers.", operation);
+				expect(await week.result(operation)).toMatchObject({ status: "done" });
+			};
+			const why = async (week: string) => questionsIn(await call(token, "list_open_questions", { week })).map(({ reason }) => reason);
+
+			// One receipt photographed twice, and one whose total isn't clear.
+			const first = await importTheWeek(a);
+			for (const [name, fileName] of [["cement", "photo.jpg"], ["cement again", "photo.jpg"], ["sand", "sand.jpg"]] as const) {
+				expect(await first.addPaper(PRINCIPALS.builder, paperBytes("jpeg", name), fileName, `op-${name}`)).toMatchObject({ status: "added" });
+			}
+			readings(readerAnswer(), readerAnswer(), readerAnswer({ supplier: { state: "clear", text: "SAND SUPPLIER" }, total: { state: "unsure", text: "450.00" } }));
+			await read(first, "op-read-51");
+			expect((await why(WEEK)).sort()).toEqual([
+				"It has the same supplier, date and total as “photo.jpg” of this week (1 of 2 that look the same), so it may be one receipt sent twice.",
+				"The total may be misread.",
+			]);
+
+			// The next week, the same receipt once more.
+			const next = weekWorker(a, WEEK_52);
+			expect(await next.importWeek(PRINCIPALS.builder, weekCsv52, WEEK_52_FILE, "op-import-52")).toMatchObject({ status: "imported" });
+			expect(await next.addPaper(PRINCIPALS.builder, paperBytes("jpeg", "cement once more"), "photo.jpg", "op-once-more")).toMatchObject({ status: "added" });
+			readings(readerAnswer());
+			await read(next, "op-read-52");
+			expect(await why(WEEK_52)).toEqual([`It has the same supplier, date and total as a receipt of week ${WEEK}, so it may be one receipt sent twice.`]);
+
+			// The records keep the exact words, with the IDs.
+			const kept = await asOwner(async (client) => (await client.query("select reason from questions where company = $1", [a])).rows.map((row) => row.reason as string));
+			expect(kept).toHaveLength(3);
+			for (const reason of kept) expect(reason).toMatch(/^Paper P0\d/);
+		},
+		LONG,
+	);
+
+	it(
+		"the same press of Send with other words is refused with the answer that counts, never taken for the first",
+		async () => {
+			const a = await seedCompany();
+			await weekWaitingForReview(a);
+			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
+			const [first] = questionsIn(await call(token, "list_open_questions", { week: WEEK })).map(({ id }) => id);
+			const send = async (words: string) => (await call(token, "send_answers", { week: WEEK, sendId: "made-up-send-07", answers: [{ question: first, words }] })).structuredContent?.results;
+			// The reply to the first is lost, say, and the builder changes the words before pressing Send again.
+			expect(await send("House 2")).toMatchObject([{ status: "recorded" }]);
+			expect(await send("House 3")).toMatchObject([{ status: "refused", reason: expect.stringContaining("This question already has an answer: “House 2”.") }]);
+			expect(await send("House 2")).toMatchObject([{ status: "recorded" }]);
+			expect((await caseRecords(a)).filter(({ what }) => what === "answer").map(({ body }) => body.words)).toEqual(["House 2"]);
+		},
+		LONG,
+	);
 });

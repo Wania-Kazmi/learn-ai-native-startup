@@ -9,8 +9,8 @@ Turn one interview's notes into evidence the founder can act on. Report only wha
 
 ## Before you start
 
-1. **Privacy first.** Look for any person's name, company or shop name, phone number, email, address or other contact detail, or anything else that could identify someone (such as a street, a landmark, a small town or a social profile), in the notes or in the request.
-   - If there is one, don't repeat it anywhere in your answer. Refer to people by role and segment: "the owner", "a café owner with two shops".
+1. **Privacy first.** Look for any person's name, company or shop name, phone number, email, address or other contact detail, or anything else that could identify someone (such as an area, a street, a housing society, a site's name, a landmark, a small town, a client's country or a social profile), in the notes or in the request.
+   - If there is one, don't repeat it anywhere in your answer. Refer to people by role and segment: "the owner", "a house builder with three sites".
    - Tell the founder, in one line, that the notes aren't anonymized: notes should be anonymized before they are pasted into an AI, and must not be saved in the repo until they are (`docs/privacy-and-evidence.md`).
 2. **Find the assumptions being tested.** Use the ones the founder gives. If none are given, use the three riskiest assumptions in `venture/docs/problem.md` once that file exists (step 9). Until then, use the problem, the price guess and the three biggest unknowns in `venture/docs/decision-log.md`. Say which you used.
 3. **Check the notes are from a real conversation.** If they look invented or are marked as practice, say so at the top, and label the debrief "practice, not evidence".
@@ -43,7 +43,7 @@ Stop after the Strength line. Write nothing after it: no summary, no offer of mo
 
 ## Rules
 
-- **Quotes come from the notes, word for word, and are short** (at most 15 words). If the notes paraphrase, write "(paraphrased in the notes)" instead of quotation marks. If a quote holds a name, a contact detail or anything else that could identify someone, put a plain word in square brackets instead, such as "[the cook] nearly left" or "[a small town]".
+- **Quotes come from the notes, word for word, and are short** (at most 15 words). If the notes paraphrase, write "(paraphrased in the notes)" instead of quotation marks. If a quote holds a name, a contact detail or anything else that could identify someone, put a plain word in square brackets instead, such as "[the supervisor] nearly left", "[a small town]" or "[a client abroad]".
 - **Give the question for every point.** If the notes don't record the question, write "(question not recorded)". Don't guess it.
 - **A list may be empty.** Write "Nothing in these notes", rather than stretching a point to fill it.
 - **Count behaviour above opinion.** What someone did ("I paid an accountant last March") outweighs what they say they would do ("I'd pay for that"). Say which one each point is, with "(behaviour)" or "(opinion)" where the shape shows it.

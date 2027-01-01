@@ -1,6 +1,6 @@
 # Ledger Desk (working name)
 
-Ledger Desk keeps the books of small firms that build houses for clients: it records every payment against the right house, matches it to the bank, and closes the books every month, checked and signed by a qualified accountant. Where the papers don't show the answer, it asks the builder instead of guessing.
+Ledger Desk checks the payment records of small firms that build houses for clients: it matches each payment in one week's bank export to the papers, suggests which house it belongs to and what it was for, and asks the builder instead of guessing where the papers don't show the answer. Closing the books every month, checked and signed by a qualified accountant, is the goal for later: nobody has agreed to sign a month yet.
 
 All paths in this file start from the repo root, the folder that holds `venture/`.
 
@@ -9,7 +9,7 @@ All paths in this file start from the repo root, the folder that holds `venture/
 - **First customers:** small house builders my accountant already knows. Not cafés.
 - **What we sell:** finished work, not software. The first offer is one week of checked payment records, as a service: the builder sends a bank export, receipt photos and the messages that matter, and gets back one spreadsheet with two tabs, checked payments and questions to answer. Closing the books every month comes later.
 - **How we enter:** native first, as a review desk, not a full accounting system. Nothing is posted to any books by itself.
-- **The expert:** my accountant, a qualified accountant, said yes in writing on 14 December 2026: they review Ledger Desk's bookkeeping rules. How we work together is in `venture/docs/founders.md`. Nothing is signed yet.
+- **The expert:** my accountant, a qualified accountant as far as I know (their professional body and level aren't recorded yet), said yes in writing on 14 December 2026: they review Ledger Desk's bookkeeping rules. How we work together is in `venture/docs/founders.md`. Nothing is signed yet.
 - **The plan:** `venture/docs/plan.md`. The review desk for the hackathon: `venture/prototype/review-desk/`.
 
 ## Rules every session follows
@@ -42,6 +42,7 @@ You play three roles. Every decision, and every commit, is mine.
 
 - `venture/docs/`: the decision log, the plan, the vertical decision, research, memos and gate documents
 - `venture/evidence/`: anonymized evidence, from step 11
+- `venture/ksor/`: the knowledge record for my accountant's bookkeeping rules, from step 8 (none approved yet)
 - `venture/skills/`: Agent Skills, from step 4
 - `venture/toolkit/`: the Founder's Toolkit exercises (steps 2 to 6, and 13)
 - `venture/prototype/`: the review desk for the hackathon, and the step 14 prop

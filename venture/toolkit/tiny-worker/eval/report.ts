@@ -2,8 +2,9 @@
 // score, what the checker read from every answer, every failure on the main cases
 // with the worker's answer and the right one, and what each case cost. The held-out
 // cases are scored apart, and only their score is printed, so nobody reads their
-// answers while improving the worker. eval/write-report.ts reads the result files
-// and calls this. Rebuilding the report makes no API call.
+// answers while improving the worker. The lines whose answers were already read are
+// printed like the main ones (since 31 December 2026). eval/write-report.ts reads the
+// result files and calls this. Rebuilding the report makes no API call.
 import type { EvaluateResult, GradingResult, OutputFile } from "promptfoo";
 import { MODEL } from "../src/loop.ts";
 import { priceOf, PRICES, PRICES_READ_ON } from "../src/prices.ts";
@@ -154,7 +155,7 @@ function scoreTable(rows: Row[]): string[] {
 }
 
 function quote(text: string): string {
-  return text.trim() === "" ? "> (empty)" : text.trim().split("\n").map((line) => `> ${line}`).join("\n");
+  return text.trim() === "" ? "> (empty)" : text.trim().split("\n").map((line) => `> ${line}`.trimEnd()).join("\n");
 }
 
 function failures(rows: Row[]): string[] {
@@ -202,8 +203,7 @@ function costTable(rows: Row[]): string[] {
 function comparison(rows: Row[]): string[] {
   // The dearest model comes first, so each cheaper one is compared against it:
   // "failures the cheaper model added".
-  const price = (m: string) => PRICES[m]?.input ?? 0;
-  const models = [...new Set(rows.map((r) => r.model))].sort((a, b) => price(b) - price(a));
+  const models = dearestFirst(rows);
   const out = ["## Comparison", ""];
   if (models.length >= 2) {
     const [first, ...others] = models as [string, ...string[]];
@@ -245,7 +245,7 @@ function judgeCost(rows: Row[], judgeModel: string | undefined): string {
   } catch {
     // keep "not priced"
   }
-  return `The judge (${judgeModel ?? "unknown model"}) read ${tokensIn} tokens and wrote ${tokensOut}: ${cost}. This is what the eval costs, not a customer's job. Grades Promptfoo reused from its cache are counted too.`;
+  return `The judge (${judgeModel ?? "unknown model"}) read ${tokensIn} tokens and wrote ${tokensOut}: ${cost}. This is what the eval costs, not a customer's job.`;
 }
 
 export function judgeModelOf(file: OutputFile | undefined): string | undefined {
@@ -308,15 +308,16 @@ function runsText(used: Used[]): string {
     .join("; ");
 }
 
-// Who wrote the right answers, and how far they can be trusted. Said first,
-// because every score below is measured against them. The first sentence changes
+// Who wrote the right answers, and how far they can be trusted. Said before
+// the score tables, because every score is measured against them. The first sentence changes
 // when my accountant checks answers.
 function aboutTheAnswers(golden: GoldenCase[] | undefined): string[] {
   const unsure = (golden ?? []).filter((c) => c.unsure).map((c) => c.id);
   const unsureText = !golden ? "" : unsure.length === 0 ? " I marked none of them as unsure." : ` I marked ${unsure.length} of them as unsure (${unsure.join(", ")}).`;
   const count = golden ? `all ${golden.length}` : "all the";
+  const day = golden && golden.length > 20 ? " (the first 20 on 10 December 2026)" : ", on 10 December 2026";
   return [
-    `**The right answers are mine, and no accountant has checked them yet.** I wrote ${count} right answers in \`golden/cases.jsonl\` myself (the first 20 on 10 December 2026).${unsureText} I learned to answer them with a practice accountant in ChatGPT, whose instructions and notes Claude wrote, so until my accountant checks them, these scores compare the worker with answers I drafted with an AI's help.`,
+    `**The right answers are mine, and no accountant has checked them yet.** I wrote ${count} right answers in \`golden/cases.jsonl\` myself${day}.${unsureText} I learned to answer them with a practice accountant in ChatGPT, whose instructions and notes Claude wrote, so until my accountant checks them, these scores compare the worker with answers I drafted with an AI's help.`,
     "",
   ];
 }
@@ -341,8 +342,8 @@ function legacyNote(rows: Row[]): string[] {
 }
 
 // A right answer I changed after a run: that run's rows are still scored against
-// the answer saved with them, and this says so. Main cases by name; held-out cases
-// only as a count.
+// the answer saved with them, and this says so. Main cases, and held-out lines that
+// were already read, by name; the other held-out lines only as a count.
 function changedAnswers(rows: Row[], golden: GoldenCase[] | undefined): string[] {
   if (!golden) return [];
   const today = new Map(golden.map((c) => [c.id, c.expected]));
@@ -351,7 +352,7 @@ function changedAnswers(rows: Row[], golden: GoldenCase[] | undefined): string[]
   for (const r of rows) {
     const now = today.get(r.caseId);
     if (now === r.expected || now === "") continue;
-    if (r.set === "held-out") heldOut.add(r.caseId);
+    if (r.set === "held-out" && !alreadyRead(r)) heldOut.add(r.caseId);
     else main.set(r.caseId, now === undefined ? `${r.caseId} (no longer in golden/cases.jsonl)` : `${r.caseId} (${r.expected} then, ${now} now)`);
   }
   if (main.size + heldOut.size === 0) return [];
@@ -363,10 +364,99 @@ function changedAnswers(rows: Row[], golden: GoldenCase[] | undefined): string[]
   ];
 }
 
+const alreadyRead = (r: Row): boolean => r.set === "held-out" && HELD_OUT_ALREADY_READ.includes(r.caseId);
+
 function heldOutNote(heldOut: Row[]): string {
-  const read = [...new Set(heldOut.map((r) => r.caseId))].filter((id) => HELD_OUT_ALREADY_READ.includes(id));
+  const read = [...new Set(heldOut.filter(alreadyRead).map((r) => r.caseId))];
   if (read.length === 0) return "Nobody looks at these answers while improving the worker, so only the score is printed here.";
-  return `Only the score is printed here. But ${read.join(", ")} no longer count as held out: their answers were read on 10 and 11 December 2026 (the first report printed them, and the review of steps 0 to 6 used them when the worker's instruction changed). So this score doesn't test the worker on lines nobody has read. New held-out lines are drafted in \`golden/held-out-2-draft.md\`.`;
+  const rest = heldOut.every(alreadyRead) ? "" : " Of the other held-out lines, only the score is printed.";
+  return `These lines are scored apart. But ${read.join(", ")} no longer count as held out: their answers were read on 10 and 11 December 2026 (the first report printed them, and the review of steps 0 to 6 used them when the worker's instruction changed). So this score doesn't test the worker on lines nobody has read, and hiding those answers has no use any more, so they are printed below, like the main cases'.${rest} New held-out lines are drafted in \`golden/held-out-2-draft.md\`.`;
+}
+
+// Grades of the judge that my co-founder has read and doubts, each for one saved answer.
+const DOUBTED = [
+  {
+    caseId: "x01",
+    model: "claude-haiku-5-5",
+    runAt: "2026-12-10T18:41:46.067Z",
+    what: "It even called Haiku's x01 reason sound, although that answer picks 1210 and then says not to book it there.",
+  },
+  {
+    caseId: "x02",
+    model: "claude-opus-5-5",
+    runAt: "2026-12-10T18:36:47.084Z",
+    what: "It also called Opus's x02 reason sound, although that answer picks 2010, client advances, and then says the money is really income.",
+  },
+];
+
+// A judge that has called no reason wrong may be right each time, or may not see a wrong one.
+// Only planted wrong reasons can tell (eval/judge-check.ts). Said until a run has a wrong one.
+function judgeNote(rows: Row[]): string[] {
+  const graded = rows.filter((r) => r.reasonGrade !== "not judged");
+  if (graded.length === 0 || graded.some((r) => r.reasonGrade === "wrong")) return [];
+  const doubts = DOUBTED.filter((d) => rows.some((r) => r.caseId === d.caseId && r.model === d.model && r.runAt === d.runAt)).map((d) => ` ${d.what}`);
+  return [
+    `**Don't rely on the reason scores yet.** The judge called none of these ${graded.length} reasons wrong.${doubts.join("")} Whether it can fail a wrong reason is what the judge check tests (\`npm run eval:judge-check\`, an API call; its result goes in step 6's \`NOTES.md\`).`,
+    "",
+  ];
+}
+
+// The held-out lines whose answers were already read, shown like the main cases.
+function readHeldOutLines(heldOut: Row[]): string[] {
+  const read = heldOut.filter(alreadyRead);
+  if (read.length === 0) return [];
+  return ["## Held-out lines already read", "", ...readTable(read), "", ...failures(read), "", ...costTable(read), ""];
+}
+
+function heldOutCostNote(heldOut: Row[]): string {
+  if (heldOut.length > 0 && heldOut.every(alreadyRead)) return "listed above, because they were already read";
+  return heldOut.some(alreadyRead) ? "only those already read are listed" : "not listed one by one";
+}
+
+const dearestFirst = (rows: Row[]) => [...new Set(rows.map((r) => r.model))].sort((a, b) => (PRICES[b]?.input ?? 0) - (PRICES[a]?.input ?? 0));
+
+// Where the wrong categories are, when all of them are on lines whose right answer the old instruction didn't allow:
+// without this, the scores above read as mistakes all over.
+function onlyWhereBarred(read: Row[]): string[] {
+  const barred = (r: Row): boolean => r.legacy && (r.expected === NO_FIT || r.expected === ASK_OWNER);
+  const wrong = read.filter((r) => !r.categoryRight);
+  if (wrong.length === 0 || !wrong.every(barred)) return [];
+  const count = (rows: Row[]): string => {
+    const n = new Set(rows.map((r) => r.caseId)).size;
+    return `${n} ${n === 1 ? "line" : "lines"}`;
+  };
+  const onBarred = read.filter(barred);
+  const others = read.filter((r) => !barred(r));
+  const models = [...new Set(others.map((r) => r.model))];
+  const who = models.length === 1 ? `${models[0]} was` : models.length === 2 ? "both models were" : "every model was";
+  return [
+    `- ${wrong.length === 1 ? "The only wrong category is" : `All ${wrong.length} wrong categories are`} on the ${count(onBarred)} whose right answer is ${[...new Set(onBarred.map((r) => r.expected))].join(" or ")}, which the old instruction didn't allow.${others.length === 0 ? "" : ` On the other ${count(others)} ${who} right every time.`}`,
+  ];
+}
+
+// What a reader needs before the long text: each model's scores, and what they can't show yet.
+function inShort(rows: Row[]): string[] {
+  if (rows.length === 0) return ["- Not run yet."];
+  const all = summarize(rows);
+  const of = (set: CaseSetName, model: string) => summarize(rows.filter((r) => r.set === set)).find((s) => s.model === model);
+  const scores = dearestFirst(rows).map((model) => {
+    const main = of("main", model);
+    const heldOut = of("held-out", model);
+    const right = [
+      main && `${main.categoryRight} of ${main.cases} main lines`,
+      heldOut && `${heldOut.categoryRight} of ${heldOut.cases} held-out ${main ? "ones" : "lines"}`,
+    ].filter(Boolean);
+    return `- ${model}: the right category on ${right.join(" and ")}, at ${usd(all.find((s) => s.model === model)!.costPerJob)} a job.`;
+  });
+  const read = rows.filter((r) => !r.error && r.readHow !== "no answer");
+  const old = read.filter((r) => r.legacy).length;
+  return [
+    ...scores,
+    ...onlyWhereBarred(read),
+    "- No accountant has checked the right answers yet.",
+    ...(judgeNote(rows).length > 0 ? ["- Don't rely on the reason scores yet."] : []),
+    ...(old === 0 ? [] : [`- ${old === read.length ? "These" : "Some of these"} answers were given under the worker's old instruction.${old === read.length ? " The one it has now hasn't been scored." : ""}`]),
+  ];
 }
 
 export function buildReport(files: { main?: Files; heldOut?: Files }, golden?: GoldenCase[]): string {
@@ -376,6 +466,12 @@ export function buildReport(files: { main?: Files; heldOut?: Files }, golden?: G
   const when = runsText(used);
   const out = [
     "# Eval report: the tiny worker",
+    "",
+    "## In short",
+    "",
+    ...inShort(rows),
+    "",
+    "## How these scores were made",
     "",
     `Written by \`npm run report\` from Promptfoo's results (${when || "no results yet"}). Rebuilding it makes no API call. Every case is made up. Prices come from \`src/prices.ts\`, read on ${PRICES_READ_ON}. A job is one bank line, start to finish; its cost counts every call the worker made.`,
     "",
@@ -394,6 +490,7 @@ export function buildReport(files: { main?: Files; heldOut?: Files }, golden?: G
     "",
     ...(heldOut.length > 0 ? scoreTable(heldOut) : ["Not run yet: `npm run eval:held-out`."]),
     "",
+    ...judgeNote(rows),
     ...comparison(rows),
     "## What the checker read, main cases",
     "",
@@ -407,7 +504,10 @@ export function buildReport(files: { main?: Files; heldOut?: Files }, golden?: G
     "",
     ...costTable(main),
     "",
-    `Main cases: ${usd(main.reduce((sum, r) => sum + r.costUsd, 0))}. Held-out cases: ${usd(heldOut.reduce((sum, r) => sum + r.costUsd, 0))} (not listed one by one). Total, all cases and models: ${usd(rows.reduce((sum, r) => sum + r.costUsd, 0))}. ${judgeCost(rows, judgeModelOf(firstOf(files.main) ?? firstOf(files.heldOut)))}`,
+    ...readHeldOutLines(heldOut),
+    "## What it cost in all",
+    "",
+    `Main cases: ${usd(main.reduce((sum, r) => sum + r.costUsd, 0))}. Held-out cases: ${usd(heldOut.reduce((sum, r) => sum + r.costUsd, 0))} (${heldOutCostNote(heldOut)}). Total, all cases and models: ${usd(rows.reduce((sum, r) => sum + r.costUsd, 0))}. ${judgeCost(rows, judgeModelOf(firstOf(files.main) ?? firstOf(files.heldOut)))}`,
     "",
   ];
   return out.join("\n");

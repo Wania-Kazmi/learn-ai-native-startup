@@ -8,6 +8,7 @@
 // .dev.vars, through `node --env-file=.dev.vars`, and never prints either of them.
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
+import { addressOf } from "./address.mjs";
 
 const OWNER_ROLE = "toolkit_owner";
 const WORKER_ROLE = "toolkit_worker";
@@ -19,11 +20,7 @@ const MADE_UP_ROWS = {
 };
 
 function connect(name) {
-	const url = process.env[name];
-	if (!url) {
-		throw new Error(`${name} is missing. Put it in .dev.vars (see .dev.vars.example).`);
-	}
-	return neon(url);
+	return neon(addressOf(name, process.env[name]));
 }
 
 // Hides anything that looks like a connection string or a Neon password before printing.

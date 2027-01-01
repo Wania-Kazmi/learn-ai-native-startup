@@ -18,8 +18,8 @@ export function canonicalJson(value: unknown): string {
 	return JSON.stringify(value);
 }
 
-// SHA-256 in lowercase hex. Synchronous (Node's crypto, which the Worker's nodejs_compat flag
-// provides), so the bank export's import can stay synchronous.
+// SHA-256 in lowercase hex. Synchronous (Node's crypto, which the Worker has from its compatibility
+// date), so the bank export's import can stay synchronous.
 export function sha256Hex(data: string | Uint8Array): string {
 	return createHash("sha256").update(data).digest("hex");
 }

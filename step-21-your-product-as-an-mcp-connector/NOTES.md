@@ -70,15 +70,15 @@ The Inspector used a token from the small stand-in app, because Ledger Desk lets
 
 **Tool choice (instruction 6): built, not measured yet.** Twenty made-up requests are in `venture/product/evals/tool-selection.jsonl`, drafted by my co-founder with the tool each one expects *(mine to confirm)*. `npm run eval:tools` asks a live model each one and writes the score. The first try, on 29 December 2026, got no answer to any request: my Cloudflare account has no AI credits. So there is no score, and the script now stops at the first refusal. Two more tries on 30 December 2026, on two other accounts, were refused for the same reason. It waits until I buy credits (my choice that day). Twenty requests should cost about one US cent.
 
-**A clash between two tests:** `npm test` in one go can fail now and then with "Invalid OTP". My test 5 in `test/week-worker.spec.ts` moves its clock a day ahead and signs our reviewer in, and the sign-in library then deletes other tests' fresh codes from the database they share. My co-founder proved it with a throwaway test. Sign-in itself isn't at fault. Until I choose a fix, that file is run apart from the rest.
+**A clash between two tests:** `npm test` in one go can fail now and then with "Invalid OTP". My test 5 in `test/week-worker.spec.ts` moves its clock a day ahead and signs our reviewer in, and the sign-in library then deletes other tests' fresh codes from the database they share. My co-founder proved it with a throwaway test. Sign-in itself isn't at fault. Until I choose a fix, that file is run apart from the rest: `npx vitest run test/week-worker.spec.ts`, then `npx vitest run --exclude '**/week-worker.spec.ts'`. *(31 December 2026: fixed, with no change to my tests. `vitest.config.mts` now gives that file a throwaway database of its own. My co-founder's choice, mine to change. `npm test` in one go then passed three times out of three.)*
 
-**A slow start in another test** (30 December 2026): in my `test/sdk-model.spec.ts`, the first test that asks the Pi worker loads all of it, about 3 seconds alone and over the 5-second limit when the whole suite has just been rebuilt. It then spoils the next few. They pass alone, and with `--testTimeout 30000`. The fix is a longer limit, in that test or for all; which one is mine to choose.
+**A slow start in another test** (30 December 2026): in my `test/sdk-model.spec.ts`, the first test that asks the Pi worker loads all of it, about 3 seconds alone and over the 5-second limit when the whole suite has just been rebuilt. It then spoils the next few. They pass alone, and with `npx vitest run --testTimeout 30000`. The fix is a longer limit, in that test or for all; which one is mine to choose. *(31 December 2026: my co-founder set 30 seconds for all, in `vitest.config.mts`, because that changes no test of mine. Mine to change.)*
 
 **A gap I should know about:** signing out of Ledger Desk doesn't disconnect an AI app, and there is no "Disconnect" button on Ledger Desk's page yet. A person disconnects in the AI app itself; removing them from the company stops it at once.
 
 ## The end-of-step review (instruction 8)
 
-On 30 December 2026 my co-founder ran it with separate AI reviewers that could only read files, checked each finding in the code, and fixed what was real. No reviewer found a way from one company to another.
+On 30 December 2026 my co-founder ran the Dr. Gilsdorf rounds with separate AI reviewers that could only read files, checked each finding in the code, and fixed what was real. No reviewer found a way from one company to another.
 
 | Round | Correctness | Safety | Clarity | Findings |
 | --- | --- | --- | --- | --- |
@@ -86,11 +86,13 @@ On 30 December 2026 my co-founder ran it with separate AI reviewers that could o
 | 2, after round 1's fixes | 8.5 | 9 | 8.4 | 9, two of them reported twice |
 | 3, the newest changes | 8.7 | 9.3 | 8.5 | 4, one of them reported twice |
 
+The last round, in the academy's words: correctness 8.7/10, safety 9.3/10, clarity 8.5/10.
+
 **Fixed:**
 
 - **What the tools say.** The list of weeks said a bank export was missing when it was in. A total for one supplier read as the whole week's. "No questions are open" was said of a week that never came in. A week on step 18's release that was rejected, expired or sent back was shown as waiting, or offered a spreadsheet that doesn't exist.
 - **A receipt link** now warns when our reviewer already has the week, because a new receipt stops it from going back on that approval.
-- **Someone removed** from a company: their AI app gets no new token, and being invited back doesn't revive the old connection.
+- **Someone removed** from a company: their AI app gets no new token, and being invited back doesn't revive the old connection. *(31 December 2026: nor the token it still held, for the hour or less it had left.)*
 - **The receipt address,** which anyone can post to, reads no more than one receipt's worth of data.
 - **Refusals** and the receipt page's messages are in plain words.
 - **Documents** that still said the connector wasn't online, or listed decisions I had already made as open.
@@ -101,6 +103,18 @@ Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests
 
 **Found and left open, for me to decide:** items 5 to 7 below.
 
+## Since then: the review of steps 0 to 21 (31 December 2026)
+
+My co-founder reviewed this step's code again with the rest (`venture/docs/review-steps-00-21.md`). What changed here:
+
+- **What the tools say** is true once our reviewer has the week or its check is over: no more "a new check may read it".
+- **A link to Ledger Desk's page** says which company it is for, so someone in two companies isn't shown the wrong week. The page asks them to switch.
+- **The week's report** says plainly when it can't be read, where it used to hand over a failure as if it were the report.
+- **The tool-choice test** stops at any request the model doesn't answer, so a failed run never looks like a score.
+- **An app of someone removed from a company** no longer works again by itself if they come back within the hour: they connect it again.
+- **An upload can't carry this Mac's settings any more.** `cloudflare.config.ts` refuses any upload that isn't the whole staging one, and the Worker on my Mac is now called `ledger-desk-local`. Its Workflow, Queue and papers' bucket have names of their own too. Because of the new names, the made-up weeks I ran on this Mac before are still on its disk, but nothing reads them any more.
+- **None of this is online yet.** The next upload needs my yes.
+
 ## Waiting for me
 
 1. The "Done when" sentence and my answer above.
@@ -109,4 +123,4 @@ Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests
 4. My co-founder's defaults, in `venture/product/spec.md`, section 14: an app's token lasts an hour, its connection ends after 30 days without use, a receipt link lasts 15 minutes, a viewer sees totals without the bank lines behind them, and only Claude and ChatGPT can connect.
 5. **Whether an app's connection should end for good after 30 days.** Today each renewal starts another 30, so an app in use never asks again. A fixed end needs a new migration.
 6. **A daily limit on emails, before I use my own domain.** One address can be sent up to 480 sign-in codes a day, and one builder can invite any number of different addresses. A daily limit for each address would stop the flood, but someone could use it up to keep a person out for the day.
-7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat.
+7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat. *(My co-founder corrected the line on 31 December 2026: mine to read.)*

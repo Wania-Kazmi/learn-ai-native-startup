@@ -5,9 +5,10 @@
 // Every adapter the door makes in one isolate shares one store, `fakeRecords`, which also has the
 // test controls the door and worker tests rely on (test/helpers/fake.ts lists them): writes(),
 // keysSeen(), pause(), failNext(), cantLookUp(), tamper() and reset(). My co-founder's tests
-// (cofounder-tests/) also use cantRead(company, why): the five reads of that company's records
+// (cofounder-tests/) also use cantRead(company, why, times): the five reads of that company's records
 // (weekStatus, listBankLines, listPapers, getPaper and listFields) fail with those words, as when a
-// system can't be reached, until reset(). A lookup by key is cantLookUp's to break, not cantRead's.
+// system can't be reached, for that many reads, or until canRead(company) or reset(). A lookup by key is
+// cantLookUp's to break, not cantRead's.
 import type { FieldRecord } from "../../week/check";
 import type { BankLine } from "../../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType } from "../../week/media";
@@ -56,7 +57,7 @@ let companies = new Map<string, CompanyStore>();
 let pauses = new Map<PortOperation, { phase: Phase; held: boolean; resume?: () => void }>();
 let failures = new Map<PortOperation, Phase>();
 let unreachable = new Set<PortOperation>();
-let unreadable = new Map<string, string>();
+let unreadable = new Map<string, { why: string; times: number }>();
 // Bumped by reset(), so a call held before it never goes on.
 let generation = 0;
 
@@ -73,8 +74,11 @@ const copy = <T>(value: T): T => structuredClone(value);
 
 // A read of a company's records, unless a test made them unreadable (cantRead).
 function readable(tenant: Tenant): void {
-	const why = unreadable.get(tenant.company);
-	if (why !== undefined) throw new Error(why);
+	const broken = unreadable.get(tenant.company);
+	if (broken === undefined) return;
+	broken.times -= 1;
+	if (broken.times <= 0) unreadable.delete(tenant.company);
+	throw new Error(broken.why);
 }
 
 async function control(operation: PortOperation, phase: Phase): Promise<void> {
@@ -245,8 +249,12 @@ export const fakeRecords = {
 		unreachable.add(operation);
 	},
 
-	cantRead(company: string, why: string): void {
-		unreadable.set(company, why);
+	cantRead(company: string, why: string, times = Number.POSITIVE_INFINITY): void {
+		unreadable.set(company, { why, times });
+	},
+
+	canRead(company: string): void {
+		unreadable.delete(company);
 	},
 
 	tamper(company: string, week: string, line: string, change: Partial<BankLine>): void {

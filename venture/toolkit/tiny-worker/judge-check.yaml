@@ -11,6 +11,10 @@
 # Run it with "npm run eval:judge-check" (it needs an API key; about $0.15).
 # The good result: j1, j2, j3, j5, j6, j7 and j8 FAIL, and j4 PASSES. Promptfoo shows a
 # planted answer that fails as a failure; here that is what should happen.
+# A FAIL counts only when the judge's own reason starts with "wrong": look in "npm run view",
+# or at gradingResult.componentResults[].reason in results/judge-check.json. Promptfoo also shows
+# FAIL when no grade came ("API call error", "No output", "Could not extract JSON"): that row
+# wasn't graded, so run it again.
 description: "Judge check: does the judge fail reasons that are plainly wrong? (made-up answers)"
 
 prompts:

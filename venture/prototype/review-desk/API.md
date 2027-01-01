@@ -47,7 +47,7 @@ paperName(reading: ReceiptReading): string                     // "Invoice 2231"
 The rule book as data: `BANK_WORD_ROWS`, `ITEM_TABLE`, `PERSONAL_WORDS`, `RULES` (every rule id with plain words, the kinds of evidence it allows and `draft: boolean`), and the question choices.
 
 ```ts
-matchBankWords(line: BankLine): BankWordRow | undefined
+matchBankWords(line: Pick<BankLine, "words" | "direction">): MatchedRow | undefined
 categoryOfItem(itemText: string, kind: PaperKind): { code?: string; phrase?: string; personal?: "fuel" | "transport" }
 ```
 
@@ -58,6 +58,11 @@ Rule ids: `FOR-R FOR-M FOR-B FOR-A FOR-V`, `SITE-B SITE-R SITE-M SITE-S SITE-N S
 ```ts
 runDesk(input: WeekInput, actions: Action[]): DeskResult       // the only decision maker; pure
 ```
+
+- An `unlink` action names the payment it takes the paper from, in `lineId`. Without it, as in a list saved before 31 December 2026, the paper is taken from every payment.
+- A question keeps its `number`. A question that comes up later gets the next free one.
+- `answer.takenBack` on a question means that our reviewer reopened what it filled: the words stay on the list and count for nothing, and `runDesk` takes no answer to that question until it is asked again.
+- `rejectedActions` lists every action that was not applied, with the reason in words.
 
 ## `src/core/workbook.ts`
 

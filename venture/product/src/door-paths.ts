@@ -4,7 +4,7 @@
 // Workflow, the bank's feed and the hourly check never need it. My co-founder's draft of 28 December 2026.
 export const AUTH_BASE_PATH = "/api/auth";
 export const API_BASE = "/api/v1";
-// The builder's page and the two pages' files (src/pages/pages.ts).
+// The builder's page and every page's files (src/pages/pages.ts).
 export const APP_PATH = "/app";
 // The connector (src/mcp.ts), from step 21, and the public addresses where an AI app learns how to sign
 // a person in (src/auth.ts).

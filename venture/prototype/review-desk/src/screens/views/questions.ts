@@ -5,10 +5,10 @@ import type { Question } from "../../core/types.ts";
 import { answerCard } from "../answer-card.ts";
 import { amountWords, shortDay } from "../format.ts";
 import { h, type Child } from "../h.ts";
-import { builderCards, questionsAsMessage } from "../models.ts";
+import { builderCards, everyCard, questionLists, questionsAsMessage } from "../models.ts";
 import { button, linkButton, statusLine, topbar, type Ctx } from "../parts.ts";
 import { routeHash } from "../router.ts";
-import { WORDS, answeredHeading, questionsSummary } from "../words.ts";
+import { WORDS, answeredHeading, questionsSummary, takenBackHeading } from "../words.ts";
 import { zoom } from "./desk.ts";
 
 /** The questions as text, when the browser would not copy them. */
@@ -27,12 +27,13 @@ function about(question: Question): string {
 
 function questionItem(ctx: Ctx, question: Question): HTMLElement {
   const answered = question.state === "answered";
-  const answerTag = answered ? `A-${String(question.number).padStart(2, "0")}` : `Q${question.number}`;
+  const takenBack = question.answer?.takenBack === true;
+  const answerTag = answered && !takenBack ? `A-${String(question.number).padStart(2, "0")}` : `Q${question.number}`;
   const offered = question.choices.map((c) => h("li", { class: "q__offer" }, c.label));
   return h(
     "div",
     { class: "q" },
-    h("span", { class: answered ? "tag tag--answer q__num" : "blank blank--inline q__num" }, answerTag),
+    h("span", { class: takenBack ? "tag q__num" : answered ? "tag tag--answer q__num" : "blank blank--inline q__num" }, answerTag),
     h(
       "div",
       { class: "q__body" },
@@ -40,7 +41,7 @@ function questionItem(ctx: Ctx, question: Question): HTMLElement {
         "p",
         { class: "q__top" },
         h("span", { class: "label" }, about(question)),
-        h("span", { class: "q__state" }, question.askWho === "reviewer" && !answered ? "For the reviewer" : WORDS.questions.states[question.state]),
+        h("span", { class: "q__state" }, takenBack ? "Taken back" : question.askWho === "reviewer" && !answered ? "For the reviewer" : WORDS.questions.states[question.state]),
       ),
       h("p", { class: "q__text" }, question.text),
       answered && question.answer
@@ -48,7 +49,7 @@ function questionItem(ctx: Ctx, question: Question): HTMLElement {
             "p",
             {},
             h("span", { class: "person" }, question.answer.text ? `${question.answer.label}: ${question.answer.text}` : question.answer.label),
-            h("span", { class: "second" }, question.answer.by === "builder" ? " · the builder's answer" : " · entered by the reviewer"),
+            h("span", { class: "second" }, `${question.answer.by === "builder" ? " · the builder's answer" : " · entered by the reviewer"}${takenBack ? ". It no longer counts" : ""}`),
           )
         : h(
             "dl",
@@ -105,9 +106,11 @@ async function copyQuestions(ctx: Ctx): Promise<void> {
 
 export function renderQuestions(ctx: Ctx): HTMLElement {
   const { result } = ctx.state;
-  const open = result.questions.filter((q) => q.state !== "answered");
-  const answered = result.questions.filter((q) => q.state === "answered");
-  const cards = builderCards(result);
+  const { open, answered, takenBack } = questionLists(result);
+  // The builder's own first card. When they have none left, what they weren't sure about, so our reviewer can still answer it.
+  const asked = builderCards(result);
+  const cards = asked.length > 0 ? asked : everyCard(result);
+  const notSure = asked.length === 0 && cards.length > 0;
   const first = cards[0];
 
   const list: Child = h(
@@ -132,15 +135,17 @@ export function renderQuestions(ctx: Ctx): HTMLElement {
       ),
       open.length > 0 ? grouped(ctx, open) : h("p", { class: "empty" }, WORDS.empty.noQuestions),
       answered.length > 0 ? [h("h2", { class: "label" }, answeredHeading(answered.length)), grouped(ctx, answered)] : null,
+      takenBack.length > 0 ? [h("h2", { class: "label" }, takenBackHeading(takenBack.length)), grouped(ctx, takenBack)] : null,
     ),
   );
 
   const preview: Child = h(
     "aside",
-    { "aria-label": WORDS.questions.preview },
-    h("h2", { class: "label" }, WORDS.questions.preview),
+    { "aria-label": notSure ? WORDS.questions.previewNotSure : WORDS.questions.preview },
+    h("h2", { class: "label" }, notSure ? WORDS.questions.previewNotSure : WORDS.questions.preview),
+    notSure ? h("p", { class: "second" }, WORDS.questions.previewNotSureNote) : null,
     h("p", { class: "second" }, "An answer you tap here is recorded as entered by the reviewer, for the builder."),
-    first ? answerCard(ctx, first, { index: 0, total: cards.length, by: "reviewer", framed: true }) : h("p", { class: "empty" }, WORDS.empty.noQuestionsForBuilder),
+    first ? answerCard(ctx, first, { index: 0, total: cards.length, by: "reviewer", framed: true, notSure }) : h("p", { class: "empty" }, WORDS.empty.noQuestionsForBuilder),
   );
 
   return h(

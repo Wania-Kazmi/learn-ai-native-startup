@@ -18,6 +18,7 @@ export function uploadNotDone(answer: NotCommitted, doing: string): ToolAnswer {
 	return { ...words, data: { status: statusOf(answer), reason: words.text } };
 }
 
-export function uploadRefused(reason: string): ToolAnswer {
-	return { text: reason, isError: true, data: { status: "refused", reason } };
+// `asks`: what the import still needs from the builder, when that is all that stands in its way.
+export function uploadRefused(reason: string, asks?: "date-order"): ToolAnswer {
+	return { text: reason, isError: true, data: { status: "refused", reason, ...(asks === undefined ? {} : { asks }) } };
 }

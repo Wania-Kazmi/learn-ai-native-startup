@@ -1,6 +1,8 @@
-// Ledger Desk's two pages and their files (spec.md, sections 13.5 and 13.6): the builder's page at /app
-// and our reviewer's page at /review. My co-founder's draft of 28 December 2026, for step 20's
-// instruction 5: the chat inside Ledger Desk's own page is the channel (my choice, 26 December 2026).
+// Ledger Desk's four pages and their files (spec.md, sections 13.5, 13.6 and 14): the builder's page at
+// /app, our reviewer's at /review and, from step 21, the one that asks whether an AI app may connect
+// (/app/connect) and the one a receipt link opens (/app/receipt). My co-founder's draft of 28 December
+// 2026, for step 20's instruction 5: the chat inside Ledger Desk's own page is the channel (my choice,
+// 26 December 2026).
 //
 // - A page holds no data: it is the same file for everyone. What it shows comes from the API after
 //   sign-in, for the person's own company (src/api.ts, src/tenant.ts).

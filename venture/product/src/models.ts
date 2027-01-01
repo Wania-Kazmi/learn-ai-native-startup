@@ -1,5 +1,5 @@
-// The models the workers use, my choices of 20 December 2026 (spec.md, section 6, and the decision
-// log). Plain values, so the Worker's settings, the tests and the eval all read the same ones.
+// The models the workers use, my choices of 20 December 2026 (docs/spending-desk-spec.md, section 6,
+// and the decision log). Plain values, so the Worker's settings, the tests and the eval all read the same ones.
 //
 // Both are reached through the Worker's AI binding: Workers AI runs the economy model, and AI
 // Gateway passes the main model to Anthropic. Cloudflare bills both from the prepaid credits of

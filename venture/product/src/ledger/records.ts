@@ -7,7 +7,7 @@
 // security admits only that company's rows, and ends the connection, even after an error. The app
 // role may only read and add the worker's record and the readings; it may change an approval's
 // decision, and a question's status and what answered it, and nothing else.
-import { connectionTo } from "../connection";
+import { connectionTo, endConnection } from "../connection";
 import type { RuleRef } from "../rules/engine";
 import type { PlannedQuestion, QuestionAbout } from "../week/check";
 import type { Reading } from "../week/reading";
@@ -37,7 +37,7 @@ export async function inCompany<T>(env: RecordsEnv, company: string, work: (quer
 			throw error;
 		}
 	} finally {
-		await client.end().catch(() => undefined);
+		await endConnection(client);
 	}
 }
 
@@ -56,6 +56,8 @@ export interface KeptReading {
 	week: string;
 	paper: string;
 	reading: Reading;
+	// When it was kept.
+	readAt: number;
 }
 
 export type ApprovalStatus = "waiting" | "approved" | "rejected" | "expired";
@@ -92,6 +94,8 @@ export type Claim = "claimed" | "used" | "expired" | "refused";
 export interface ClaimResult {
 	claim: Claim;
 	forProcess: boolean;
+	// With "used": the decision the first click recorded.
+	decided?: "approved" | "rejected";
 }
 
 const APPROVAL_COLUMNS =
@@ -112,6 +116,10 @@ function approvalOf(row: Row): ApprovalRecord {
 		process: (row.process as string | null) ?? null,
 	};
 }
+
+const KEPT_READING = "week, paper, reading, round(extract(epoch from read_at) * 1000)::bigint::text as read_ms";
+
+const keptReading = (row: Row): KeptReading => ({ week: row.week as string, paper: row.paper as string, reading: row.reading as Reading, readAt: Number(row.read_ms) });
 
 export function ledgerRecords(env: RecordsEnv, company: string) {
 	const inCompanyNow = <T>(work: (query: Query) => Promise<T>): Promise<T> => inCompany(env, company, work);
@@ -189,11 +197,7 @@ export function ledgerRecords(env: RecordsEnv, company: string) {
 		// The week's readings, by paper.
 		weekReadings(week: string): Promise<KeptReading[]> {
 			return inCompanyNow(async (query) =>
-				(await query("select week, paper, reading from readings where company = $1 and week = $2 order by paper", [company, week])).map((row) => ({
-					week: row.week as string,
-					paper: row.paper as string,
-					reading: row.reading as Reading,
-				})),
+				(await query(`select ${KEPT_READING} from readings where company = $1 and week = $2 order by paper`, [company, week])).map(keptReading),
 			);
 		},
 
@@ -201,11 +205,7 @@ export function ledgerRecords(env: RecordsEnv, company: string) {
 		// repeat. Another company's are never here.
 		companyReadings(): Promise<KeptReading[]> {
 			return inCompanyNow(async (query) =>
-				(await query("select week, paper, reading from readings where company = $1 order by read_at, week, paper", [company])).map((row) => ({
-					week: row.week as string,
-					paper: row.paper as string,
-					reading: row.reading as Reading,
-				})),
+				(await query(`select ${KEPT_READING} from readings where company = $1 order by read_at, week, paper`, [company])).map(keptReading),
 			);
 		},
 
@@ -316,7 +316,7 @@ export function ledgerRecords(env: RecordsEnv, company: string) {
 				);
 				const refused: ClaimResult = { claim: "refused", forProcess: false };
 				if (!row || row.week !== link.week || row.reviewer !== link.reviewer) return refused;
-				if (row.status === "approved" || row.status === "rejected") return { claim: "used", forProcess: false };
+				if (row.status === "approved" || row.status === "rejected") return { claim: "used", forProcess: false, decided: row.status };
 				if (row.status === "expired" || row.past === true) return { claim: "expired", forProcess: false };
 				// Waiting and in time: the reviewer is no longer an active reviewer of the company.
 				return refused;

@@ -11,7 +11,7 @@ import { namesAgree, referencesAgree } from "../../core/text.ts";
 import type { CategoryValue, Evidence, Field, FieldName, FieldValue, FitCheck, Payment, Read, ReceiptReading, SiteValue, Supported } from "../../core/types.ts";
 import { amountWords, formatMoney, lineNumber, longDay, shortDay, tag } from "../format.ts";
 import { cx, h, type Child } from "../h.ts";
-import { listedPayments, nextLine, type Filter } from "../models.ts";
+import { fillingWords, listedPayments, mayLink, nextLine, type Filter } from "../models.ts";
 import { button, draftMark, linkButton, mark, markOf, plainTag, statusLine, tagFor, topbar, trio, type Ctx } from "../parts.ts";
 import { go, routeHash } from "../router.ts";
 import { WORDS } from "../words.ts";
@@ -480,7 +480,7 @@ function paperPanel(ctx: Ctx, reading: ReceiptReading, payment: Payment): HTMLEl
       "div",
       { class: "btnrow" },
       button(WORDS.desk.actions.setAside, () => ctx.store.dispatch({ type: "set_aside", by: "reviewer", evidenceId: reading.id }, `${tag(reading.id)} is set aside. The desk now decides without it.`), { focus: `aside-${reading.id}` }),
-      button(WORDS.desk.actions.unlink, () => ctx.store.dispatch({ type: "unlink", by: "reviewer", receiptId: reading.id }, `${tag(reading.id)} is unlinked from line ${payment.line.row}.`), { kind: "bare", focus: `unlink-${reading.id}` }),
+      button(WORDS.desk.actions.unlink, () => ctx.store.dispatch({ type: "unlink", by: "reviewer", receiptId: reading.id, lineId: payment.line.id }, `${tag(reading.id)} is unlinked from line ${payment.line.row}.`), { kind: "bare", focus: `unlink-${reading.id}` }),
     ),
   );
 }
@@ -516,9 +516,9 @@ function nearPaper(ctx: Ctx, reading: ReceiptReading, checks: FitCheck[], paymen
       "div",
       { class: "btnrow" },
       button(WORDS.desk.actions.lookAtIt, () => ctx.store.setUi({ zoom: reading.id }), { focus: `look-${reading.id}` }),
-      payment.kind === "cash_withdrawal"
-        ? null
-        : button(WORDS.desk.actions.link, () => ctx.store.dispatch({ type: "link", by: "reviewer", lineId: payment.line.id, receiptId: reading.id }, `${tag(reading.id)} is linked to line ${payment.line.row} by the reviewer. The difference stays on the screen.`), { focus: `link-${reading.id}` }),
+      mayLink(ctx.state.result, payment, reading.id)
+        ? button(WORDS.desk.actions.link, () => ctx.store.dispatch({ type: "link", by: "reviewer", lineId: payment.line.id, receiptId: reading.id }, `${tag(reading.id)} is linked to line ${payment.line.row} by the reviewer.${checks.some((c) => !c.passed) ? " The difference stays on the screen." : ""}`), { focus: `link-${reading.id}` })
+        : null,
     ),
   );
 }
@@ -579,10 +579,7 @@ function messageBlock(ctx: Ctx, messageId: string, payment: Payment): HTMLElemen
 
 function historyWords(ctx: Ctx, payment: Payment): string {
   const { result } = ctx.state;
-  const supported = FIELDS.filter((name) => payment[name].state === "supported" && payment[name].state === "supported").length;
-  const parts: string[] = [];
-  const asks = waitingCount(ctx, payment);
-  parts.push(asks > 0 ? `the desk filled in ${supported} of 3 fields and asks ${asks} ${asks === 1 ? "question" : "questions"}` : `the desk and the answers fill all 3 fields`);
+  const parts: string[] = [fillingWords(payment, waitingCount(ctx, payment))];
   for (const action of ctx.state.actions) {
     if (action.type === "answer") {
       const question = result.questions.find((q) => q.id === action.questionId);
@@ -594,6 +591,7 @@ function historyWords(ctx: Ctx, payment: Payment): string {
       else if (action.type === "ask") parts.push(`the reviewer turned ${WORDS.fields[action.field].toLowerCase()} into a question`);
       else if (action.type === "reopen") parts.push(`the reviewer reopened ${WORDS.fields[action.field].toLowerCase()}`);
       else if (action.type === "link") parts.push(`the reviewer linked ${tag(action.receiptId)}`);
+      else if (action.type === "unlink") parts.push(`the reviewer unlinked ${tag(action.receiptId)}`);
     }
   }
   const text = parts.join("; ");

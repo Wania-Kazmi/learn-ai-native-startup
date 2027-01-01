@@ -2,6 +2,8 @@
 
 *Step 11, 13 December 2026. My co-founder's draft, in English, my choice of 13 December 2026: I say it in the language the person prefers. I read it before every interview and follow the rules below. Words in [square brackets] are placeholders, or choices still open. Nothing here is legal advice. Labels as in [target-profile.md](target-profile.md).*
 
+*(31 December 2026, my co-founder's changes, before any interview: "before I build anything" is gone, because an early test version exists; item 3 names the tracker's line of codes; item 7 says "AI tools".)*
+
 ## Before the talk
 
 When someone agrees to talk, my reply says I'll ask about notes first ("After a yes" in [outreach.md](outreach.md)).
@@ -13,15 +15,15 @@ So I read the script aloud and ask for a spoken yes, rather than hand over a she
 
 ## What I say at the start
 
-1. **Who I am.** "I'm [my first name]. I'm starting a company for house builders, and before I build anything, I'm learning how builders keep track of payments on their sites today."
+1. **Who I am.** "I'm [my first name]. I'm starting a company for house builders, and I'm learning how builders keep track of payments on their sites today." If they ask whether anything is built: "There is an early test version, with made-up data only."
 2. **Why, and how long.** "I'd like to hear about the last few times things happened on your sites. There are no right or wrong answers. It takes about [20] minutes, and I won't try to sell you anything while I ask my questions." [If I'll ask about a paid trial at the end, choice 1 in [outreach.md](outreach.md): "At the very end, I may ask whether you'd like to hear about a paid trial. No is a fine answer."]
-3. **Notes.** "May I take notes? My full notes stay in a private place, and I delete them by [date]. From them I write a short summary, with no name, company or place in it, for my project's files, which anyone can read online."
+3. **Notes.** "May I take notes? My full notes stay in a private place, and I delete them by [date]. From them I write a short summary, with no name, company or place in it, for my project's files, which anyone can read online. My project's files also keep one line of codes for each person I contact, with no name in it."
    - If they say no, I write no notes, during or after the talk, and it doesn't become an interview file. In the tracker, their `consent` column says `declined`.
    - Whether I then thank them and stop, or listen anyway, is *mine to decide before interview 1*.
 4. **Recording, only if they agree.** "May I also record the sound, only to check my notes later? If you'd rather not, I'll just take notes." If yes: "I've started recording. Can you say again that you're happy for me to record?"
 5. **Stopping.** "You can skip any question or stop at any time. Later, you can ask me to delete my full notes and any recording, and to take the summary out of my project's files, though a copy made before then may stay online."
 6. **What I won't ask for.** "I won't ask for account numbers, your ID card number, passwords or codes, or for any papers today."
-7. **Who sees it.** "I may quote a few of your words, without your name. The academy I'm studying with may ask to see one interview's full notes, privately on a call, to check it was real. I use online tools to help me sort my notes, but only after I've taken out anything that could identify you, and never the recording." [For builders my accountant introduced: what my accountant sees, from choice 3 in [outreach.md](outreach.md).]
+7. **Who sees it.** "I may quote a few of your words, without your name. The academy I'm studying with may ask to see one interview's full notes, privately on a call, to check it was real. I use online AI tools to help me sort my notes, but only after I've taken out anything that could identify you, and never the recording." [For builders my accountant introduced: what my accountant sees, from choice 3 in [outreach.md](outreach.md).]
 8. **For a clerk or supervisor, also:** [my promise about their employer, only once I've made choice 6 in [outreach.md](outreach.md)].
 9. **Questions.** "Do you have any questions before we start? Is it all right to go ahead?"
 

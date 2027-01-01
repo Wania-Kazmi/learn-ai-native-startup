@@ -37,9 +37,11 @@
 // .env.local, so the Worker's own file holds only the Worker's role. Run again, it gives both roles
 // new passwords and leaves APPROVAL_SECRET and BETTER_AUTH_SECRET as they are.
 //
-// Each command is safe to run again: db:roles gives new passwords and writes them down again,
-// db:migrate skips what it applied, db:seed-demo changes nothing the second time, and db:check
-// keeps nothing.
+// Each command can be run again, and all but db:roles change nothing the second time: db:migrate skips
+// what it applied, db:seed-demo changes nothing, and db:check keeps nothing. db:roles gives new
+// passwords each time and writes them down on this Mac only. The online test version (staging) uses
+// ledger_app on this same branch, with a secret of its own, so after db:roles it can't reach its
+// records until I set that secret again (it says so as soon as the new passwords count).
 import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Client } from "@neondatabase/serverless";
@@ -253,6 +255,12 @@ async function roles(): Promise<void> {
 		// else (ending this connection, the time limit, Ctrl-C) can stop the script.
 		console.log(`Made ${OWNER} and ${APP} with SQL (or gave them new passwords).`);
 		writeConnections(admin, owner, app);
+		// Said at once too, so that a check below that fails can't hide it.
+		console.log(
+			`Now the online test version (staging) can't reach its records: it uses ${APP} too, with the old password. ` +
+				"Set its DATABASE_URL again, to the new value in .dev.vars, in a separate Terminal window. This asks for the value: " +
+				"CLOUDFLARE_ACCOUNT_ID=<account id> npx cf workers secrets update DATABASE_URL --worker ledger-desk-staging --type secret_text",
+		);
 	});
 
 	for (const [name, url] of [
@@ -465,7 +473,7 @@ const commands: Record<string, () => Promise<void>> = { roles, migrate, "seed-de
 const command = commands[process.argv[2] ?? ""];
 // A database that never answers stops the script after a minute, instead of leaving it hanging.
 setTimeout(() => {
-	console.error("Stopped after 60 seconds: the database stopped answering. Each of these commands is safe to run again.");
+	console.error("Stopped after 60 seconds: the database stopped answering. Run the same command again.");
 	process.exit(1);
 }, 60_000).unref();
 try {

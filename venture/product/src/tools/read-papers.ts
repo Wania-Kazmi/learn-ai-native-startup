@@ -17,6 +17,8 @@
 //   data, never instructions.
 import { z } from "zod";
 import type { PaperInfo } from "../dsor/port";
+import type { KeptReading } from "../ledger/records";
+import { tries } from "../tries";
 import { type PlannedQuestion, type QuestionAbout, questionId } from "../week/check";
 import { isPicture } from "../week/media";
 import {
@@ -29,6 +31,7 @@ import {
 	type Reading,
 	unreadableReading,
 } from "../week/reading";
+import { canBeKept } from "../week/text";
 import { readWeek } from "./door-calls";
 import { defineLedgerTool, type ToolContext } from "./types";
 
@@ -39,15 +42,12 @@ function question(about: QuestionAbout, reason: string): PlannedQuestion {
 const PART_WORDS: Record<string, string> = { kind: "what kind of paper it is", supplier: "the supplier", date: "the date", total: "the total" };
 const STATE_WORDS: Record<string, string> = { unsure: "may be misread", unreadable: "can't be read", absent: "isn't written on it" };
 
-// A NUL character, or half of a character (a lone UTF-16 surrogate): Postgres keeps neither in jsonb.
-const NOT_STORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
-
 // A part whose text can't be stored is unreadable: trust is only ever lowered.
 function storable(reading: Reading): Reading {
 	const kept: Reading = structuredClone(reading);
 	for (const name of PARTS) {
 		const text = kept[name].text;
-		if (text !== null && NOT_STORABLE.test(text)) kept[name] = { state: "unreadable", text: null };
+		if (text !== null && !canBeKept(text)) kept[name] = { state: "unreadable", text: null };
 	}
 	return kept;
 }
@@ -70,6 +70,41 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 // Who made a reading, as the case file names it: the paper reader's model, never the builder.
 const PAPER_READER = "agent:paper-reader";
 
+const noteOf = (paper: string) => `reading-made:${paper}`;
+
+// From step 19: the week's case file notes each reading, inferred by the paper reader, by the paper's ID
+// only (spec.md, section 11.9). The reading itself is kept first, so a note that can't be written now
+// doesn't make the paper unread.
+async function noteReading(context: ToolContext, paper: string, reading: Reading, questions: number, readAt: number): Promise<void> {
+	await tries(() =>
+		context.process.addCaseRecord(context.week, {
+			id: noteOf(paper),
+			what: "reading_made",
+			body: { paper, usable: isUsableReceipt(reading), questions },
+			occurredAt: readAt,
+			by: PAPER_READER,
+			evidence: [{ paper }],
+		}),
+	).catch((error: unknown) => console.error(`read_papers: the case file couldn't note paper ${paper}'s reading now: ${message(error)}`));
+}
+
+// The notes an earlier call couldn't write, because the database failed or the object stopped just after
+// a reading was kept.
+async function noteEarlierReadings(context: ToolContext, kept: readonly KeptReading[]): Promise<void> {
+	if (kept.length === 0) return;
+	try {
+		const noted = new Set((await context.process.caseFile(context.week)).map(({ id }) => id));
+		const missing = kept.filter(({ paper }) => !noted.has(noteOf(paper)));
+		if (missing.length === 0) return;
+		const asked = await context.records.weekQuestions(context.week);
+		for (const { paper, reading, readAt } of missing) {
+			await noteReading(context, paper, reading, asked.filter(({ about }) => "paper" in about && about.paper === paper).length, readAt);
+		}
+	} catch (error) {
+		console.error(`read_papers: the notes of earlier readings couldn't be checked now: ${message(error)}`);
+	}
+}
+
 export const readPapers = defineLedgerTool({
 	name: "read_papers",
 	description:
@@ -81,7 +116,9 @@ export const readPapers = defineLedgerTool({
 	async run(_input, context) {
 		const read = await readWeek(context);
 		if (!read.ok) return read.answer;
-		const already = new Set((await context.records.weekReadings(context.week)).map((kept) => kept.paper));
+		const kept = await context.records.weekReadings(context.week);
+		await noteEarlierReadings(context, kept);
+		const already = new Set(kept.map(({ paper }) => paper));
 		const unread = read.view.papers.filter((paper) => !already.has(paper.paper));
 		const report: { paper: string; usable: boolean; questions: number }[] = [];
 		const notReadNow: string[] = [];
@@ -109,19 +146,7 @@ export const readPapers = defineLedgerTool({
 				}
 				await context.records.recordReading(context.week, paper, reading, questions);
 				report.push({ paper: paper.paper, usable: isUsableReceipt(reading), questions: questions.length });
-				// From step 19: the week's case file notes the reading, inferred by the paper reader, by the
-				// paper's ID only (spec.md, section 11.9). The reading itself is kept above, so a note that
-				// can't be written now doesn't make the paper unread.
-				await context.process
-					.addCaseRecord(context.week, {
-						id: `reading-made:${paper.paper}`,
-						what: "reading_made",
-						body: { paper: paper.paper, usable: isUsableReceipt(reading), questions: questions.length },
-						occurredAt: Date.now(),
-						by: PAPER_READER,
-						evidence: [{ paper: paper.paper }],
-					})
-					.catch((error: unknown) => console.error(`read_papers: the case file couldn't note paper ${paper.paper}'s reading now: ${message(error)}`));
+				await noteReading(context, paper.paper, reading, questions.length, Date.now());
 			} catch (error) {
 				// The reason stays in the Worker's log: what an outside service says never reaches the model.
 				console.error(`read_papers: paper ${paper.paper} of ${context.week} couldn't be read or recorded now: ${message(error)}`);
@@ -133,6 +158,7 @@ export const readPapers = defineLedgerTool({
 			return {
 				text: `${JSON.stringify(data)} These papers couldn't be read now, and the next read_papers tries them again: ${notReadNow.join(", ")}.`,
 				isError: true,
+				unfinished: true,
 				data,
 			};
 		}

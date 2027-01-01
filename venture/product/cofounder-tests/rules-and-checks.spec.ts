@@ -68,6 +68,26 @@ describe("a rule's cell is a value, or a question written exactly so (spec.md, s
 		const changed = bankWords.replace(BW1, `${BW1}\n| BW1 | SITE RENT | out | Site rent | Office | 6020 |`);
 		await expect(admit(changed)).rejects.toThrow(/BW1 is in the Bank words table twice/);
 	});
+
+	// Added 31 December 2026. In venture/ksor/.ksor/governance.yaml only my accountant approves what is
+	// in rules/, and I approve every other page. So a table on another page would be a rule of mine alone.
+	it.each(["bank-words.md", "guides/bank-words.md", "rules-old/bank-words.md", "guides/rules/bank-words.md"])(
+		"stops the build at a Bank words table in %s, outside rules/, where my accountant's approval isn't asked for",
+		async (path) => {
+			const { admittedRules } = await loader();
+			const outside = { ...lock, documents: [{ ...lock.documents[0]!, path }] };
+			expect(() => admittedRules(outside, { [path]: bankWords })).toThrow(/outside rules\//);
+		},
+	);
+
+	it("still admits a page outside rules/ that holds no Bank words table", async () => {
+		const { admittedRules } = await loader();
+		const text = "# How rules are kept\n\nOnly the accountant approves a rule.\n";
+		const page = { ...lock, documents: [{ ...lock.documents[0]!, path: "how-rules-are-kept.md", sha256: await sha256Hex(text) }] };
+		const loaded = admittedRules(page, { "how-rules-are-kept.md": text });
+		expect(loaded.documents.map((document) => document.id)).toEqual(["knowledge/how-rules-are-kept"]);
+		expect(loaded.bankWords).toEqual([]);
+	});
 });
 
 describe("the import refuses an amount no bank line can hold, naming the row (spec.md, section 2)", () => {

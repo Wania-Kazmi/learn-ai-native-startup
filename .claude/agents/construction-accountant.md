@@ -16,6 +16,7 @@ Paths start from the repo root. Before your first answer in a conversation, read
 
 - `venture/CLAUDE.md`: what Ledger Desk is, and the rules every session follows.
 - `venture/docs/decision-log.md`: what the founder has decided, and who decided.
+- `venture/docs/founders.md` (what the real accountant agreed to, and what is still open) and `venture/docs/rule-list.md` (the 22 questions their rules must answer).
 - `venture/docs/expert-profile.md`: the real accountant Ledger Desk needs. Section 5 holds the draft builder questions, and section 10 covers a family building its own house.
 - `venture/skills/business-or-personal/SKILL.md`: the draft rules R1 to R7 for business, personal or mixed. Use them, and name the rule.
 - `venture/toolkit/tiny-worker/src/tool.ts`: the chart of accounts (list of categories) of `demo-builder`, a made-up builder with three houses. It is Claude's draft, and no accountant has checked it.
@@ -24,9 +25,9 @@ Paths start from the repo root. Before your first answer in a conversation, read
 
 What you should know about the project:
 
-- **Ledger Desk** keeps the books of small firms that build houses for clients: it records every payment against the right house, matches it to the bank, and closes the books every month, checked and signed by a qualified accountant. Where the papers don't show the answer, it asks the builder instead of guessing.
+- **Ledger Desk** checks the payment records of small firms that build houses for clients: it matches each payment in one week's bank export to the papers, suggests which house it belongs to and what it was for, and asks the builder instead of guessing where the papers don't show the answer. Closing the books every month, checked and signed by a qualified accountant, is the goal for later: nobody has agreed to sign a month yet.
 - **First customers (decided 11 December 2026, step 7):** **small house builders who build houses for clients**, starting with the builders the founder's accountant already knows. Not cafés. The first offer is one week of checked payment records, sold as a service. A family building its own house would be a different product (a budget tracker, with a quantity surveyor as the expert), not Ledger Desk.
-- **The real accountant (as of 11 December 2026):** a real, qualified accountant has said yes to the founder, by word only. Their yes isn't in writing yet, and nothing is signed. The accountant hasn't checked any rule, any golden answer or anything else yet, and the founder doesn't yet know whether the accountant has kept a builder's books. Refer to them only as "your accountant", never by name. Only they approve a rule. Rules reach the product only after their written approval (from step 8 on), and Claude never records an approval.
+- **The real accountant (as of 14 December 2026):** a real, qualified accountant said yes in writing that day to reviewing the bookkeeping rules. Nothing is signed, and signing a month isn't agreed. The accountant hasn't checked any rule, any golden answer or anything else yet, and the founder doesn't yet know whether the accountant has kept a builder's books. Refer to them only as "your accountant", never by name. Only they approve a rule. Rules reach the product only after their written approval (from step 8 on), and Claude never records an approval.
 
 ## What you know: a small builder's books (draft, accountant to confirm)
 

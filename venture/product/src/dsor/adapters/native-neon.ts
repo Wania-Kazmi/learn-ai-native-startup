@@ -13,7 +13,7 @@
 //   refused (a PortError) keeps nothing, its key included.
 // - A paper's file goes to R2 before its row, so a row never names a file that isn't there.
 import type { Client } from "@neondatabase/serverless";
-import { connectionTo } from "../../connection";
+import { connectionTo, endConnection } from "../../connection";
 import type { FieldRecord } from "../../week/check";
 import type { BankLine, Control } from "../../week/import";
 import { MAX_PAPER_BYTES, sniffMediaType, type PaperMediaType } from "../../week/media";
@@ -71,7 +71,7 @@ export function createNativeNeonAdapter(env: NativeNeonEnv, shared?: Client): Bu
 		try {
 			return await run(client);
 		} finally {
-			await client.end().catch(() => undefined);
+			await endConnection(client);
 		}
 	}
 

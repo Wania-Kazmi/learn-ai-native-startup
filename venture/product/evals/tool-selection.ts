@@ -41,6 +41,17 @@ const cases = readFileSync(new URL("./tool-selection.jsonl", import.meta.url), "
 	.filter((line) => line.trim() !== "")
 	.map((line) => JSON.parse(line) as Case);
 
+// A server left from another run, or one still running, would answer these requests in this one's place,
+// and each is paid for.
+const taken = await fetch(`${DOOR}/health`, { signal: AbortSignal.timeout(1000) }).then(
+	() => true,
+	() => false,
+);
+if (taken) {
+	console.error(`Something already answers on port ${PORT}: stop it first. Nothing was asked.`);
+	process.exit(1);
+}
+
 // A dev server of its own, with its own storage, stopped and deleted at the end.
 const storage = mkdtempSync(join(tmpdir(), "ledger-desk-eval-tools-"));
 const server = spawn(
@@ -83,7 +94,7 @@ async function ready(): Promise<void> {
 	throw new Error(`The dev server wasn't ready:\n${log.split("\n").slice(-20).join("\n")}`);
 }
 
-// Asked once: a request that fails is a miss, never asked again by itself. A string says why.
+// Asked once: a request the model service doesn't answer is never asked again by itself. A string says why.
 async function ask({ request, before }: Case): Promise<Reply | string> {
 	try {
 		const response = await fetch(`${DOOR}/choose`, {
@@ -100,12 +111,13 @@ async function ask({ request, before }: Case): Promise<Reply | string> {
 
 const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll(/\s+/g, " ").trim();
 
-function judged(one: Case, reply: Reply | string): { right: boolean; row: string; miss: string } {
-	const first = typeof reply === "string" ? undefined : reply.calls[0];
-	const chosen = typeof reply === "string" ? reply : (first?.tool ?? "none");
-	const right = typeof reply !== "string" && (first === undefined ? one.expect.length === 0 : one.expect.includes(first.tool));
+function judged(one: Case, reply: Reply | undefined): { right: boolean; row: string; miss: string } {
+	if (reply === undefined) throw new Error(`Request ${one.id} has no answer to judge.`);
+	const first = reply.calls[0];
+	const chosen = first?.tool ?? "none";
+	const right = first === undefined ? one.expect.length === 0 : one.expect.includes(first.tool);
 	const week = one.week === undefined || first === undefined ? "" : first.input.week === one.week ? "right" : `wrong: ${String(first.input.week)}`;
-	const said = typeof reply === "string" ? reply : first === undefined ? `said "${cell(reply.text).slice(0, 300)}"` : `sent ${cell(JSON.stringify(reply.calls))}`;
+	const said = first === undefined ? `said "${cell(reply.text).slice(0, 300)}"` : `sent ${cell(JSON.stringify(reply.calls))}`;
 	return {
 		right,
 		row: `| ${one.id} | ${one.kind} | ${cell(one.request)} | ${one.expect.join(" or ") || "none"} | ${chosen} | ${right ? "yes" : "**no**"} | ${week} |`,
@@ -115,17 +127,19 @@ function judged(one: Case, reply: Reply | string): { right: boolean; row: string
 
 try {
 	await ready();
-	const replies: (Reply | string)[] = [];
-	// The first request goes alone. If the model service refuses it, there is nothing to score: no other
-	// request is asked, and no report is written.
-	for (const one of cases.slice(0, 1)) {
-		const reply = await ask(one);
-		if (typeof reply === "string") throw new Error(`The model didn't answer the first request, so nothing was scored: ${reply}`);
-		replies.push(reply);
+	const replies: Reply[] = [];
+	// The first request goes alone, then five at a time. A request the model service doesn't answer (no
+	// credits left, or an outage) says nothing about the model's choices, so it ends the run there: no
+	// other request is asked, and no report is written.
+	for (let from = 0; from < cases.length; from += from === 0 ? 1 : AT_ONCE) {
+		const asked = cases.slice(from, from === 0 ? 1 : from + AT_ONCE);
+		for (const [at, reply] of (await Promise.all(asked.map(ask))).entries()) {
+			if (typeof reply === "string") throw new Error(`The model didn't answer request ${asked[at]?.id}, after ${replies.length} it did answer, so nothing was scored: ${reply}`);
+			replies.push(reply);
+		}
 	}
-	for (let from = 1; from < cases.length; from += AT_ONCE) replies.push(...(await Promise.all(cases.slice(from, from + AT_ONCE).map(ask))));
-	const results = cases.map((one, at) => judged(one, replies[at] ?? "no answer"));
-	const cost = replies.reduce((sum, reply) => sum + (typeof reply === "string" ? 0 : reply.usage.costUsd), 0);
+	const results = cases.map((one, at) => judged(one, replies[at]));
+	const cost = replies.reduce((sum, reply) => sum + reply.usage.costUsd, 0);
 	const misses = results.filter(({ right }) => !right).map(({ miss }) => miss);
 	const report = [
 		"# Tool choice: does the model pick the right tool?",

@@ -17,6 +17,8 @@
 // - The case file's record of how the process ended keeps the state, the question it leaves and the
 //   names of any failed checks, never the words told to the conversation: those can hold the
 //   export's totals, a field's value or a quote (spec.md, section 11.9).
+// - A step that fails on every try, as when the database can't be reached for an hour, ends the process
+//   in a clear state, with a question for a person: the week never stays "being checked" for ever.
 import { exports, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { createDoor } from "../dsor/door";
@@ -31,13 +33,21 @@ import { sha256Hex } from "../week/canonical";
 import { weekFingerprint } from "../week/fingerprint";
 import { WORKER_PRINCIPAL, weekObjectName } from "../week-worker";
 import { COORDINATOR_NAME } from "./coordinator";
-import { type ProcessState, paramsProblem, type WeekCheckParams } from "./ids";
+import { ANSWERS_WAIT, type ProcessState, paramsProblem, type WeekCheckParams } from "./ids";
 import { processRecords } from "./records";
 
-// A model step: three tries, 30 seconds apart, 15 minutes each (spec.md, section 11.1).
-const MODEL_STEP: WorkflowStepConfig = { retries: { limit: 3, delay: "30 seconds", backoff: "constant" }, timeout: "15 minutes" };
-// Any other step: five tries.
-const STEP: WorkflowStepConfig = { retries: { limit: 5, delay: "10 seconds", backoff: "exponential" }, timeout: "15 minutes" };
+// How often a step that failed is tried again (spec.md, section 11.1): soon at first, then after longer
+// and longer pauses, so a database that can't be reached for a while doesn't end a week for good. Each
+// try may last 15 minutes.
+const tried = (limit: number, delay: "10 seconds" | "30 seconds"): WorkflowStepConfig => ({ retries: { limit, delay, backoff: "exponential" }, timeout: "15 minutes" });
+// A model step: up to 7 more tries, over about an hour. Each finds the same run, unless that run made no
+// check: then it starts one more (runCheck, in src/week-worker.ts).
+const MODEL_STEP = tried(7, "30 seconds");
+// Any other step: up to 9 more tries, over about an hour and a half.
+const STEP = tried(9, "10 seconds");
+// The steps that end a process: up to 12 more tries, over about eleven hours, so the end is recorded
+// even when it was an outage that ended it.
+const ENDING_STEP = tried(12, "10 seconds");
 
 // What a model step reserves from the day's budget before its run, in US dollars (spec.md, section
 // 11.8: mine to confirm), and how long it may hold the week's lock.
@@ -55,7 +65,8 @@ export interface ProcessOutput {
 type ModelStep =
 	| { kind: "checked"; outcome: string; openQuestions: number; release: string }
 	| { kind: "stopped" }
-	| { kind: "over-budget"; reason: string; day: string };
+	// `waitMs`: how long it was until the next day's budget, when the step answered.
+	| { kind: "over-budget"; reason: string; day: string; waitMs?: number };
 
 // How a process ends. `words` are told to the conversation and left with the question; the case
 // file keeps only the question's reason, the names of the failed checks and the door's decision.
@@ -66,7 +77,18 @@ type Ending = {
 	question?: QuestionAbout;
 	checks?: string[];
 	door?: { decision: string; outcome: string; code?: string };
+	// The step that failed on every try, when that is what ended the process.
+	step?: string;
 };
+
+// How far a process got, for what may be said when a step fails on every try.
+interface Reached {
+	step: string;
+	// The send-back was begun, so whether the week went back may not be known.
+	sending: boolean;
+	// Its end was begun: a failure there is never ended a second time.
+	ending: boolean;
+}
 
 const weekQuestion = (reason: string): QuestionAbout => ({ kind: "week", reason });
 
@@ -100,12 +122,41 @@ const APPROVED_LATE_ENDING: Ending = {
 	question: APPROVED_LATE,
 };
 
+// A step that failed on every try. What went wrong stays in the Worker's log; the words say only what is
+// sure. Once the send-back was begun, whether the week went back isn't: that is never told as a failure.
+function keptFailing({ step, sending }: Reached): Ending {
+	if (sending) {
+		return {
+			kind: "end",
+			state: "outcome-unknown",
+			words: "Something at Ledger Desk kept failing while the week was being sent back, so whether it went back can't be known yet. Nothing tries it again: a person looks it up and settles it.",
+			question: weekQuestion("send-back outcome unknown"),
+			step,
+		};
+	}
+	return {
+		kind: "end",
+		state: "failed",
+		words: "Something at Ledger Desk kept failing, so the week's process stopped there and nothing went back. A person must look at the week.",
+		question: weekQuestion("a step kept failing"),
+		step,
+	};
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+// Cloudflare stops an instance that is paused, restarted or terminated by throwing out of whatever it is
+// waiting for, in these words (the Workflows engine that wrangler runs). That is neither a step that
+// failed nor a wait that ran out: it is passed on, and nothing is decided by it.
+const stoppedByCloudflare = (error: unknown) => message(error).startsWith("Aborting engine:");
+
 // What the case file keeps of an ending (spec.md, section 11.9): never its words.
 function endingBody(ending: Ending): Record<string, unknown> {
 	return {
 		...(ending.question === undefined ? {} : { question: ending.question.kind === "week" ? ending.question.reason : ending.question.kind }),
 		...(ending.checks === undefined ? {} : { checks: ending.checks }),
 		...(ending.door === undefined ? {} : { door: ending.door }),
+		...(ending.step === undefined ? {} : { step: ending.step }),
 	};
 }
 
@@ -126,6 +177,19 @@ export const nextUtcDay = (day: string) => {
 	const [year, month, date] = day.split("-").map(Number) as [number, number, number];
 	return Date.UTC(year, month - 1, date + 1);
 };
+
+// How long until the next day's budget: never less than nothing.
+const untilNextDay = (day: string) => Math.max(0, nextUtcDay(day) - Date.now());
+
+// The week a process checks, and the process itself.
+interface At {
+	company: string;
+	week: string;
+	process: string;
+}
+
+// The approval a process asks our reviewer for: one for each process.
+const approvalIdOf = (process: string) => `approval-${process}`;
 
 interface CoordinatorStub {
 	stopped(): Promise<{ stopped: boolean; reason?: string }>;
@@ -151,29 +215,61 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 			console.error(`The Workflow ${event.instanceId} does nothing: ${problem}.`);
 			throw new NonRetryableError(`This week's process does nothing: ${problem}.`);
 		}
-		const { company, week } = event.payload;
-		const process = event.instanceId;
+		const at = { company: event.payload.company, week: event.payload.week, process: event.instanceId };
+		const reached: Reached = { step: "check the week", sending: false, ending: false };
+		try {
+			return await this.#steps(step, at, reached);
+		} catch (error) {
+			if (reached.ending || stoppedByCloudflare(error)) throw error;
+			console.error(`${at.process}: "${reached.step}" failed on every try, so the process ends: ${message(error)}`);
+			return this.#end(step, at, reached, keptFailing(reached));
+		}
+	}
 
-		// 8. Ends the process: a question for a person where the ending leaves one, the conversation
-		// told, and the process record ended. Each its own step, so each happens once.
-		const end = async (ending: Ending): Promise<ProcessOutput> => {
-			const question = ending.question;
-			if (question !== undefined) {
-				await step.do("leave a question for a person", STEP, async () => {
-					await ledgerRecords(this.env, company).askQuestions(week, [plannedQuestion(question, ending.words)]);
-				});
-			}
-			await step.do("tell the conversation", STEP, async () => {
+	// 8. Ends the process: a question for a person where the ending leaves one, the conversation told, and
+	// the process record ended. Each its own step, so each happens once. A question that can't be left, or
+	// a conversation that can't be told, never keeps the record from saying that the process ended.
+	async #end(step: WorkflowStep, { company, week, process }: At, reached: Reached, ending: Ending): Promise<ProcessOutput> {
+		reached.ending = true;
+		const goOn = (error: unknown) => {
+			if (stoppedByCloudflare(error)) throw error;
+			console.error(`${process} ends as ${ending.state}, but part of its end failed on every try: ${message(error)}`);
+		};
+		const question = ending.question;
+		if (question !== undefined) {
+			const left = plannedQuestion(question, ending.words);
+			await step
+				.do("leave a question for a person", ENDING_STEP, async () => {
+					const records = ledgerRecords(this.env, company);
+					// A process that a failing step ends may have asked our reviewer just before: that approval
+					// is closed with it, so its link never works for a process that is over.
+					if (ending.step !== undefined) await records.expireWaiting(approvalIdOf(process), left);
+					await records.askQuestions(week, [left]);
+				})
+				.catch(goOn);
+		}
+		await step
+			.do("tell the conversation", STEP, async () => {
 				await weekWorker(company, week).tell(process, ending.state, ending.words);
-			});
-			const state = await step.do("end the process", STEP, async () => {
-				return (await processRecords(this.env, company).endProcess(week, process, ending.state, Date.now(), endingBody(ending))) ?? ending.state;
-			});
-			return { process, state, words: ending.words };
+			})
+			.catch(goOn);
+		const state = await step.do("end the process", ENDING_STEP, async () => {
+			return (await processRecords(this.env, company).endProcess(week, process, ending.state, Date.now(), endingBody(ending))) ?? ending.state;
+		});
+		return { process, state, words: ending.words };
+	}
+
+	// The process's steps, in order, to its ending.
+	async #steps(step: WorkflowStep, at: At, reached: Reached): Promise<ProcessOutput> {
+		const { company, week, process } = at;
+		const end = (ending: Ending) => this.#end(step, at, reached, ending);
+		const doing = (name: string) => {
+			reached.step = name;
+			return name;
 		};
 
 		// 1. Check the week: the worker reads the papers and checks it.
-		const first = await this.#modelStep(step, "check the week", { company, week, process, short: "check-1" });
+		const first = await this.#modelStep(step, doing("check the week"), { ...at, short: "check-1" });
 		if (first.kind !== "checked") return end(first.kind === "stopped" ? STOPPED_ENDING : overBudget(first.reason, "the week's check"));
 		if (first.outcome !== "done") return end(didNotFinish(first.outcome));
 		let release = first.release;
@@ -183,48 +279,50 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		// given before then (to a paper's question, during the first check) can't wake it early; and
 		// when no question of the builder's is left unanswered by then, it doesn't wait at all.
 		if (first.openQuestions > 0) {
-			const unanswered = await step.do("start waiting for the builder's answers", STEP, async () => {
+			const unanswered = await step.do(doing("start waiting for the builder's answers"), STEP, async () => {
 				await holdAt("process:awaiting");
 				return processRecords(this.env, company).awaitAnswers(week, process, Date.now());
 			});
 			if (unanswered > 0) {
 				try {
-					await step.waitForEvent("wait for the builder's answers", { type: "answers-done", timeout: "2 days" });
-				} catch {
+					await step.waitForEvent(doing("wait for the builder's answers"), { type: "answers-done", timeout: ANSWERS_WAIT });
+				} catch (error) {
+					if (stoppedByCloudflare(error)) throw error;
 					// Two days passed: the week goes on, with the questions still open.
 				}
 			}
-			const again = await this.#modelStep(step, "check the week again", { company, week, process, short: "check-2" });
+			const again = await this.#modelStep(step, doing("check the week again"), { ...at, short: "check-2" });
 			if (again.kind !== "checked") return end(again.kind === "stopped" ? STOPPED_ENDING : overBudget(again.reason, "the week's second check (the first one ran)"));
 			if (again.outcome !== "done") return end(didNotFinish(again.outcome));
 			release = again.release;
 		}
 
 		// 4. Check the stop switch, then ask our reviewer, after the hard checks.
-		if (await this.#stopSwitch(step, "check the stop switch before asking our reviewer")) return end(STOPPED_ENDING);
-		const asked = await step.do("ask our reviewer", STEP, async () => this.#askReviewer(company, week, process, release));
+		if (await this.#stopSwitch(step, doing("check the stop switch before asking our reviewer"))) return end(STOPPED_ENDING);
+		const asked = await step.do(doing("ask our reviewer"), STEP, async () => this.#askReviewer(company, week, process, release));
 		if (asked.kind === "end") return end(asked);
 
 		// 5. Wait for our reviewer, for the link's 24 hours. The click's event only wakes the process:
 		// the approval's record says what was decided.
 		let woken = false;
 		try {
-			await step.waitForEvent("wait for our reviewer", { type: "week-review", timeout: "24 hours" });
+			await step.waitForEvent(doing("wait for our reviewer"), { type: "week-review", timeout: "24 hours" });
 			woken = true;
-		} catch {
+		} catch (error) {
+			if (stoppedByCloudflare(error)) throw error;
 			// No click came in 24 hours.
 		}
 
 		// 6. Check the approval: the five checks of trusted code, then the week against the one approved
 		// (spec.md, section 11.4).
-		const checked = await step.do("check the approval", STEP, async () => this.#checkApproval(company, week, process, asked.approval, woken));
+		const checked = await step.do(doing("check the approval"), STEP, async () => this.#checkApproval(company, week, process, asked.approval, woken));
 		if (checked.kind === "end") return end(checked);
 
 		// 7. Decide to send the week back: the decision, recorded before its action, names what the
 		// worker read (the approval, and the week's fingerprint as our reviewer approved it) and the KSoR
 		// documents and versions the week's fields rest on (spec.md, section 11.9).
 		const key = `send-back:${process}`;
-		await step.do("decide to send the week back", STEP, async () => {
+		await step.do(doing("decide to send the week back"), STEP, async () => {
 			await processRecords(this.env, company).addCaseRecord(week, {
 				id: `decision-send-back:${process}`,
 				what: "decision_send_back",
@@ -239,10 +337,11 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		// 7, continued. Write the week's spreadsheet, check the stop switch, then send the week back,
 		// through the door: the week never goes back without its spreadsheet (spec.md, section 12.3),
 		// and never while the stop switch is on.
-		const sheet = await step.do("write the spreadsheet", STEP, async () => this.#writeSheet(company, week, process, release, asked.approval));
+		const sheet = await step.do(doing("write the spreadsheet"), STEP, async () => this.#writeSheet(company, week, process, release, asked.approval));
 		if (sheet.kind === "end") return end(sheet);
-		if (await this.#stopSwitch(step, "check the stop switch before sending the week back")) return end(STOPPED_ENDING);
-		const sent = await step.do("send the week back", STEP, async () => this.#sendBack(company, week, process, key, release, asked.approval));
+		if (await this.#stopSwitch(step, doing("check the stop switch before sending the week back"))) return end(STOPPED_ENDING);
+		reached.sending = true;
+		const sent = await step.do(doing("send the week back"), STEP, async () => this.#sendBack(company, week, process, key, release, asked.approval));
 		if (sent.kind === "end") return end(sent);
 		return end({ kind: "end", state: "sent-back", words: `The week ${week} was approved by our reviewer and sent back to the builder.` });
 	}
@@ -255,26 +354,37 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 
 	// A model step: the stop switch, the week's lock, the day's budget, then one run of the worker in
 	// the week's Durable Object. Waits for the next day's budget at most three times.
-	async #modelStep(step: WorkflowStep, name: string, at: { company: string; week: string; process: string; short: "check-1" | "check-2" }): Promise<ModelStep> {
+	//
+	// How long that wait lasts is worked out in the step before it and saved with its answer. Worked out
+	// here, or given as a time, it would be in the past once the wait is over, and Cloudflare refuses
+	// that: any later restart replays this line, and would end the process.
+	async #modelStep(step: WorkflowStep, name: string, at: At & { short: "check-1" | "check-2" }): Promise<ModelStep> {
 		let result = await step.do(name, MODEL_STEP, async () => this.#runModel(at));
 		for (let wait = 1; result.kind === "over-budget" && wait <= BUDGET_WAITS; wait++) {
-			await step.sleepUntil(`wait for the next day's budget (${wait}) to ${name}`, nextUtcDay(result.day));
+			await step.sleep(`wait for the next day's budget (${wait}) to ${name}`, result.waitMs ?? untilNextDay(result.day));
 			result = await step.do(`${name}, after waiting for the budget (${wait})`, MODEL_STEP, async () => this.#runModel(at));
 		}
 		return result;
 	}
 
-	async #runModel(at: { company: string; week: string; process: string; short: "check-1" | "check-2" }): Promise<ModelStep> {
+	async #runModel(at: At & { short: "check-1" | "check-2" }): Promise<ModelStep> {
 		const holder = `${at.process}.${at.short}`;
 		const now = Date.now();
 		if ((await coordinator().stopped()).stopped) return { kind: "stopped" };
-		const locked = await coordinator().lock(at.company, at.week, holder, LOCK_TTL_MS, now);
+		const lock = () => coordinator().lock(at.company, at.week, holder, LOCK_TTL_MS, now);
+		let locked = await lock();
+		if (!locked.ok && locked.heldBy.startsWith(`${at.process}.`)) {
+			// This process's own earlier check still has the lock, because freeing it failed. Its steps run
+			// one after another, so that check is over.
+			await coordinator().unlock(at.company, at.week, locked.heldBy);
+			locked = await lock();
+		}
 		if (!locked.ok) throw new Error(`The week ${at.week} is held by ${locked.heldBy} until ${new Date(locked.until).toISOString()}.`);
 		try {
 			// A step tried again keeps the reservation of its first try. A try that failed leaves it
 			// held for the day: what that try's run cost isn't known here.
 			const reserved = await coordinator().reserve(holder, RESERVE_USD, now);
-			if (!reserved.ok) return { kind: "over-budget", reason: reserved.reason, day: reserved.day };
+			if (!reserved.ok) return { kind: "over-budget", reason: reserved.reason, day: reserved.day, waitMs: untilNextDay(reserved.day) };
 			const checked = await weekWorker(at.company, at.week).runCheck(at.process, at.short);
 			await coordinator().settle(holder, reserved.day, checked.costUsd);
 			return { kind: "checked", outcome: checked.status, openQuestions: checked.openQuestions, release: checked.release };
@@ -318,7 +428,7 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		release: string,
 	): Promise<Ending | { kind: "asked"; approval: string; expiresAt: number }> {
 		const context = this.#context(company, week, release);
-		const approval = `approval-${process}`;
+		const approval = approvalIdOf(process);
 		let recorded = await context.records.approval(approval);
 		if (recorded === undefined) {
 			const checked = await checkTheWeek(context);
@@ -562,7 +672,7 @@ function overBudget(reason: string, which: "the week's check" | "the week's seco
 	return {
 		kind: "end",
 		state: "over-budget",
-		words: `The worker's model budget ran out on four days running (the first try, and once more after each of three waits for the next day), so ${which} didn't run, and nothing went to our reviewer. ${reason} A person must look at the week.`,
+		words: `The worker's model budget had no room for another run on four days running (the first try, and once more after each of three waits for the next day), so ${which} didn't run, and nothing went to our reviewer. ${reason} A person must look at the week.`,
 		question: weekQuestion("model budget ran out"),
 	};
 }

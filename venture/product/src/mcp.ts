@@ -5,13 +5,15 @@
 //   its signature, who issued it, what it is for and when it ends. A refusal says where to sign in.
 // - The company is the one the person agreed for, in the token, and nobody else can name one: no tool,
 //   resource or prompt takes a company or a person. The person's row in `members` is read again on every
-//   request, so someone removed since is refused (403), whatever their token says.
+//   request, so someone removed since is refused (403), whatever their token says. A token older than
+//   their place in the company doesn't count: someone removed and invited back is asked again (401).
 // - The tools are the shared layer's (src/tools/): this file adds only the week, checks the role against
 //   the one table (src/roles.ts), and runs each one.
 // - Text from the bank, the builder or a file's name comes back as data. No tool approves a week.
 // - Each call is logged with the company, the tool, how it went and a correlation ID, and never with
 //   what was asked or answered.
 import { requireMcpAuth } from "@better-auth/mcp";
+import type { Pool } from "@neondatabase/serverless";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
@@ -25,10 +27,12 @@ import { RECEIPT_LINK_MS, signReceiptLink } from "./receipt-link";
 import { draftName, type ReviewDraft } from "./review-draft";
 import { type Action, may, type PersonRole, refusalOf } from "./roles";
 import { ADMITTED_RULES } from "./rules/admitted";
+import type { DraftAnswer } from "./screens/data";
+import { WENT_WRONG } from "./screens/words";
 import { admittedCategories } from "./sheet/week-sheet";
 import { memberOf } from "./tenant";
 import { CONNECTOR_TOOLS, SCREEN_TOOLS } from "./tools";
-import { type AskedWeek, askBooks, isPersonTool, type PersonAnswer, type PersonContext } from "./tools/for-people";
+import { type AskedWeek, askBooks, checksAreOver, isPersonTool, type PersonAnswer, type PersonContext, sentBackWithoutProcess } from "./tools/for-people";
 import { WEEK_SCREEN_URI } from "./tools/for-the-screen";
 import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
@@ -47,6 +51,7 @@ interface Asker {
 }
 
 type WeekObject = AskedWeek & {
+	firstKept(operationId: string): Promise<number | undefined>;
 	answer(principal: string, input: { question: string; words?: string; notSure?: true }, operationId: string, unlessAnswered?: boolean): Promise<{ status: string; [detail: string]: unknown }>;
 };
 
@@ -71,7 +76,7 @@ const LIST_MOST = 27;
 const NOT_YOURS: Partial<Record<Action, string>> = {
 	add_paper: "Only a builder in your company can send receipts. Ask them.",
 	record_answer: "Only a builder in your company can answer questions. Ask them.",
-	approve_week: "Only our reviewer can open the review link. Use get_week_status to see where the week stands.",
+	approve_week: "Only our reviewer can open the review link. Ask where the week stands.",
 };
 const notYours = (role: PersonRole, action: string) => NOT_YOURS[action as Action] ?? refusalOf(role, action);
 
@@ -88,20 +93,27 @@ const refusal = (status: number, message: string) =>
 export async function mcpRoute(request: Request, env: McpEnv, ctx?: ExecutionContext): Promise<Response> {
 	try {
 		const settings = authSettings(env);
-		const admitted = await withAuth(env, ctx, async (auth) => {
+		const admitted = await withAuth(env, ctx, async (auth, pool) => {
 			let asker: Asker | undefined;
-			const checked = await requireMcpAuth(
+			let outdated = false;
+			const check = requireMcpAuth(
 				auth,
 				async (_request, claims) => {
 					const company = claims.company;
 					const member = typeof company === "string" && company !== "" && typeof claims.sub === "string" ? await memberOf(env, company, claims.sub) : undefined;
 					if (member === undefined) return refusal(403, "You're no longer an active member of the company this connection was made for.");
-					asker = { company: company as string, userId: claims.sub as string, ...member };
+					outdated = await joinedSince(pool, company as string, claims.sub as string, claims.iat);
+					if (!outdated) asker = { company: company as string, userId: claims.sub as string, ...member };
 					return new Response(null);
 				},
 				{ resource: connectorAddress(settings), issuer: issuerOf(settings), requiredScopes: [CONNECTOR_SCOPE] },
-			)(request.clone());
-			return { asker, checked };
+			);
+			const checked = await check(request.clone());
+			if (!outdated) return { asker, checked };
+			// Answered as a request with no token is: with where to sign in, so the app asks them again.
+			const headers = new Headers(request.headers);
+			headers.delete("authorization");
+			return { asker, checked: await check(new Request(request.url, { method: request.method, headers })) };
 		});
 		if (admitted.asker === undefined) return admitted.checked;
 		const asker = admitted.asker;
@@ -121,8 +133,16 @@ export async function mcpRoute(request: Request, env: McpEnv, ctx?: ExecutionCon
 			return refusal(503, "Sign-in isn't set up here yet.");
 		}
 		console.error(`A connector request failed: ${error instanceof Error ? error.message : String(error)}`);
-		return refusal(500, "Something went wrong at Ledger Desk.");
+		return refusal(500, WENT_WRONG);
 	}
+}
+
+// Whether the person's place in the company is newer than the token, so they were removed since it was
+// made. A token says when it was made in whole seconds, and an old one still has up to an hour to run.
+async function joinedSince(pool: Pool, company: string, userId: string, madeAt: unknown): Promise<boolean> {
+	const { rows } = await pool.query(`select "createdAt" from auth.member where "organizationId" = $1 and "userId" = $2`, [company, userId]);
+	const joined = rows[0]?.createdAt as Date | undefined;
+	return joined !== undefined && (typeof madeAt !== "number" || madeAt < Math.floor(joined.getTime() / 1000));
 }
 
 function serverFor(asker: Asker, env: McpEnv): McpServer {
@@ -130,8 +150,11 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 	const drafts = exports.ReviewDraft.getByName(draftName(company, userId)) as unknown as Pick<ReviewDraft, "read" | "save" | "sent">;
 	const { baseURL } = authSettings(env);
 	const objectOf = (week: string) => exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekObject;
+	// The same press of Send, with the same words, is one answer however often it arrives.
+	const sentBy = (sendId: string, answer: DraftAnswer) => `screen:${principal}:${sha256Hex(JSON.stringify([sendId, answer.question, answer.words ?? null]))}`;
 	const weeks = () => processRecords(env, company).weeks(LIST_MOST);
 	const contextFor = (week: string): PersonContext => ({
+		company,
 		principal,
 		role,
 		week,
@@ -151,9 +174,9 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 			save: async (draft) => drafts.save(week, draft),
 			sent: async (questions) => drafts.sent(week, questions),
 		},
-		// The same press of Send, with the same words, is one answer however often it arrives, and never goes
-		// on top of an answer given elsewhere since the screen was opened.
-		record: async (answer, sendId) => objectOf(week).answer(principal, answer as { question: string; words?: string; notSure?: true }, `screen:${principal}:${sha256Hex(JSON.stringify([sendId, answer.question, answer.words ?? null]))}`, true),
+		// Never on top of an answer given elsewhere since the screen was opened.
+		record: async (answer, sendId) => objectOf(week).answer(principal, answer as { question: string; words?: string; notSure?: true }, sentBy(sendId, answer), true),
+		firstKept: async (answer, sendId) => objectOf(week).firstKept(sentBy(sendId, answer)),
 	});
 
 	// Runs one call and logs it, with nothing of what it held.
@@ -168,7 +191,7 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 		} catch (error) {
 			// The kind of error only: its words could hold what was asked.
 			console.error(JSON.stringify({ event: "connector_error", correlation, kind: error instanceof Error ? error.name : "unknown" }));
-			return { text: `Something went wrong at Ledger Desk. Try again, or give Ledger Desk this number: ${correlation}`, isError: true };
+			return { text: `${WENT_WRONG} Try again, or give Ledger Desk this number: ${correlation}`, isError: true };
 		} finally {
 			console.log(JSON.stringify({ event: "connector_call", company, tool: name, outcome, correlation, ms: Date.now() - startedAt }));
 		}
@@ -246,7 +269,7 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 				return { resources: done.map((week) => ({ uri: `ledger-desk://weeks/${week}/report`, name: `Checked week ${week}`, mimeType: "text/plain" })) };
 			},
 		}),
-		{ title: "A checked week", description: "One week's totals and its questions without an answer, once it was approved and sent back.", mimeType: "text/plain" },
+		{ title: "A checked week", description: "One week's totals and its questions without an answer, once it was approved and sent back. Only recent weeks are listed: an older week's report opens by its week.", mimeType: "text/plain" },
 		async (uri, variables) => {
 			const week = String(variables.week);
 			const answer = await logged("resource:week-report", async () => {
@@ -254,6 +277,8 @@ function serverFor(asker: Asker, env: McpEnv): McpServer {
 				if (!isIsoWeek(week)) return { text: "Write the week like 2026-W51.", isError: true };
 				return report(contextFor(week));
 			});
+			// Never handed over as if it were the report. The words are Ledger Desk's own.
+			if (answer.isError) throw new Error(answer.text);
 			return { contents: [{ uri: uri.href, mimeType: "text/plain", text: answer.text }] };
 		},
 	);
@@ -287,13 +312,20 @@ async function recordTheirAnswer(week: WeekObject, principal: string, input: { q
 		return { text: "Ledger Desk can't tell yet whether the answer was kept. Use list_open_questions to check.", isError: true };
 	}
 	const { status, question, open, wakes } = kept as { status: string; question: string; open: number; wakes: boolean };
-	return { text: `The answer is kept. Questions still without an answer: ${open}. An answer fills nothing in by itself.`, data: { status, question, open, wakes } };
+	// It is kept by now: nothing that fails after this may hide that.
+	const late = (await checksAreOver(week).catch(() => false)) ? " Tell the user: this week's checks are over, so none of them will read it." : "";
+	return { text: `The answer is kept. Questions still without an answer: ${open}. An answer fills nothing in by itself.${late}`, data: { status, question, open, wakes } };
 }
 
 // A checked week as text: its totals both ways, and how many questions got no answer.
 async function report(context: PersonContext): Promise<PersonAnswer> {
 	const process = await context.asked.processState();
-	if (process?.state !== "sent-back") return { text: `${context.week} hasn't been approved and sent back, so it has no report.`, isError: true };
+	if (process?.state !== "sent-back") {
+		if (process?.state === "outcome-unknown") return { text: `It isn't known yet whether ${context.week} went back, so it has no report now. A person at Ledger Desk must settle it.`, isError: true };
+		const wentBack = process?.state === "waiting" ? await sentBackWithoutProcess(context.asked, context.principal) : false;
+		if (wentBack === undefined) return { text: `Ledger Desk can't tell right now whether ${context.week} went back. Ask again in a moment.`, isError: true };
+		return { text: wentBack ? "This week was approved and sent back, but it has no report here." : `${context.week} hasn't been approved and sent back, so it has no report.`, isError: true };
+	}
 	const parts: string[] = [];
 	for (const by of ["category", "supplier"] as const) {
 		const books = await askBooks.ask({ by }, context);

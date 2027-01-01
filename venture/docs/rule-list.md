@@ -1,6 +1,6 @@
  # The first rule list: what Ledger Desk needs my accountant's rules for
 
-> **Draft by my co-founder (Claude Code), 14 December 2026**, for my accountant to review, as they asked. Each item is a question, not a rule: the rules are my accountant's to write and approve (`venture/docs/founders.md`). Where my co-founder has already drafted something, the last column names the file. I show a draft only after my accountant has given their own answer, so it doesn't lead them.
+> **Draft by my co-founder (Claude Code), 14 December 2026**, for my accountant to review, as they asked. Each item is a question, not a rule: the rules are my accountant's to write and approve (`venture/docs/founders.md`). Where my co-founder has already drafted something, the last column names the file. "None" means no rule file: the review desk's own draft rules (`venture/prototype/review-desk/SPEC.md`, sections 8 and 9) already touch most of these questions, and I compare them with my accountant's answers afterwards *(added 31 December 2026)*. I show a draft only after my accountant has given their own answer, so it doesn't lead them.
 
 **What Ledger Desk does first:** one week of checked payment records for a small house builder. The builder sends a bank export, receipt photos and the messages that matter. Ledger Desk sends back one spreadsheet with two tabs: checked payments, and questions for the builder. Nothing is posted to any books. A monthly close comes later, and so do its rules.
 

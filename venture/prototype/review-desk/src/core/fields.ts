@@ -11,7 +11,7 @@ import { referencesAgree, sitesNamed } from "./text.ts";
 import { canSupport, type TieResult } from "./ties.ts";
 import { categoryText, findWords, quoteOf, roleWords, siteText, supported } from "./values.ts";
 import type { BankLine, CategoryValue, Evidence, LineKind, Profile, ReceiptReading, SiteValue, Supported } from "./types.ts";
-import type { LinkResult } from "./link.ts";
+import { pair, type LinkResult } from "./link.ts";
 import type { MessageView, View } from "./view.ts";
 
 /** Why an open field is open. It decides which question the builder gets. */
@@ -378,7 +378,7 @@ export function decideFields(view: View, links: LinkResult, ties: TieResult): De
       const total = trusted(reading.totalMinor);
       const balance = trusted(reading.balanceMinor);
       const paidBefore = trusted(reading.paidBeforeMinor);
-      const reason = AMOUNT_DIFFERS.find((r) => r.id === links.differs.get(reading.id))?.reason;
+      const reason = AMOUNT_DIFFERS.find((r) => r.id === links.differs.get(pair(line.id, reading.id)))?.reason;
       if (kind !== "cash_withdrawal" && total !== null && balance !== null && balance !== total && balance === line.amountMinor) {
         desk.notices.push(
           `${paperName(reading)} is for ${formatMoney(total)}. It says ${formatMoney(paidBefore ?? total - balance)} was paid before. This payment is the balance, ${formatMoney(balance)}.`,

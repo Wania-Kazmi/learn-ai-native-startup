@@ -1,8 +1,8 @@
 // The eval's door (step 16, instruction 5): how npm run eval asks the two workers the golden
 // questions, through a local dev server on my Mac. It stays shut unless that dev server opens it
-// (EVAL_DOOR=open, which only eval/run.ts sets). Open, it still answers only requests made to this
-// computer, never a web page's, and asks only the made-up builder. The customer door, with sign-in,
-// is step 20's.
+// (EVAL_DOOR=open, which only eval/run.ts and evals/tool-selection.ts set). Open, it still answers only
+// requests made to this computer, never a web page's, and asks only the made-up builder. The customer
+// door, with sign-in, is step 20's.
 import { createModels } from "@earendil-works/pi-ai/models";
 import { createAI } from "agents/models/pi-ai";
 import { exports } from "cloudflare:workers";

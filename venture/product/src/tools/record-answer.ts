@@ -4,6 +4,7 @@
 // admitted rule says, and none is admitted. When it was the last open question without an answer,
 // the week's process is woken, if it still waits for the builder's answers (spec.md, section 12.1).
 import { z } from "zod";
+import { canBeKept, NOT_KEPT_WORDS } from "../week/text";
 import { defineLedgerTool } from "./types";
 import { uploadRefused } from "./uploads";
 
@@ -20,6 +21,7 @@ export const recordAnswer = defineLedgerTool({
 				.string()
 				.max(MAX_ANSWER_CHARACTERS)
 				.refine((text) => text.trim() !== "", "The answer is empty.")
+				.refine(canBeKept, NOT_KEPT_WORDS)
 				.optional(),
 			notSure: z.literal(true).optional(),
 		})
@@ -41,8 +43,12 @@ export const recordAnswer = defineLedgerTool({
 			at: context.now(),
 			by: context.caller.principal,
 			key,
+			unlessAnswered: context.unlessAnswered === true,
 		});
-		if (answer.status === "refused") return uploadRefused(answer.reason);
+		if (answer.status === "refused") {
+			const refused = uploadRefused(answer.reason);
+			return answer.answered === true ? { ...refused, data: { status: "refused", reason: answer.reason, answered: true } } : refused;
+		}
 		const data = { status: "recorded", question, open: answer.open, wakes: answer.wakes };
 		return { text: JSON.stringify(data), data };
 	},

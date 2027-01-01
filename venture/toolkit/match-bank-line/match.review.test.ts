@@ -8,9 +8,9 @@
 // from the hand-checked list in REVIEW.md. They aren't cases in SPEC.md, so they have no case
 // number, and match.ts wasn't changed for them. They pin the spec as drafted, defaults included:
 // several pin defaults I haven't confirmed yet (step 3's NOTES.md and the decision log), and
-// three sit on SPEC.md's open questions (1: the 1 percent margin; 2: calendar or working days;
-// 3: whether a split payment's references count). Their comments name the question, so I know
-// which tests change with each answer. One pins my co-founder's reading of "Order" in SPEC.md
+// four sit on SPEC.md's open questions (two on 1: the 1 percent margin; one on 2: calendar or
+// working days; one on 3: whether a split payment's references count). Their comments name the
+// question, so I know which tests change with each answer. One pins my co-founder's reading of "Order" in SPEC.md
 // (question 12 in REVIEW.md). Two behaviours on the hand-checked list wait for my decision, so
 // they have no test yet: rupees at the bank against dollars in the books (C35, in step 3's
 // NOTES.md), and a group in rupees within 1 percent of a bank line in dollars (question 6 in
@@ -164,6 +164,9 @@ describe("found in the review of 11 December 2026: stated in SPEC.md today, defa
     const bothRates: MatchContext = { homeCurrency: "PKR", rates: { USD: "280.00", EUR: "300.00" } };
     const result = matchBankLine(dollars, [tx("T1", { amountMinor: -9_333, currency: "EUR" })], bothRates);
     expect(result).toEqual({ result: "no_match" });
+    // Added 31 December 2026: EUR 28,000.00 has the digits of USD 100.00 in rupees, so code that took
+    // the books' side for rupees would match it. The case above can't show that mistake.
+    expect(matchBankLine(dollars, [tx("T1", { amountMinor: -2_800_000, currency: "EUR" })], bothRates)).toEqual({ result: "no_match" });
   });
 
   // Rule 5: a reference counts only when both sides have one. C4 tests the bank side; this tests the books side.
@@ -179,6 +182,17 @@ describe("found in the review of 11 December 2026: stated in SPEC.md today, defa
     const result = matchBankLine(
       line({ reference: "INV-104" }),
       [tx("T1", { reference: "INV-104" }), tx("T2", { reference: "INV-104" })],
+      HOME,
+    );
+    expect(result).toEqual({ result: "needs_review", reason: "two_or_more_fit", candidates: [["T1"], ["T2"]] });
+  });
+
+  // Rule 5's reading, which I haven't confirmed yet: a reference counts only when both sides have one. So a
+  // bank line without a reference never prefers the one payment that has none either: a person chooses.
+  it("A bank line with no reference doesn't pick the one payment that has none either", () => {
+    const result = matchBankLine(
+      line({ amountMinor: -25_000 }),
+      [tx("T1", { amountMinor: -25_000 }), tx("T2", { amountMinor: -25_000, reference: "INV-104" })],
       HOME,
     );
     expect(result).toEqual({ result: "needs_review", reason: "two_or_more_fit", candidates: [["T1"], ["T2"]] });
@@ -224,6 +238,10 @@ describe("found in the review of 11 December 2026: stated in SPEC.md today, defa
       HOME,
     );
     expect(result).toEqual({ result: "no_match" });
+    // Added 31 December 2026: PKR 900.00 and USD 100.00 have digits that add up to the line's PKR 1,000.00.
+    // Without the one-currency check they match, which the case above can't show.
+    const digitsAddUp = [tx("T1", { amountMinor: -90_000 }), tx("T2", { amountMinor: -10_000, currency: "USD" })];
+    expect(matchBankLine(line({ amountMinor: -100_000 }), digitsAddUp, HOME)).toEqual({ result: "no_match" });
   });
 
   // Rule 8: references don't count for groups, so differing references don't send a group to a person.

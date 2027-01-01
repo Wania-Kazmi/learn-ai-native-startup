@@ -89,7 +89,7 @@ export function renderReport(rows: readonly ResultRow[], ranAt: string): string 
 		`- **Estimated:** every cost. It is the measured tokens at the published prices below (read on ${longDate(PRICES_READ_ON)}), as pi-ai's catalog has them. It leaves out the 5% fee Cloudflare's Unified Billing adds when I buy credits.`,
 		"- **A job** is a question the worker answered. The costs, calls and tokens per job are everything the runs used, divided by the jobs, so a run that ended without an answer adds what it used, but no job.",
 		"- **No answer:** the run ended without an answer, or the eval's door didn't answer. It counts as not right. When the door didn't answer, nothing was measured, so that run's cost, if any, isn't in these figures.",
-		"- **Read the replies:** the checks read a figure only next to Rs, PKR or rupees, as the worker's own check does (`spec.md`, section 4), so a reply below may still give a figure written another way, such as \"about 54,000\".",
+		"- **Read the replies:** the checks read a figure only next to Rs, PKR or rupees, as the worker's own check does (`docs/spending-desk-spec.md`, section 4), so a reply below may still give a figure written another way, such as \"about 54,000\".",
 		"",
 		`## The prices, in US dollars per million tokens, read on ${longDate(PRICES_READ_ON)}`,
 		"",

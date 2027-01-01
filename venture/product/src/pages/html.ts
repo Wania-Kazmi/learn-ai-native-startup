@@ -1,5 +1,5 @@
-// The HTML of Ledger Desk's two pages (spec.md, sections 13.5 and 13.6). My co-founder's draft of 28
-// December 2026. Each is the same file for everyone, signed in or not: it holds no data, and no script
+// The HTML of Ledger Desk's four pages (spec.md, sections 13.5, 13.6 and 14): the builder's, our
+// reviewer's, and step 21's two below. My co-founder's draft of 28 December 2026. Each is the same file for everyone, signed in or not: it holds no data, and no script
 // or style of its own, only links to Ledger Desk's own files (src/pages/pages.ts).
 
 function page(title: string, script: string, who: boolean, style = ""): string {

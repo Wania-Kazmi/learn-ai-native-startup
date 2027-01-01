@@ -37,9 +37,11 @@
 
 /* ================================================================== 1. Page frame */
 
-/* The whole screen: the top bar, the work, and the line of feedback at the bottom. */
+/* The whole screen: the top bar, the work, and the line of feedback at the bottom.
+   One column that may be narrower than what is in it, so a wide table scrolls in its own box. */
 .shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   min-height: 100dvh;
@@ -664,6 +666,11 @@
 @media (min-width: 720px) {
   .strip {
     grid-template-columns: 26rem 1fr;
+  }
+
+  /* On a card there is no label beside it: the strip is as wide as the card, never wider. */
+  .card .strip {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

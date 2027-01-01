@@ -65,7 +65,7 @@ Ledger Desk is "solo, with a committed expert": me and my accountant. Their yes 
   - `sources`, each cited in the text as `[^id]`;
   - `ksor.audience: [public]`;
   - `ksor.owner: human:expert`.
-- Below: what my accountant does, why, an anonymized example, and the source. The source is a standard, a law, a professional body's guidance, or "my accountant's own experience", said so.
+- Below: a version line, such as "Draft 1, 5 January 2027", changed whenever the text changes, so an approval can name it *(added 31 December 2026)*. Then what my accountant does, why, an anonymized example, and the source. The source is a standard, a law, a professional body's guidance, or "my accountant's own experience", said so.
 - **Approval is my accountant's act.** It means:
   - `status: stable`;
   - `generated: { by, at }`;
@@ -77,16 +77,34 @@ Ledger Desk is "solo, with a committed expert": me and my accountant. Their yes 
 
 - [x] Deleted ksor's five starter samples (12 December 2026). My co-founder then took `ksor-starter/0.0.61` off `governance.yaml` and built again
 - [x] My accountant's yes in a message (14 December 2026): they review the rules. I keep the message outside the repo
-- [ ] The hour with my accountant this week, using section 0 of `venture/docs/expert-session-1.md`: the rule list, the 20-line sample and the two-house payment *(mine to book and hold)*
+- [ ] The first hour with my accountant, offered for the week of 14 December 2026 (whether it was held is mine to write), using section 0 of `venture/docs/expert-session-1.md`: the rule list, the 20-line sample and the two-house payment *(mine to book and hold)*
   - before it, I ask whether they accept that their rules sit in a public repository;
   - later sessions: the two step 7 questions, their qualification, and the rest of the rules, one case at a time *(mine)*
 - [ ] My co-founder drafts one document per rule from my anonymized notes, as drafts, marking anything only implied. Then the build, and the questions still needed to reach twenty
-- [ ] My accountant corrects and approves each rule in writing. I record each approval and note it here. Build until 20 are admitted *(mine and my accountant's)*
+- [ ] My accountant corrects and approves each rule in writing. I record each approval and note it here. Build until 20 are admitted *(mine and my accountant's)*. With the first approval, my co-founder also changes the description and the first paragraph of `instance.md`, and the first paragraph of `how-rules-are-kept.md`: today they say that no rule is approved. Then the format checker, `ksor build` and `npm run rules` *(added 31 December 2026)*
 - [ ] `venture/docs/review-contract.md` version 1, drafted from the approved rules. My accountant edits and signs it, by role and date *(the signing is theirs)*
 - [x] My accountant read `founders.md` (14 December 2026) and proposed three changes. I accepted them, and the customer gap is settled
-- [ ] My accountant confirms `founders.md` version 2 in writing *(theirs)*. Their ongoing hours stay open
-- [ ] Re-run `ksor build` after I commit `venture/ksor/`, so `build.lock.json` traces to a commit
-- [ ] Talk it through with my co-founder, the end-of-step rounds, "Done when" in my own words, the practice questions on my own, my reflection *(mine, later)*
+- [ ] My accountant confirms `founders.md` version 2.1 of 31 December 2026 in writing, not the text of 14 December *(theirs)*. Their ongoing hours stay open
+- [ ] Re-run `ksor build` after I commit `venture/ksor/`, so `build.lock.json` traces to a commit. *(31 December 2026: the description and first paragraph of `instance.md`, and `how-rules-are-kept.md`, now say plainly that no rule is approved yet. My co-founder ran the format checker and `ksor build` again: ok, 1 document, 0 admitted, as it should be until a rule is approved. Then `npm run rules` in `venture/product/`. The lock now names a commit, but marks it "dirty", because these changes aren't committed yet. After my next commit, the same three commands once more.)*
+- [x] My co-founder ran the end-of-step rounds with AI readers on 31 December 2026; the grades are under "Gilsdorf grades", for me to accept or change
+- [ ] Talk it through with my co-founder, "Done when" in my own words, the practice questions on my own, my reflection *(mine, later)*
+
+## Gilsdorf grades *(mine, with evidence)*
+
+*My co-founder's end-of-step review of 31 December 2026, for me to read and to accept or change. It ran with the review of steps 0 to 22 (`venture/docs/review-steps-00-21.md`). In each of three rounds, AI readers that could only read files graded this step, and my co-founder checked each finding against the files and fixed what was real. No person has graded it.*
+
+| Area | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| Correctness | 6.6 | 8.5 | 9.3 |
+| Safety and privacy | 9.0 | 9.4 | 9.4 |
+| Clarity for a reader | 7.6 | 8.6 | 9.2 |
+
+The last round, in the academy's words: correctness 9.3/10, safety 9.4/10, clarity 9.2/10. Each round graded the work as it stood when the round began, so what was fixed after round 3 isn't graded: the academy allows three rounds.
+
+- **Correctness.** `founders.md` names its version, 2.1, and all five changes it lists are in the file. The knowledge record's build admits no rule, and the product's file of admitted rules holds none.
+- **Safety.** Only my accountant's role may approve a rule. The record holds roles, never a name. Once a takedown is deployed, the product refuses a week that used the rule.
+- **Clarity.** The top of `founders.md` says which version my accountant confirms, and what changed.
+- **What held it below 9.5.** Three files still named version 2, and nothing said how a week is held back between the day a rule is suspended and the deploy. Corrected after round 3, in words only: nothing in the product holds a week back yet. The rules, the review contract and the confirmation need my accountant.
 
 ## Notes on ksor
 

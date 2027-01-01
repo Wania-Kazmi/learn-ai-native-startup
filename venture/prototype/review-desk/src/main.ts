@@ -88,7 +88,11 @@ function render(): void {
   lastRoute = routeKey;
 }
 
-store.subscribe(render);
+store.subscribe((outside) => {
+  // A change made in another window never wipes words that are being typed here. The page shows it once the form is closed.
+  if (outside && root.querySelector("form.editor")) return;
+  render();
+});
 window.addEventListener("hashchange", () => {
   store.setUi({ note: "", changed: [], editing: null, zoom: null, broken: null });
 });

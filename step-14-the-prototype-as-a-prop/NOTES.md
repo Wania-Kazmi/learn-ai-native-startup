@@ -33,13 +33,17 @@ Four reviewers (Claude agents, reading only) checked the prop against the step's
 - The solution paragraph is now plan.md's sentences, word for word.
 - The review desk's rule book had a comment that read as if `draft: false` meant an accountant had checked a rule. The comment now says it never means that (a comment only: the code does the same).
 
+**31 December 2026:** the review of steps 0 to 22 changed the review desk that makes the prop (its `SPEC.md`, sections 5, 8 and 10; decision log, same date). An answer counts in full, and a builder's yes to a paper isn't lost when something else changes; "Reopen" takes back the whole answer; a question keeps its number; and the bank file's reader refuses more damaged files. `npm test`: 714 passed in 15 files. The prop's 9 tests still pass, so the file in the folder still holds what the script makes.
+
 **Mine to decide, before session 1:**
 
 - [ ] The "Looked at" line. The made-up file says "Looked at by a person: 15 of 20", but the script played our reviewer, which breaks my concept's rule. Options: drop it (0 of 20: honest, but all 20 lines then say "Not yet", even the checked ones); play the reviewer myself in the review desk (then a person did look); or keep the script and add a line saying so (a change to the review desk and its SPEC) *(mine)*
 - [ ] The draft marks. The file says only "Rules marked draft have not been checked by an accountant", and three rules it uses carry no mark. Options: make that sentence say no accountant has checked any rule (a change to the review desk's SPEC, section 10); mark the three as drafts; or ask my accountant first (next item) *(mine)*
 - [ ] Ask my accountant: the review desk gives FOR-R, FOR-M and SITE-B no draft mark, as reading rather than bookkeeping rules, but marks SITE-R and SITE-M, which also read what a paper or message says, as drafts. Is that line in the right place? *(mine)*
 - [ ] Approve or change the session plan and the consent changes in the prop's README *(mine)*
-- [ ] Keep the review desk fix, or undo it by restoring its files *(mine)*
+- [ ] Keep the review desk fix, or ask my co-founder to take out only that change: its files have changed again since *(mine)*
+- [ ] Confirm or change two defaults in the review desk: "Reopen" takes back the whole answer, and a question's number never moves (decision log, 31 December 2026) *(mine)*
+- [ ] Decide whether a visitor may load a file of their own in the review desk, before any link to a demo *(mine)*
 
 ## To do
 
@@ -53,9 +57,27 @@ Four reviewers (Claude agents, reading only) checked the prop against the step's
 - [ ] `solution-concept.md` version 2, with at least one change that came from watching *(mine)*
 - [ ] Practice questions: the step has 10. I answer them on my own first, then record my score out of ten and the domains I missed *(mine)*
 - [ ] Decision log: the "why" and "what would change it" of my two choices *(mine)*
-- [ ] Gilsdorf grades with their evidence, what I'd do differently, and my reflection *(mine)*
+- [x] My co-founder ran the end-of-step rounds with AI readers on 31 December 2026; the grades are under "Gilsdorf grades", for me to accept or change
+- [ ] What I'd do differently, and my reflection *(mine)*
 - [ ] Fork synced with the academy's latest, before I commit the step *(mine)*
 - [ ] Commit. No tag until I say so
+
+## Gilsdorf grades *(mine, with evidence)*
+
+*My co-founder's end-of-step review of 31 December 2026, for me to read and to accept or change. It ran with the review of steps 0 to 22 (`venture/docs/review-steps-00-21.md`). In each of three rounds, AI readers that could only read files graded this step, and my co-founder checked each finding against the files and fixed what was real. No person has graded it.*
+
+| Area | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| Correctness | 7.8 | 8.0 | 8.0 |
+| Safety and privacy | 9.5 | 9.5 | 9.5 |
+| Clarity for a reader | 8.6 | 8.7 | 8.6 |
+
+The last round, in the academy's words: correctness 8.0/10, safety 9.5/10, clarity 8.6/10. Each round graded the work as it stood when the round began, so what was fixed after round 3 isn't graded: the academy allows three rounds.
+
+- **Correctness.** The sample's numbers agree in every file. But the spreadsheet says "Looked at by a person: 15 of 20", though a script marked those lines, and it says that only marked rules are unchecked, though nobody has checked any.
+- **Safety.** Made-up data only, with no sign-in, no upload and no AI call. No file pretends that a session took place.
+- **Clarity.** These notes stopped at 19 December, though the review desk had changed since: corrected after round 3.
+- **What held it below 9.5.** The two sentences in the spreadsheet. They are the first two items of "Mine to decide", above: I choose the words before session 1, and my co-founder builds them.
 
 ## My predictions, before session 1 *(mine)*
 

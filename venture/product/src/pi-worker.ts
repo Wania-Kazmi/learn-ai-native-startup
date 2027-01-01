@@ -1,7 +1,7 @@
 // The spending desk on Pi Durable, in a Durable Object (step 16, instruction 4). One object per
-// conversation, named "<company>/<conversation>" (spec.md, sections 3 and 5). Pi saves the
-// conversation as it goes, in the object's own storage, so a question cut off by a crash or an
-// eviction goes on from where it stopped.
+// conversation, named "<company>/<conversation>" (docs/spending-desk-spec.md, called spec.md in
+// this file's comments, sections 3 and 5). Pi saves the conversation as it goes, in the object's own
+// storage, so a question cut off by a crash or an eviction goes on from where it stopped.
 import { DurableObject } from "cloudflare:workers";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { type EntryRecord, createRegistry, defineExtension, defineTool, Harness, section } from "@earendil-works/pi-durable";

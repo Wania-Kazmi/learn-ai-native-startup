@@ -13,7 +13,8 @@
 //   reviewer of the company; the approval then still waits. A link past its 24 hours gets "this link
 //   has expired" (410), by the Worker's own clock.
 // - One click counts: the approval is claimed once, in its record, before the worker is woken. A
-//   second click, even at the same moment, gets "this link has already been used" (409).
+//   second click, even at the same moment, gets "this link has already been used" (409), with the
+//   decision that was recorded: it may be the other one, when the answer to the first click was lost.
 // - The page says only what is so: whether the worker has the answer now. It can't say the week goes
 //   back: the door decides that when the worker sends it, and refuses a week that changed since. For
 //   an approval a week's process asked for, a click the worker couldn't be told of now still reaches
@@ -23,24 +24,39 @@ import { z } from "zod";
 import { verifyLink } from "./approval-link";
 import { AuthNotSetUp } from "./auth";
 import { ledgerRecords } from "./ledger/records";
+import { jsonOf, readAtMost } from "./read-body";
 import { fromOurPage, memberOf, signedIn } from "./tenant";
-import { type AskedWeek, showWeekScreen } from "./tools/for-people";
+import { type AskedWeek, showWeekScreen, type WholeWeek } from "./tools/for-people";
+import { canBeKept, NOT_KEPT_WORDS } from "./week/text";
 import { weekObjectName } from "./week-worker";
 
+const MOST_REASON = 2000;
 const Click = z.object({
 	token: z.string().min(1).max(4096),
 	decision: z.enum(["approve", "reject"]),
-	reason: z.string().max(2000).optional(),
+	reason: z.string().max(MOST_REASON, `Your reason holds more than ${MOST_REASON} characters. Shorten it, and send your decision again.`).refine(canBeKept, `Your reason can't be kept. ${NOT_KEPT_WORDS} Change it, and send your decision again.`).optional(),
 });
+
+// Anyone can post here, so no more is read than a link's token and a reason can need.
+const MOST_BODY_BYTES = 32 * 1024;
+const BODY_DEADLINE_MS = 10_000;
 
 const EXPIRED = "This link has expired.";
 const NOT_VALID = "This link isn't valid.";
+const NOT_THEIRS = "Only the reviewer this link names, signed in, can decide this week.";
 
 const answer = (status: number, words: string, cookies: string[] = []) => {
 	const headers = new Headers({ "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
 	for (const cookie of cookies) headers.append("set-cookie", cookie);
 	return new Response(words, { status, headers });
 };
+
+// What was sent, or the answer that refuses to read it.
+async function sentIn(request: Request): Promise<{ json: unknown } | Response> {
+	const read = await readAtMost(request, MOST_BODY_BYTES, BODY_DEADLINE_MS);
+	if (read.ok) return { json: jsonOf(read.body) };
+	return read.why === "too-large" ? answer(413, "That request is too large.") : answer(408, "That request took too long to arrive. Try again.");
+}
 
 // The link's own reviewer, signed in, or the answer that refuses: for the decision, and for reading the week.
 async function theReviewer(request: Request, env: Env, ctx: ExecutionContext | undefined, token: string, now: number) {
@@ -61,23 +77,28 @@ async function theReviewer(request: Request, env: Env, ctx: ExecutionContext | u
 	const cookies = person.cookies;
 	const member = await memberOf(env, company, person.userId);
 	if (member === undefined || member.role !== "reviewer" || member.principal !== reviewer) {
-		return answer(403, "Only the reviewer this link names, signed in, can decide this week.", cookies);
+		return answer(403, NOT_THEIRS, cookies);
 	}
 	return { ...link.claims, cookies };
 }
 
 // POST /review/week (step 22; docs/screens.md): the week the link names, as its screen shows it, for the
-// link's own reviewer to read before deciding. A POST, so the token is in no address. It decides nothing.
+// link's own reviewer to read before deciding, with what the decision rests on besides
+// (src/screens/for-review.ts). A POST, so the token is in no address. It decides nothing.
 export async function reviewWeek(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
 	if (request.method !== "POST") return answer(405, "Send the link's token with POST.");
-	const asked = z.strictObject({ token: z.string().min(1).max(4096) }).safeParse(await request.json().catch(() => undefined));
+	const sent = await sentIn(request);
+	if (sent instanceof Response) return sent;
+	const asked = z.strictObject({ token: z.string().min(1).max(4096) }).safeParse(sent.json);
 	if (!asked.success) return answer(400, "The request needs the link's token.");
 	const now = Date.now();
 	const checked = await theReviewer(request, env, ctx, asked.data.token, now);
 	if (checked instanceof Response) return checked;
 	const { company, week, reviewer, cookies } = checked;
-	const object = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as AskedWeek;
-	const shown = await showWeekScreen({ week, principal: reviewer, role: "reviewer", asked: object, address: (path) => path, now: () => now, whole: true });
+	const object = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as AskedWeek & { reviewerWeek(principal: string): Promise<WholeWeek | undefined> };
+	const whole = await object.reviewerWeek(reviewer);
+	if (whole === undefined) return answer(403, NOT_THEIRS, cookies);
+	const shown = await showWeekScreen({ company, week, principal: reviewer, role: "reviewer", asked: object, address: (path) => path, now: () => now, whole });
 	if (shown.data === undefined) return answer(404, shown.text, cookies);
 	const headers = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
 	for (const cookie of cookies) headers.append("set-cookie", cookie);
@@ -86,22 +107,24 @@ export async function reviewWeek(request: Request, env: Env, ctx?: ExecutionCont
 
 export async function review(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
 	if (request.method !== "POST") return answer(405, "Send the decision with POST.");
-	let body: unknown;
-	try {
-		body = await request.json();
-	} catch {
-		return answer(400, "The request's body isn't JSON.");
+	const sent = await sentIn(request);
+	if (sent instanceof Response) return sent;
+	if (sent.json === undefined) return answer(400, "The request's body isn't JSON.");
+	const click = Click.safeParse(sent.json);
+	if (!click.success) {
+		// When only the reason is at fault, it says so: the link and the decision were given.
+		const [problem, ...others] = click.error.issues;
+		const theirReason = problem?.path[0] === "reason" && others.every(({ path }) => path[0] === "reason") && typeof (sent.json as { reason?: unknown }).reason === "string";
+		return answer(400, theirReason ? problem.message : "The request needs the link's token and a decision, approve or reject.");
 	}
-	const click = Click.safeParse(body);
-	if (!click.success) return answer(400, "The request needs the link's token and a decision, approve or reject.");
 	const { token, decision } = click.data;
 	const reason = click.data.reason?.trim() || null;
 	const now = Date.now();
 	const checked = await theReviewer(request, env, ctx, token, now);
 	if (checked instanceof Response) return checked;
 	const { company, week, approval, reviewer, expires, cookies } = checked;
-	const { claim: claimed, forProcess } = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
-	if (claimed === "used") return answer(409, "This link has already been used.", cookies);
+	const { claim: claimed, forProcess, decided } = await ledgerRecords(env, company).claimApproval({ id: approval, week, reviewer, expires }, decision, reason, now);
+	if (claimed === "used") return answer(409, `This link has already been used: the week was ${decided}. Only the first decision counts.`, cookies);
 	if (claimed === "expired") return answer(410, EXPIRED, cookies);
 	if (claimed === "refused") return answer(403, NOT_VALID, cookies);
 	// The decision is recorded, and nothing here can undo it. The week's worker is woken, three tries

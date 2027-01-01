@@ -52,9 +52,12 @@ export const utcDay = (now: number) => new Date(now).toISOString().slice(0, 10);
 
 const lockKey = (company: string, week: string) => `lock:${JSON.stringify([company, week])}`;
 const weekKey = (company: string, week: string) => `week:${JSON.stringify([company, week])}`;
+// The day a holder's run was settled on.
+const settledKey = (holder: string) => `settled:${holder}`;
+const SETTLED_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 
-// Until step 20's sign-in, only the founder, who runs the service (spec.md, section 3), may flip the
-// switch. Who else may is mine to decide (spec.md, "Mine to decide").
+// Only the founder, who runs the service (spec.md, section 3), may flip the switch, and no page, address
+// or command reaches it yet. Both are mine to decide (spec.md, "Mine to decide").
 const mayFlip = (by: string) => /^founder:[^:\s]+$/.test(by);
 
 export class Coordinator extends DurableObject<Env> {
@@ -68,8 +71,11 @@ export class Coordinator extends DurableObject<Env> {
 	}
 
 	// Reserves an estimate for one model run, before it runs. A holder that already holds a reservation
-	// for the day keeps it, so a step tried again reserves once.
+	// for the day keeps it, so a step tried again reserves once. One whose run was already settled, by a
+	// try whose own answer was lost, reserves nothing: that run is over, and its cost is counted.
 	reserve(holder: string, estimateUsd: number, now: number): { ok: true; day: string } | { ok: false; reason: string; day: string } {
+		const settled = this.#kv.get<string>(settledKey(holder));
+		if (settled !== undefined) return { ok: true, day: settled };
 		const day = utcDay(now);
 		const key = `budget:${day}`;
 		const budget = this.#kv.get<Budget>(key) ?? { reserved: 0, spent: 0, holds: {} };
@@ -100,6 +106,9 @@ export class Coordinator extends DurableObject<Env> {
 		budget.reserved -= held;
 		budget.spent += toMicro(costUsd);
 		this.#kv.put(key, budget);
+		// Kept while a step could still be tried again, never for long: a holder names its company.
+		for (const [kept, on] of [...this.#kv.list<string>({ prefix: settledKey("") })]) if (Date.parse(day) - Date.parse(on) > SETTLED_KEPT_MS) this.#kv.delete(kept);
+		this.#kv.put(settledKey(holder), day);
 	}
 
 	spent(day: string): { reservedUsd: number; spentUsd: number; capUsd: number } {

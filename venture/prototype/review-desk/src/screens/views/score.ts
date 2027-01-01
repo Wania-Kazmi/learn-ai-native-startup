@@ -135,7 +135,7 @@ export function renderScore(ctx: Ctx): HTMLElement {
           h("h2", { class: "title" }, "The same lines, two workers"),
           h("p", {}, "In step 6 an earlier AI worker saw only the bank line. Its instruction said, word for word:"),
           h("blockquote", { class: "message__text" }, EARLIER_WORKER.instruction),
-          h("p", {}, `On these ${hardLines.length} lines the bank line alone cannot tell what the payment was. The earlier worker still picked a category on most of them. The instruction made it pick. That is why the desk is built to ask.`),
+          h("p", {}, `On these ${hardLines.length} lines the right answer was to pick no category. The earlier worker still picked a category on most of them. The instruction made it pick. That is why the desk is built to ask.`),
           h(
             "div",
             { class: "scroll-x", tabindex: "0", role: "region", "aria-label": "The same lines, two workers" },

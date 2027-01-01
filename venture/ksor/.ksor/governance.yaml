@@ -1,6 +1,6 @@
 # The Governance Policy: who has authority over Ledger Desk's approved
 # knowledge. Actors are roles, never names, because this repository is public:
-# `human:expert` is my accountant (the qualified accountant who owns the
+# `human:expert` is my accountant (as far as I know a qualified one, who owns the
 # bookkeeping rules) and `human:founder` is me. `.ksor/people.yaml` holds what
 # the site prints for each, and those are roles too.
 #
@@ -31,7 +31,8 @@ approval_authorities:
 takedown_authorities:
   # Either of us may withdraw (suspend) a document at once if we think it is
   # wrong. Only my accountant approves a suspended bookkeeping rule again
-  # (venture/docs/founders.md, version 2, agreed 14 December 2026). ksor lets
-  # either of us lift a takedown, so I lift one on a rule only after my
-  # accountant's written approval of the exact version they reviewed.
+  # (venture/docs/founders.md: my accountant proposed this, and I accepted it
+  # on 14 December 2026). ksor lets either of us lift a takedown, so I lift one
+  # on a rule only after my accountant's written approval of the exact version
+  # they reviewed.
   actors: [human:expert, human:founder]

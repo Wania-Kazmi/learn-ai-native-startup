@@ -1,0 +1,176 @@
+// What the connector's tools say about a week (docs/mcp-tools.md; docs/screens.md): until when it waits,
+// what an answer given now is still worth, and what they say when the builder's records can't be read. My
+// co-founder's tests of 31 December 2026, from the last look at that day's own fixes: each failed before
+// its fix. Made-up records stand in for the week's object, so each case is one line.
+import { describe, expect, it } from "vitest";
+import type { DraftAnswer, WeekData } from "../src/screens/data";
+import { type AskedQuestion, type AskedWeek, type BankWeek, getReceiptUploadLink, getWeekStatus, type PersonContext, showWeekScreen } from "../src/tools/for-people";
+import { sendAnswers } from "../src/tools/for-the-screen";
+
+const NOW = Date.parse("2026-12-31T10:00:00Z");
+const HOUR = 60 * 60 * 1000;
+const WEEK = "2026-W51";
+const line = { id: "L01", date: "2026-12-14", words: "CEMENT DEALER INV 2231", direction: "out", amount: "62500.00", currency: "PKR" } as const;
+const books = (sentBack = false): BankWeek => ({ status: "read", readAt: NOW, sentBack, lines: [line], fields: [] });
+const question = (id: string): AskedQuestion => ({ id, reason: "no approved rule covers this payment yet", asks: "Which site was it for?", line });
+const ONE = [question("field:L01:site")];
+
+type Process = NonNullable<Awaited<ReturnType<AskedWeek["processState"]>>>;
+interface Made {
+	process?: Partial<Process>;
+	open?: AskedQuestion[];
+	unsettled?: number;
+	review?: "waiting" | "approved" | "rejected";
+	bankWeek?: () => Promise<BankWeek>;
+	role?: PersonContext["role"];
+}
+// By default: a week whose check is under way, with one question open, and nobody asked to review it.
+function made({ process = {}, open = ONE, unsettled = open.length, review, bankWeek = async () => books(), role = "builder" }: Made = {}): PersonContext {
+	const asked: AskedWeek = {
+		processState: async () => ({ state: "started", stateAt: NOW - HOUR, exportInAt: 1, sentEverythingAt: 1, answersAwaitedAt: null, answersIn: false, ...process }),
+		builderQuestions: async () => open,
+		unsettled: async () => unsettled,
+		approvals: async () => (review === undefined ? [] : [{ reviewer: "reviewer:r1", status: review, expiresAt: NOW + HOUR, link: "/review?token=made-up" }]),
+		bankWeek,
+	};
+	return {
+		company: "made-up",
+		principal: `${role}:made-up`,
+		role,
+		week: WEEK,
+		asked,
+		weeks: async () => [],
+		receiptLink: async () => ({ link: "https://ledger-desk.example.test/app/receipt?token=made-up", expiresAt: NOW + HOUR }),
+		address: (path) => `https://ledger-desk.example.test${path}`,
+		now: () => NOW,
+		drafts: { read: async () => [], save: async () => undefined, sent: async () => undefined },
+		record: async () => ({ status: "recorded" }),
+		firstKept: async () => NOW,
+	};
+}
+const shown = async (context: PersonContext) => {
+	const answer = await showWeekScreen(context);
+	expect(answer.isError, answer.text).toBeUndefined();
+	return { text: answer.text, data: answer.data as unknown as WeekData };
+};
+const statusOf = async (context: PersonContext) => {
+	const answer = await getWeekStatus.ask({}, context);
+	expect(answer.isError, answer.text).toBeUndefined();
+	return { text: answer.text, next: String(answer.data?.next), stands: String(answer.data?.stands) };
+};
+const cantBeRead = [
+	["fails", async (): Promise<BankWeek> => Promise.reject(new Error("The builder's records can't be reached."))],
+	["is answered with no evidence store", async (): Promise<BankWeek> => ({ status: "unavailable" })],
+] as const;
+
+describe("while the week waits for answers, and after", () => {
+	const OVER = "The wait for answers is over: Ledger Desk checks the week again, and our reviewer gets it next.";
+	const MAY_NOT = " You can still answer: your words are kept with the week's records, but this check may not read them.";
+
+	it("says until when, only while it waits", async () => {
+		const { data } = await shown(made({ process: { answersAwaitedAt: NOW - HOUR } }));
+		expect(data.answerBy).toBe(new Date(NOW + 47 * HOUR).toISOString());
+		expect(data.next).toMatch(/^Ledger Desk waits for your answers, for two days at most\./);
+	});
+
+	it.each([
+		["the two days are over", { answersAwaitedAt: NOW - 49 * HOUR }],
+		// The last answer ended the wait, and the check after it asked something new.
+		["every answer had come in", { answersAwaitedAt: NOW - HOUR, answersIn: true }],
+	])("promises no wait once %s, though our reviewer isn't asked yet", async (_when, process) => {
+		const builder = await shown(made({ process }));
+		expect(builder.data).not.toHaveProperty("answerBy");
+		expect(builder.data.next).toBe(OVER + MAY_NOT);
+		expect(builder.text).toContain(OVER + MAY_NOT);
+		expect((await shown(made({ process, role: "viewer" }))).data.next).toBe(OVER);
+		// With nothing left to answer, nobody is told how to.
+		expect((await shown(made({ process, open: [], unsettled: 0 }))).data.next).toBe(OVER);
+	});
+
+	it("a week that never waited isn't said to have stopped waiting", async () => {
+		expect((await shown(made())).data.next).toBe("More questions may come from the week's check.");
+		expect((await shown(made({ process: { state: "waiting", answersAwaitedAt: null } }))).data.next).not.toContain("wait for answers is over");
+	});
+});
+
+describe("how many questions have no answer, and how many aren't settled", () => {
+	it("counts the answered ones while others still wait, on the screen and in the words", async () => {
+		const { data, text } = await shown(made({ open: ONE, unsettled: 6 }));
+		expect(data).toMatchObject({ open: 1, answered: 5 });
+		expect(data.next).toMatch(/ 5 answered questions aren't settled yet: an answer fills nothing in by itself\.$/);
+		expect(text).toMatch(/^1 question waits for an answer in 2026-W51\./);
+		expect((await shown(made({ open: [question("a"), question("b")] }))).text).toMatch(/^2 questions wait for an answer in 2026-W51\./);
+		expect((await shown(made())).data).not.toHaveProperty("answered");
+	});
+
+	it("a question with an answer is never called closed by the week's status", async () => {
+		const { text } = await statusOf(made({ open: [], unsettled: 21 }));
+		expect(text).toContain("0 questions without an answer.");
+		expect(text).not.toContain("open question");
+	});
+});
+
+describe("a week our reviewer has decided", () => {
+	it("is never said to be still with them once they approved it", async () => {
+		const APPROVED = "Our reviewer approved this week. If it hasn't gone back within a day, a person at Ledger Desk must look at it.";
+		for (const state of ["waiting", "started"] as const) {
+			const { data } = await shown(made({ process: { state }, review: "approved" }));
+			expect(data.stands).toBe("Approved by our reviewer.");
+			expect(data.next).toBe(`${APPROVED} You can still answer: your words are kept with the week's records, but this check won't read them.`);
+			expect((await shown(made({ process: { state }, review: "approved", role: "viewer" }))).data.next).toBe(APPROVED);
+		}
+		expect((await shown(made({ review: "waiting" }))).data.next).toMatch(/^This week's check is done, and our reviewer has it\./);
+	});
+
+	// On step 18's release, only the bank week says whether an approved week went back.
+	it.each(cantBeRead)("on step 18's release, still gives its questions when reading its bank lines %s, and claims nothing it can't know", async (_how, bankWeek) => {
+		for (const role of ["builder", "viewer"] as const) {
+			const { data } = await shown(made({ process: { state: "waiting" }, review: "approved", bankWeek, role }));
+			expect(data.questions).toHaveLength(1);
+			expect(data.next).not.toMatch(/reviewer has it|check is over/);
+			const status = await statusOf(made({ process: { state: "waiting" }, review: "approved", bankWeek, role }));
+			expect(status.next).toBe("Ledger Desk can't tell right now whether this week went back. Ask again in a moment.");
+			expect(status.stands).toBe("Approved by our reviewer.");
+		}
+		const link = await getReceiptUploadLink.ask({}, made({ process: { state: "waiting" }, review: "approved", bankWeek }));
+		expect(link.text).toBe("Ledger Desk can't tell right now whether 2026-W51 went back, so it can't take a receipt for it. Ask again in a moment.");
+		expect(link.isError).toBe(true);
+	});
+
+	it("on step 18's release, says that it went back when its bank week does", async () => {
+		const context = made({ process: { state: "waiting" }, review: "approved", bankWeek: async () => books(true) });
+		expect((await shown(context)).data).toMatchObject({ stands: "Checked, approved and sent back.", next: expect.stringMatching(/^This week's check is over\./) });
+	});
+});
+
+describe("answers sent from the screen", () => {
+	const send = (context: PersonContext, answers: DraftAnswer[] = [{ question: "field:L01:site", words: "House 2" }]) => sendAnswers.ask({ sendId: "made-up-send-05", answers }, context);
+
+	it("say in their data too when no check will read them, for the screen shows only the data", async () => {
+		const recorded = { question: "field:L01:site", status: "recorded" };
+		expect((await send(made({ review: "waiting" }))).data?.results).toEqual([{ ...recorded, late: true }]);
+		expect((await send(made({ process: { state: "sent-back" } }))).data?.results).toEqual([{ ...recorded, late: true }]);
+		expect((await send(made())).data?.results).toEqual([recorded]);
+		// Nothing was recorded, so there is nothing no check will read.
+		const closed = await send({ ...made({ review: "waiting" }), record: async () => ({ status: "refused", reason: "Closed." }) });
+		expect(closed.data?.results).toEqual([{ ...recorded, status: "refused", reason: "Closed." }]);
+	});
+
+	// Our reviewer was asked at NOW - 23 hours: a link works for 24, and this one ends in an hour.
+	it("sent again after a lost reply, are late only if they were first kept once the checks were over", async () => {
+		const [site, date] = [{ question: "field:L01:site", words: "House 2" }, { question: "field:L01:category", words: "Cement" }];
+		const firstKept = async ({ question }: DraftAnswer) => (question === site.question ? NOW - 24 * HOUR : NOW);
+		const again = { ...made({ review: "waiting" }), firstKept };
+		const { text, data } = await send(again, [site, date]);
+		expect(data?.results).toEqual([{ question: site.question, status: "recorded" }, { question: date.question, status: "recorded", late: true }]);
+		expect(text).toMatch(/1 of them came after this week's checks, so no check will read it\.$/);
+		const { text: early, data: read } = await send(again, [site]);
+		expect(read?.results).toEqual([{ question: site.question, status: "recorded" }]);
+		expect(early).not.toMatch(/check/);
+	});
+
+	it("count the questions without an answer, never as open ones", async () => {
+		const { text } = await send(made());
+		expect(text).toBe("1 of 1 answers recorded. Questions still without an answer: 1.");
+	});
+});

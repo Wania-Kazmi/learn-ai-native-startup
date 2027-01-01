@@ -1,5 +1,6 @@
-// The same spending desk on the OpenAI Agents SDK, in a Durable Object, from the same spec and the
-// same core (step 16, instruction 4). It adds no durability of its own: the SDK saves nothing by
+// The same spending desk on the OpenAI Agents SDK, in a Durable Object, from the same spec
+// (docs/spending-desk-spec.md, called spec.md in this file's comments) and the same core (step 16,
+// instruction 4). It adds no durability of its own: the SDK saves nothing by
 // itself, and this code saves nothing either. Everything lives in the object's memory, so a crash or
 // an eviction loses the question being answered, the answers so far and the conversation.
 import { DurableObject } from "cloudflare:workers";

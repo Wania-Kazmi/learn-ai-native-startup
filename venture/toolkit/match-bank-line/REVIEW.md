@@ -98,7 +98,9 @@ After those three fixes, all 34 tests passed.
 
 After all four fixes, all 37 tests pass (C37 and C38 pin the two limits above). `match.test.ts` is unchanged, and the new tests are in `match.review.test.ts`.
 
-**11 December 2026:** 18 more tests in `match.review.test.ts` now pin behaviour that SPEC.md states and that was checked by hand only, or not at all (found in the review of steps 0 to 6). All 55 pass, and `match.ts` didn't change. Still without a test, because each waits for my decision: the proposed C35 (a rupee bank line against a dollar transaction) and a group in another currency (question 6). The 18 pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, three sit on SPEC.md's open questions 1 to 3 (the 1 percent margin, calendar or working days, and split-payment references), and one pins my co-founder's reading of "Order" (question 12 below). Their comments say which, so I know which tests change with each answer.
+**11 December 2026:** 18 more tests in `match.review.test.ts` now pin behaviour that SPEC.md states and that was checked by hand only, or not at all (found in the review of steps 0 to 6). All 55 pass, and `match.ts` didn't change. Still without a test, because each waits for my decision: the proposed C35 (a rupee bank line against a dollar transaction) and a group in another currency (question 6). The 18 pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, four sit on SPEC.md's open questions (two on question 1, the 1 percent margin; one on question 2, calendar or working days; one on question 3, split-payment references), and one pins my co-founder's reading of "Order" (question 12 below). Their comments say which, so I know which tests change with each answer.
+
+**31 December 2026:** 56 pass. Two of the 18 would still have passed with the check they are named after deleted (one currency per group, and two foreign currencies never fit), so each has one more example that fails without it. One new test pins rule 5's reading for a bank line with no reference. `match.ts` didn't change.
 
 ## For me to decide
 

@@ -182,6 +182,8 @@ export interface AnswerEffect {
   toReviewer?: { fields: ("site" | "category")[]; reason: string };
   /** The line is a refund from now on: the desk asks which purchase it was for. */
   becomesRefund?: boolean;
+  /** Money in that came from a client. Any other answer about money in says that it did not. */
+  fromClient?: boolean;
 }
 
 export interface AnswerChoice extends Choice {
@@ -245,11 +247,11 @@ export const WHAT_FOR_OUT: AnswerChoice[] = [
 ];
 
 export const WHAT_FOR_IN: AnswerChoice[] = [
-  { id: "client_before", label: "A client paid before the work", effect: { forText: "A client paid before the work", category: code("2010") } },
+  { id: "client_before", label: "A client paid before the work", effect: { forText: "A client paid before the work", category: code("2010"), fromClient: true } },
   {
     id: "client_finished",
     label: "A client paid for finished work",
-    effect: { forText: "A client paid for finished work", category: NONE, note: "Your list has no category for money earned. Ask your accountant." },
+    effect: { forText: "A client paid for finished work", category: NONE, note: "Your list has no category for money earned. Ask your accountant.", fromClient: true },
   },
   { id: "supplier_refund", label: "Money back from a supplier", effect: { forText: "Money back from a supplier", becomesRefund: true } },
   { id: "loan", label: "A loan", effect: { forText: "A loan", site: NOT_A_SITE_COST, category: NONE, note: "Your list has no category for a loan." } },

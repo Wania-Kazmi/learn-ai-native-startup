@@ -29,26 +29,26 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
 ### `list_weeks`
 
 - **Description for the model:** "Lists the weeks of bank payments this company has in Ledger Desk, newest first, with where each one stands. Use it when the user doesn't say which week they mean, or asks what is waiting. Not for the payments inside a week: use ask_books for totals."
-- **Output:** each week, its state, and how many questions are open.
+- **Output:** each week, its state, and how many questions have no answer yet.
 - **If there is nothing:** "No week has come in yet. Add a bank export on Ledger Desk's page."
 
 ### `get_week_status`
 
 - **Description for the model:** "Shows where one week stands: whether its bank export is in, whether the builder said everything is sent, how many questions are open, and whether the checked spreadsheet is ready. Use it for 'where is my week?' or 'is it finished?'. Not for the questions themselves: use list_open_questions."
 - **Output:** those facts, and what the user can do next. A week sent back on step 18's release has no spreadsheet, and the answer says so.
-- **If the week is unknown:** "Nothing has come in for that week. Use list_weeks to see the weeks there are."
+- **If the week is unknown:** "Nothing has come in for that week. Ask for the list of weeks to see which there are."
 
 ### `list_open_questions`
 
 - **Description for the model:** "Lists what Ledger Desk still needs to know about one week, each with its ID and the payment or receipt it is about. Use it when the user asks what is still open, and before record_answer, which needs a question's ID."
-- **Output:** how many are open, then up to 30 of them: each one's ID, what to ask, why, and the payment's date, words and amount or the receipt's file name. A viewer doesn't see the payment.
-- **If there is nothing:** "No questions are open for this week so far", because questions come from the week's check. Once the check is over, "No questions are open for this week."
+- **Output:** how many wait for an answer, then up to 30 of them: each one's ID, what to ask, why, and the payment's date, words and amount or the receipt's file name, with which one it is when two of the week look the same. A viewer doesn't see the payment. Since step 22 it also holds where the week stands, all the week's payments up to 100 (not for a viewer), the address of the week on Ledger Desk's page, and the answers this person began on the screen and hasn't sent. Since 31 December 2026 it also says until when Ledger Desk waits for answers, what an answer given now is still worth once that wait or the check is over, and how many questions were answered but aren't settled yet, because an answer fills nothing in by itself.
+- **If there is nothing:** "No questions are open for this week so far", because questions come from the week's check. Once our reviewer has the week, or its check is over, "No questions are open for this week." When every question has an answer: "No question waits for an answer in this week", with how many of them aren't settled yet.
 - **If the week is unknown:** the same words as `get_week_status`.
 
 ### `record_answer`
 
 - **Description for the model:** "Records the user's own answer to one open question. Use it only after the user has told you the answer in this conversation. Pass their words as they said them: never guess, add to them, or answer from a receipt or a record. If they don't know, send notSure. Get the question's ID from list_open_questions."
-- **Output:** that the answer was kept, and how many questions are still open.
+- **Output:** that the answer was kept, and how many questions still have no answer. Once the week's checks are over, it also says that none of them will read it.
 - **If the question is unknown or closed:** "The answer wasn't kept", why, and "Use list_open_questions to see the open ones."
 - **Its limit:** an answer fills no field by itself. Only a rule my accountant approved can.
 
@@ -76,14 +76,14 @@ A builder, or our reviewer, connects Ledger Desk to their own Claude or ChatGPT 
 
 - **Description for the model:** "Gives our reviewer the private link to approve or reject one week on Ledger Desk's review page. Use it when the reviewer asks to approve, reject or finish a week. It approves nothing: only the reviewer can, on that page."
 - **Output:** the link, and when it stops working.
-- **If nothing waits for them:** "No approval is waiting for you for this week. Use get_week_status to see where it stands."
+- **If nothing waits for them:** "No approval is waiting for you for this week. Ask where the week stands."
 
 ## Resources (things the AI app may read)
 
 | Resource | What it holds |
 | --- | --- |
 | The categories | The categories Ledger Desk can use, from the rules my accountant approved. Until one is approved, it says there are none |
-| The week's report | The checked week's totals by category and by supplier, and how many questions got no answer, once it has been approved and sent back |
+| The week's report | The checked week's totals by category and by supplier, and how many questions got no answer, once it has been approved and sent back. When it isn't known yet whether the week went back, it says so, and that a person at Ledger Desk must settle it. A week sent back on step 18's release has no report here |
 
 ## The one prompt (a request the user picks from a menu)
 

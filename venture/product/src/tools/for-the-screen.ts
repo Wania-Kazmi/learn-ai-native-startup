@@ -3,7 +3,7 @@
 // each call, as for any other. My co-founder's draft of 30 December 2026.
 import { z } from "zod";
 import { DraftAnswer, MOST_ANSWER_CHARACTERS } from "../screens/data";
-import type { PersonTool } from "./for-people";
+import { checksOverSince, type PersonTool } from "./for-people";
 
 export const WEEK_SCREEN_URI = "ui://ledger-desk/week.html";
 
@@ -52,21 +52,29 @@ export const sendAnswers: PersonTool = {
 			.refine((all) => new Set(all.map(({ question }) => question)).size === all.length, "Answer each question once."),
 	}),
 	output: z.object({
-		results: z.array(z.object({ question: z.string(), status: z.enum(["recorded", "refused", "unknown"]), reason: z.string().optional() })),
-		open: z.number().optional().describe("Questions still open. Left out when it can't be read now."),
+		results: z.array(
+			z.object({
+				question: z.string(),
+				status: z.enum(["recorded", "refused", "unknown"]),
+				reason: z.string().optional(),
+				late: z.literal(true).optional().describe("It was kept once this week's checks were over, so none of them will read it."),
+			}),
+		),
+		open: z.number().optional().describe("Questions still without an answer. Left out when it can't be read now."),
 	}),
 	annotations: { readOnlyHint: false, destructiveHint: false },
 	action: "record_answer",
 	aboutAWeek: true,
 	ui: HIDDEN,
-	async ask(input, { asked, drafts, record }) {
+	async ask(input, { asked, drafts, record, firstKept }) {
 		const { sendId, answers } = input as { sendId: string; answers: DraftAnswer[] };
-		const results: { question: string; status: "recorded" | "refused" | "unknown"; reason?: string }[] = [];
+		const results: { question: string; status: "recorded" | "refused" | "unknown"; reason?: string; late?: true }[] = [];
 		// One after another: each is its own record, and one that can't be kept doesn't stop the rest.
 		for (const answer of answers) {
-			const kept = await record(answer, sendId).catch(() => ({ status: "unknown" }) as { status: string; reason?: unknown });
+			const kept = await record(answer, sendId).catch(() => ({ status: "unknown" }) as { status: string; reason?: unknown; answered?: unknown });
 			if (kept.status === "recorded") results.push({ question: answer.question, status: "recorded" });
-			else if (kept.status === "refused") results.push({ question: answer.question, status: "refused", reason: String(kept.reason ?? "It wasn't kept.") });
+			// In the chat, record_answer puts a new answer on top of an old one.
+			else if (kept.status === "refused") results.push({ question: answer.question, status: "refused", reason: `${String(kept.reason ?? "It wasn't kept.")}${kept.answered === true ? " To change it, say so in the chat, or write a message on Ledger Desk's page." : ""}` });
 			else results.push({ question: answer.question, status: "unknown", reason: "Ledger Desk can't tell yet whether this was kept. Send it again." });
 		}
 		const recorded = results.filter(({ status }) => status === "recorded").map(({ question }) => question);
@@ -76,6 +84,19 @@ export const sendAnswers: PersonTool = {
 			(questions) => questions.length,
 			() => undefined,
 		);
-		return { text: `${recorded.length} of ${answers.length} answers recorded.${open === undefined ? "" : ` Questions still open: ${open}.`}`, data: { results, ...(open === undefined ? {} : { open }) } };
+		// Late by when it was first kept: one sent again after a lost reply may have been read by the last check.
+		const since = recorded.length === 0 ? undefined : await checksOverSince(asked).catch(() => undefined);
+		if (since !== undefined) {
+			for (const [at, answer] of answers.entries()) {
+				const result = results[at];
+				if (result?.status === "recorded" && ((await firstKept(answer, sendId).catch(() => undefined)) ?? since) >= since) result.late = true;
+			}
+		}
+		const late = results.filter((one) => one.late).length;
+		const unread = late === 0 ? "" : late === recorded.length ? " This week's checks are over, so none of them will read them." : ` ${late} of them came after this week's checks, so no check will read ${late === 1 ? "it" : "them"}.`;
+		return {
+			text: `${recorded.length} of ${answers.length} answers recorded.${open === undefined ? "" : ` Questions still without an answer: ${open}.`}${unread}`,
+			data: { results, ...(open === undefined ? {} : { open }) },
+		};
 	},
 };

@@ -8,16 +8,18 @@ ksor:
   owner: human:founder
 ---
 
-This record holds Ledger Desk's bookkeeping rules for small firms that build
-houses for clients. Each rule is one document in `rules/`, in our
-accountant's words. It says what the accountant does and why, gives an
-anonymized example, and names where the rule comes from: a standard, a law, a
-professional body's guidance, or the accountant's own experience, said so.
+This record is where Ledger Desk's bookkeeping rules for small firms that build
+houses for clients are kept. None is approved yet (31 December 2026). Each rule
+will be one document in `rules/`, in our accountant's words. It says what the
+accountant does and why, gives an anonymized example, and names where the rule
+comes from: a standard, a law, a professional body's guidance, or the
+accountant's own experience, said so.
 
 Only the accountant approves a rule. Until then the rule is a draft, and a
-draft reaches no reader: not the site, not search, and not Ledger Desk's AI
-worker. When an approved rule disagrees with anything else, the approved rule
-wins.
+draft stays off the site, out of search and away from Ledger Desk's AI worker.
+The repository is public, though, so anyone can read a draft's file, and only
+anonymized examples go in. When an approved rule disagrees with anything else,
+the approved rule wins.
 
 Either the accountant or the founder can suspend a rule at once if they think
 it is wrong. Only the accountant can approve it again. Before a rule is used

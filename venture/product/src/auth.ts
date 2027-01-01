@@ -33,8 +33,9 @@ import { z } from "zod";
 import { AUTH_BASE_PATH, CONNECT_PAGE, MCP_PATH } from "./door-paths";
 import { type EmailEnv, sendEmail } from "./email";
 import { inCompany } from "./ledger/records";
-import { addressLimitFor, deleteOld, withinAddressLimit } from "./limits";
+import { addressLimitFor, deleteOld, takeBack, withinAddressLimit } from "./limits";
 import { PAGE_HEADER, pageOf } from "./page-word";
+import { jsonOf, readAtMost } from "./read-body";
 import { may, PEOPLE_ROLES } from "./roles";
 
 export interface AuthEnv extends EmailEnv {
@@ -184,7 +185,8 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 		// types differ only in the pool's Client, whose connect() resolves to nothing in Neon's: Kysely
 		// uses that Client only to cancel an aborted query, awaiting its connect() without reading it.
 		database: { dialect: new PostgresDialect({ pool: pool as unknown as PostgresPool }), type: "postgres", schemaName: "auth", transaction: true },
-		// A session lasts 7 days; it keeps no browser name and no IP address (databaseHooks below).
+		// A session ends after 7 days without use: a day after it was last renewed, using it gives it 7
+		// more. It keeps no browser name and no IP address (databaseHooks below).
 		session: { expiresIn: 7 * 24 * 60 * 60 },
 		// Codes are limited per client address and route, 3 a minute, counted in Neon so every isolate
 		// counts the same. The client's address is the one Cloudflare gives.
@@ -353,6 +355,11 @@ const BODIES: Readonly<Record<string, z.ZodType>> = {
 	"/oauth2/consent": z.strictObject({ accept: z.boolean(), oauth_query: z.string().min(1).max(8000) }),
 };
 
+// Anyone can post to these routes, so no more is read than the longest of them can need: a request to
+// connect, which the consent sends back.
+const MOST_BODY_BYTES = 32 * 1024;
+const BODY_DEADLINE_MS = 10_000;
+
 const words = (status: number, text: string) => new Response(JSON.stringify({ error: text }), { status, headers: { "content-type": "application/json" } });
 
 // An app's request to connect always asks the person, so nobody is connected to a company they didn't
@@ -392,16 +399,25 @@ async function whenSetUp(work: () => Promise<Response>): Promise<Response> {
 	}
 }
 
-export async function authRoute(request: Request, env: AuthEnv, ctx?: ExecutionContext): Promise<Response> {
-	const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length).replace(/\/+$/, "");
+export async function authRoute(sent: Request, env: AuthEnv, ctx?: ExecutionContext): Promise<Response> {
+	const path = new URL(sent.url).pathname.slice(AUTH_BASE_PATH.length).replace(/\/+$/, "");
 	const method = AUTH_ROUTES[path];
 	if (method === undefined) return words(404, "Not found.");
-	if (request.method !== method) return new Response(null, { status: 405, headers: { allow: method } });
+	if (sent.method !== method) return new Response(null, { status: 405, headers: { allow: method } });
+	let request = sent;
+	let asked: unknown;
+	if (method === "POST") {
+		const read = await readAtMost(sent, MOST_BODY_BYTES, BODY_DEADLINE_MS);
+		if (!read.ok) return read.why === "too-large" ? words(413, "That request is too large.") : words(408, "That request took too long to arrive. Try again.");
+		asked = jsonOf(read.body);
+		// Better Auth reads the same bytes from a request of its own.
+		request = new Request(sent.url, { method, headers: sent.headers, body: read.body.byteLength === 0 ? null : read.body });
+	}
 	const body = BODIES[path];
 	let email: string | undefined;
 	let agrees = false;
 	if (body !== undefined) {
-		const parsed = body.safeParse(await request.clone().json().catch(() => undefined));
+		const parsed = body.safeParse(asked);
 		if (!parsed.success) return words(400, "That request can't be read.");
 		email = (parsed.data as { email?: string }).email;
 		agrees = path === "/oauth2/consent" && (parsed.data as { accept?: boolean }).accept === true;
@@ -420,6 +436,8 @@ export async function authRoute(request: Request, env: AuthEnv, ctx?: ExecutionC
 			const response = await auth.handler(request);
 			// Signed in: their earlier wrong tries no longer count.
 			if (path === "/sign-in/email-otp" && response.ok) await pool.query(`delete from auth."addressLimit" where key = $1`, [limit.key]);
+			// Held back by the client's own limit before any code was sent or looked at: it doesn't count here.
+			if (response.status === 429) await takeBack(pool, limit);
 			return response;
 		}),
 	);

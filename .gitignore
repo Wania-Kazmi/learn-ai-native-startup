@@ -4,10 +4,17 @@ node_modules/
 dist/
 .dev.vars
 .dev.vars.*
+# Personal Claude Code settings: never committed.
+**/.claude/settings.local.json
 .env
 .env.*
 !.env.example
 !.dev.vars.example
 .DS_Store
-# Personal Claude Code settings: never committed.
-**/.claude/settings.local.json
+
+# Your coding agent's own permission rules (docs/your-coding-agent-and-github-desktop.md)
+.claude/settings.local.json
+
+# Python caches from the academy skills
+__pycache__/
+*.pyc

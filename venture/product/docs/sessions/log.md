@@ -494,3 +494,35 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Decisions:** three rows in `venture/docs/decision-log.md`.
 - **Tests:** 870 passed, 1 expected fail, 1 skipped, run in parts; all ten typechecks clean. 18 of the 870 are new for the screen.
 - **Left open:** the upload, which also creates the new Durable Object; Claude and ChatGPT with their screenshots; the end-of-step review.
+- **After the first upload (31 December 2026):** the screen opened in Claude once Ledger Desk was added again. The staging version got a fixed check (`src/fixed-check.ts`, `RECORDED_CHECK`), because a week's check could never have finished there; its test is `cofounder-tests/fixed-check.spec.ts`.
+
+## 2026-12-31: the review of steps 0 to 22 and its fixes
+
+**Tool:** Claude Code, with AI readers that could only read files. **Step:** 0 to 22
+
+**Goal:** find what is wrong in every step so far, and fix what my co-founder can fix.
+
+**Done when:** every step has been reviewed, each real fault is fixed or on my list, and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session, unless I say yes:** any deploy; live models; a migration; my tests in `test/`, my golden answers, rule approvals, my decisions and my own words.
+
+**The plan:** none was written down and approved before the changes, as this template asks. I asked for the review and its fixes in one sentence, and my co-founder worked from its own list of findings.
+
+**Result:** 31 December 2026
+
+- **What changed, in this folder:**
+  - The bank file (`src/week/import.ts`, new `src/week/text.ts`): stricter reading, and a question about the day and the month.
+  - The week's process (`src/process/`, `src/tools/check-week.ts`, `src/model-calls.ts`, new `src/tries.ts`): a check that runs again, longer retries, and an end for a week that can't be finished.
+  - The pages (`src/pages/`, `src/review.ts`, `src/api.ts`, `src/auth.ts`, `src/ledger/records.ts`, new `src/read-body.ts` and `src/screens/for-review.ts`).
+  - The connector and the screen (`src/mcp.ts`, `src/tools/for-people.ts`, `src/tools/for-the-screen.ts`, new `src/screens/words.ts`, `screens/week/`).
+  - The spreadsheet (`src/sheet/week-sheet.ts`): why each question is asked, in plain words.
+  - Settings and runners (`cloudflare.config.ts`, `scripts/db.ts`, `jobs/`, `evals/tool-selection.ts`): the Worker on this Mac is now called `ledger-desk-local`, and its Workflow, Queue and bucket have names of their own.
+  - The rules (`src/rules/load.ts`): a Bank words table outside `rules/` stops the build.
+  - The spending desk's check on figures (`src/core.ts`): it reads "250,000 Rs", "Rupees 250,000", "2.5 lakh rupees", "Rs 250k", Urdu digits, and a minus sign in front of the "Rs".
+  - The documents: `spec.md` (a new title, a table of contents and lines marked as drafts), `CLAUDE.md` and `docs/`.
+- **What changed outside it:** the review desk (`venture/prototype/review-desk/`), the toolkit, `venture/ksor/` (its first page and its build), `venture/docs/` and the notes of the steps. The whole list is in `venture/docs/review-steps-00-21.md`.
+- **Decisions:** none of mine. My co-founder's six defaults are under "Mine to decide" in `spec.md`, for me to confirm, with their row of 31 December in `venture/docs/decision-log.md`.
+- **Assumptions not yet checked:** the fixes ran in tests and in a browser on my Mac, not on Cloudflare, and no live model was called.
+- **Tests:** the last run, on 1 January 2027. `npm test`: 1,206 passed, in 65 files, with 1 expected fail and 1 skipped (both step 16's, as before). `npm run typecheck` and the types of every other part: no errors. The review desk: 714 passed.
+- **Scope or architecture touched?** The scope's list didn't change. `docs/architecture.md` was corrected to say what the code does.
+- **Left open:** a new upload, with my yes. One made-up week still waits online, and `src/process/week-check.ts` changed under it: the names and the order of its steps on the normal path are the same, but one step saves something new. So by `spec.md`, section 11.1, the upload waits until that week has ended, about 2 January 2027, unless I say yes earlier. Then the screenshots of step 22.

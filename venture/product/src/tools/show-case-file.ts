@@ -20,7 +20,7 @@ export const showCaseFile = defineLedgerTool({
 			context.records.openQuestions(context.week),
 			context.records.weekApprovals(context.week),
 		]);
-		const standing = whereItStands({ week: context.week, process, records, openQuestions: open.length, approvals });
+		const standing = whereItStands({ week: context.week, process, records, openQuestions: open.length, open: open.map(({ id }) => id), approvals });
 		return { text: JSON.stringify(standing), data: standing };
 	},
 });

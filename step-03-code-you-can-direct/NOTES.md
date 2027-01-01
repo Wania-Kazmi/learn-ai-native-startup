@@ -50,7 +50,8 @@
 - **Two more** (C37 and C38) pin limits no test covered: a transaction 4 days *before* the bank line, and exactly 50 transactions to search. The code already handled both. Breaking a copy of the code on purpose showed that each test catches its mistake.
 - **Where the new tests are:** all ten are in `match.review.test.ts`, so `match.test.ts` is exactly as it was before the code.
 - **On 9 December 2026:** 37 tests pass.
-- **11 December 2026:** 55 tests pass. From the review of steps 0 to 6, my co-founder added 18 tests to `match.review.test.ts` for behaviour SPEC.md states but no test pinned (six spec statements, the hand-checked behaviours, and bad values on a transaction). They pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, three sit on SPEC.md's open questions 1 to 3, and one pins my co-founder's reading of "Order" (question 12 in `REVIEW.md`). Their comments say which. `match.test.ts` is unchanged: its fingerprint, and that of `types.ts`, still match the ones above. Two hand-checked behaviours got no test because they wait for my decision: a bank line in rupees against a transaction in dollars (the proposed C35), and a group in another currency (open question 6).
+- **11 December 2026:** 55 tests pass. From the review of steps 0 to 6, my co-founder added 18 tests to `match.review.test.ts` for behaviour SPEC.md states but no test pinned (six spec statements, the hand-checked behaviours, and bad values on a transaction). They pin the spec as drafted, defaults included: some pin defaults I haven't confirmed, four sit on SPEC.md's open questions (two on question 1, one each on 2 and 3; this line said three until 31 December 2026), and one pins my co-founder's reading of "Order" (question 12 in `REVIEW.md`). Their comments say which. `match.test.ts` is unchanged: its fingerprint, and that of `types.ts`, still match the ones above. Two hand-checked behaviours got no test because they wait for my decision: a bank line in rupees against a transaction in dollars (the proposed C35), and a group in another currency (open question 6).
+- **31 December 2026:** 56 tests pass. In the review of steps 0 to 21, my co-founder found that two of those 18 tests would still pass if the check they are named after were deleted (one currency per group, and two foreign currencies never fit), so each got one more example that fails without it. One new test pins rule 5's reading, which I haven't confirmed: a bank line with no reference never prefers the one payment that has none either. Breaking a copy of `match.ts` three ways showed that each new check catches its mistake. `match.ts`, `match.test.ts` and `types.ts` didn't change.
 
 ## The test I'm still missing
 
@@ -71,11 +72,11 @@ My co-founder's argument (instruction 6), for me to accept or reject:
   - no group search above 50 transactions.
 - Confirm or change the two readings and the details that `SPEC.md` lists as my co-founder's, in its section "Added after the review".
 - Confirm or change what my co-founder added without marking it: rule 1 (money in never matches money out), rule 3 (in the same currency, the amounts must be exactly equal), rule 6 (an already-matched transaction is never used again), rule 10 (bad input throws an error, and an empty list gives `no_match`), the details of "What it takes and returns" in `SPEC.md`, the three limits under "Not in this version", and that a reference counts only when both sides have one (case C4). My dialog's options didn't cover that last one.
-- Decide the eleven questions at the end of `REVIEW.md`, and whether to add C35.
+- Decide the twelve questions at the end of `REVIEW.md`, and whether to add C35.
 - Read `match.ts` against `REVIEW.md`, and make the review mine.
 - Ask my accountant the three questions under "Open questions for me and my accountant" in `SPEC.md`, when I first talk to them, and one more: which day's exchange rate should the function get (the bank line's date or the transaction's), and must the 1 percent margin also cover the rate moving between those days, not only bank fees?
 - Fill in every empty section below.
-- Read what I committed: `46db831`, and the second review's changes in `045403a`. Then tag the step when I decide.
+- Read what I committed: `46db831`, the second review's changes in `045403a`, and the 18 newer tests in `d0e1c09`. Then tag the step when I decide.
 - Do instruction 2's two-line exercises, if I want them.
 - **Done (9 December 2026):** I synced my fork with the academy (merge `b3811a6`). The update reworded this step's practice questions; there are still ten. Sync again just before I submit.
 
@@ -89,12 +90,14 @@ My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.
 | 2 | 9.0 | 9.3 | 9.1 |
 | 3 (the last) | 9.4 | 9.7 | 9.3 |
 
+The last round, in the academy's words: correctness 9.4/10, safety 9.7/10, clarity 9.3/10.
+
 - **Correctness 9.4.** All 34 cases give the result the spec says, the 1 percent check is exact, and the numbers agree across the files. Round 1 found mistake 3, vowel signs (C34). Round 2 found a false claim in `REVIEW.md` and "rule 2" used where it meant rule 7. Round 3 found one more gap of the same kind: a letter stored two ways. It is now question 7 in `REVIEW.md`, for me to decide, and the code is unchanged.
 - **Safety, tenant isolation and privacy 9.7.** There are no keys, no real people and no customer data, and all the data is made up. `matchBankLine` takes no company, so it can't reach another company's data. Who decided and who wrote what is said plainly in the spec, the review, these notes and the decision log.
 - **Clarity 9.3.** Every hard term is explained where it first appears. `REVIEW.md` is long and full of very large numbers.
 - **The gap.** Correctness and clarity stayed under 9.5 after the three rounds the academy's prompt allows. Round 3's last fixes were made but not graded again: question 7 in `REVIEW.md`, a narrower claim about C35, the full range of a safe amount, and who "it" is in checklist question 1.
 - **Tests:** at round 3, 34 of 34 passed. `types.ts` and `match.test.ts` are still unchanged since before the code.
-- **Since round 3:** the second review (below) found that a very large split payment's total could be rounded before the 1 percent check ran (mistake 4 in `REVIEW.md`). The check itself was exact, but the number it was given wasn't. That fix and the new tests C36 to C38 haven't been graded: the grades above are from round 3. Then 37 of 37 tests passed; since 11 December 2026, 55 of 55 (37 + 18 added that day).
+- **Since round 3:** the second review (below) found that a very large split payment's total could be rounded before the 1 percent check ran (mistake 4 in `REVIEW.md`). The check itself was exact, but the number it was given wasn't. That fix and the new tests C36 to C38 haven't been graded: the grades above are from round 3. Then 37 of 37 tests passed; since 11 December 2026, 55 of 55 (37 + 18 added that day), and since 31 December 2026, 56 of 56.
 - **Not checked by a grader:** the graders couldn't run anything. My co-founder ran every test and hand check, and no person has yet.
 - **Which model:** every grader was Claude Opus 5.5, the same model as my co-founder.
 
@@ -113,11 +116,11 @@ I asked my co-founder to review steps 3 and 4 again. Five fresh AI reviewers, ea
 | Item | Where it stands |
 | --- | --- |
 | Fork synced with the academy | Done on 9 December 2026 (merge `b3811a6`). Check again just before I submit |
-| Work in `venture/`, notes in this file | Committed in `46db831`, and the second review's changes in `045403a` |
+| Work in `venture/`, notes in this file | Committed in `46db831`, the second review's changes in `045403a`, and the 18 newer tests in `d0e1c09` |
 | No secrets, personal details or customer data | Done: a search for keys, emails, phone numbers and city names found none |
 | `SPEC.md` has at least six cases, two of them awkward | Done: 37 cases, many awkward (other alphabets, huge amounts, a month end) |
 | Tests committed first, or these notes explain | Explained under "Tests first", on my co-founder's record |
-| All tests pass, and the diff shows the tests unchanged | 55 of 55 pass (37 + 18 added 11 December 2026). One commit can't show the order, so the fingerprints stand in: `match.test.ts` is unchanged |
+| All tests pass, and the diff shows the tests unchanged | 56 of 56 pass (37 + 18 added 11 December 2026 + 1 added 31 December 2026). One commit can't show the order, so the fingerprints stand in: `match.test.ts` is unchanged |
 | `REVIEW.md` uses the checklist and names a mistake my review caught | Four mistakes named, found by my co-founder and other AI reviewers. Mine to do: read `match.ts` against `REVIEW.md`, and make the review mine |
 | `NOTES.md`: "Done when", what I did, grades, what I'd do differently | All but "What I would do differently", which is mine, and confirming "Done when" |
 | Practice questions | Mine to do |

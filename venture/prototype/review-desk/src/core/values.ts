@@ -82,12 +82,10 @@ export function supported<V>(
 
 /** Finds a name inside a text and returns the words exactly as the text has them. */
 export function findWords(source: string, name: string): string | undefined {
-  const parts = name
-    .toUpperCase()
-    .split(/[^A-Z0-9]+/)
-    .filter((part) => part.length > 0);
+  // The name's words are letters and digits only, in any script, so they need no escaping.
+  const parts = name.split(/[^\p{L}\p{M}\p{N}]+/u).filter((part) => part.length > 0);
   if (parts.length === 0) return undefined;
-  const pattern = new RegExp(`(?<![A-Za-z0-9])${parts.join("[^A-Za-z0-9]+")}(?![A-Za-z0-9])`, "i");
+  const pattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${parts.join("[^\\p{L}\\p{M}\\p{N}]+")}(?![\\p{L}\\p{M}\\p{N}])`, "iu");
   return pattern.exec(source)?.[0];
 }
 

@@ -34,7 +34,7 @@
 
 ## The spec and the three failure tests (instruction 3)
 
-- **Drafted by my co-founder, mine to read, change and commit before any code:** `venture/product/spec.md`, `test/worker.spec.ts`, the made-up records in `data/demo-builder.json` and the test models in `src/recorded.ts`. The choices still open are listed at the end of the spec.
+- **Drafted by my co-founder, mine to read, change and commit before any code:** `venture/product/spec.md`, `test/worker.spec.ts`, the made-up records in `data/demo-builder.json` and the test models in `src/recorded.ts`. The choices still open are listed at the end of the spec. *(Since step 18, that spec is `venture/product/docs/spending-desk-spec.md`: read that file wherever these notes say `spec.md`. `venture/product/spec.md` is now the spec for one checked week.)*
 - **Two choices I made on 20 December 2026,** in a question dialog, both in the decision log:
   - the worker adds up money spent, in the eight spending categories;
   - a figure the tool didn't return for this question is replaced by the "couldn't check" sentence.
@@ -93,7 +93,7 @@
 - **Mine to decide, since my spec doesn't say yet:**
   - When the check replaces a reply, the model's own copy of the conversation keeps its reply, unchecked figure and all. It may build on that figure next time.
   - A question that fails leaves nothing in the SDK worker's conversation, while Pi keeps what was done.
-  - Some ways of writing money aren't read at all, so a made-up figure written that way gets through: "2.5 lakh rupees", "250k", amounts in words, Urdu digits, "rupay". One option is to replace any reply with a rupee word the check can't tie to a number it read.
+  - Some ways of writing money aren't read at all, so a made-up figure written that way gets through: "2.5 lakh rupees", "250k", amounts in words, Urdu digits, "rupay". One option is to replace any reply with a rupee word the check can't tie to a number it read. *(31 December 2026: "2.5 lakh rupees", "Rs 250k", "rupay" and the rupee signs are read now, and so are "250,000 Rs", "Rupees 250,000", Urdu digits, other spellings such as "rupiye", and a minus sign in front of the rupee word, which got through too: `venture/product/docs/spending-desk-spec.md`, section 4, and `venture/product/cofounder-tests/figures.spec.ts`. What still gets through: a figure with no rupee word, such as "250k" alone, amounts in words, and a short form such as "2.5L rupees".)*
   - If the model repeats a figure from my question ("did we pay Rs 90,000?"), the reply is replaced, even when it's right. Letting such figures through would also let the model confirm a wrong one.
   - `ask` and `result` throw an error for a conversation whose name has no company. My spec lists only their answers.
   - Pi sets a conversation's model and turn limit when the conversation starts. A switch to the economy model (instruction 5) made through Pi's defaults reaches new conversations only.
@@ -103,7 +103,7 @@
 
 - **What I decided** (decision log, 20 December 2026):
   - the main model is Claude Haiku 5.5;
-  - the economy model is DeepSeek V4.1 Flash on Workers AI, which costs three times Haiku 5.5's price per token, as I knew when I chose it;
+  - the economy model is DeepSeek V4.1 Flash on Workers AI, which costs three times Haiku 5.5's price per token, as I knew when I chose it *(corrected 31 December 2026: three times for tokens in, 2.4 times for tokens out. So this run can't show whether a cheaper model is good enough. Whether it also scores one, such as GLM 4.7 Flash, is mine to decide before I pay for it)*;
   - both are reached through AI Gateway, with Unified Billing;
   - the SDK worker is measured too.
 - **One setting moves the Pi worker.** Each worker's model is one setting in `cloudflare.config.ts`, `PI_MODEL` or `SDK_MODEL`, and both are the main model unless changed (`src/models.ts`).
@@ -224,9 +224,27 @@
 - [ ] Instruction 6: the memo. Drafted and reviewed with today's prices on 21 December 2026; its score table fills in after the live run. My choice, what it gives up, what would change it, my data rule and how much I want to run myself are mine *(mine)*
 - [ ] Instruction 7: review the code with the 33.8 checklist *(mine)*
 - [ ] Instruction 8: talk it through with my co-founder *(mine)*
-- [ ] Instruction 9: the end-of-step rounds, then I commit and push
+- [x] Instruction 9, the end-of-step rounds: my co-founder ran them with AI readers on 31 December 2026; the grades are under "Gilsdorf grades", for me to accept or change
+- [ ] Instruction 9: I commit and push
 - [ ] Prerequisite: retake Step 00's tests 1, 2 and 4 *(mine)*
-- [ ] Practice questions: my score out of 11 (the checklist says ten, but the step has eleven) and the domains I missed *(mine)*
+- [ ] Practice questions: my score out of 11 and the domains I missed *(mine)*
 - [ ] Decision log: the foundation, chosen by me before my co-founder argues the other side *(mine)*
-- [ ] Gilsdorf grades with their evidence, and what I would do differently *(mine)*
+- [ ] What I would do differently *(mine)*
 - [ ] Reflection: what I learned, what was hard and how I got past it, what I will learn next on my own *(mine)*
+
+## Gilsdorf grades *(mine, with evidence)*
+
+*My co-founder's end-of-step review of 31 December 2026, for me to read and to accept or change. It ran with the review of steps 0 to 22 (`venture/docs/review-steps-00-21.md`). In each of three rounds, AI readers that could only read files graded this step, and my co-founder checked each finding against the files and fixed what was real. No person has graded it.*
+
+| Area | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| Correctness | 8.3 | 8.9 | 9.3 |
+| Safety and privacy | 9.4 | 9.5 | 9.5 |
+| Clarity for a reader | 8.3 | 9.2 | 9.4 |
+
+The last round, in the academy's words: correctness 9.3/10, safety 9.5/10, clarity 9.4/10. Each round graded the work as it stood when the round began, so what was fixed after round 3 isn't graded: the academy allows three rounds.
+
+- **Correctness.** The memo's costs were worked out again from the tokens, the prices and the rate, and agree to the paisa. Eleven cases of the check on figures were traced by hand, and each gives what its test expects.
+- **Safety.** The company comes from the object's name, never from the question, and a test tries another company. Any error but a refusal reaches the model only as "The tool failed."
+- **Clarity.** These notes list what the check on figures reads, and what still gets through.
+- **What held it below 9.5.** The spec said that a minus sign is always seen, and two ways of writing one weren't: both are read since round 3, each with a test that failed first. The rest is mine: my five right answers, the paid live run, the choice with its reasons, and two old comments in my own files.

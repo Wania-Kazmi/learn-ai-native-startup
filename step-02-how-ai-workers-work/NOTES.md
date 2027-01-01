@@ -114,6 +114,8 @@ My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.
 | 2 | 9.3 | 9.5 | 9.0 |
 | 3 (the last) | 9.6 | 9.7 | 9.3 |
 
+The last round, in the academy's words: correctness 9.6/10, safety 9.7/10, clarity 9.3/10.
+
 - **Correctness 9.6:** the loop stops on the model's answer, at 5 calls or once the run passes 5 cents, whichever comes first. Every cost in the trace, the fixtures and these notes adds up. Each test checks what its name says, and each new or changed check was shown failing first. The prices in `src/loop.ts` match Anthropic's Claude API guidance that comes with Claude Code.
 - **Safety, tenant isolation and privacy 9.7:** no key in any file I will commit, and Git ignores `.env`. The worker won't run without my academy key. All the data is made up. There is one made-up business, so no tool can reach another company's data. The decision log says honestly who decided.
 - **Clarity 9.3:** the notes and the comments explain the API, tokens, stop reasons, both caps, message roles and blocks in plain words. Round 3's last small fixes were made after the grading and not graded again: what "type mistakes" means, what `as` does, why the five terminal settings matter, and that every call also resends the system prompt and the tool's description. Round 3 also added `.dev.vars.*` to the root `.gitignore`, so the per-environment secret files that Cloudflare's tools can use later stay out of Git.

@@ -74,19 +74,19 @@ Two files say I already have one. Four others say none is found or asked. On 11 
 - [ ] Read what was committed in steps 1 to 4, and read step 6's diff before I commit it. Then update the notes, or change the bio line.
 - [ ] Go through the decision log once: confirm or change each row that isn't mine yet, write each "why" in my own words, and fill the four empty cells.
 - [ ] Open the Claude Console, set or confirm a monthly spending limit inside my $100 budget, and log it.
-- [ ] Sign out of the Neon and Wrangler command-line tools now (`CLEANUP.md` rows 4 and 7). The wall tests don't need those sign-ins.
+- [ ] Sign out of the Neon and Wrangler command-line tools (`CLEANUP.md` rows 4 and 7). The wall tests don't need those sign-ins. **Not now (31 December 2026): the product has used Neon's and cf's sign-ins since steps 16 and 21, so they stay until I decide otherwise; the note above row 3 in `CLEANUP.md` says which. The product's own Neon project, `ledger-desk`, is never part of that clean-up.**
 - [ ] When I'm back at step 5: run the 21 tests (33 since 11 December 2026) one last time and record the date, then finish `CLEANUP.md` rows 3, 5 and 6, and check the Durable Objects page in the dashboard.
 - [x] Decide for step 6: may the worker answer "no category fits", and should "can't tell from this line, ask the owner" be a separate answer? **Decided 11 December 2026, in a question dialog: the worker may answer NONE or ASK (decision log). Still mine: mark which of the 4 NONE lines are really ASK.**
-- [ ] Get my accountant's yes in writing. Then ask them to check the golden answers (20 now, 25 once I answer the new held-out lines), starting with the five I marked unsure (c11, c13, a01, x01 and x02), and the questions waiting in the notes of steps 3, 4 and 6.
-- [ ] Step 3: confirm or change the four defaults and the unmarked rules, decide or park the 11 open questions (the split-payment one first), and write at least one test by hand.
+- [ ] Get my accountant's yes in writing. **Done 14 December 2026: a written yes to reviewing the bookkeeping rules (decision log).** Still open: ask them to check the golden answers (20 now, 25 once I answer the new held-out lines), starting with the five I marked unsure (c11, c13, a01, x01 and x02), and the questions waiting in the notes of steps 3, 4 and 6.
+- [ ] Step 3: confirm or change the four defaults and the unmarked rules, decide or park the 12 open questions (the split-payment one first), and write at least one test by hand.
 - [ ] Step 4: read both skills and confirm the choices made for me.
 - [ ] In every step: my "Done when" sentence in my own words, what I would do differently, my reflection, the practice questions on my own, the talk-throughs. For step 6: the defence recording, and a second AI review in another company's tool.
 - [ ] Step 5, optional and with my OK: the check with FORCE removed (8 failures predicted). *(`npm run db:no-empty-company`: done 11 December 2026, and all 33 tests pass.)*
 - [ ] Step 4: approve a re-run of the debrief tests I3, I5 and I1 for the new stop line (each is a paid `claude -p` session).
 - [ ] Step 6: accept running Haiku without the refusal fallback, or not; answer h01 to h05 in `golden/held-out-2-draft.md`; then approve the runs (about $1.10).
-- [ ] Paste the updated practice-accountant files (`venture/docs/chatgpt-construction-accountant/`) into my GPT.
-- [ ] Log my accountant's yes by word in my decision log, by role and date, and say what they agreed to: to join my team, or to help.
-- [ ] Update my bio before my accountant reads it: builders, not cafés, and their yes by word. Decide whether my full name stays in it (my third privacy choice, below).
+- [ ] Paste the updated practice-accountant files (`venture/docs/chatgpt-construction-accountant/`) into my GPT. **Paste the version of 31 December 2026: before that day the files still said the accountant's yes was by word only.**
+- [x] Log my accountant's yes by word in my decision log, by role and date, and say what they agreed to: to join my team, or to help. **Done 14 December 2026, when the yes came in writing: they review the rules, for one first hour. Joining as partner or adviser is still open.**
+- [ ] Update my bio before my accountant reads it: builders, not cafés, and their yes, in writing since 14 December 2026. It also says nothing is built yet and names shops and WhatsApp (step 7's notes list the facts to use). Decide whether my full name stays in it (my third privacy choice, below).
 - [ ] Confirm or change the draft rows of 11 December 2026: the new "ask first" and "never" rules, and "finished work" as my co-founder read my words.
 - [ ] Run the second AI review in Codex on a fresh clone of my fork in another folder: a clone has no key files.
 - [ ] Trim my own `.claude/settings.local.json`. It allows `python3`, `node -e`, every `git` and `npm run` command and more. The project's rules win over it, but a command they don't name runs without asking.
@@ -114,7 +114,7 @@ Two files say I already have one. Four others say none is found or asked. On 11 
 - [x] Draft five new held-out lines for me to answer: the old five have now been read. **Done 11 December 2026: `golden/held-out-2-draft.md`, for me to answer.**
 - [x] Stop `npm run worker` from writing a Haiku run over step 2's recorded Opus run. **Done 11 December 2026: each run goes to its own file in `runs/`.**
 - [x] Fix the error path in `provider.ts` (it fails again when a model has no price), and add a test. **Done 11 December 2026, with two tests.**
-- [ ] Give the judge two or three made-up answers with plainly wrong reasons, to see that it can fail one. So far it has never failed an answer (37 sound, 3 weak, 0 wrong). **Prepared 11 December 2026 (`npm run eval:judge-check`, three planted wrong reasons and one sound one). Not run: it needs an API call.**
+- [ ] Give the judge two or three made-up answers with plainly wrong reasons, to see that it can fail one. So far it has never failed an answer (37 sound, 3 weak, 0 wrong). **Prepared 11 December 2026 (`npm run eval:judge-check`, seven planted wrong reasons and one sound one). Not run: it needs an API call.**
 - [ ] Then run both models again. About $0.75, only with my OK. **Not run: it needs an API call, and I asked for none on 11 December 2026.**
 - [x] Correct "about 35 times cheaper" to "about 39 times" in step 6's notes and in `src/loop.ts`, and update the comments that still describe Opus as the worker's model. **Done 11 December 2026.**
 - [x] Correct `golden/README.md`: the practice accountant did name a code once (line 19), and its notes were written by Claude. **Done 11 December 2026, with the new checker and ASK.**

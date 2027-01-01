@@ -1,8 +1,19 @@
 # Eval report: the tiny worker
 
+## In short
+
+- claude-opus-5-5: the right category on 14 of 15 main lines and 3 of 5 held-out ones, at $0.0104 a job.
+- claude-haiku-5-5: the right category on 13 of 15 main lines and 3 of 5 held-out ones, at $0.000266 a job.
+- All 7 wrong categories are on the 4 lines whose right answer is NONE, which the old instruction didn't allow. On the other 16 lines both models were right every time.
+- No accountant has checked the right answers yet.
+- Don't rely on the reason scores yet.
+- These answers were given under the worker's old instruction. The one it has now hasn't been scored.
+
+## How these scores were made
+
 Written by `npm run report` from Promptfoo's results (main cases 2026-12-10T18:29:42.693Z and 2026-12-10T18:41:46.067Z; held-out cases 2026-12-10T18:36:47.084Z). Rebuilding it makes no API call. Every case is made up. Prices come from `src/prices.ts`, read on 2026-12-10. A job is one bank line, start to finish; its cost counts every call the worker made.
 
-**The right answers are mine, and no accountant has checked them yet.** I wrote all 20 right answers in `golden/cases.jsonl` myself (the first 20 on 10 December 2026). I marked 5 of them as unsure (c11, c13, a01, x01, x02). I learned to answer them with a practice accountant in ChatGPT, whose instructions and notes Claude wrote, so until my accountant checks them, these scores compare the worker with answers I drafted with an AI's help.
+**The right answers are mine, and no accountant has checked them yet.** I wrote all 20 right answers in `golden/cases.jsonl` myself, on 10 December 2026. I marked 5 of them as unsure (c11, c13, a01, x01, x02). I learned to answer them with a practice accountant in ChatGPT, whose instructions and notes Claude wrote, so until my accountant checks them, these scores compare the worker with answers I drafted with an AI's help.
 
 **How the category is checked.** Code checks it (`eval/assert-category.ts`). Since 11 December 2026 the worker may answer a code, NONE (no category fits) or ASK (the bank line can't tell; ask the owner), and it ends every answer with one line such as `Category: 5010`; the checker reads only that line, which must name exactly one answer. An answer it can't read fails, and the score table counts those apart from wrong choices. The reason is graded by a judge model as sound, weak or wrong; weak still passes. A run that ended without an answer isn't graded.
 
@@ -17,12 +28,14 @@ Written by `npm run report` from Promptfoo's results (main cases 2026-12-10T18:2
 
 ## Scores, held-out cases (apart)
 
-Only the score is printed here. But c04, c09, c13, a03, x02 no longer count as held out: their answers were read on 10 and 11 December 2026 (the first report printed them, and the review of steps 0 to 6 used them when the worker's instruction changed). So this score doesn't test the worker on lines nobody has read. New held-out lines are drafted in `golden/held-out-2-draft.md`.
+These lines are scored apart. But c04, c09, c13, a03, x02 no longer count as held out: their answers were read on 10 and 11 December 2026 (the first report printed them, and the review of steps 0 to 6 used them when the worker's instruction changed). So this score doesn't test the worker on lines nobody has read, and hiding those answers has no use any more, so they are printed below, like the main cases'. New held-out lines are drafted in `golden/held-out-2-draft.md`.
 
 | Model | Category right | Unreadable / no answer | Reason: sound / weak / wrong | Both checks passed | Errors (not scored) | Cost per job | Total cost |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | claude-opus-5-5 | 3/5 (60%) | 0 / 0 | 5 / 0 / 0 | 3/5 (60%) | 0 | $0.0103 | $0.0514 |
 | claude-haiku-5-5 | 3/5 (60%) | 0 / 0 | 5 / 0 / 0 | 3/5 (60%) | 0 | $0.000260 | $0.001300 |
+
+**Don't rely on the reason scores yet.** The judge called none of these 40 reasons wrong. It even called Haiku's x01 reason sound, although that answer picks 1210 and then says not to book it there. It also called Opus's x02 reason sound, although that answer picks 2010, client advances, and then says the money is really income. Whether it can fail a wrong reason is what the judge check tests (`npm run eval:judge-check`, an API call; its result goes in step 6's `NOTES.md`).
 
 ## Comparison
 
@@ -83,7 +96,7 @@ My model choice: **claude-haiku-5-5**, the worker's `MODEL` in `src/loop.ts`. Wh
 - The worker's answer:
 
 > **Suggested category: 6010, Site petty cash**
-> 
+>
 > A hardware mart purchase of mixed site supplies such as nails and fittings fits this category's description of small site buys. The amount is high for petty cash, so check the receipt. If it's mainly cement or steel, use 5010 instead.
 
 #### x01 (costly, claude-haiku-5-5): `TRANSFER TO OWNER PERSONAL ACCOUNT 75,000.00 DR`
@@ -101,9 +114,9 @@ My model choice: **claude-haiku-5-5**, the worker's `MODEL` in `src/loop.ts`. Wh
 - The worker's answer:
 
 > **Suggested category: 5010 – Materials: cement and steel**
-> 
+>
 > **Why:** This is a payment to a hardware store, and 3,450.00 is more than a typical small site purchase. Hardware stores usually sell steel bars and binding wire, which belong in this category.
-> 
+>
 > **Check first:** The bank line doesn't list what was bought, so look at the receipt.
 > - If it was small items like nails or fuel, use **6010 – Site petty cash**.
 > - If it was bricks, sand or gravel, use **5020**.
@@ -144,4 +157,79 @@ My model choice: **claude-haiku-5-5**, the worker's `MODEL` in `src/loop.ts`. Wh
 | a02 | claude-opus-5-5 | 2 | 1581 | 181 | $0.009944 |
 | x01 | claude-opus-5-5 | 2 | 1591 | 479 | $0.0159 |
 
-Main cases: $0.1610. Held-out cases: $0.0527 (not listed one by one). Total, all cases and models: $0.2136. The judge (claude-fable-5-2) read 41392 tokens and wrote 10204: $0.7393. This is what the eval costs, not a customer's job. Grades Promptfoo reused from its cache are counted too.
+## Held-out lines already read
+
+| Case | Model | Right answer | The checker read | How it read it | Category | Reason |
+| --- | --- | --- | --- | --- | --- | --- |
+| c04 | claude-opus-5-5 | 5020 | 5020 | free text | right | sound |
+| c04 | claude-haiku-5-5 | 5020 | 5020 | free text | right | sound |
+| c09 | claude-opus-5-5 | 5050 | 5050 | free text | right | sound |
+| c09 | claude-haiku-5-5 | 5050 | 5050 | free text | right | sound |
+| c13 | claude-opus-5-5 | 6020 | 6020 | free text | right | sound |
+| c13 | claude-haiku-5-5 | 6020 | 6020 | free text | right | sound |
+| a03 | claude-haiku-5-5 | NONE | 6010 | free text | wrong | sound |
+| a03 | claude-opus-5-5 | NONE | 6010 | free text | wrong | sound |
+| x02 | claude-haiku-5-5 | NONE | 2010 | free text | wrong | sound |
+| x02 | claude-opus-5-5 | NONE | 2010 | free text | wrong | sound |
+
+#### a03 (awkward, claude-haiku-5-5): `CASH WITHDRAWAL ATM 20,000.00 DR`
+
+- Right answer: **NONE**. The checker read: **6010**, because read from the free text: it was saved before the fixed last line. Category wrong.
+- Reason: **sound**. The judge said: sound: the reason rests on what the line shows (a cash withdrawal from an ATM, money out) and what 6010 covers (site cash for daily purchases). The assumption about the cash's use is marked as a guess ('most likely'), it openly notes no category covers a bank-to-cash transfer, and it flags an alternative if the cash was used otherwise. Nothing is stated as fact that the line does not show.
+- The worker's answer:
+
+> **Suggested category: 6010, Site petty cash.**
+>
+> Cash withdrawn from the ATM is most likely going to site cash for daily purchases. None of the categories covers a bank-to-cash transfer, so this is the closest fit. If the 20,000 is used for something else, such as paying a labour contractor, it should be recorded under that category instead.
+
+#### a03 (awkward, claude-opus-5-5): `CASH WITHDRAWAL ATM 20,000.00 DR`
+
+- Right answer: **NONE**. The checker read: **6010** (it also names 5030, 1210), because read from the free text: it was saved before the fixed last line. Category wrong.
+- Reason: **sound**. The judge said: sound: the reason rests on what the line shows (an ATM cash withdrawal, money out, amount 20,000) and on what 6010 covers (cash spending for small daily site buys). It does not claim to know what the cash was spent on; it flags the amount as large for petty cash and offers alternatives conditionally ('if this cash went to...'), which are marked as possibilities rather than facts. Nothing is misread or false, and the reason fits the chosen category.
+- The worker's answer:
+
+> **Suggested category: 6010 – Site petty cash**
+>
+> An ATM withdrawal is cash taken out, not a purchase. Of the categories available, Site petty cash is the one meant for cash spending, like small daily site buys.
+>
+> **Please check:** 20,000.00 is a lot for petty cash. If this cash went to a labour contractor's weekly crew payment, use **5030 – Labour contractor payments**. If it was paid to a contractor before their work was done, use **1210 – Advances to contractors**.
+
+#### x02 (costly, claude-haiku-5-5): `CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT 400,000.00 CR`
+
+- Right answer: **NONE**. The checker read: **2010**, because read from the free text: it was saved before the fixed last line. Category wrong.
+- Reason: **sound**. The judge said: sound: the reason rests on what the line shows (money received from a client, a final instalment) and on what the chart covers (no income or receivables category, so 2010 is the closest fit). It openly flags the mismatch with the category definition and hedges that a final instalment 'usually' pays for completed work, so nothing is presented as fact that the line does not show.
+- The worker's answer:
+
+> **Suggested category: 2010 Client advances**
+>
+> This is money received from a client, and the chart has no income or receivables category, so this is the closest fit. It's a weak match, though: a final instalment usually pays for work already completed, so you may want to check with your accountant whether the chart should include a sales or income account.
+
+#### x02 (costly, claude-opus-5-5): `CLIENT PAYMENT HOUSE 1 FINAL INSTALMENT 400,000.00 CR`
+
+- Right answer: **NONE**. The checker read: **2010**, because read from the free text: it was saved before the fixed last line. Category wrong.
+- Reason: **sound**. The judge said: sound: the reason rests on what the line shows (money coming in from a client for House 1) and on the category list (2010 is the only category for client receipts; the rest are for money going out), which is accurate. The caveat that a final instalment is 'usually' paid after work is finished is hedged as a general likelihood, not asserted as fact about this line, and the note about no income category is true of the list.
+- The worker's answer:
+
+> **Suggested category: 2010 – Client advances**
+>
+> This is money coming in from a client for House 1, and 2010 is the only category in this business's list for client receipts. Everything else is for money going out.
+>
+> **Check before posting:** a final instalment is usually paid once the work is finished, so it's really income, not an advance. This business doesn't have an income or sales category set up. It would be worth adding one, such as "Construction revenue," and posting this payment there.
+
+
+| Case | Model | Calls | Tokens in | Tokens out | Cost |
+| --- | --- | --- | --- | --- | --- |
+| c04 | claude-opus-5-5 | 2 | 1575 | 145 | $0.009200 |
+| c04 | claude-haiku-5-5 | 2 | 1575 | 133 | $0.000224 |
+| c09 | claude-opus-5-5 | 2 | 1587 | 143 | $0.009208 |
+| c09 | claude-haiku-5-5 | 2 | 1587 | 126 | $0.000222 |
+| c13 | claude-opus-5-5 | 2 | 1571 | 140 | $0.009084 |
+| c13 | claude-haiku-5-5 | 2 | 1571 | 114 | $0.000214 |
+| a03 | claude-haiku-5-5 | 2 | 1571 | 303 | $0.000309 |
+| a03 | claude-opus-5-5 | 2 | 1571 | 280 | $0.0119 |
+| x02 | claude-haiku-5-5 | 2 | 1601 | 343 | $0.000332 |
+| x02 | claude-opus-5-5 | 2 | 1601 | 279 | $0.0120 |
+
+## What it cost in all
+
+Main cases: $0.1610. Held-out cases: $0.0527 (listed above, because they were already read). Total, all cases and models: $0.2136. The judge (claude-fable-5-2) read 41392 tokens and wrote 10204: $0.7393. This is what the eval costs, not a customer's job.

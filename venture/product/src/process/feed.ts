@@ -14,6 +14,7 @@
 //   "feed", which may only import), then has the week start if it's ready.
 import { exports } from "cloudflare:workers";
 import { z } from "zod";
+import { readAtMost } from "../read-body";
 import { holdAt } from "../testing/holds";
 import { isIsoWeek } from "../week/dates";
 import { weekObjectName } from "../week-worker";
@@ -80,48 +81,9 @@ async function signed(secret: string | undefined, company: string, feed: string,
 	return crypto.subtle.verify("HMAC", await feedKey(secret, company, feed), hexBytes(match[1]), body);
 }
 
+export { readAtMost };
+
 export const isFeedAddress = (pathname: string) => pathname.startsWith("/events/bank-feed/");
-
-export type ReadBody = { ok: true; body: Uint8Array } | { ok: false; why: "too-large" | "too-slow" };
-
-// The body's bytes, read piece by piece, refused as soon as they pass the limit or the deadline
-// passes: a body sent without its length (in chunks) can't make the endpoint read more than the
-// limit, a body that trickles in can't hold it open, and nothing of a refused body is checked or kept.
-export async function readAtMost(request: Request, limit: number, deadlineMs: number): Promise<ReadBody> {
-	if (request.body === null) return { ok: true, body: new Uint8Array(0) };
-	const reader = request.body.getReader();
-	const parts: Uint8Array[] = [];
-	let size = 0;
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const late = new Promise<"late">((resolve) => {
-		timer = setTimeout(() => resolve("late"), deadlineMs);
-	});
-	try {
-		for (;;) {
-			const next = await Promise.race([reader.read(), late]);
-			if (next === "late") {
-				await reader.cancel().catch(() => undefined);
-				return { ok: false, why: "too-slow" };
-			}
-			if (next.done) break;
-			size += next.value.byteLength;
-			if (size > limit) {
-				await reader.cancel().catch(() => undefined);
-				return { ok: false, why: "too-large" };
-			}
-			parts.push(next.value);
-		}
-	} finally {
-		clearTimeout(timer);
-	}
-	const body = new Uint8Array(size);
-	let at = 0;
-	for (const part of parts) {
-		body.set(part, at);
-		at += part.byteLength;
-	}
-	return { ok: true, body };
-}
 
 export async function feedEndpoint(request: Request, env: Env): Promise<Response> {
 	if (request.method !== "POST") return answer(405, "Send the event with POST.");

@@ -35,6 +35,8 @@ export type FieldPlan =
 	| { state: "question"; reason: string; rule?: RuleRef };
 
 export const NO_RULE_FITS = "no admitted rule fits this line";
+// The same for a person: "admitted" and "line" are words of the rules' tool and of the bank's file.
+export const reasonInWords = (reason: string) => (reason === NO_RULE_FITS ? "no approved rule covers this payment yet" : reason);
 
 // A bank line, whole or in part: the rules read only its words and its direction.
 export type LineForRules = Pick<BankLine, "words" | "direction"> & Partial<BankLine>;

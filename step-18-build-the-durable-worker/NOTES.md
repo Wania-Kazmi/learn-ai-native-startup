@@ -203,12 +203,21 @@ Made in question dialogs, and on 24 December in the chat, each logged in `ventur
 - **In the last two tool rounds, our reviewer isn't asked,** and in the last one the week isn't sent back. The model is told why, and that a person should look at the week; nothing flags the week for a person yet (under "Still mine"). A week sent back in round 11 stays sent back, and if the run then reaches its limit, its outcome says so.
 - **A key used again with another request** is refused (`IDEMPOTENCY_CONFLICT`) and recorded as a refusal under a key the door makes, naming the key it reused; the first request's own record stays as it was.
 - **An answered question is never asked again under its ID.** If the rule that answered one is withdrawn, the week stops on K5, as it did before. When step 19 brings our reviewer's corrections, I decide whether a question can be opened again.
-- **A bank export with a hidden "null" character** (character 0, which no bank should send) fails when the database stores it, instead of being refused by the import with its row named.
+- **A bank export with a hidden "null" character** (character 0, which no bank should send) fails when the database stores it, instead of being refused by the import with its row named. *(31 December 2026: the import now refuses such a file and names the row.)*
 - **The `DATABASE_URL` must be Neon's direct connection** (its host has no "-pooler"), for the role `ledger_app`: the door's locks belong to one connection, which a pooled one doesn't keep.
 - **The door has one query the spec didn't name,** `get_paper`, which `read_papers` needs; `build` now runs two new scripts first, `rules` and `prompts` (step 18 also added `show:waiting`, the four `db:` scripts and `worker:jobs`, above).
 - **An approval clicked in its last seconds** can lapse before the worker's next step reaches the door, which counts an approval only before it expires. Then nothing goes back, the worker is told the week still waits for our reviewer, and it may ask them again, with a new link. Nothing is sent wrongly. My co-founder's default: leave it, since the window is about one model turn. The other way: count an approval only with some minutes left, and flag the week for a person otherwise.
 - **The tests apply the migrations as a superuser; on Neon, `ledger_owner` isn't one,** so forced row-level security binds it. 0001 changes no company's rows, so it doesn't matter yet. A later migration that does must first set the company, as the seed does, and the tests wouldn't catch it if it didn't. Mine to decide: have `test/setup/postgres.ts` (my file) apply them as a plain owner, like Neon's.
 - **The made-up `demo-builder` is a seed for the dev branch only,** `scripts/seed-demo-builder.sql`, which I apply after the migration, not a migration as the spec's table says: every migration also runs in the tests and would reach production one day. Checked on a throwaway Postgres: it works for an owner that isn't a superuser, as Neon's isn't, and changes nothing the second time.
+
+## Since then: the review of steps 0 to 21 (31 December 2026)
+
+My co-founder reviewed this step's code again with the rest (`venture/docs/review-steps-00-21.md`). None of my own tests changed. What changed here:
+
+- **The bank import** refuses a file with a quotation mark out of place, a cell over more than one line, or a row that doesn't fit the header, because reading on could change an amount and the totals would still agree. It still reads the shorter rows Excel writes.
+- **A date that can be read two ways** makes the page ask which comes first, the day or the month. It used to refuse with no way on.
+- **One receipt sent twice** is recognised whatever the script of its supplier's name, and however short the name.
+- **A connection to Neon that drops** no longer leaves the work waiting for ever.
 
 ## Still mine
 
@@ -216,11 +225,11 @@ Made in question dialogs, and on 24 December in the chat, each logged in `ventur
 - Write my reasons in the decision log's ten step 18 rows that say *(mine to fill in)* (22 to 24 December 2026), and, if I want, mine beside my co-founder's in the two rows of 23 December that I accepted from them.
 - The spec and its failing tests were committed before any worker code (`f4b1b3f`). Still to tick or change: the 22 open choices at the end of the spec, and the code's open choices above.
 - Read the code of instructions 3 and 4 (committed in `2781395` and `f4eca16`), and the spec lines and test 14b added for my decisions of 23 December 2026.
-- Read the code that isn't committed yet, all in `venture/product/`:
+- Read the code that isn't committed yet, all in `venture/product/` *(all committed since, by steps 18 to 20)*:
   - instruction 5's: `jobs/`, `src/jobs-door.ts`, `src/model-calls.ts` and `src/transcript.ts`; `src/index.ts` and `cloudflare.config.ts` (the cost run's door, shut by default); `package.json` (`worker:jobs`, and the typecheck of `jobs/`, `jobs/spec/` and `cofounder-tests/`); and `src/pi-worker.ts` (its transcript paging moved to `src/transcript.ts`);
   - the end-of-step rounds': `src/tools/failure.ts`, and the changes in `src/dsor/`, `src/rules/load.ts`, `src/week/`, `src/week-worker.ts`, `src/tools/`, `src/money.ts`, `src/approval-link.ts` and `docs/architecture.md`;
   - my co-founder's tests in `cofounder-tests/` and `jobs/spec/`. Then decide which drafts move into my `test/`.
-- Neon's dev branch: the two roles, the migration and the made-up `demo-builder` are in, and `db:check` passes (23 December 2026). Still to come: its one final run, and the R2 bucket for papers. My yes for each.
+- Neon's dev branch: the two roles, the migration and the made-up `demo-builder` are in, and `db:check` passes (23 December 2026). Still to come: its one final run, and the R2 bucket for papers. My yes for each. *(The bucket was made on 30 December 2026.)*
 - My spec's section 5 says the model "is told only that an approval waits, and until when". The call parks, so the model is told nothing while it waits; only the tool's description says it waits up to 24 hours. Reword that line, and add one for an approval the worker learns of only after its 24 hours (the code flags the week for a person).
 - Each paid run, each change to the Neon dev branch and each package: my OK, each time.
 - **Instruction 5's fifty jobs, skipped for now by my choice (24 December 2026).** To run them:
@@ -267,6 +276,8 @@ Made in question dialogs, and on 24 December in the chat, each logged in `ventur
 | Safety, tenant isolation and privacy | 9.0 | 9.3 | 9.3 | Nothing proved the app can't delete approvals or questions, and a key used again with another request wasn't recorded. Both fixed in round 3. |
 | Clarity for a reader | 6.8 | 8.4 | 8.5 | The reading list of uncommitted code missed four files, and the architecture described a stored, cancellable link that isn't built. Fixed in round 3, with seven smaller lines. |
 
+The last round, in the academy's words: correctness 9.0/10 (the door) and 8.9/10 (the worker), safety 9.3/10, clarity 8.5/10.
+
 The evidence, from round 3:
 
 - **The door:** every DSoR ID in my spec's section 8.2 has a test named after it; the decision is recorded with the claim before any answer, and the intent before the write; a lost answer is `OUTCOME_UNKNOWN`; money is exact, added in whole paisa, and two currencies are never added; an import's lines must give its control totals, its fingerprint and its closing balance.
@@ -311,7 +322,7 @@ The evidence, from round 3:
 
 ## Practice questions *(mine)*
 
-Score out of eleven (the step has eleven questions, though its checklist says ten), and the domains of any misses:
+Score out of eleven, and the domains of any misses:
 
 ## What I'd do differently *(mine)*
 

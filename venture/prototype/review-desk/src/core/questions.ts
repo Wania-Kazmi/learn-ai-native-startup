@@ -33,6 +33,9 @@ const plain = (choices: AnswerChoice[]): Choice[] =>
 
 const withNotSure = (choices: Choice[]): Choice[] => [...choices, NOT_SURE];
 
+/** Why we ask, when our reviewer turned a filled field back into a question: the desk did have something for it. */
+export const REVIEWER_ASKS = "Our reviewer wants to hear this from you.";
+
 /** The order questions of one payment are shown in. */
 const KIND_ORDER: QuestionKind[] = [
   "which_paper",

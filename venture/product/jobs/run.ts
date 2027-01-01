@@ -120,6 +120,7 @@ async function main(): Promise<void> {
 				console.log(
 					`Stopped before job ${index}: the jobs so far cost US$${spending.spentUsd.toFixed(4)}, and one more costing up to US$${spending.nextJobUsd.toFixed(4)} could pass the cap.`,
 				);
+				process.exitCode = 1;
 				break;
 			}
 			// What this job may cost: the most one job may, or less if the cap is nearer.
@@ -149,6 +150,7 @@ async function main(): Promise<void> {
 			);
 			if (why) {
 				console.log(`Stopped: ${why}`);
+				process.exitCode = 1;
 				break;
 			}
 		}

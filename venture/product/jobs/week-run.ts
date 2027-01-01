@@ -38,7 +38,8 @@ const PORT = 8790;
 const INSPECTOR_PORT = 9233;
 const BASE = `http://127.0.0.1:${PORT}`;
 const WEEK = "2026-W51";
-const WORKFLOW = "week-check";
+// This computer's name for it (cloudflare.config.ts).
+const WORKFLOW = "week-check-local";
 const ENDED = ["sent-back", "rejected", "review-expired", "blocked", "changed", "stopped", "over-budget", "outcome-unknown", "failed"];
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -68,12 +69,12 @@ async function main(): Promise<void> {
 	mkdirSync(RESULTS, { recursive: true });
 	// The step history is read from the running dev server, so it is saved before the server stops.
 	if (options.mode === "history") {
-		await withServer(options, async () => saveHistory(await state(), options));
+		await withServer(options, async () => saveHistory(await state()));
 		return;
 	}
 	await withServer(options, async () => {
 		const after = options.mode === "start" ? await runToReview(options) : await decide(options.mode === "approve" ? "approve" : "reject");
-		if (after !== undefined && options.mode !== "start") await saveHistory(after, options);
+		if (after !== undefined && options.mode !== "start") await saveHistory(after);
 	});
 }
 
@@ -83,6 +84,7 @@ async function runToReview(options: Options): Promise<undefined> {
 	const before = await state();
 	if (before.process !== null && ENDED.includes(before.process.state)) {
 		console.log(`The week's process has already ended: ${before.process.state}. A second run is a person's choice, so this one starts nothing.`);
+		if (before.process.state !== "sent-back") process.exitCode = 1;
 		return undefined;
 	}
 	if (waitingApproval(before) !== undefined) {
@@ -105,7 +107,7 @@ async function runToReview(options: Options): Promise<undefined> {
 		"the process to wait for the builder's answers",
 		(now) => (now.process?.answersAwaitedAt ?? null) !== null || waitingApproval(now) !== undefined || ended(now),
 	);
-	if (ended(asked)) return report(asked);
+	if (ended(asked)) return failed(asked);
 	const { questions } = await post<{ questions: { id: string; reason: string }[] }>("/jobs/process/questions", { week: WEEK });
 	console.log(`The builder has ${questions.length} questions to answer; answering each as the made-up builder.`);
 	for (const [at, question] of questions.entries()) {
@@ -120,7 +122,7 @@ async function runToReview(options: Options): Promise<undefined> {
 	}
 
 	const waiting = await waitFor("our reviewer's approval", (now) => waitingApproval(now) !== undefined || ended(now));
-	if (ended(waiting)) return report(waiting);
+	if (ended(waiting)) return failed(waiting);
 	console.log("The week waits for our reviewer. To approve it as our reviewer: npm run week:run -- --approve");
 	console.log("(or, to reject it: npm run week:run -- --reject). The link works for 24 hours.");
 	return undefined;
@@ -128,14 +130,23 @@ async function runToReview(options: Options): Promise<undefined> {
 
 // Our reviewer's click, through the review page with the link's token, then the week's end.
 async function decide(decision: "approve" | "reject"): Promise<RunState | undefined> {
+	const wanted = decision === "approve" ? "sent-back" : "rejected";
 	const before = await state();
 	const approval = waitingApproval(before);
 	if (approval === undefined) {
 		if (before.process !== null && ENDED.includes(before.process.state)) {
 			console.log(`The week's process has already ended: ${before.process.state}.`);
+			if (before.process.state !== wanted) process.exitCode = 1;
 			return before;
 		}
+		// Decided by an earlier command that was stopped before the week's process ended.
+		const review = before.approvals.at(-1)?.status;
+		if (review === "approved" || review === "rejected") {
+			console.log(`Our reviewer already ${review} the week. Waiting for its process to end.`);
+			return theEnd(wanted);
+		}
 		console.log("No approval waits for our reviewer yet: run npm run week:run first.");
+		process.exitCode = 1;
 		return undefined;
 	}
 	const token = new URL(approval.link, BASE).searchParams.get("token") ?? "";
@@ -154,10 +165,25 @@ async function decide(decision: "approve" | "reject"): Promise<RunState | undefi
 	});
 	const response = await reviewer.click({ token, decision, reason });
 	console.log(`Our reviewer's ${decision === "approve" ? "approval" : "rejection"}: ${response.status} ${response.text}`);
-	if (response.status !== 200) return undefined;
+	if (response.status !== 200) {
+		process.exitCode = 1;
+		return undefined;
+	}
+	return theEnd(wanted);
+}
+
+async function theEnd(wanted: "sent-back" | "rejected"): Promise<RunState> {
 	const after = await waitFor("the week's process to end", (now) => ended(now) || now.workflow?.status === "complete" || now.workflow?.status === "errored");
 	report(after);
+	if (after.process?.state !== wanted) process.exitCode = 1;
 	return after;
+}
+
+// The week ended before it waited for our reviewer here. It went back only when an earlier command's
+// approval reached it first, which is no failure.
+function failed(now: RunState): undefined {
+	if (now.process?.state !== "sent-back") process.exitCode = 1;
+	return report(now);
 }
 
 function report(now: RunState): undefined {
@@ -168,10 +194,11 @@ function report(now: RunState): undefined {
 
 // --- The step history, as workflow.png -------------------------------------------------------------
 
-async function saveHistory(now: RunState, options: Options): Promise<void> {
+async function saveHistory(now: RunState): Promise<void> {
 	const id = now.process?.id;
 	if (!id) {
 		console.log("The week's process has no Workflow yet, so there is no step history to save.");
+		process.exitCode = 1;
 		return;
 	}
 	// From the dev server itself: `wrangler workflows instances describe --local` asks the dev session
@@ -182,7 +209,7 @@ async function saveHistory(now: RunState, options: Options): Promise<void> {
 	writeFileSync(join(RESULTS, "history.json"), text);
 	const failed = errorOf(text);
 	if (failed !== undefined) throw new Error(`The step history couldn't be read: ${failed}`);
-	const html = historyPage(id, text, options);
+	const html = historyPage(id, text, now.approvals.at(-1)?.status);
 	const page = join(RESULTS, "history.html");
 	writeFileSync(page, html.page);
 	await picture(page, html.height);
@@ -200,7 +227,10 @@ interface Step {
 	output?: unknown;
 }
 
-function historyPage(id: string, text: string, options: Options): { page: string; height: number } {
+// What our reviewer did is said from the week's own record. This command can't tell which models checked
+// the week: an earlier one did that.
+function historyPage(id: string, text: string, review: string | undefined): { page: string; height: number } {
+	const click = review === "approved" ? "approval" : review === "rejected" ? "rejection" : undefined;
 	let instance: { status?: string; start?: string; end?: string; steps?: Step[]; output?: unknown } | undefined;
 	try {
 		const parsed = JSON.parse(text) as { result?: unknown };
@@ -230,7 +260,7 @@ td.ok{color:#1d6b3a;font-weight:600}td.bad{color:#a32020;font-weight:600}td.out{
 <h1>Step 19: one week's process, run for real</h1>
 <p>Workflow <b>${WORKFLOW}</b>, instance <b>${escape(id)}</b>: ${escape(instance?.status ?? "see below")}${instance?.start ? `, from ${escape(when(instance.start))} to ${escape(when(instance.end ?? null))} (UTC)` : ""}.</p>
 ${body}
-<p class="foot">Made-up company demo-process, made-up week ${WEEK}, made-up answers; records on Neon's dev branch; the Workflow ran in the local dev server, on the ${options.live ? "live" : "recorded"} models. Our reviewer's approval came through the review page, with the signed link's token. Cloudflare adds "-1" to each step's name: the first step of that name. For a wait, "Took" is how long it waited for its event.</p>
+<p class="foot">Made-up company demo-process, made-up week ${WEEK}, made-up answers; records on Neon's dev branch; the Workflow ran in the local dev server, on the recorded models unless the run was started with --live.${click === undefined ? "" : ` Our reviewer's ${click} came through the review page, with the signed link's token.`} Cloudflare adds "-1" to each step's name: the first step of that name. For a wait, "Took" is how long it waited for its event.</p>
 </body></html>`;
 	// Each row is as tall as its saved result's lines (about 56 characters fit on one), so the whole
 	// table and its note fit in the picture.
@@ -498,8 +528,19 @@ function parseOptions(args: string[]): Options {
 	return { mode, live };
 }
 
-process.on("SIGINT", () => {
-	void stopServer().then(() => process.exit(130));
+// Stopped from outside (Ctrl-C, or its Terminal window closed), it stops the server too: left running, its
+// door would stay open and hold the port.
+let stopping = false;
+for (const name of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+	process.on(name, () => {
+		if (stopping) return;
+		stopping = true;
+		console.error("Stopping the dev server...");
+		void stopServer().finally(() => process.exit(130));
+	});
+}
+process.once("exit", () => {
+	if (server !== undefined) signal(server, "SIGTERM");
 });
 
 main().catch(async (error) => {

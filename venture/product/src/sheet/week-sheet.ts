@@ -6,7 +6,7 @@
 // a broken week fails those, once, and these checks look at the sheet itself: each one fails when
 // one thing on a copy of a good sheet, or in its file, is broken.
 import { fromMinor, money, toMinor } from "../money";
-import type { RulesToApply } from "../rules/engine";
+import { reasonInWords, type RulesToApply } from "../rules/engine";
 import { FIELDS, type FieldName } from "../rules/load";
 import { canonicalJson, sha256Hex } from "../week/canonical";
 import type { QuestionAbout } from "../week/check";
@@ -141,7 +141,7 @@ const FIELD_LABEL: Record<FieldName, string> = { what_for: "What for", site: "Si
 const FIELD_QUESTION: Record<FieldName, string> = {
 	what_for: "What was this payment for?",
 	site: "Which site was it for: one of your sites, Office, Not a site cost, or Shared between sites?",
-	category: "What kind of cost is it?",
+	category: "Which category does it go in?",
 };
 
 // The category codes the admitted rules give. None, until a document is admitted.
@@ -168,6 +168,16 @@ export function aboutWords(about: QuestionAbout): { about: string; question: str
 		case "week":
 			return { about: "The week", question: about.reason };
 	}
+}
+
+// Why a question is asked, for a person who doesn't have the spreadsheet: only that lists the papers by their
+// IDs, so here a receipt is called by its file's name. `named` gives that name, for a paper of this week.
+export function whyAsked({ about, reason }: { about: QuestionAbout; reason: string }, week: string, named: (paper: string) => string | undefined): string {
+	if (about.kind === "paper") return reason.replace(/^Paper [^:]+: (.)/, (_all, first: string) => first.toUpperCase());
+	if (about.kind !== "duplicate") return reasonInWords(reason);
+	const { earlier } = about;
+	const other = earlier.week === week ? (named(earlier.paper) ?? "another receipt of this week") : `a receipt of week ${earlier.week}`;
+	return `It has the same supplier, date and total as ${other}, so it may be one receipt sent twice.`;
 }
 
 export function buildWeekSheet(input: SheetInput): WeekSheet {
@@ -247,7 +257,7 @@ export function buildWeekSheet(input: SheetInput): WeekSheet {
 			payment: at === undefined ? null : at + 1,
 			about: words.about,
 			question: words.question,
-			why: question.reason,
+			why: reasonInWords(question.reason),
 			who: "You",
 			answer: answered ? (answer ?? "Not sure") : "",
 			enteredBy: answered ? "Builder" : question.status === "answered" && row !== undefined ? `Rule ${row}` : "",
@@ -351,7 +361,7 @@ export function sheetTabs(sheet: WeekSheet): Tab[] {
 		{ cells: [`Ledger Desk: checked payments for the week ${sheet.week}`], bold: true },
 		text(`Bank export: ${control.count} lines, money out ${control.moneyOut} ${currency}, money in ${control.moneyIn} ${currency}.`),
 		text(`This sheet: ${n} lines, money out ${sheet.moneyOut} ${currency}, money in ${sheet.moneyIn} ${currency}.`),
-		text("Balances: where the bank export gives them, they were checked when it was imported."),
+		text("Balances: each one that follows an earlier balance in the bank export was checked against it when it was imported."),
 		text(`Checked ${checked} of ${n}. Waiting ${n - checked}.`),
 		text(`Money out by what it rests on: ${sheet.byBasis.map((group) => `${group.basis} ${group.amount}`).join("; ")}.`),
 		text(`Money out by site: ${sheet.bySite.map((group) => `${group.group} ${group.amount}`).join("; ")}. Money in isn't taken off any site.`),

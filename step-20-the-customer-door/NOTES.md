@@ -15,7 +15,7 @@ In question dialogs on 26 December 2026. Their rows are in `venture/docs/decisio
 ## What was built (instructions 2 to 5)
 
 - **The failing tests came first** (`venture/product/test/tenant/`). They are my co-founder's drafts, for me to adopt.
-- **Sign-in and companies:** `src/auth.ts`, `src/email.ts` and `migrations/0004_customer_door.sql`. The migration isn't applied to Neon yet.
+- **Sign-in and companies:** `src/auth.ts`, `src/email.ts` and `migrations/0004_customer_door.sql`. The migration isn't applied to Neon yet. *(Applied to Neon's dev branch by 29 December 2026.)*
 - **The tenant module:** `src/tenant.ts`. Once per request it works out the person, their company and their role, and reads the membership again from the database.
 - **One role table:** `src/roles.ts`. Every tool, every start of a week and every route checks it.
 - **The small API:** `src/api.ts`, under `/api/v1`.
@@ -55,7 +55,7 @@ WhatsApp's own rules (opting in, the 24-hour window, templates, Meta's business 
 
 ## The pages, seen in a browser (28 December 2026)
 
-My co-founder served the real page files from a small mock server on this Mac, with made-up data, and used them as a builder, a viewer, our reviewer and an invited person, at desktop width and at a phone's 375 pixels. The mock's answers were copied from the API's code. **The pages haven't yet been used against the real Worker:** that is `npm run dev:pages`, after the database commands below.
+My co-founder served the real page files from a small mock server on this Mac, with made-up data, and used them as a builder, a viewer, our reviewer and an invited person, at desktop width and at a phone's 375 pixels. The mock's answers were copied from the API's code. **The pages haven't yet been used against the real Worker:** that is `npm run dev:pages`, after the database commands below. *(They have been since 30 December 2026: my three tries below, and signing in on the online version.)*
 
 What it found and fixed:
 
@@ -75,7 +75,7 @@ What it found and fixed:
 
 ## The end-of-step review (instruction 8)
 
-My co-founder ran it with separate AI reviewers that could only read files, checked each finding in the code, and fixed what was real.
+My co-founder ran the Dr. Gilsdorf rounds with separate AI reviewers that could only read files, checked each finding in the code, and fixed what was real.
 
 **Round 1** (four reviewers and four checkers; no grades were recorded). 29 findings, 24 confirmed, several of them the same problem. Fixed:
 
@@ -94,15 +94,24 @@ The five refuted: a role checked in a second transaction, the app's right to add
 - Correctness: words for one question could be put back under another; a lost connection after signing in again lost the message; an unclear outcome was reported as "not kept"; a slow reply could replace the page opened since.
 - Clarity: the chat promised a check that wouldn't run; `npm run db:check` would always have failed after the new migration; `npm run dev` prints no sign-in code, so `npm run dev:pages` was added; these notes spoke of a script that doesn't exist.
 
-**What wasn't checked:** the pages against the real Worker, `npm run dev:pages`, `npm run db:check` and the changed seed, which all need Neon's dev branch and my yes.
+**What wasn't checked:** the pages against the real Worker, `npm run dev:pages`, `npm run db:check` and the changed seed, which all need Neon's dev branch and my yes. *(Since then I ran the seed and `npm run dev:pages`. No run of `npm run db:check` after migration 0004 is recorded.)*
 
-**Round 3** (three reviewers, the newest changes only). **Correctness 7.5, safety 8.5, clarity 7.5.** 14 findings, several shared, all fixed:
+**Round 3** (three reviewers, the newest changes only). **Correctness 7.5/10, safety 8.5/10, clarity 7.5/10.** 14 findings, several shared, all fixed:
 
 - Safety: the invitation limit was shared by all companies, so one builder could block another's invitation and learn of it. Each company now has its own count.
 - Correctness: the spreadsheet download didn't say which company's page asked, so someone in two companies could get the other one's week. An answer cut off on its way was called "not kept". A waiting message could stay on "Sending…", and "Write this again" could overwrite new words.
 - Clarity: the chat still promised a check while the last one was running. It now promises none.
 
 Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The tests cover the server's; the page's were checked in a browser, on the mock server.
+
+## Since then: the review of steps 0 to 21 (31 December 2026)
+
+My co-founder reviewed this step's code again with the rest (`venture/docs/review-steps-00-21.md`). What changed here:
+
+- **The builder's page** shows an approval as it is, keeps an answer when the connection is lost, offers "Try again", and refuses an old page's answer when the question was answered since.
+- **Our reviewer's page** shows the whole week and what the decision rests on, the builder's messages included.
+- **The sign-in** reads a little of what is posted and no more, and a try its own limit held back no longer counts against the person's address.
+- **The pages have tests of their own** that run their real code in a simulated browser (`venture/product/cofounder-tests/screens/pages.spec.tsx`).
 
 ## My three attempts to break it (instruction 6) *(mine)*
 
@@ -120,16 +129,16 @@ The limit of these tries: the made-up builder is a member of both companies, so 
 
 ## Waiting for me
 
-1. **Commands on Neon's dev branch, in this order, before the pages work for real:** `npm run db:roles` (it also makes `BETTER_AUTH_SECRET`), `npm run db:migrate`, `npm run db:seed-demo`. Then `npm run dev:pages`, and sign in at `/app` as `builder@demo-builder.test`; the code is printed in the terminal. Pick the company "Made-up builder (process run)": the other one is on the older release, whose weeks never start.
+1. *(Done on 29 and 30 December 2026. Don't run `db:roles` again without setting the online version's `DATABASE_URL` secret again after it: it gives the roles new passwords.)* **Commands on Neon's dev branch, in this order, before the pages work for real:** `npm run db:roles` (it also makes `BETTER_AUTH_SECRET`), `npm run db:migrate`, `npm run db:seed-demo`. Then `npm run dev:pages`, and sign in at `/app` as `builder@demo-builder.test`; the code is printed in the terminal. Pick the company "Made-up builder (process run)": the other one is on the older release, whose weeks never start.
 2. **A domain of my own for the emails.** I chose Resend on 30 December 2026, and `venture/docs/data-permission.md` names it. Until I own a domain, it delivers only to my own address, so no one else can sign in yet.
 3. **My co-founder's defaults** in `venture/product/spec.md`, "Mine to decide", step 20.
 4. **How I make a real company, my own sign-in and our reviewer's:** by hand in the database today. No script is written; the seed makes only the made-up ones.
 5. **The stop switch** still asks for a `founder:` name, not my sign-in.
 6. **A page for our reviewer's review of single fields:** the API takes them, but no page offers it yet.
-7. **The words "no admitted rule fits this line"** reach the builder as they are. A builder may not know what "admitted" means.
+7. *(Partly done on 31 December 2026, mine to confirm: a question now says "no approved rule covers this payment yet", on the page, in Claude and ChatGPT and on the spreadsheet.)* **The spreadsheet still says "admitted rule" in two places:** above its payments, and beside a paper that isn't linked. A builder may not know what "admitted" means. My own test (`venture/product/test/sheet.spec.ts`) and my spec (section 12.3) hold those words, so changing them is mine.
 8. **A finished door command sent again** answers what was recorded, without checking the role again (open since step 18).
 9. **The page shows only this visit's messages,** though all of them are kept with the week.
-10. **Our reviewer can't see the builder's messages** on any page before approving a week.
+10. *(Built on 31 December 2026, mine to confirm: they are on the review page.)* **Our reviewer can't see the builder's messages** on any page before approving a week.
 11. **The limits for each address:** someone could use up a person's tries on purpose and keep them out for up to an hour.
 12. **A week on the first release, `week-worker.v1`, never reads messages,** because that release doesn't offer the case file.
 

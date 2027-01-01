@@ -6,10 +6,11 @@ import { runDesk } from "../core/desk.ts";
 import { formatMoney } from "../core/money.ts";
 import { recheck, sabotage, sabotageWorkbook, type Sabotage, type SheetSabotage } from "../core/sabotage.ts";
 import { scoreDesk, scoreLinks } from "../core/score.ts";
-import { categoryKey, siteKey, UNKNOWN } from "../core/summary.ts";
+import { UNKNOWN } from "../core/summary.ts";
 import { buildWorkbook, prepareSheet, proveWorkbook, type Proof, type Workbook } from "../core/workbook.ts";
-import type { Action, CheckResult, DeskResult, ExpectedLine, Payment, Question, Score, WeekInput } from "../core/types.ts";
+import type { Action, CheckResult, DeskResult, ExpectedLine, FieldName, Payment, Question, Score, WeekInput } from "../core/types.ts";
 import { shortDay } from "../core/dates.ts";
+import { WORDS, phoneSummary, reviewerWaiting, sitesWaiting } from "./words.ts";
 
 // ---------------------------------------------------------------- the week strip
 
@@ -43,6 +44,19 @@ export function stripSentence(result: DeskResult): string {
   return `${c.lines} bank lines. ${c.checked} checked. ${c.waiting} waiting. ${c.lookedAt} looked at by a person.`;
 }
 
+// ---------------------------------------------------------------- papers our reviewer may link
+
+/**
+ * Whether the desk offers "Link" for a paper on this payment: for the papers listed as close to it. Only the builder's
+ * word ties a bill to cash (8.3), so on a cash line that is a bill they said yes to, which our reviewer then unlinked.
+ */
+export function mayLink(result: DeskResult, payment: Payment, receiptId: string): boolean {
+  if (!payment.nearPapers.some((n) => n.receiptId === receiptId)) return false;
+  if (payment.kind !== "cash_withdrawal") return true;
+  const asked = result.questions.find((q) => q.kind === "cash_for_bill" && q.lineId === payment.line.id && q.receiptIds.includes(receiptId));
+  return asked?.answer?.choiceId === "yes" && !asked.answer.takenBack;
+}
+
 // ---------------------------------------------------------------- the list of payments
 
 export type Filter = "all" | "waiting" | "to_look_at";
@@ -67,16 +81,102 @@ export interface PaymentCard {
   questions: Question[];
 }
 
-/** One card for each payment that waits for the builder, in the bank's order. */
-export function builderCards(result: DeskResult): PaymentCard[] {
+function cardsOf(questions: Question[]): PaymentCard[] {
   const cards: PaymentCard[] = [];
-  for (const question of result.questions) {
-    if (question.askWho !== "builder" || question.state === "answered") continue;
+  for (const question of questions) {
+    if (question.askWho !== "builder") continue;
     const card = cards.find((c) => c.lineId === question.lineId);
     if (card) card.questions.push(question);
     else cards.push({ lineId: question.lineId, questions: [question] });
   }
   return cards;
+}
+
+/**
+ * One card for each payment that waits for the builder, in the bank's order. A question the builder said
+ * "I am not sure" to is left out: it stays open, and the same page never asks it a second time.
+ */
+export function builderCards(result: DeskResult): PaymentCard[] {
+  return cardsOf(result.questions.filter((q) => q.state === "open"));
+}
+
+/**
+ * The same cards with the questions the builder wasn't sure about after the others, on the payment's own card
+ * and in the order of the cards, so our reviewer can still enter an answer. Each payment has one card.
+ */
+export function everyCard(result: DeskResult): PaymentCard[] {
+  return cardsOf([...result.questions.filter((q) => q.state === "open"), ...result.questions.filter((q) => q.state === "not_sure")]);
+}
+
+/** The line at the top of a card: how many payments are checked, and how many the builder's page still asks about. */
+export function phoneLine(result: DeskResult): string {
+  return phoneSummary(result.counts.checked, builderCards(result).length);
+}
+
+/** The Ask page's three lists. An answer our reviewer took back is neither open nor an answer that counts. */
+export function questionLists(result: DeskResult): { open: Question[]; answered: Question[]; takenBack: Question[] } {
+  const answered = result.questions.filter((q) => q.state === "answered");
+  return {
+    open: result.questions.filter((q) => q.state !== "answered"),
+    answered: answered.filter((q) => !q.answer?.takenBack),
+    takenBack: answered.filter((q) => q.answer?.takenBack),
+  };
+}
+
+/** How a payment's history starts: what the desk filled, counting only what the desk itself filled. */
+export function fillingWords(payment: Payment, asks: number): string {
+  const desk = [payment.for, payment.site, payment.category].filter((f) => f.state === "supported" && f.by === "desk").length;
+  if (asks > 0) return `the desk filled in ${desk} of 3 fields and asks ${asks} ${asks === 1 ? "question" : "questions"}`;
+  return desk === 3 ? "the desk filled in all 3 fields" : `the desk filled in ${desk} of 3 fields and a person gave the rest`;
+}
+
+/** The payments with one of these fields still open, by who must act next. A payment the builder can still answer waits for them. */
+export function paymentsWaiting(result: DeskResult, fields: FieldName[] = ["for", "site", "category"]): { builder: number; reviewer: number } {
+  const waits = { builder: 0, reviewer: 0 };
+  for (const payment of result.payments) {
+    const asked = fields.map((name) => payment[name]).flatMap((field) => (field.state === "question" ? result.questions.filter((q) => q.id === field.questionId) : []));
+    if (asked.length === 0) continue;
+    if (asked.some((q) => q.askWho === "builder")) waits.builder += 1;
+    else waits.reviewer += 1;
+  }
+  return waits;
+}
+
+/** "3 payments wait for your answers. 1 payment waits for our reviewer.", or nothing when none waits. */
+export function waitingSentence(waits: { builder: number; reviewer: number }): string {
+  return [waits.builder > 0 ? sitesWaiting(waits.builder) : "", waits.reviewer > 0 ? reviewerWaiting(waits.reviewer) : ""].filter(Boolean).join(" ");
+}
+
+/** The end of "what it rests on": the money with nothing behind it yet, or the payments that still wait for something. */
+export function restsOnNothing(result: DeskResult): string {
+  const nothing = result.siteSummary.byBasis.find((b) => b.key === "nothing")?.outMinor ?? 0;
+  if (nothing > 0) return `${formatMoney(nothing)} rests on nothing yet and waits for an answer.`;
+  return waitingSentence(paymentsWaiting(result)) || "Nothing waits for an answer.";
+}
+
+const ACTION_WORDS: Record<Action["type"], string> = {
+  answer: "an answer",
+  accept: "an accepted payment",
+  correct: "a change",
+  ask: "a question for the builder",
+  reopen: "a reopened field",
+  link: "a paper linked by hand",
+  unlink: "a paper unlinked",
+  set_aside: "a paper or message set aside",
+  put_back: "a paper or message put back",
+  fix_reading: "a reading put right",
+};
+
+/** The actions the desk did not apply, in words: the payment or the paper, what it was, and why not. */
+export function refusedActions(actions: Action[], result: DeskResult): string[] {
+  return result.rejectedActions.map(({ seq, why }) => {
+    const action = actions.find((a) => a.seq === seq);
+    if (!action) return why;
+    const lineId = action.type === "answer" ? /^Q-(L\d+)-/.exec(action.questionId)?.[1] : "lineId" in action ? action.lineId : undefined;
+    const paper = "receiptId" in action ? action.receiptId : "evidenceId" in action ? action.evidenceId : undefined;
+    const about = lineId ? `Line ${Number(lineId.slice(1))}, ` : paper ? `${paper}, ` : "";
+    return `${about}${ACTION_WORDS[action.type]}: ${why}`;
+  });
 }
 
 /** The open questions as plain text, to paste into a chat with the builder. */
@@ -103,8 +203,8 @@ export interface SitesTable {
   /** True when the table's own cells add up to the bank export's money out. */
   outSameAsBank: boolean;
   inSameAsBank: boolean;
-  /** Payments whose site is still a question. */
-  waitingPayments: number;
+  /** Payments whose site or category is still a question, by who must act next. */
+  waiting: { builder: number; reviewer: number };
 }
 
 export function sitesTable(input: WeekInput, result: DeskResult): SitesTable {
@@ -129,7 +229,7 @@ export function sitesTable(input: WeekInput, result: DeskResult): SitesTable {
     inMinor,
     outSameAsBank: outMinor === input.bank.control.outMinor,
     inSameAsBank: inMinor === input.bank.control.inMinor,
-    waitingPayments: result.payments.filter((p) => siteKey(p) === UNKNOWN || categoryKey(p) === UNKNOWN).length,
+    waiting: paymentsWaiting(result, ["site", "category"]),
   };
 }
 

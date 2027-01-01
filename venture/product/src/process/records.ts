@@ -29,6 +29,8 @@ export interface ProcessRecord {
 	stateAt: number;
 	// When the process began to wait for the builder's answers, after its first check, if it has.
 	answersAwaitedAt: number | null;
+	// Whether the last missing answer came in, which ends that wait before its two days.
+	answersIn: boolean;
 }
 
 export type OutboxKind = "export-imported" | "sent-everything" | "process-recorded" | "answers-done" | "week-review";
@@ -111,7 +113,8 @@ export type KeptBasis = { kind: "bank_words" | "message"; ref: string; start: nu
 
 export type ReviewRecorded = { status: "recorded"; record: string; supersedes: string | null } | { status: "refused"; reason: string };
 
-export type AnswerRecorded = { status: "recorded"; open: number; wakes: boolean } | { status: "refused"; reason: string };
+// `answered`: refused only because the question has an answer already, which each caller can say how to change.
+export type AnswerRecorded = { status: "recorded"; open: number; wakes: boolean } | { status: "refused"; reason: string; answered?: true };
 
 // Who records what Ledger Desk itself saw happen: the process's start and end, and an export found
 // through the door.
@@ -120,7 +123,7 @@ export const LEDGER_DESK = "ledger-desk";
 export const matterIdOf = (week: string) => `week:${week}`;
 
 const millis = (column: string) => `round(extract(epoch from ${column}) * 1000)::bigint::text`;
-const PROCESS_COLUMNS = `week, ${millis("export_in_at")} as export_in_ms, ${millis("sent_everything_at")} as sent_everything_ms, sent_everything_by, run, id, state, ${millis("state_at")} as state_ms, ${millis("answers_awaited_at")} as answers_awaited_ms`;
+const PROCESS_COLUMNS = `week, ${millis("export_in_at")} as export_in_ms, ${millis("sent_everything_at")} as sent_everything_ms, sent_everything_by, run, id, state, ${millis("state_at")} as state_ms, ${millis("answers_awaited_at")} as answers_awaited_ms, exists (select 1 from outbox o where o.company = processes.company and o.id = 'answers-done:' || processes.id) as answers_in`;
 // seq is read as text, so a bigint is never rounded; the case file is ordered by the column itself,
 // case_records.seq, because "order by seq" would sort the text ("10" before "9").
 const CASE_COLUMNS = `seq::text, id, what, type, origin, body, ${millis("occurred_at")} as occurred_ms, ${millis("recorded_at")} as recorded_ms, by, supersedes, relied_on, evidence`;
@@ -140,6 +143,7 @@ function processOf(row: Row): ProcessRecord {
 		state: row.state as ProcessState,
 		stateAt: Number(row.state_ms),
 		answersAwaitedAt: timeOf(row.answers_awaited_ms),
+		answersIn: row.answers_in === true,
 	};
 }
 
@@ -412,7 +416,7 @@ export function processRecords(env: RecordsEnv, company: string) {
 		// The process begins to wait for the builder's answers, after its first check (spec.md, section
 		// 11.3): recorded once, under the same lock as each answer, so an answer is either before it,
 		// and counted here, or after it, and sees the process waiting. Gives how many of the builder's
-		// open questions still have no answer: none, and the process doesn't wait.
+		// open questions still have no answer: none, and the process doesn't wait, so no wait is recorded.
 		awaitAnswers(week: string, id: string, at: number): Promise<number> {
 			return transaction(async (query) => {
 				const [row] = await query(`select ${PROCESS_COLUMNS} from processes where company = $1 and week = $2 for update`, [company, week]);
@@ -420,11 +424,14 @@ export function processRecords(env: RecordsEnv, company: string) {
 				if (process?.id !== id || (process.state !== "starting" && process.state !== "started")) {
 					throw new Error(`The week ${week} has no process ${id} under way.`);
 				}
-				await query(
-					`update processes set answers_awaited_at = ${atParam(4)} where company = $1 and week = $2 and id = $3 and answers_awaited_at is null`,
-					[company, week, id, at],
-				);
-				return unanswered(query, company, week);
+				const missing = await unanswered(query, company, week);
+				if (missing > 0) {
+					await query(
+						`update processes set answers_awaited_at = ${atParam(4)} where company = $1 and week = $2 and id = $3 and answers_awaited_at is null`,
+						[company, week, id, at],
+					);
+				}
+				return missing;
 			});
 		},
 
@@ -436,21 +443,35 @@ export function processRecords(env: RecordsEnv, company: string) {
 		// every other. An answer before the process waits wakes nothing: the process counts it when it
 		// begins to wait. One after the two-day wait is over writes the event too, which then wakes
 		// nothing (spec.md, section 12.1).
-		recordAnswer(week: string, answer: { question: string; words: string | null; at: number; by: string; key: string }): Promise<AnswerRecorded> {
+		//
+		// `unlessAnswered` keeps an old page's answer from going on top of a newer one. It is checked
+		// under the same lock, so of two answers at the same moment one is kept and the other refused.
+		recordAnswer(week: string, answer: { question: string; words: string | null; at: number; by: string; key: string; unlessAnswered: boolean }): Promise<AnswerRecorded> {
 			return transaction(async (query) => {
 				const [member] = await query("select role from members where company = $1 and principal = $2 and active", [company, answer.by]);
 				if (member?.role !== "builder") return { status: "refused", reason: "Only the company's builder answers its questions." };
 				const theQuestion = () => query("select status, about ->> 'kind' as kind from questions where company = $1 and week = $2 and id = $3", [company, week, answer.question]);
 				const [asked] = await theQuestion();
-				if (asked === undefined || asked.kind === "week") return { status: "refused", reason: `${answer.question} isn't one of this week's questions for the builder.` };
+				if (asked === undefined || asked.kind === "week") return { status: "refused", reason: "This isn't one of this week's questions for the builder." };
 				// Only now the week's own row, so a refused answer for a mistyped week makes no week. The
 				// question's status is read again under the row's lock.
 				await ensure(query, week);
 				const [row] = await query(`select ${PROCESS_COLUMNS} from processes where company = $1 and week = $2 for update`, [company, week]);
 				const [question = asked] = await theQuestion();
-				if (question.status !== "open") return { status: "refused", reason: `${answer.question} is already settled.` };
+				if (question.status !== "open") return { status: "refused", reason: "This question is already settled." };
+				const id = `answer:${answer.key}`;
+				if (answer.unlessAnswered) {
+					const given = await query(
+						"select id, body ->> 'words' as words from case_records where company = $1 and matter = $2 and what = 'answer' and body ->> 'question' = $3 order by seq",
+						[company, matterIdOf(week), answer.question],
+					);
+					const last = given.at(-1);
+					if (last !== undefined && !given.some((one) => one.id === id)) {
+						return { status: "refused", answered: true, reason: `This question already has an answer: “${last.words == null ? "I'm not sure" : String(last.words)}”.` };
+					}
+				}
 				await addCaseRecord(query, company, week, {
-					id: `answer:${answer.key}`,
+					id,
 					what: "answer",
 					body: answer.words === null ? { question: answer.question, notSure: true } : { question: answer.question, words: answer.words },
 					occurredAt: answer.at,

@@ -21,6 +21,8 @@ Every AI session on the product starts from files, not from a long chat. At the 
 
 **Out of bounds this session:** anything the scope says waits, and anything else I name here.
 
+**The plan:** what the AI will change, file by file, and how it will be tested. The AI writes it before it changes any code, and waits until I approve it.
+
 ### At the end
 
 - **Done when met?** Yes or no, and why.

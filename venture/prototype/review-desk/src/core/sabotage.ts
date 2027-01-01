@@ -127,7 +127,7 @@ export function sabotageWorkbook(workbook: Workbook, how: SheetSabotage): Workbo
     const row = payments.rows.find((r) => typeof r[3] === "number");
     if (row) row[3] = (row[3] as number) + 0.01;
   } else {
-    const at = questions.rows.findIndex((r) => /^Q\d+$/.test(String(r[0] ?? "")) && String(r[14]) !== "Answered");
+    const at = questions.rows.findIndex((r) => /^Q\d+$/.test(String(r[0] ?? "")) && ["Open", "Not sure yet"].includes(String(r[14])));
     if (at >= 0) questions.rows.splice(at, 1);
   }
   return out;

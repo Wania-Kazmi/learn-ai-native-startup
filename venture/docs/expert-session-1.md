@@ -1,6 +1,6 @@
 > **Draft by my co-founder (Claude Code), 12 December 2026.** A guide for the session, not rules: every rule comes from my accountant. A separate AI checker reviewed it the same day, and its fixes are in.
 
-> **Update, 14 December 2026.** My accountant replied in writing, and their reply changes this plan (`venture/docs/founders.md`, version 2). Their yes is in writing now. The first session is one hour this week, for the three things in section 0, then their written comments on the rule list. Ongoing hours, fees, and partner or paid adviser stay open, so I don't raise them in this hour. Sections 1 to 6 are for later sessions, or for any time left.
+> **Update, 14 December 2026.** My accountant replied in writing, and their reply changes this plan (`venture/docs/founders.md`, version 2; since 31 December 2026, version 2.1). Their yes is in writing now. The first session is one hour, offered for the week of 14 December 2026, for the three things in section 0, then their written comments on the rule list. Ongoing hours, fees, and partner or paid adviser stay open, so I don't raise them in this hour. Sections 1 to 6 are for later sessions, or for any time left.
 
 # My first working session with my accountant (step 8)
 
@@ -15,11 +15,11 @@ The second session is for their corrections, approvals and signature.
 
 I open with our first offer: one week of checked payment records, as a service. A monthly close comes later.
 
-## 0. The hour this week (my accountant's agenda)
+## 0. The first hour (my accountant's agenda)
 
 *Added by my co-founder on 14 December 2026, from my accountant's reply. The timings and the order are my co-founder's suggestion, mine to change.*
 
-**Before the hour,** I send my accountant `founders.md` version 2 and ask them to confirm it in writing. I also send the rule list (`venture/docs/rule-list.md`), so they can look first. And I ask one question: my fork is public, so the rules we write will be readable online, with them named only as "my accountant". Is that all right? If not, the rules move to a private repository before my co-founder drafts any.
+**Before the hour,** I send my accountant `founders.md` version 2.1 and ask them to confirm it in writing. I also send the rule list (`venture/docs/rule-list.md`), so they can look first. And I ask one question: my fork is public, so the rules we write will be readable online, with them named only as "my accountant". Is that all right? If not, the rules move to a private repository before my co-founder drafts any.
 
 **What I bring,** as they asked:
 
@@ -31,7 +31,7 @@ I open with our first offer: one week of checked payment records, as a service. 
 
 **How I take notes:** as in section 2. Each rule's key sentence in their words, a real example with names changed if they have one, and where the rule comes from. Raw notes stay outside the repo.
 
-**If it fits, one question for my cost model (step 13):** about how long would checking one real builder's week take you? It's an estimate, not a promise. I don't ask about fees: they asked to leave fees open, so step 13 labels the reviewer's hourly cost as a guess.
+**If it fits, one question for my cost model (step 13):** about how many minutes would checking one builder's week take you, if it has 20 payments? 30? 90? It's an estimate, not a promise. I don't ask about fees: they asked to leave fees open, so step 13 labels the reviewer's hourly cost as a guess.
 
 **At the end:** we agree when their written comments come, and book session 2. If it feels right, I ask whether they'd introduce me to a few builders for my interviews. That's their call (`founders.md`, customers).
 
@@ -95,11 +95,11 @@ It's close in kind to c02 (steel bars), but c02 tests the category, and this cas
   - The fee is between us. A lawyer writes any terms.
 - **How they sign:** role and date only. No personal details go in the repo.
 - **For my interviews and my cost model** *(added by my co-founder, 14 December 2026, from steps 11 and 13)*:
-  - **Introductions** (their call, `founders.md` version 2). Will you introduce me to builders who build houses for clients, ideally with three to five houses under way? How many? Please ask each one first, and pass on a number only if they say yes. You can send them my short note (`venture/docs/discovery/outreach.md`, messages 1 and 2). Tell me which ones are your clients.
+  - **Introductions** (their call, `founders.md` version 2). Will you introduce me to builders who build houses for clients, ideally with three to five houses under way? How many? Please ask each one first, and pass on a number only if they say yes. You can send them my short note (`venture/docs/discovery/outreach.md`, messages 1 and 2). If one of them is your client, please also ask whether they're happy for me to know that, and tell me only if they say yes.
   - **What you see of what those builders tell me.** My fork is public, so anyone can read my anonymized notes. We decide this together (`outreach.md`, choice 3; `founders.md`).
   - **When builders are free to talk:** times of day, days of the week, busy seasons (`venture/docs/discovery/target-profile.md`, when).
   - **A trial week: not yet.** Their first commitment is a rule review, not a promise to review customers' weeks. Before I offer any builder a week they check, we both approve that promise (`founders.md`, customers; `venture/docs/problem.md`, before interview 1, item 7).
-  - **For my cost model (step 13).** About how many minutes would checking one week of a builder's payments take you? An estimate, not a promise. I don't ask what to count an hour of their time as: fees stay open, so step 13 labels it a guess.
+  - **For my cost model (step 13).** About how many minutes would checking one week of a builder's payments take you, if it has 20 payments? 30? 90? An estimate, not a promise. I don't ask what to count an hour of their time as: fees stay open, so step 13 labels it a guess.
 
 ## 2. How I capture a rule
 
@@ -162,6 +162,7 @@ For the week's spreadsheet (checked payments, and questions for the builder), I 
 - `venture/toolkit/match-bank-line/SPEC.md`, "Open questions for me and my accountant": 3. One more is in `step-03-code-you-can-direct/NOTES.md`, "Still open".
 - `venture/docs/decision-log.md`: the four step 3 matching decisions of 9 December 2026, each marked "My accountant should confirm it": 4.
 - `venture/docs/expert-profile.md`, section 5: 9. Section 6, "Questions to ask about their qualification": 6.
+- `venture/prototype/review-desk/SPEC.md`, sections 2, 8 and 9: my co-founder's draft rules for the review desk, all unchecked *(added 31 December 2026; not counted in the 44)*.
 
 Some of these the cases already cover: profile section 5, questions 1, 3, 5 and 9, and step 4's R6. From profile section 5, I read out only the quoted question, never its "Listen for" notes, which are my co-founder's guesses. I skip the tax parts of questions 2 and 7, because the record holds no tax law (`venture/ksor/instance.md`).
 
@@ -176,5 +177,5 @@ If time is left after the cases and section 4, I ask these four. The rest wait f
 
 1. Before we finish, I book session 2.
 2. My co-founder drafts each rule from my anonymized notes into `venture/ksor/knowledge/rules/`, in my accountant's words, as a draft. If we have fewer than twenty, it lists the questions still needed, for session 2.
-3. My accountant corrects and approves each rule in writing, in one message that names each rule's file. The message stays outside the repo. I record each approval from that message and note it in step 8's `NOTES.md`; my co-founder never records one. Until then nothing reaches the AI worker.
+3. My accountant corrects and approves each rule in writing, in one message that names each rule's file and the version they reviewed (each draft carries a version line in its text, such as "Draft 1, 5 January 2027"). The message stays outside the repo. I record each approval from that message and note it in step 8's `NOTES.md`; my co-founder never records one. Until then nothing reaches the AI worker.
 4. Then the review contract: my co-founder drafts it from the approved rules, and my accountant edits and signs it.

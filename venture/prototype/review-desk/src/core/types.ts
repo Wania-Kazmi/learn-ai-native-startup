@@ -243,7 +243,7 @@ export type LineKind = "ordinary" | "cash_withdrawal" | "owner_transfer" | "refu
 
 /** One check between a paper and a bank line, in words. */
 export interface FitCheck {
-  what: "name" | "date" | "amount" | "reference" | "cash";
+  what: "name" | "date" | "amount" | "reference" | "cash" | "linked";
   passed: boolean;
   /** "The name is the same." "The total is 90.00 more than the bank line." */
   words: string;
@@ -311,7 +311,7 @@ export interface FieldRef {
 export interface Question {
   /** Stable for the week: "Q-L08-what_for". */
   id: string;
-  /** 1, 2, 3 in bank order, given at the end of each build. */
+  /** Given when the question is first asked, 1, 2, 3 in the bank's order, and never changed: a builder may answer by number. */
   number: number;
   kind: QuestionKind;
   /** For a question about something that can be personal: what it is about. */
@@ -330,7 +330,8 @@ export interface Question {
   known: string[];
   choices: Choice[];
   state: "open" | "answered" | "not_sure";
-  answer?: { seq: number; choiceId: string; label: string; text?: string; by: "builder" | "reviewer" };
+  /** takenBack: our reviewer reopened the payment, so this answer no longer counts. Its words stay on the list. */
+  answer?: { seq: number; choiceId: string; label: string; text?: string; by: "builder" | "reviewer"; takenBack?: true };
 }
 
 // ---------------------------------------------------------------- actions
@@ -351,10 +352,11 @@ export type Action = ActionBase &
     | { type: "correct"; lineId: string; field: FieldName; value: FieldValue; basis: CorrectionBasis }
     /** Turn a filled field back into a question for the builder. */
     | { type: "ask"; lineId: string; field: FieldName }
-    /** Undo every answer and reviewer mark on the field. */
+    /** Undo every reviewer mark on the field, and take back the whole answer it rests on. */
     | { type: "reopen"; lineId: string; field: FieldName }
     | { type: "link"; lineId: string; receiptId: string }
-    | { type: "unlink"; receiptId: string }
+    /** From the one payment it names. Without a line, as in a list saved before 31 December 2026: from every payment. */
+    | { type: "unlink"; receiptId: string; lineId?: string }
     | { type: "set_aside"; evidenceId: string }
     | { type: "put_back"; evidenceId: string }
     | { type: "fix_reading"; receiptId: string; changes: ReadingChanges }

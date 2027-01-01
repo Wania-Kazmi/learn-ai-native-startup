@@ -4,6 +4,8 @@
 
 I want to build Ledger Desk gradually for small house builders. First, we'll sell one week of checked payment records as a service. Once we know builders will pay for it again, we'll build software to make the work faster. Closing the books every month is the goal for later, not part of the first offer.
 
+*(Note, 31 December 2026, my co-founder's, mine to confirm: the software is already being built alongside the academy's steps, with made-up data only (steps 16 to 22), before any builder has been interviewed or has paid. The order above is the one I planned on 11 December.)*
+
 ## What we'll do first
 
 The builder sends us a bank export, receipt photos and only the WhatsApp messages that matter. We check each payment against the records and suggest what it was for, which site it belongs to and how to categorize it. If there's not enough information, we ask the builder instead of guessing.

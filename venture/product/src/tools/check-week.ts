@@ -71,7 +71,16 @@ export const checkWeek = defineLedgerTool({
 				evidence: [{ import: view.import.fingerprint }, { doorOperation: "record_fields", key: pending.key }],
 			});
 			const answer = await command(context, { operation: "record_fields", key: pending.key, input: { week: context.week, fields: pending.fields } });
-			if (answer.outcome !== "COMMITTED") return notCommitted(answer, "Recording the fields");
+			if (answer.outcome !== "COMMITTED") {
+				if (answer.outcome !== "OUTCOME_UNKNOWN") return notCommitted(answer, "Recording the fields");
+				// Nobody can tell yet whether the door wrote them. This command is never repeated, but a new check
+				// is safe, and the week's process asks for one: so these words don't forbid it, as other tools' do.
+				return {
+					text: "Whether the fields were recorded can't be known yet (OUTCOME_UNKNOWN), so no question was asked. This command is never sent again. The check itself may be made again: it reads the week first, and records only what isn't there.",
+					isError: true,
+					unfinished: true,
+				};
+			}
 			for (const field of pending.fields) recorded.set(`${field.line} ${field.field}`, field);
 		}
 		// A question still open about a field the rules fill is answered by its rule, but only once that

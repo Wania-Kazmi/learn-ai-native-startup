@@ -2,6 +2,8 @@
 
 *Step 16. My co-founder drafted this on 21 December 2026 from my step 13 cost model and prices read that day, with lessons [32.3](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-model-is-the-biggest-bill/), [32.4](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/price-your-own-worker/) and [32.7](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/when-each-fits/). The numbers are its work. My choice, what it gives up and what would change it are mine to write.*
 
+**In short** *(added 31 December 2026)***:** at my guesses a checked week costs about Rs 1,520 on any of the three, because the hour of review I guess for each week, at a guessed rate, is 98.7% of it (nobody has agreed to give that hour yet). The foundations differ by about Rs 1 a job, less than three seconds of review. So cost doesn't settle this. What is left is what Pi Durable and the Agents SDK did in the crash test (I didn't test Managed Agents), where builders' data may go, and how much I want to run myself. My choice is near the end, and isn't made yet (all estimated, except the crash test).
+
 Every number says how we know it:
 
 - **measured**: from a run or a test we watched;
@@ -16,6 +18,7 @@ A job is one checked week for one builder with three houses (estimated: step 13'
 - It has 73 items of work that use a model, or 80.3 with step 13's 10% for retries (estimated).
 - Step 13 counts items, not model calls. In step 6, categorizing one payment took two calls.
 - The items use about 133,100 tokens in and 18,480 out (estimated). The numbers of items are guessed, and so are most token counts. Only categorizing a payment was measured, in step 6.
+- *(Update, 31 December 2026: since I chose the slice on 22 December, code fills What for, Site and Category, never a model, so the 40 items for categorizing 20 payments and choosing 20 houses no longer use one. The week now has the worker's own model calls instead. The table keeps step 13's mix; step 18's fifty jobs will replace it.)*
 
 In rupees, on Claude Haiku 5.5, my main model, at my base guesses:
 
@@ -29,6 +32,8 @@ In rupees, on Claude Haiku 5.5, my main model, at my base guesses:
 | **A job** | **1,519.33** | **1,519.11** | **1,520.17** | estimated |
 | A builder a month (52 ÷ 12 jobs) | 6,583.78 | 6,582.82 | 6,587.41 | estimated |
 
+*(Update, 22 December 2026: the MVP's channels are the page and a signed link, not WhatsApp ([scope.md](scope.md)), so the Rs 12.44 line and "the WhatsApp door" no longer apply. It was the same on all three, so the gaps don't change.)*
+
 **Runtime.** The table prices runtime past Cloudflare's included monthly allowances.
 
 - A pilot would be inside those allowances, and so would a hundred builders if nothing else uses them (estimated). Inside them, one more job adds nothing to Pi's or the SDK's runtime.
@@ -37,6 +42,7 @@ In rupees, on Claude Haiku 5.5, my main model, at my base guesses:
 - Managed Agents charges $0.08 per session-hour while a session is running (published). About 4 minutes a job costs Rs 1.48, and Rs 0.74 to Rs 2.96 across my guesses (estimated).
   - Without async tools, a session waits idle, and isn't billed, while my own code runs a tool. With async tools, it can stay running and billed (published).
   - My own Worker would still run the tools and the WhatsApp door. Its requests and CPU time come to Rs 0.02 a job (estimated), and more if it needs a Durable Object to wait on the session.
+- *(Added 31 December 2026.)* **The connector inside Claude and ChatGPT, my second face,** adds nothing to the gap between the foundations. The AI app's own model does the talking there, on the builder's account, and my tools are code that calls no model (`venture/product/docs/mcp-tools.md`). Each call costs my Worker's requests and the database, the same on all three (estimated, not priced here).
 
 **The fee** comes from reaching the models through Unified Billing, which I chose on 20 December 2026. It doesn't come from Pi or the SDK.
 
@@ -94,7 +100,7 @@ For Pi Durable and the SDK, the cost per job that the step asks to be measured i
 **1. How much would model choice save?**
 
 - All three columns use Haiku 5.5 for every item, the cheapest of the Claude 5.5 models (published: Anthropic's pricing page, read on 19 December 2026).
-- Today's numbers show no saving from model choice: the only other model I priced, DeepSeek V4.1 Flash, adds $0.18 a builder a month (estimated). No model cheaper per token than Haiku 5.5 has been priced or scored, so what model choice could save isn't known yet.
+- *(Corrected 31 December 2026: this said that no cheaper model had been priced.)* Today's numbers show a saving of about two rupees a job at most. My decision log of 20 December 2026 lists two models priced below Haiku 5.5: GLM 4.7 Flash ($0.06 in, $0.40 out) and Gemma 4 26B ($0.10, $0.30). With Haiku's token counts, GLM would save about Rs 2.08 a job with the fee, or Rs 9.02 ($0.03) a builder a month (estimated). Neither has been scored, so whether it is good enough isn't known. DeepSeek V4.1 Flash, the one I chose to score, adds $0.18 a builder a month (estimated).
 - The gap between the foundations, on the same model, is $0.013 to $0.018 a builder a month (estimated). Prompt caching could lower every column, and isn't priced.
 - Lesson 32.7's rule: with a saving of a few dollars a month and five workers, stay on Claude Managed Agents; with hundreds of workers, an open stack starts to pay for its engineering. The rule counts workers, and these figures are per builder.
 
@@ -109,7 +115,7 @@ For Pi Durable and the SDK, the cost per job that the step asks to be measured i
 
   The model is only one place data goes: conversations, the database, logs and the gateway each need an answer too.
 - **On all three foundations:**
-  - What the model reads goes with each call. For this week, that's the builders' messages and receipt photos.
+  - What the model reads goes with each call. For this week, that's the builders' messages and receipt photos. *(Since step 18 the model also gets the week's bank lines, and since step 19 its case file.)*
   - The database comes in later steps, the same on all three. Today the records are made up, in `venture/product/data/`.
 - **Anthropic's terms for its API:**
   - By default, Anthropic deletes API inputs and outputs within 30 days, with exceptions such as calls flagged under its Usage Policy ([privacy center](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), 1 July 2026, published).
@@ -146,7 +152,7 @@ For Pi Durable and the SDK, the cost per job that the step asks to be measured i
   - *Who runs it:* Anthropic runs the loop and the sessions. Lesson 32.2 says Anthropic runs and scales the servers, and recovers sessions. I'd still run my own Worker, which answers each session's tool calls and runs the WhatsApp door, perhaps with a Durable Object to wait on each session.
   - *What it gives me:* I don't run or upgrade a harness myself.
   - *Risks and limits:* it's in beta, and every call to it needs a dated beta header (published), so I'd keep up with its changes.
-    - Anthropic's overview listed only Claude models for it when read on 19 December 2026 (published), and lesson 32.2 says hosted Managed Agents runs only Claude models. My main model is a Claude model, and the only other model I priced costs more (estimated). No model cheaper per token than Haiku 5.5 has been priced or scored, so what this limit costs isn't known yet.
+    - Anthropic's overview listed only Claude models for it when read on 19 December 2026 (published), and lesson 32.2 says hosted Managed Agents runs only Claude models. My main model is a Claude model. Two cheaper models were on my list of 20 December 2026 and neither has been scored, so what this limit costs is about Rs 2 a job at most, if their answers are good enough (estimated). *(Corrected 31 December 2026.)*
     - Its sessions are kept on Anthropic's servers until I delete them (published).
 
 Lesson 32.7 says a team without the skill to run an open stack shouldn't take one on for a few dollars a month. For an open-source harness, it gives rules such as pinning versions, testing before an upgrade, and keeping the worker's knowledge outside the harness, in my own stores.

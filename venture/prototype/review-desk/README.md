@@ -23,7 +23,7 @@ Then open the address it prints, with `?fresh=1` at the end to start clean. A on
 3. **Ask.** Tap answers on the builder's card. The pink drains and the line turns checked.
 4. **Send.** All twelve checks hold, so the spreadsheet is offered. Press **Remove a bank line**: the checks fail, the download disappears and the stop bar says which line is missing.
 
-On a phone, open `#/answer` to answer as the builder.
+To answer as the builder, open `#/answer`, in a narrow window to see it as a phone shows it. With the desk open in a second window of the same browser, an answer tapped in one shows in the other. A phone itself can't open it yet: nothing is deployed, and `npm run dev` serves this computer only.
 
 ## Check the three claims
 
@@ -31,7 +31,7 @@ On a phone, open `#/answer` to answer as the builder.
 npm test
 ```
 
-568 tests on 11 December 2026. Three of them protect the claims:
+568 tests on 11 December 2026, and 714 on 31 December 2026. Three of them protect the claims:
 
 | Claim | Test |
 | --- | --- |
@@ -39,7 +39,9 @@ npm test
 | Every bank line appears once, in the bank's order, and money out and money in equal the bank export | `test/desk.test.ts`, "keeps every bank line" and the spreadsheet tests |
 | Every hard check catches the damage it is there for | `test/desk.test.ts`, "each hard check catches the damage it is there for" |
 
-Four of the test files (`test/spec-*.test.ts`) were written from `SPEC.md` alone, by testers who never saw the code.
+Five of the test files (`test/spec-*.test.ts`) were written from `SPEC.md` alone, by testers who never saw the code. One statement in `test/spec-invariants.test.ts` was changed on 31 December 2026, with the new rule that a question keeps its number (`SPEC.md`, section 10).
+
+`test/second-look.test.ts` ends with random series of answers and reviewer actions: after every tap the twelve checks hold, no value rests on an answer that was taken back, and what our reviewer asks reaches the builder's page. A longer run of the same kind, on 31 December 2026, found that a builder's yes to a paper could be lost, in three ways (`test/third-look.test.ts`). After the fix, 41,964 taps found nothing, on the sample week and on 2,800 made-up weeks where bills fit more than one payment.
 
 ## How it works
 
@@ -53,7 +55,7 @@ The AI reads, the rules decide, the checks block, a person approves.
 ## What is real and what is not
 
 - The data is made up.
-- Every bookkeeping rule is a draft by an AI. No accountant has checked any of them. The app marks each one "Draft rule".
+- Every bookkeeping rule is a draft by an AI. No accountant has checked any of them. The app marks each one "Draft rule". Eight more rules only repeat what a paper, a message, the bank's words, the builder or our reviewer says. They carry no mark, and no accountant has checked them either. Two of the marked ones (SITE-R and SITE-M) also repeat only what a paper or a message says: where that line belongs is a question for the accountant.
 - The right answers the score is measured against were drafted by the founder's AI co-founder from the papers, before the matching code. The founder has not confirmed them yet.
 - The receipt pictures are drawn by a script from the sample records, not photographs.
 - There is no customer yet.

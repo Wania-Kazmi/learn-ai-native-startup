@@ -1,6 +1,10 @@
-// The tenant module (spec.md, section 13.3): once per request, who is asking, the company they picked
-// in their session, and their row in `members`, read again in a transaction set to that company. It is
-// the only place a request's company comes from. My co-founder's draft of 26 December 2026.
+// The tenant module (spec.md, section 13.3): once per request from Ledger Desk's own page, who is asking,
+// the company they picked in their session, and their row in `members`, read again in a transaction set
+// to that company. My co-founder's draft of 26 December 2026.
+//
+// Four other doors prove their company themselves, each by a signature, and none by what was typed: our
+// reviewer's link (src/review.ts), a receipt link (src/api.ts), an AI app's token (src/mcp.ts) and the
+// bank feed's key (src/process/feed.ts). Each reads the person's or the feed's row in `members` again.
 //
 // - No session: 401. No company picked: 409, or 403 for a person who belongs to no company. Not an
 //   active member of the company picked: 403. Both 403s say only "Ask for an invitation."

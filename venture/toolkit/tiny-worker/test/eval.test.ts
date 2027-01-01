@@ -105,6 +105,37 @@ describe("reading the fixed last line (from 11 December 2026)", () => {
     });
     expect(readCategory("Cement.\nCategory: 5010 – Materials: bricks, sand and gravel").code).toBe(UNREADABLE);
     expect(readCategory("Not sure.\nCategory: 5010 or ASK").code).toBe(UNREADABLE);
+    // Added 31 December 2026: with no space between them, the first code was read as the answer.
+    expect(readCategory("Cement or bricks.\nCategory: 5010,5020").code).toBe(UNREADABLE);
+    expect(readCategory("Cement or bricks.\nCategory: 5010.5020").code).toBe(UNREADABLE);
+  });
+
+  it("fails a last line whose second answer isn't in the chart (31 December 2026: the first one was read, and could count as right)", () => {
+    expect(readCategory("Cement.\nCategory: 5010 or 7000")).toMatchObject({
+      code: UNREADABLE,
+      why: "its last line names more than one answer (5010, 7000)",
+    });
+    expect(readCategory("Cement.\nCategory: 7000 or 5010").code).toBe(UNREADABLE);
+    expect(readCategory("Not sure.\nCategory: 7000 or ASK").code).toBe(UNREADABLE);
+    expect(readCategory("Not sure.\nCategory: 7000 or 8000").code).toBe(UNREADABLE);
+    // Added 1 January 2027: a word between "or" and the second code hid it, and 5010 was read.
+    for (const second of ["5010, or maybe 7000", "5010 or perhaps even 7000", "5010/7000", "5010 - 7000"]) expect(readCategory(`Cement.\nCategory: ${second}`).code, second).toBe(UNREADABLE);
+  });
+
+  it("still reads one answer beside an amount, a date or a longer number", () => {
+    // Added 1 January 2027: the year of a date was taken for a second code, so a right answer failed.
+    for (const dated of ["5010 (14/12/2026)", "5010, 14-12-2026", "5010 - 2026-12-14", "5010 (December 2026)", "5010 Materials, cement and steel for invoice 2231"]) expect(readCategory(`Cement.\nCategory: ${dated}`).code, dated).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010 (for 1,250.00)").code).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010, paid 4500.00").code).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010 (invoice 100234)").code).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010 (5010 fits best)").code).toBe("5010");
+    // A year, or a whole amount with no comma, after the code isn't a second one either.
+    expect(readCategory("Cement.\nCategory: 5010 (December 2026)").code).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010, paid 4500").code).toBe("5010");
+    expect(readCategory("Cement.\nCategory: 5010 for 4500 rupees").code).toBe("5010");
+    for (const two of ["5010, 7000", "5010/7000", "5010 and 7000", "5010 (or 7000)", "7000; 5010", "5010, or 7000", "5010 - 7000"]) {
+      expect(readCategory(`Cement or bricks.\nCategory: ${two}`).code, two).toBe(UNREADABLE);
+    }
   });
 
   it("reads a number that isn't in the chart as the code it is, so it fails as a wrong choice", () => {
@@ -347,16 +378,91 @@ describe("eval-report.md", () => {
     expect(report).toContain("> Under 5020, also 5010.");
   });
 
-  it("prints only the score for the held-out cases, never their answers", () => {
+  it("prints only the score for the held-out cases nobody has read, never their answers", () => {
     const withWrongHeldOut = buildReport({
       main: file([result("claude-opus-5-5", "c01", "5010", "Under 5010.", true, 1, 0.01)]),
-      heldOut: file([result("claude-haiku-5-5", "c04", "5020", "Secret held-out answer 6010.", false, 1, 0.0003, true)]),
+      heldOut: file([result("claude-haiku-5-5", "h01", "5020", "Secret held-out answer 6010.", false, 1, 0.0003, true)]),
     });
     const heldOut = withWrongHeldOut.split("## Scores, held-out cases (apart)")[1]!.split("## Comparison")[0]!;
     expect(heldOut).toContain("| claude-haiku-5-5 | 0/1 (0%) |");
     expect(withWrongHeldOut).not.toContain("Secret held-out answer");
-    expect(withWrongHeldOut).not.toContain("| c04 |");
-    expect(withWrongHeldOut).not.toContain("## Failures, held-out");
+    expect(withWrongHeldOut).not.toContain("h01");
+    expect(withWrongHeldOut).not.toContain("## Held-out lines already read");
+    expect(withWrongHeldOut).toContain("Held-out cases: $0.000300 (not listed one by one).");
+  });
+
+  it("prints the failures and the cost of held-out lines that were already read, and still hides the others (31 December 2026)", () => {
+    const both = buildReport({
+      heldOut: file([
+        result("claude-haiku-5-5", "c04", "5020", "I would book it under 6010.", false, 1, 0.0003, true),
+        result("claude-haiku-5-5", "h01", "5020", "Secret held-out answer 6010.", false, 1, 0.0003, true),
+      ]),
+    });
+    const read = both.split("## Held-out lines already read")[1]!.split("## What it cost in all")[0]!;
+    expect(read).toContain("| c04 | claude-haiku-5-5 | 5020 | 6010 | free text | wrong | sound |");
+    expect(read).toContain("Right answer: **5020**. The checker read: **6010**");
+    expect(read).toContain("> I would book it under 6010.");
+    expect(read).toContain("| c04 | claude-haiku-5-5 | 2 | 1000 | 100 | $0.000300 |");
+    expect(both).not.toContain("Secret held-out answer");
+    expect(both).not.toContain("h01");
+    expect(both).toContain("Held-out cases: $0.000600 (only those already read are listed).");
+  });
+
+  it("warns that the reason scores aren't tested while the judge has called no reason wrong", () => {
+    expect(report).toContain("**Don't rely on the reason scores yet.** The judge called none of these 3 reasons wrong.");
+    expect(report).toContain("`npm run eval:judge-check`");
+    const oneWrong = buildReport({ main: file([result("claude-haiku-5-5", "c01", "5010", "Under 5010.", true, 0, 0.0003)]) });
+    expect(oneWrong).not.toContain("Don't rely on the reason scores yet.");
+    // Each grade my co-founder read and doubts is named beside the run it belongs to, and no other.
+    const at = (f: OutputFile, timestamp: string) => ({ ...f, results: { ...f.results, timestamp } }) as OutputFile;
+    const x01 = file([result("claude-haiku-5-5", "x01", "NONE", "1210, but don't book it there.", false, 1, 0.0004)]);
+    expect(buildReport({ main: at(x01, "2026-12-10T18:41:46.067Z") })).toContain("that answer picks 1210 and then says not to book it there");
+    expect(buildReport({ main: at(x01, "2027-01-05T09:00:00.000Z") })).not.toContain("picks 1210");
+    const x02 = file([result("claude-opus-5-5", "x02", "NONE", "2010, though it's really income.", false, 1, 0.01, true)]);
+    expect(buildReport({ heldOut: at(x02, "2026-12-10T18:36:47.084Z") })).toContain("that answer picks 2010, client advances, and then says the money is really income");
+    expect(buildReport({ heldOut: at(x02, "2027-01-05T09:00:00.000Z") })).not.toContain("picks 2010");
+  });
+
+  it("opens with the scores and what they can't show, before any long text (31 December 2026)", () => {
+    const opening = report.split("## In short")[1]!.split("\n\nWritten by")[0]!;
+    expect(opening).toMatch(/- claude-opus-5-5: the right category on \d+ of \d+ main lines and \d+ of \d+ held-out ones, at \$[\d.]+ a job\./);
+    expect(opening).toContain("- No accountant has checked the right answers yet.");
+    expect(opening).toContain("- Don't rely on the reason scores yet.");
+    // What isn't so for a run isn't said of it: here nothing is held out, the judge has failed a reason,
+    // and the worker had its new instruction.
+    const wrongReason = result("claude-haiku-5-5", "c01", "5010", "Under 5010.\n\nCategory: 5010", true, 0, 0.0003);
+    (wrongReason.response!.metadata as Record<string, unknown>).answerFormat = FIXED_LINE_FORMAT;
+    const other = buildReport({ main: file([wrongReason]) });
+    const short = other.split("## In short")[1]!.split("\n\nWritten by")[0]!;
+    expect(short).toContain("- claude-haiku-5-5: the right category on 1 of 1 main lines, at $0.000300 a job.");
+    expect(short).not.toContain("held-out");
+    expect(short).not.toContain("reason scores");
+    expect(short).not.toContain("old instruction");
+    expect(buildReport({}).split("## In short")[1]).toContain("- Not run yet.");
+  });
+
+  it("says at once when every wrong category is on a line whose right answer the old instruction didn't allow (1 January 2027)", () => {
+    const short = (files: Parameters<typeof buildReport>[0]) => buildReport(files).split("## In short")[1]!.split("\n\n## ")[0]!;
+    const rows = ["claude-opus-5-5", "claude-haiku-5-5"].flatMap((model) => [
+      result(model, "c01", "5010", "Under 5010.", true, 1, 0.01),
+      result(model, "c02", "5020", "Under 5020.", true, 1, 0.01),
+      result(model, "x01", "NONE", "Under 1210.", false, 1, 0.01),
+    ]);
+    expect(short({ main: file(rows) })).toContain("- All 2 wrong categories are on the 1 line whose right answer is NONE, which the old instruction didn't allow. On the other 2 lines both models were right every time.");
+    // Said only when it is so: one wrong answer on another line, or an answer under the new instruction, and it isn't said.
+    const elsewhere = result("claude-opus-5-5", "c03", "5030", "Under 5020.", false, 1, 0.01);
+    expect(short({ main: file([...rows, elsewhere]) })).not.toContain("wrong categor");
+    const allowed = result("claude-opus-5-5", "x02", "NONE", "Under 1210.\n\nCategory: 1210", false, 1, 0.01);
+    (allowed.response!.metadata as Record<string, unknown>).answerFormat = FIXED_LINE_FORMAT;
+    expect(short({ main: file([...rows, allowed]) })).not.toContain("wrong categor");
+    expect(short({ main: file(rows.slice(0, 2)) })).not.toContain("wrong categor");
+    expect(short({ main: file(rows.slice(2, 5)) })).toContain("- The only wrong category is on the 1 line whose right answer is NONE, which the old instruction didn't allow. On the other 2 lines claude-haiku-5-5 was right every time.");
+  });
+
+  it("leaves no space at the end of a line, an empty line of an answer included", () => {
+    const twoParts = buildReport({ main: file([result("claude-haiku-5-5", "c01", "5010", "First.\n\nThen 6010.", false, 1, 0.0003)]) });
+    expect(twoParts).toContain("> First.\n>\n> Then 6010.");
+    expect(twoParts.split("\n").filter((line) => /\s$/.test(line))).toEqual([]);
   });
 
   it("scores a held-out case apart even when it was run into a main file, and never prints it", () => {
@@ -374,6 +480,7 @@ describe("eval-report.md", () => {
 
   it("says when held-out lines were already read, and not for lines nobody has read", () => {
     expect(report).toContain("But c04 no longer count as held out: their answers were read on 10 and 11 December 2026");
+    expect(report).toContain("so they are printed below, like the main cases'.");
     const fresh = buildReport({ heldOut: file([result("claude-opus-5-5", "h01", "5020", "Under 5020.", true, 1, 0.01, true)]) });
     expect(fresh).toContain("Nobody looks at these answers while improving the worker, so only the score is printed here.");
   });
@@ -387,7 +494,7 @@ describe("eval-report.md", () => {
     const golden = readCases();
     const withGolden = buildReport({ main: file([result("claude-opus-5-5", "c01", "5010", "Under 5010.", true, 1, 0.01)]) }, golden);
     expect(withGolden).toContain(
-      "**The right answers are mine, and no accountant has checked them yet.** I wrote all 20 right answers in `golden/cases.jsonl` myself (the first 20 on 10 December 2026).",
+      "**The right answers are mine, and no accountant has checked them yet.** I wrote all 20 right answers in `golden/cases.jsonl` myself, on 10 December 2026.",
     );
     expect(withGolden).toContain("I marked 5 of them as unsure (c11, c13, a01, x01, x02).");
     expect(withGolden).toContain("whose instructions and notes Claude wrote");
@@ -425,12 +532,15 @@ describe("eval-report.md", () => {
   });
 
   it("names the right answers I changed after a run, main cases by name and held-out ones as a count", () => {
-    const golden = readCases().map((c) => (c.id === "c01" ? { ...c, expected: "5020" } : c.id === "c04" ? { ...c, expected: "6010" } : c));
-    const changed = buildReport(
-      { main: file([result("claude-opus-5-5", "c01", "5010", "Under 5010.", true, 1, 0.01)]), heldOut: file([result("claude-opus-5-5", "c04", "5020", "Under 5020.", true, 1, 0.01, true)]) },
-      golden,
-    );
-    expect(changed).toContain("**Right answers changed since these results were made:** c01 (5010 then, 5020 now); 1 held-out line(s).");
+    const golden: GoldenCase[] = [
+      ...readCases().map((c) => (c.id === "c01" ? { ...c, expected: "5020" } : c.id === "c04" ? { ...c, expected: "6010" } : c)),
+      { id: "h01", kind: "common", held_out: true, bank_line: "X 1.00 DR", about: "", expected: "6010" },
+    ];
+    const heldOutRun = file([result("claude-opus-5-5", "c04", "5020", "Under 5020.", true, 1, 0.01, true), result("claude-opus-5-5", "h01", "5020", "Under 5020.", true, 1, 0.01, true)]);
+    const changed = buildReport({ main: file([result("claude-opus-5-5", "c01", "5010", "Under 5010.", true, 1, 0.01)]), heldOut: heldOutRun }, golden);
+    // c04 was already read, so its answer is no secret; h01 is only counted.
+    expect(changed).toContain("**Right answers changed since these results were made:** c01 (5010 then, 5020 now); c04 (5020 then, 6010 now); 1 held-out line(s).");
+    expect(changed).not.toContain("h01");
     expect(report).not.toContain("Right answers changed");
   });
 
@@ -450,7 +560,7 @@ describe("eval-report.md", () => {
 
   it("gives each main case's cost, with six decimals under one cent, the totals, and the judge's cost apart", () => {
     expect(report).toContain("| c01 | claude-haiku-5-5 | 2 | 1000 | 100 | $0.000400 |");
-    expect(report).toContain("Main cases: $0.0104. Held-out cases: $0.0100 (not listed one by one).");
+    expect(report).toContain("Main cases: $0.0104. Held-out cases: $0.0100 (listed above, because they were already read).");
     expect(report).toContain("Total, all cases and models: $0.0204.");
     // 3 grades of 800 tokens in and 60 out, at Claude Opus 5.5's $4 and $20 per million
     expect(report).toContain("read 2400 tokens and wrote 180: $0.0132");

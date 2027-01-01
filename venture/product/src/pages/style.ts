@@ -1,9 +1,10 @@
-// The style of Ledger Desk's two pages, served at /app/style.css (spec.md, sections 13.5 and 13.6). My
+// The style of Ledger Desk's pages, served at /app/style.css (spec.md, sections 13.5 and 13.6). My
 // co-founder's draft of 28 December 2026, in the review desk's own look
 // (../prototype/review-desk/src/screens/styles/tokens.css): "pink means ask". Kept here as text, so it
 // holds no backtick and no dollar-brace.
 export const STYLE = String.raw`/*
-  Ledger Desk's two pages: the builder's page (/app) and our reviewer's page (/review).
+  Ledger Desk's pages: the builder's (/app) and our reviewer's (/review), and step 21's two, which ask
+  whether an AI app may connect (/app/connect) and take a receipt sent through a link (/app/receipt).
   Six colours, each with one job, as on the review desk:
     Slab       the ground                                    #E2E4DF
     Slip       paper: messages, panels, boxes to type in     #FBFBF7

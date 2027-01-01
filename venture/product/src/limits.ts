@@ -3,7 +3,7 @@
 // mailbox. Every address is counted the same, with an account or without, so a limit tells nobody who
 // has one. My co-founder's draft of 28 December 2026.
 import { createHmac } from "node:crypto";
-import { connectionTo } from "./connection";
+import { connectionTo, endConnection } from "./connection";
 
 const MINUTE = 60 * 1000;
 const LIMITS = {
@@ -66,6 +66,6 @@ export async function deleteOldCounts(env: { readonly DATABASE_URL: string }, no
 	try {
 		await deleteOld(client, now);
 	} finally {
-		await client.end().catch(() => undefined);
+		await endConnection(client);
 	}
 }

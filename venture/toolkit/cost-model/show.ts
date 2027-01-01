@@ -16,7 +16,8 @@ if (typed === undefined || typed.trim() === "" || !Number.isFinite(price) || pri
 const rs = (pkr: number): string => `Rs ${pkr.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const cost = jobCost(BASE_CASE, PRICES);
-console.log(`One checked week, base case (prices read ${PRICES.readOn}):`);
+const payments = BASE_CASE.kinds.find((kind) => kind.name === "Categorize a payment")!.itemsPerJob.value;
+console.log(`One checked week of ${payments} payments, base case (prices read ${PRICES.readOn}):`);
 for (const kind of cost.kinds) console.log(`  ${kind.name}: ${rs(kind.pkr)}`);
 const { modelCalls, runtime, messaging, review } = cost.lines;
 console.log(`Model calls ${rs(modelCalls)}, runtime ${rs(runtime)}, messaging ${rs(messaging)}, review ${rs(review)}`);

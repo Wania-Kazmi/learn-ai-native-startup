@@ -7,17 +7,18 @@
 //   2. "I am not sure" is always there, the same size as the other answers.
 //   3. It shows the payment exactly as the bank printed it.
 import { paperName, trusted } from "../core/readings.ts";
-import type { Choice, Question, ReceiptReading } from "../core/types.ts";
+import type { Action, Choice, Question, ReceiptReading } from "../core/types.ts";
 import { formatMoney, shortDay } from "./format.ts";
 import { cx, h, type Child } from "./h.ts";
-import type { PaymentCard } from "./models.ts";
+import { phoneLine, type PaymentCard } from "./models.ts";
 import { strip, type Ctx } from "./parts.ts";
-import { WORDS, phoneSummary } from "./words.ts";
+import { isLast } from "./store.ts";
+import { WORDS } from "./words.ts";
 
 /** The answer whose "type a few words" box is open, if any. Kept here because the page is drawn again from nothing. */
 let typing: { questionId: string; choiceId: string } | null = null;
 /** The last answer saved on this card, shown with "Undo". */
-let lastSaved: { label: string; seq: number } | null = null;
+let lastSaved: { label: string; action: Action } | null = null;
 
 /** A category code means nothing to a builder on a phone: "5010 Materials: cement and steel" shows as "Materials: cement and steel". */
 const withoutCode = (label: string): string => label.replace(/^\d{4} /, "");
@@ -36,9 +37,8 @@ function answer(ctx: Ctx, question: Question, choice: Choice, by: "builder" | "r
     ? { type: "answer" as const, by, questionId: question.id, choiceId: choice.id }
     : { type: "answer" as const, by, questionId: question.id, choiceId: choice.id, text };
   typing = null;
-  // The store numbers the action one above the last; remember it first, because sending it redraws the page.
-  const seq = ctx.store.get().actions.reduce((max, a) => Math.max(max, a.seq), 0) + 1;
-  lastSaved = { label: text ? `${label}: ${text}` : label, seq };
+  // Remember the answer first, because sending it redraws the page.
+  lastSaved = { label: text ? `${label}: ${text}` : label, action: ctx.store.numbered(action) };
   const refused = ctx.store.dispatch(action, `Saved: ${text ? `${label}, "${text}"` : label}.`);
   if (refused) lastSaved = null;
 }
@@ -60,7 +60,7 @@ function paperPhoto(ctx: Ctx, reading: ReceiptReading): HTMLElement {
 export function answerCard(
   ctx: Ctx,
   card: PaymentCard,
-  opts: { index: number; total: number; by: "builder" | "reviewer"; framed?: boolean; nav?: boolean },
+  opts: { index: number; total: number; by: "builder" | "reviewer"; framed?: boolean; nav?: boolean; notSure?: boolean },
 ): HTMLElement {
   const { input, result, actions } = ctx.state;
   const payment = result.payments.find((p) => p.line.id === card.lineId)!;
@@ -70,7 +70,8 @@ export function answerCard(
   const choices = question.choices.filter((c) => c.id !== "not_sure");
   const notSure = question.choices.find((c) => c.id === "not_sure");
   const open = typing?.questionId === question.id ? question.choices.find((c) => c.id === typing?.choiceId) : undefined;
-  const saved = lastSaved && actions.some((a) => a.seq === lastSaved?.seq) ? lastSaved : null;
+  // "Undo" takes back this answer and nothing else, so it is offered only while the answer is the week's last action.
+  const saved = lastSaved && isLast(actions, lastSaved.action) ? lastSaved : null;
 
   const row = (choice: Choice): HTMLElement =>
     h(
@@ -137,13 +138,14 @@ export function answerCard(
     { class: cx("card", opts.framed && "card--framed", ctx.state.ui.changed.length > 0 && "is-advancing"), "aria-label": `Payment ${opts.index + 1} of ${opts.total}` },
     h("header", { class: "card__top" }, h("span", { class: "card__brand" }, WORDS.nav.product), h("span", { class: "num" }, `${opts.index + 1} of ${opts.total}`)),
     strip(ctx, { mini: true, selected: card.lineId, link: false }),
-    h("p", { class: "card__count" }, phoneSummary(result.counts.checked, result.counts.waiting)),
+    // Not on a card the builder's page no longer shows: none of those still needs them.
+    opts.notSure ? null : h("p", { class: "card__count" }, phoneLine(result)),
     saved
       ? h(
           "div",
           { class: "saved", role: "status" },
           h("span", {}, `${WORDS.phone.saved} `, h("span", { class: "person" }, saved.label)),
-          h("button", { type: "button", class: "btn btn--bare btn--phone", "data-focus": "undo", onclick: () => { lastSaved = null; ctx.store.undo(); } }, WORDS.phone.undo),
+          h("button", { type: "button", class: "btn btn--bare btn--phone", "data-focus": "undo", onclick: () => { lastSaved = null; ctx.store.undo(saved.action); } }, WORDS.phone.undo),
         )
       : null,
     h(

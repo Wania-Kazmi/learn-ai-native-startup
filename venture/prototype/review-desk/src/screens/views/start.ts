@@ -122,14 +122,25 @@ function importNote(file: Pending): string {
   return file.result.ok ? `${file.fileName}: ${reportOf(ownWeek(file.result.export))}` : WORDS.errors.noLinesLoaded;
 }
 
+/** The file's words, or null when they are not in UTF-8: read anyway, a payee's name would lose its letters. */
+export function decodeBankFile(bytes: ArrayBuffer | Uint8Array): string | null {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
 /** Reads the chosen file as text, here in the browser, and draws the page again with the result. */
 async function loadBankFile(ctx: Ctx, file: File): Promise<void> {
+  const refused = (problem: string): Pending => ({ fileName: file.name, text: "", askOrder: false, result: { ok: false, problems: [{ row: 0, field: "file", problem }] } });
   let next: Pending;
   try {
-    next = readBank(file.name, await file.text(), null);
+    const text = decodeBankFile(await file.arrayBuffer());
+    next = text === null ? refused(WORDS.errors.bankFileLetters) : readBank(file.name, text, null);
   } catch {
     // The browser could not hand over the file's text at all.
-    next = { fileName: file.name, text: "", askOrder: false, result: { ok: false, problems: [{ row: 0, field: "file", problem: WORDS.errors.bankFile }] } };
+    next = refused(WORDS.errors.bankFile);
   }
   pending = next;
   ctx.store.setUi({ changed: [], note: importNote(next) });
@@ -394,7 +405,7 @@ function ownEntry(ctx: Ctx): HTMLElement {
 
 /** The way to the builder's page, which is made for a phone. The number of questions comes from the core. */
 function builderLink(ctx: Ctx): HTMLElement {
-  const questions = ctx.state.result.questions.filter((q) => q.askWho === "builder" && q.state !== "answered").length;
+  const questions = ctx.state.result.questions.filter((q) => q.askWho === "builder" && q.state === "open").length;
   return h(
     "div",
     { class: "btnrow" },

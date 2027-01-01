@@ -181,7 +181,10 @@ export async function runWorker(task: string, callModel: CallModel, model: strin
     if (call === TURN_CAP) break;
 
     // Send back the model's whole turn (its thinking blocks too: the API needs
-    // them), then one result for each tool it asked for.
+    // them), then one result for each tool it asked for. This worker doesn't stream, so
+    // after a fallback the turn holds only the answering model's own blocks: the API leaves
+    // out what the model that declined had started. A streaming worker would have to leave
+    // that out itself (Anthropic's docs, "Server-side fallback responses", read 31 December 2026).
     messages.push({ role: "assistant", content: response.content });
     const results = toolUses.map((block) => {
       toolCalls.push({ name: block.name, input: block.input });

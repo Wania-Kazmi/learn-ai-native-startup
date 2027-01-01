@@ -1,7 +1,8 @@
 // What a tool is, and what it may use (spec.md, section 4). Each tool is defined once in src/tools/:
 // its name, its description for the model, its input schema (Zod), whether it only reads, the role
-// it needs, whether the model is offered it, and its code. The week's worker runs them now; the MCP
-// server lists and runs the same ones in step 21.
+// it needs, whether the model is offered it, and its code. The week's worker runs these. The connector
+// (step 21) lists tools of its own for people, from this same folder (./for-people.ts), and shares only
+// record_answer, which the page's chat uses too.
 //
 // A tool gets everything from its context, never from its input: the caller (the company and who
 // acts), the week, the door to the builder's records, Ledger Desk's own records, the reader, and a
@@ -11,6 +12,7 @@ import type { z } from "zod";
 import type { Caller, Door, WeekView } from "../dsor/door";
 import type { LedgerRecords } from "../ledger/records";
 import type { ProcessRecords } from "../process/records";
+import type { DateOrder } from "../week/import";
 import type { PaperMediaType } from "../week/media";
 
 export type Role = "builder" | "worker" | "reviewer" | "founder";
@@ -20,6 +22,9 @@ export type Role = "builder" | "worker" | "reviewer" | "founder";
 export interface ToolAnswer {
 	readonly text: string;
 	readonly isError?: boolean;
+	// The tool couldn't finish now, for a reason that passes, such as a database that can't be reached:
+	// what it was asked to do isn't done yet, and can be asked again.
+	readonly unfinished?: boolean;
 	// The same answer as plain JSON, for code that calls the tool.
 	readonly data?: unknown;
 }
@@ -51,6 +56,11 @@ export interface ToolContext {
 	// doesn't let read a week (our reviewer, step 19's record_review). Set only by that trusted code,
 	// never from a tool's input.
 	readonly seen?: WeekView;
+	// Two more things only that trusted code may say, beside a tool's input. For import_week: which comes
+	// first in the export's dates, when the builder was asked (src/week/import.ts). For record_answer:
+	// that this answer must not go on top of another one, given since its page was opened.
+	readonly dateOrder?: DateOrder;
+	readonly unlessAnswered?: boolean;
 	// The reader model's answer for one picture, as text. The picture goes to the reader only, never
 	// into the worker's conversation.
 	readPaper(bytes: Uint8Array, mediaType: PaperMediaType): Promise<string>;

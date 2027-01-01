@@ -8,3 +8,17 @@ export function connectionTo(databaseUrl: string): Client {
 	client.on("error", () => undefined);
 	return client;
 }
+
+// Ends a connection, waiting for it a second at most. After a drop, the driver's own end() waits for an
+// event that already came and went, so it never returns (@neondatabase/serverless 1.2.2), and whatever
+// used the connection would wait for ever. Every connection is ended here (cofounder-tests/connection.spec.ts).
+const END_WITHIN_MS = 1_000;
+
+export async function endConnection(client: Client): Promise<void> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const longEnough = new Promise<void>((resolve) => {
+		timer = setTimeout(resolve, END_WITHIN_MS);
+	});
+	await Promise.race([client.end().catch(() => undefined), longEnough]);
+	clearTimeout(timer);
+}

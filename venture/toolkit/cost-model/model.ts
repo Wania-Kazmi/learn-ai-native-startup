@@ -29,7 +29,7 @@ export interface JobInputs {
   // WhatsApp template messages Ledger Desk sends in one job. A template is a message format Meta
   // approves in advance; a business must use one to write first, or after 24 hours of silence.
   messagesPerJob: Input;
-  reviewMinutesPerJob: Input; // my accountant's minutes to check one week
+  reviewMinutesPerJob: Input; // our reviewer's minutes to check one week (who that is, is still open: SPEC.md)
   reviewerPkrPerHour: Input; // what an hour of review costs
 }
 
@@ -117,7 +117,7 @@ export const PRICES = deepFreeze<Prices>({
     value: 0.015,
     label: "quoted",
     source:
-      "A WhatsApp utility message to a Pakistani number. Second-hand: a messaging vendor's blog (3 September 2026) and a news report (15 September 2026); Meta's own rate card wasn't readable",
+      "A WhatsApp utility message to a Pakistani number. Second-hand: a messaging vendor's blog (3 September 2026) and a news report (15 September 2026), links not kept, so it can't be checked again; Meta's own rate card wasn't readable",
   },
   pkrPerUsd: {
     value: 276.4044,
@@ -227,7 +227,7 @@ export const BASE_CASE = deepFreeze<JobInputs>({
     value: 1_500,
     label: "guessed",
     source:
-      "Two 2026 job ads for qualified accountants offered PKR 150,000 to 180,000 and PKR 150,000 to 300,000 a month: about Rs 870 to 1,730 an hour at 173 hours a month, before employer costs. My accountant and I left fees open (venture/docs/founders.md), so it stays a guess",
+      "Two 2026 job ads for qualified accountants offered PKR 150,000 to 180,000 and PKR 150,000 to 300,000 a month (links not kept): about Rs 870 to 1,730 an hour at 173 hours a month, before employer costs. My accountant and I left fees open (venture/docs/founders.md), so it stays a guess",
   },
 });
 

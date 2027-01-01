@@ -85,7 +85,7 @@ The step says nothing is deployed until a billing notification is set and the Ne
 I made the project `ledger-desk-toolkit` in Neon's Console, then gave my co-founder Neon's setup prompts. It ran Neon's CLI. Here is what that changed:
 
 - **The CLI** ran as `npx neon@latest` (version 9.15.3). Installing it for every project on my Mac needs my administrator password.
-- **Sign-in:** I signed in with my browser. This sign-in can manage every project in my Neon account, and it's saved in `~/.config/neon/credentials.json`. I sign it out at the end (`CLEANUP.md`).
+- **Sign-in:** I signed in with my browser. This sign-in can manage every project in my Neon account, and it's saved in `~/.config/neon/credentials.json`. I sign it out at the end (`CLEANUP.md`). *Update, 31 December 2026:* not now: the product has used this sign-in since step 16, so it stays until I decide otherwise (the note above row 3 in `CLEANUP.md`).
 - **Neon's plugin for Claude Code** (Neon's skills and its MCP server) was already installed for my user account. `neon init` reinstalled the same version, and its skill matches the one on neon.com. Its MCP server isn't signed in, and doesn't need to be while the CLI is.
 - **`neon init`** linked this folder to my project (`.neon`, git-ignored), wrote `neon.ts` and added `@neon/config` and `@neon/env` to `package.json`. `neon.ts` holds Neon's starter settings: Auth off, the default branch unchanged, and new branches expire after 7 days. It also pulled five Neon values into `.env.local` (git-ignored). `neon config plan` and `neon deploy` found nothing to change.
 
@@ -159,7 +159,7 @@ They only read files, and never opened the key files. Each angle's findings then
   - shop-a got only its own two rows, and shop-b only its own two;
   - shop-a asking for shop-b's rows got an empty list;
   - with no company header, `/rows` refused with a 400.
-- **`cloud.png`** (in this folder) shows the three `/rows` calls on the deployed Worker, which I ran myself: shop-a, shop-b, and shop-a asking for shop-b's rows. My co-founder checked it before saving it here. The only part of the address that comes from my account is its workers.dev name, `translator`, a plain word, so there was nothing to crop or blur.
+- **`cloud.png`** (in this folder) shows the three `/rows` calls on the deployed Worker, which I ran myself: shop-a, shop-b, and shop-a asking for shop-b's rows. My co-founder checked it before saving it here. The only part of the address that comes from my account is its workers.dev name, a plain word, so there was nothing to crop or blur. *(1 January 2027: the name itself is taken out here, because a later test version's address may hold it too. The picture still shows it.)*
 - **Deleted** (`CLEANUP.md` row 1, 10 December 2026). I ran the pinned delete myself.
   - Under `!` there's no terminal to answer "Are you sure?", so Wrangler answered yes itself, then said "Successfully deleted ledger-desk-toolkit".
   - It also warned that it couldn't check for Cloudflare Containers, because its sign-in isn't allowed to look at them. This Worker never had any: `wrangler.jsonc` declares none, and the deploy listed only the Durable Object.
@@ -257,6 +257,10 @@ Neon's 100 compute hours a month are shared by every branch in the project, so m
 
 - *(mine to fill in)*
 
+### A fix from the review of steps 0 to 21 (31 December 2026)
+
+- **A mistyped database address would have been printed, password included.** When Neon's driver can't read an address, its error shows all of it. The two small database commands (`scripts/db.mjs` and `npm run db:no-empty-company`) now read the address first (`scripts/address.mjs`). One that can't be read is named by its setting only. Three tests of my co-founder's hold that (`test/address.spec.ts`), and the nine tests of instruction 3 still pass. My tests of the wall between companies weren't run again: they need the live practice database.
+
 ## Gilsdorf grades (instruction 8, 10 December 2026)
 
 My co-founder ran the academy's end-of-step prompt: the tests, the submission checklist item by item, then grades out of 10 with evidence, improved in rounds. Nothing was committed or pushed.
@@ -290,6 +294,8 @@ My co-founder ran the academy's end-of-step prompt: the tests, the submission ch
 | Safety, tenant isolation, privacy | 9 | 9.5 | The wall was proven red, then green, and held in the cloud. A deploy can't take the owner's key. The agent can't set a secret, proven by test. The scan is clean. The `cf` rules filled the gap the move had made |
 | Clarity | 8.5 | 9.5 | Round 1 added **Where it stands** at the top, this section and the missing checklist parts, and marked what changed with the move. The notes are long because they keep the step's history; **Still open** lists what's left |
 
+The last round, in the academy's words: correctness 9.5/10, safety 9.5/10, clarity 9.5/10.
+
 **Still not checked:** whether my own Cloudflare account can create a billing alert (it needs a `cf` sign-in), and the dashboard's Durable Objects page (mine).
 
 ## What I would do differently
@@ -310,7 +316,7 @@ My co-founder ran the academy's end-of-step prompt: the tests, the submission ch
   - ~~`npm run db:no-empty-company`~~: done 11 December 2026 (I ran it myself), and the test that was skipped now runs;
   - optionally, with my OK: `npm run db:unforce`, the tests (the 8 predicted failures, recorded here), then `npm run db:force` straight after;
   - a last run of all the tests, recorded here;
-  - the rest of `CLEANUP.md` (rows 3 to 7).
+  - the rest of `CLEANUP.md`: rows 3, 5 and 6. Rows 4 and 7, the two sign-ins, stay for now, because the product uses them (its "Read this first" note, 31 December 2026).
 
 ## Reflection
 

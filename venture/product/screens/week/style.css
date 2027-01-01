@@ -42,6 +42,7 @@
   font: inherit;
   resize: vertical;
 }
+.ld-under { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
 .ld-unsure { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
 .ld-unsure input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); }
 .ld-problem { color: var(--bad); font-size: 0.875rem; }
@@ -59,4 +60,6 @@
 .ld-payments li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .ld-payments li .ld-words { font-weight: 400; }
 .ld-payments .ld-when { flex: 0 0 3.5rem; }
+.ld-more { flex: 1 0 100%; color: var(--quiet); font-size: 0.875rem; }
+.ld-said { white-space: pre-wrap; }
 .ld-link { padding-top: 0; }

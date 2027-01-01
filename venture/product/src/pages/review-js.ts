@@ -8,13 +8,15 @@ export const REVIEW_JS = String.raw`// Our reviewer's page at /review (spec.md, 
 //   kept in the browser's history or sent with the page's own requests.
 // - What the page shows about the link is for reading only: Ledger Desk checks the link, the person
 //   signed in and their role again when the decision arrives.
-import { call, card, el, problem, say, show, signInForm, signOut, when } from "/app/common.js";
+import { add, call, card, el, problem, say, show, signInForm, signOut, when } from "/app/common.js";
 import { showWeek } from "/app/week-screen.js";
 
 const main = document.getElementById("main");
 const token = new URLSearchParams(location.search).get("token") || "";
 if (location.search !== "") history.replaceState(null, "", location.pathname);
 const link = claimsOf(token);
+// The reason our reviewer typed, kept while they sign in again. Never the decision: they choose it anew.
+let typed = "";
 
 start();
 
@@ -40,26 +42,73 @@ function aboutTheLink() {
 
 async function start() {
   if (token === "" || link === null) {
-    return show(main, card("Open this page from your link", "This page opens from the approval link Ledger Desk sent you. The link says which week you're deciding."));
+    return show(main, card("Open this page from your link", "This page opens from the approval link Ledger Desk sent you. The link says which week you're deciding. If you reloaded this page, open the link once more."));
   }
-  if (typeof link.expires === "number" && Date.now() >= link.expires) {
-    return show(main, card("This link has expired", "Its 24 hours have passed, so the week didn't go back on it. A person must look at the week.", aboutTheLink()));
-  }
+  if (typeof link.expires === "number" && Date.now() >= link.expires) return expired();
   const session = await call("GET", "/api/auth/organization/list");
   if (session.status === 401) return show(main, card("Decide a week", "", aboutTheLink()), signInForm("Sign in as the reviewer this link names. Then you approve or reject the week.", start));
   if (!session.ok) return show(main, problem(session.words || "Ledger Desk couldn't open this page.", start));
   // The week itself comes first (step 22), read as the reviewer the link names. The decision still can be
   // sent without it: Ledger Desk checks everything again when it arrives.
-  const place = el("section", { class: "card", "aria-label": "The week" }, el("p", { class: "quiet" }, "Opening the week…"));
+  const place = weekPlace();
   show(main, place, decision());
+  readWeek(place);
+}
+
+// An old link can't say whether it was used in time: only that it no longer works.
+function expired() {
+  show(main, card("This link has expired", "It worked for 24 hours. If you used it in time, your decision counts. If not, nothing went back on it, and a person must look at the week.", aboutTheLink()));
+}
+
+function weekPlace() {
+  return el("section", { class: "card", "aria-label": "The week" });
+}
+
+// Only the week is read again after a failure, so a reason already typed stays.
+async function readWeek(place) {
+  place.replaceChildren(el("p", { class: "quiet" }, "Opening the week…"));
   const week = await call("POST", "/review/week", { token: token });
-  if (week.ok && week.data) showWeek(place, week.data);
-  else place.replaceChildren(el("p", { class: "note", role: "status" }, week.words || "The week can't be shown now. Don't approve a week you haven't seen."));
+  if (!place.isConnected) return;
+  if (week.status === 401) return signInFirst();
+  if (week.status === 410) return expired();
+  if (week.status === 403) return place.replaceChildren(el("p", { class: "note", role: "status" }, week.words));
+  if (!week.ok || !week.data) return place.replaceChildren(...unseen(place, week.words || "The week can't be shown now."));
+  // Each reading is drawn in an element of its own.
+  const drawn = el("div");
+  place.replaceChildren(drawn);
+  showWeek(drawn, week.data);
+  // The payments or the papers can fail alone, and the rest of the week still comes.
+  if (week.data.paymentsAre === "unavailable" || !week.data.review || !week.data.review.papers) add(place, unseen(place, "Some of this week's records can't be shown now."));
+}
+
+// Our reviewer shouldn't approve what they haven't seen: the warning, and a way to read the week again.
+function unseen(place, words) {
+  return [
+    el("p", { class: "note", role: "status" }, words + " Don't approve a week you haven't seen."),
+    el("div", { class: "btn-row" }, el("button", { class: "btn", type: "button", onclick: () => readWeek(place) }, "Try again")),
+  ];
+}
+
+function signInFirst() {
+  const field = document.getElementById("reason");
+  if (field) typed = field.value;
+  show(main, signInForm("You're signed out. Sign in again as the reviewer this link names. Your typed reason stays.", start));
 }
 
 async function signInAgain() {
+  // The next person never finds this one's words.
+  typed = "";
   await signOut();
   start();
+}
+
+// The link was used before: by this very decision, when the answer to its first try was lost, or by an
+// earlier one, perhaps another choice. Ledger Desk's words name the decision that was recorded, and the week
+// is read again below, so our reviewer sees how it stands.
+function decided(words) {
+  const place = weekPlace();
+  show(main, card("Already decided", words, aboutTheLink()), place);
+  readWeek(place);
 }
 
 function choice(value, words) {
@@ -69,6 +118,7 @@ function choice(value, words) {
 function decision() {
   const note = el("p", { class: "note", role: "status" });
   const reason = el("textarea", { class: "input", id: "reason", name: "reason", rows: 3, maxlength: 2000, "aria-describedby": "reason-hint" });
+  reason.value = typed;
   const send = el("button", { class: "btn btn--main", type: "submit" }, "Send my decision");
   const form = el(
     "form",
@@ -85,9 +135,11 @@ function decision() {
         const sent = await call("POST", "/review", words === "" ? { token: token, decision: chosen.value } : { token: token, decision: chosen.value, reason: words });
         send.disabled = false;
         if (sent.ok) return show(main, card(chosen.value === "approve" ? "Approved" : "Rejected", sent.words, aboutTheLink()));
-        if (sent.status === 401) return show(main, signInForm("You're signed out. Sign in again as the reviewer this link names.", start));
-        if (sent.status === 409) return show(main, card("Already decided", sent.words, aboutTheLink()));
-        if (sent.status === 410) return show(main, card("This link has expired", sent.words, aboutTheLink()));
+        if (sent.status === 401) return signInFirst();
+        if (sent.status === 409) return decided(sent.words);
+        if (sent.status === 410) return expired();
+        // No answer, or a failure after the click: the decision may be recorded all the same.
+        if (sent.status === 0 || sent.status >= 500) return say(note, "Ledger Desk didn't confirm your decision: it may already be recorded. Send it again: it counts once.", true);
         say(note, sent.words || "Your decision wasn't recorded. Try again.", true);
         if (sent.status === 403) note.append(" ", el("button", { class: "btn btn--bare", type: "button", onclick: signInAgain }, "Sign in as someone else"));
       },

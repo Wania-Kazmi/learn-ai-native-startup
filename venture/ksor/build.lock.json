@@ -1,18 +1,18 @@
 {
   "format": 1,
-  "build_id": "sha256:de0f8994933e6d3f4f1d438ffaf3a57c70f638a7c2d621abc4d5ed7f244fea0e",
+  "build_id": "sha256:5d6054eb7df9578fbef52cdb514bb6ead8e0d84c7bba76ef05befeef0e42f5f5",
   "ksor_version": "0.0.61",
   "okf": {
     "version": "0.2",
     "commit": "ad30107c31c06aec8a7d5636e0d1058118604e6f",
     "spec_sha256": "26aa5da029278939f914e578107242d9607d4f2dc5fe153272b82f9ed1030101"
   },
-  "source_commit": null,
+  "source_commit": "85b3f3eb3f2cfeb03af86171a9c5ce7d231be1d7",
   "dirty": true,
-  "as_of": "2026-12-12T01:37:41.509Z",
+  "as_of": "2026-12-31T17:29:01.213Z",
   "drafts": "hidden",
-  "instance_sha256": "ad652224a4f081ecd2f1d485143e34199d1988a7b3b2512891530c99cc34f70c",
-  "policy_sha256": "7fab17456e1a5729caa3946f232cec6289b9e1e7a49095bc9fac2710b9e7eed4",
+  "instance_sha256": "6d5ca112b2ad8247ecf12eb6bc20bfcdabd2d398c35e6a87ea6ae6a4c5e188f6",
+  "policy_sha256": "bfd15d8159d59977a7e2b0a5d4bce3d7c7e9d7d3b80fd687a41a680b2f744475",
   "people_sha256": "c5750782bdaaec16c4ef446f0d9e4adfe5758d07bcf6242c473034e782a6fe1a",
   "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "ledger_entries": [],
@@ -27,7 +27,7 @@
   "documents": [
     {
       "path": "how-rules-are-kept.md",
-      "sha256": "0cedbfdbfba9784743f40dfe67379d8ad47cfd47c3b559951a02afd51d1fb83a",
+      "sha256": "72bf2629efa9079607a2255ae71476d39caa35021346c59d13a7c07c541cf913",
       "status": "draft",
       "audience": [
         "public"
@@ -40,13 +40,13 @@
   "indexes": [
     {
       "path": "index.md",
-      "sha256": "92327b093b8f7c5a38955e69fc5f5df19bb22a446bcf0528a6841b87113aba5d"
+      "sha256": "336fe717c2ba88287285b3a4533dd7f378413b18d162616942fd96933c3c0d49"
     }
   ],
   "bundles": [
     {
       "viewer": "public",
-      "sha256": "593110095bed84317ea74971e9cf5de3ad006f1b2bab06147f127e68a17d87f3",
+      "sha256": "fe4ac73ebd39cecd2285e13763ad9d97b51c7dfd9e6ed0c3885e10fb4fcfaadd",
       "files": 1
     }
   ]

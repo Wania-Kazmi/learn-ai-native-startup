@@ -9,14 +9,16 @@
 import { z } from "zod";
 import type { Money } from "../money";
 import { sum, toMinor } from "../money";
-import { ENDED, type ProcessState } from "../process/ids";
+import { answersAwaitedUntil, ENDED, type ProcessState } from "../process/ids";
 import type { ListedWeek, ReviewStatus } from "../process/records";
 import { type Action, may, type PersonRole } from "../roles";
-import { type DraftAnswer, MOST_PAYMENTS, WeekData, withinBudget } from "../screens/data";
+import { type DraftAnswer, type ForReviewer, MOST_PAYMENTS, WeekData, withinBudget } from "../screens/data";
+import { nothingCameIn } from "../screens/words";
 import type { FieldRecord } from "../week/check";
 import { isoWeekDays } from "../week/dates";
 import type { BankLine } from "../week/import";
 import { WEEK_SCREEN_URI } from "./for-the-screen";
+import { APPROVAL_TTL_MS } from "./request-approval";
 
 export interface PersonAnswer {
 	// A short summary, in words.
@@ -32,15 +34,30 @@ export type BankWeek =
 	| { status: "unavailable" }
 	| { status: "refused"; reason: string };
 
+export interface AskedQuestion {
+	id: string;
+	reason: string;
+	asks: string;
+	line?: Omit<BankLine, "id">;
+	fileName?: string;
+	// Which one it is, when another payment or receipt of the week looks exactly the same.
+	alike?: string;
+}
+
 // What the tools ask of the week's object (src/week-worker.ts).
 export interface AskedWeek {
-	processState(): Promise<{ state: ProcessState; exportInAt: number | null; sentEverythingAt: number | null } | undefined>;
-	builderQuestions(): Promise<{ id: string; reason: string; asks: string; line?: Omit<BankLine, "id">; fileName?: string }[]>;
+	processState(): Promise<{ state: ProcessState; stateAt: number; exportInAt: number | null; sentEverythingAt: number | null; answersAwaitedAt: number | null; answersIn: boolean } | undefined>;
+	// Those the builder hasn't answered yet.
+	builderQuestions(): Promise<AskedQuestion[]>;
+	// How many of the builder's questions no rule has settled yet, answered or not.
+	unsettled(): Promise<number>;
 	approvals(): Promise<{ reviewer: string; status: string; expiresAt: number; link: string }[]>;
 	bankWeek(principal: string): Promise<BankWeek>;
 }
 
 export interface PersonContext {
+	// The company they are connected to: only for the links to Ledger Desk's page, which must say it.
+	readonly company: string;
 	readonly principal: string;
 	readonly role: PersonRole;
 	readonly week: string;
@@ -54,7 +71,9 @@ export interface PersonContext {
 	// This person's own half-finished answers for this week (src/review-draft.ts).
 	readonly drafts: { read(): Promise<DraftAnswer[]>; save(draft: DraftAnswer): Promise<void>; sent(questions: string[]): Promise<void> };
 	// Records this person's own answer, once for each press of Send.
-	record(answer: DraftAnswer, sendId: string): Promise<{ status: string; reason?: unknown }>;
+	record(answer: DraftAnswer, sendId: string): Promise<{ status: string; reason?: unknown; answered?: unknown }>;
+	// When that answer of that press was first kept, however often it was sent.
+	firstKept(answer: DraftAnswer, sendId: string): Promise<number | undefined>;
 }
 
 export interface PersonTool {
@@ -85,7 +104,8 @@ const STATE_WORDS: Record<ProcessState, string> = {
 	started: "Being checked. A reviewer approves it before anything goes back.",
 	"sent-back": "Checked, approved and sent back.",
 	rejected: "Not approved, so nothing went back.",
-	"review-expired": "Not approved in time, so nothing went back. A person must look at it.",
+	// Also of a week approved in time that its check reached too late (src/process/week-check.ts).
+	"review-expired": "Not approved and sent back within 24 hours, so nothing went back. A person must look at it.",
 	blocked: "Stopped on something a person must look at.",
 	changed: "Changed during its check, so the check stopped. A person must look at it.",
 	stopped: "The check was stopped. Nothing went back.",
@@ -94,7 +114,8 @@ const STATE_WORDS: Record<ProcessState, string> = {
 	failed: "The check failed. A person must look at it.",
 };
 // Where a week stands, in the same words wherever it is said. On step 18's release the state stays
-// "waiting" to the end, so there the week's latest approval says how far it came.
+// "waiting" to the end, so there the week's latest approval says how far it came. A week's approvals are
+// all of one kind: a week that began on step 18's release never gets a process.
 const REVIEW_WORDS: Record<ReviewStatus, string> = {
 	waiting: "Checked. Waiting for our reviewer.",
 	approved: "Approved by our reviewer.",
@@ -102,12 +123,17 @@ const REVIEW_WORDS: Record<ReviewStatus, string> = {
 	expired: STATE_WORDS["review-expired"],
 };
 function standsOf({ state, exportIn, sentEverything, review }: Pick<ListedWeek, "state" | "exportIn" | "sentEverything"> & { review?: ReviewStatus | undefined }): string {
+	// A process stays "started" while our reviewer decides, up to 24 hours.
+	if (review !== undefined && (state === "waiting" || state === "started")) return REVIEW_WORDS[review];
 	if (state !== "waiting") return STATE_WORDS[state];
-	if (review !== undefined) return REVIEW_WORDS[review];
 	if (!exportIn) return STATE_WORDS.waiting;
 	return sentEverything ? "Everything is sent. It is with Ledger Desk." : "The bank export is in. Waiting for the builder to say everything is sent.";
 }
-const nothingIn = (week: string) => cannot(`Nothing has come in for ${week}. Use list_weeks to see the weeks there are.`);
+// The week on Ledger Desk's own page. A person may belong to two companies with a week of the same name,
+// so the address says which company it is for, after the #, where no server sees it. The page only
+// compares it with the company they picked, and asks them to switch.
+const weekPage = ({ week, company, address }: Pick<PersonContext, "week" | "company" | "address">) => address(`/app#week=${week}&company=${encodeURIComponent(company)}`);
+const nothingIn = (week: string) => cannot(nothingCameIn(week));
 const State = z.enum(Object.keys(STATE_WORDS) as [ProcessState, ...ProcessState[]]);
 const count = (many: number, one: string) => `${many} ${one}${many === 1 ? "" : "s"}`;
 
@@ -119,7 +145,7 @@ export const listWeeks: PersonTool = {
 	description:
 		"Lists the weeks of bank payments this company has in Ledger Desk, newest first, with where each one stands. Use it when the user doesn't say which week they mean, or asks what is waiting. Not for the payments inside a week: use ask_books for totals.",
 	input: z.strictObject({}),
-	output: z.object({ weeks: z.array(z.object({ week: z.string(), state: State, stands: z.string(), openQuestions: z.number() })) }),
+	output: z.object({ weeks: z.array(z.object({ week: z.string(), state: State, stands: z.string(), openQuestions: z.number().describe("Questions with no answer yet.") })) }),
 	annotations: READS,
 	action: "read_week",
 	aboutAWeek: false,
@@ -144,14 +170,14 @@ export const getWeekStatus: PersonTool = {
 		stands: z.string(),
 		exportIn: z.boolean(),
 		sentEverything: z.boolean(),
-		openQuestions: z.number(),
+		openQuestions: z.number().describe("Questions with no answer yet."),
 		spreadsheetReady: z.boolean(),
 		next: z.string().describe("What the user can do next."),
 	}),
 	annotations: READS,
 	action: "read_week",
 	aboutAWeek: true,
-	async ask(_input, { week, principal, role, asked, address, now }) {
+	async ask(_input, { company, week, principal, role, asked, address, now }) {
 		const [process, questions, approvals] = await Promise.all([asked.processState(), asked.builderQuestions(), asked.approvals()]);
 		if (process === undefined) return nothingIn(week);
 		const exportIn = process.exportInAt !== null;
@@ -160,37 +186,55 @@ export const getWeekStatus: PersonTool = {
 		const latest = latestReview(approvals, now());
 		// Only the week's process writes a spreadsheet. On step 18's release a week goes back without one.
 		const spreadsheetReady = process.state === "sent-back";
-		const wentBackWithout = process.state === "waiting" && (await sentBackWithoutProcess(asked, principal));
-		const page = address(`/app#week=${week}`);
+		const wentBackWithout = process.state === "waiting" ? await sentBackWithoutProcess(asked, principal) : false;
+		const page = weekPage({ week, company, address });
+		// Who looks at a week that needs a person.
+		const seesToIt = role === "reviewer" || role === "founder";
 		let next = "Nothing for now.";
 		if (spreadsheetReady) next = `Download the spreadsheet on Ledger Desk's page: ${page}`;
 		else if (wentBackWithout) next = "Nothing: this week was approved and sent back, but it has no spreadsheet to download here.";
-		else if (ENDED.includes(process.state) || (process.state === "waiting" && (latest === "rejected" || latest === "expired"))) next = role === "reviewer" || role === "founder" ? "Look at this week: its check ended without sending it back." : "Ask Ledger Desk's reviewer: a person must look at this week.";
+		else if (process.state === "outcome-unknown") next = seesToIt ? "Look at this week: whether it went back isn't known yet, so a person must look it up and settle it." : "Ask Ledger Desk about this week: whether it went back isn't known yet, and a person there must look it up.";
+		else if (ENDED.includes(process.state) || latest === "rejected" || latest === "expired") next = seesToIt ? "Look at this week: its check ended without sending it back." : "Ask Ledger Desk's reviewer: a person must look at this week.";
 		else if (review !== undefined) next = review.reviewer === principal ? "Approve or reject it on the review page: use get_review_link." : "Our reviewer is looking at it. Nothing to do for now.";
-		else if (process.state === "waiting" && latest === "approved") next = "Nothing to add: it was approved, but hasn't gone back yet. If it stays like this, a person at Ledger Desk must look at it.";
+		else if (latest === "approved") next = wentBackWithout === undefined ? "Ledger Desk can't tell right now whether this week went back. Ask again in a moment." : "Nothing to add: it was approved. If it hasn't gone back within a day, a person at Ledger Desk must look at it.";
 		else if (!exportIn) next = `The builder adds the week's bank export on Ledger Desk's page: ${page}`;
 		else if (questions.length > 0) next = "The builder answers the open questions: use list_open_questions.";
 		else if (!sentEverything && process.state === "waiting") next = `The builder sends any receipts, then presses "I've sent everything" on Ledger Desk's page: ${page}`;
 		const stands = wentBackWithout ? STATE_WORDS["sent-back"] : standsOf({ state: process.state, exportIn, sentEverything, review: latest });
 		return {
-			text: `${week}: ${stands} ${count(questions.length, "open question")}. Next: ${next}`,
+			// Never "open": one with an answer may not be settled yet.
+			text: `${week}: ${stands} ${count(questions.length, "question")} without an answer. Next: ${next}`,
 			data: { week, state: process.state, stands, exportIn, sentEverything, openQuestions: questions.length, spreadsheetReady, next },
 		};
 	},
 };
 
 // How the week's latest approval stands now: the approvals come oldest first.
-function latestReview(approvals: readonly { status: string; expiresAt: number }[], now: number): ReviewStatus | undefined {
+export function latestReview(approvals: readonly { status: string; expiresAt: number }[], now: number): ReviewStatus | undefined {
 	const last = approvals.at(-1);
 	if (last === undefined) return undefined;
 	return last.status === "waiting" && last.expiresAt <= now ? "expired" : (last.status as ReviewStatus);
 }
 
-async function sentBackWithoutProcess(asked: AskedWeek, principal: string): Promise<boolean> {
-	const approved = (await asked.approvals()).some(({ status }) => status !== "waiting");
-	if (!approved) return false;
-	const books = await asked.bankWeek(principal);
-	return books.status === "read" && books.sentBack;
+// Since when no check reads what the builder sends: our reviewer was asked, which comes after the last check,
+// or the week's check ended. Undefined before that, though nobody is promised a check then: the last one may
+// be running. The page's chat asks this too (src/api.ts).
+export async function checksOverSince(asked: Pick<AskedWeek, "processState" | "approvals">): Promise<number | undefined> {
+	const [process, approvals] = await Promise.all([asked.processState(), asked.approvals()]);
+	const since = approvals.map(({ expiresAt }) => expiresAt - APPROVAL_TTL_MS);
+	if (process !== undefined && ENDED.includes(process.state)) since.push(process.stateAt);
+	return since.length === 0 ? undefined : Math.min(...since);
+}
+export const checksAreOver = async (asked: Pick<AskedWeek, "processState" | "approvals">): Promise<boolean> => (await checksOverSince(asked)) !== undefined;
+
+// Whether the week went back on step 18's release, where a week has no process to say so, only the builder's
+// records. Undefined when it was approved and they can't be read now: then nobody can tell. `books` is the
+// bank week, if it was read already.
+export async function sentBackWithoutProcess(asked: AskedWeek, principal: string, books?: BankWeek): Promise<boolean | undefined> {
+	// Without an approval nothing goes back.
+	if (!(await asked.approvals()).some(({ status }) => status === "approved")) return false;
+	const read = books ?? (await asked.bankWeek(principal).catch(() => undefined));
+	return read?.status === "read" ? read.sentBack : undefined;
 }
 
 const MOST_QUESTIONS = 30;
@@ -210,65 +254,95 @@ export const listOpenQuestions: PersonTool = {
 	ask: (_input, context) => showWeekScreen(context),
 };
 
+// What our reviewer's page shows besides: the whole week, as our reviewer decides on it, with every
+// question no rule has settled, though the builder answered it (WeekWorker.reviewerWeek).
+export interface WholeWeek {
+	readonly questions: AskedQuestion[];
+	readonly review: ForReviewer;
+}
+
 // The week as the screen shows it, and the same in words (docs/screens.md). Our reviewer's page asks for
-// it too (src/review.ts): it has no drafts, and shows the whole week, as our reviewer decides on it.
-export async function showWeekScreen({ week, principal, role, asked, now, address, drafts, whole = false }: Omit<PersonContext, "drafts" | "weeks" | "receiptLink" | "record"> & Partial<Pick<PersonContext, "drafts">> & { whole?: boolean }): Promise<PersonAnswer> {
+// it too (src/review.ts), with the whole week and no drafts.
+export async function showWeekScreen({ company, week, principal, role, asked, now, address, drafts, whole }: Omit<PersonContext, "drafts" | "weeks" | "receiptLink" | "record" | "firstKept"> & Partial<Pick<PersonContext, "drafts">> & { whole?: WholeWeek }): Promise<PersonAnswer> {
 		const canAnswer = may(role, "record_answer") && drafts !== undefined;
 		const [process, open, approvals, books, begun] = await Promise.all([
 			asked.processState(),
-			asked.builderQuestions(),
+			whole?.questions ?? asked.builderQuestions(),
 			asked.approvals(),
 			// A viewer sees totals, not bank lines. The questions still come if the payments can't be read.
 			role === "viewer" ? undefined : asked.bankWeek(principal).catch(() => undefined),
 			canAnswer ? drafts.read() : [],
 		]);
 		if (process === undefined) return nothingIn(week);
-		const questions = open.slice(0, whole ? open.length : MOST_QUESTIONS).map(({ id, asks, reason, line, fileName }) => ({
+		const questions = open.slice(0, whole === undefined ? MOST_QUESTIONS : open.length).map(({ id, asks, reason, line, fileName, alike }) => ({
 			id,
 			asks,
 			reason,
 			// A viewer sees totals, not bank lines.
 			...(line === undefined || role === "viewer" ? {} : { payment: { date: line.date, bankWords: line.words, direction: line.direction, amount: line.amount, currency: line.currency } }),
 			...(fileName === undefined ? {} : { receiptFile: fileName }),
+			...(alike === undefined || (line !== undefined && role === "viewer") ? {} : { alike }),
 		}));
-		// Questions come from the week's check, so none yet doesn't mean nothing is needed.
 		const latest = latestReview(approvals, now());
-		const over = ENDED.includes(process.state) || latest === "rejected" || latest === "expired" || (open.length === 0 && process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)));
-		const none = over ? `No questions are open for ${week}.` : `No questions are open for ${week} so far. More may come from its check: use get_week_status to see what it waits for.`;
+		// When nobody can tell, nothing here says that it went back, or that it didn't.
+		const wentBackWithout = process.state === "waiting" && (await sentBackWithoutProcess(asked, principal, books)) === true;
+		const over = wentBackWithout || ENDED.includes(process.state) || latest === "rejected" || latest === "expired";
+		// Our reviewer is asked after the last check, so no more questions come then; the open ones can
+		// still be answered.
+		const checked = !over && (latest === "waiting" || latest === "approved");
+		// A question with an answer isn't settled until a rule settles it. Our reviewer's page shows those too.
+		const answered = whole !== undefined ? 0 : Math.max(0, (await asked.unsettled()) - open.length);
+		// Questions come from the week's check, so none yet doesn't mean nothing is needed.
+		let none = `No questions are open for ${week} so far. More may come from its check: use get_week_status to see what it waits for.`;
+		if (answered > 0) none = `No question waits for an answer in ${week}.`;
+		else if (over || checked) none = `No questions are open for ${week}.`;
 		const lines = books?.status === "read" ? books.lines : [];
 		const days = isoWeekDays(week);
-		const most = whole ? lines.length : MOST_PAYMENTS;
+		const most = whole === undefined ? MOST_PAYMENTS : lines.length;
 		// A draft whose question was answered some other way has nothing left to wait for.
 		const settled = begun.filter(({ question }) => !open.some(({ id }) => id === question)).map(({ question }) => question);
 		if (settled.length > 0) await drafts?.sent(settled).catch(() => undefined);
+		const until = open.length === 0 || over || checked ? undefined : answersAwaitedUntil(process, now());
+		// What an answer given now is still worth, for a person who can give one.
+		const worth = (reads: "won't read" | "may not read") => (open.length > 0 && canAnswer ? ` You can still answer: your words are kept with the week's records, but this check ${reads} them.` : "");
 		let next = "More questions may come from the week's check.";
-		if (over) next = "Nothing more to answer.";
+		if (over) next = open.length === 0 ? "Nothing more to answer." : `This week's check is over.${worth("won't read")}`;
+		else if (latest === "approved") next = `Our reviewer approved this week. If it hasn't gone back within a day, a person at Ledger Desk must look at it.${worth("won't read")}`;
+		else if (checked) next = open.length > 0 && canAnswer ? `This week's check is done, and our reviewer has it.${worth("won't read")}` : "Our reviewer has the week now: no more questions will come from its check.";
+		else if (until !== undefined) next = `Ledger Desk waits for ${canAnswer ? "your" : "the builder's"} answers, for two days at most. Then it checks the week again, and our reviewer gets it.`;
+		// It waited, and doesn't now: its two days passed, or every answer came in.
+		else if (process.answersAwaitedAt !== null) next = `The wait for answers is over: Ledger Desk checks the week again, and our reviewer gets it next.${worth("may not read")}`;
 		else if (process.exportInAt === null) next = "Questions come once the week's bank export is in. The builder adds it on Ledger Desk's page.";
-		else if (process.state === "waiting" && process.sentEverythingAt === null && latest === undefined) next = `Questions come from the week's check. It starts once the builder presses "I've sent everything" on Ledger Desk's page.`;
+		else if (open.length === 0 && process.state === "waiting" && process.sentEverythingAt === null && latest === undefined) next = `Questions come from the week's check. It starts once the builder presses "I've sent everything" on Ledger Desk's page.`;
+		if (answered > 0) next += ` ${count(answered, "answered question")} ${answered === 1 ? "isn't" : "aren't"} settled yet: an answer fills nothing in by itself.`;
 		const full: WeekData = {
 			week,
 			from: days?.first ?? "",
 			to: days?.last ?? "",
-			stands: standsOf({ state: process.state, exportIn: process.exportInAt !== null, sentEverything: process.sentEverythingAt !== null, review: latest }),
+			stands: wentBackWithout ? STATE_WORDS["sent-back"] : standsOf({ state: process.state, exportIn: process.exportInAt !== null, sentEverything: process.sentEverythingAt !== null, review: latest }),
 			open: open.length,
 			questions,
 			payments: lines.slice(0, most).map(({ id, date, words, direction, amount, currency }) => ({ id, date, bankWords: words, direction, amount, currency })),
 			paymentsLeftOut: Math.max(0, lines.length - most),
 			paymentsAre: role === "viewer" ? "not-for-this-role" : books?.status === "read" ? "listed" : books?.status === "no-export" ? "not-in" : "unavailable",
+			...(answered === 0 ? {} : { answered }),
 			next,
+			...(until === undefined ? {} : { answerBy: new Date(until).toISOString() }),
 			// In the order the questions are asked, and only for those still open.
 			draft: questions.flatMap(({ id }) => begun.filter(({ question }) => question === id)),
 			canAnswer,
 			canReview: may(role, "approve_week") && approvals.some((one) => one.reviewer === principal && one.status === "waiting" && one.expiresAt > now()),
-			page: address(`/app#week=${week}`),
+			page: weekPage({ week, company, address }),
 		};
-		const data = whole ? full : withinBudget(full);
+		const data = whole === undefined ? withinBudget(full) : { ...full, review: whole.review };
 		const listed = data.questions.length;
 		const text = [
-			questions.length === 0 ? none : `${count(open.length, "open question")} for ${week}.${open.length > listed ? ` The first ${listed} are listed; the rest follow once these are answered.` : ""}`,
+			questions.length === 0 ? none : `${count(open.length, "question")} ${open.length === 1 ? "waits" : "wait"} for an answer in ${week}.${open.length > listed ? ` The first ${listed} are listed; the rest follow once these are answered.` : ""}`,
+			...(open.length > 0 || answered > 0 ? [next] : []),
+			...(data.answerBy === undefined ? [] : [`The wait ends at ${data.answerBy}.`]),
 			...(data.paymentsLeftOut === 0 ? [] : [`${count(data.paymentsLeftOut, "payment")} not listed here.`]),
 			...(data.draft.length === 0 ? [] : [`The user began ${count(data.draft.length, "answer")} on the screen and has not sent ${data.draft.length === 1 ? "it" : "them"}: ask before recording any.`]),
-			...(questions.length === 0 ? [] : [DATA_NOTE]),
+			...(questions.length === 0 && data.payments.length === 0 ? [] : [DATA_NOTE]),
 		].join(" ");
 		return { text, data };
 }
@@ -287,7 +361,9 @@ export const getReceiptUploadLink: PersonTool = {
 	async ask(_input, { week, principal, asked, receiptLink, now }) {
 		const process = await asked.processState();
 		if (process === undefined || process.exportInAt === null) return cannot(`Add the bank export for ${week} on Ledger Desk's page first.`);
-		if (ENDED.includes(process.state) || (process.state === "waiting" && (await sentBackWithoutProcess(asked, principal)))) return cannot(`The check of ${week} is over, so it takes no more receipts here. Ask Ledger Desk about a late one.`);
+		const wentBackWithout = process.state === "waiting" ? await sentBackWithoutProcess(asked, principal) : false;
+		if (ENDED.includes(process.state) || wentBackWithout) return cannot(`The check of ${week} is over, so it takes no more receipts here. Ask Ledger Desk about a late one.`);
+		if (wentBackWithout === undefined) return cannot(`Ledger Desk can't tell right now whether ${week} went back, so it can't take a receipt for it. Ask again in a moment.`);
 		// A receipt changes the week, so an approval asked for before it no longer fits (spec.md, section 11.4).
 		const latest = latestReview(await asked.approvals(), now());
 		let warning = "";
@@ -386,7 +462,7 @@ export const getReviewLink: PersonTool = {
 	aboutAWeek: true,
 	async ask(_input, { week, principal, asked, address, now }) {
 		const waiting = (await asked.approvals()).find((approval) => approval.reviewer === principal && approval.status === "waiting" && approval.expiresAt > now());
-		if (waiting === undefined) return cannot(`No approval is waiting for you for ${week}. Use get_week_status to see where it stands.`);
+		if (waiting === undefined) return cannot(`No approval is waiting for you for ${week}. Ask where the week stands.`);
 		const link = address(waiting.link);
 		const expiresAt = new Date(waiting.expiresAt).toISOString();
 		return { text: `Open this link, sign in, and approve or reject ${week} there. It works until ${expiresAt}. Nothing is approved yet: ${link}`, data: { week, link, expiresAt } };

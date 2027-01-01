@@ -18,10 +18,25 @@ import { configDefaults, defineConfig } from "vitest/config";
 //   the tests read from their own mailbox (EMAIL_MODE=test, src/email.ts), and the session cookies
 //   are signed with a made-up secret.
 // So the tests need no real sign-in, no key and no network, and they cost nothing.
-export default defineConfig({
+
+// The screens' own tests run in a simulated browser: vitest.screens.config.mts.
+const RUN_ELSEWHERE = [...configDefaults.exclude, "test/screens/**/*.tsx", "cofounder-tests/screens/**"];
+
+// This file moves its clock a day ahead, then signs our reviewer in (its test 5), and the sign-in
+// library then deletes every code that looks a day old. In one database for all, those were the fresh
+// codes of the files running beside it, and one of them failed now and then with "Invalid OTP". So it
+// has a throwaway Postgres of its own: each project below starts one.
+const MOVES_ITS_CLOCK = ["test/week-worker.spec.ts"];
+
+// What the tests run with: a throwaway Postgres and a Workers runtime of its own for each group of
+// files. show/vitest.config.mts uses it too.
+export const setup = (name: string, files: { include?: string[]; exclude?: string[] }) => ({
 	test: {
-		// The screens' own tests run in a simulated browser: vitest.screens.config.mts.
-		exclude: [...configDefaults.exclude, "test/screens/**/*.tsx"],
+		name,
+		...files,
+		// The first test in a file loads all it needs, which can take over Vitest's usual 5 seconds when
+		// every file starts at once.
+		testTimeout: 30_000,
 		globalSetup: ["./test/setup/postgres.ts"],
 		setupFiles: ["./test/setup/neon-local.ts"],
 	},
@@ -55,8 +70,17 @@ export default defineConfig({
 				r2Buckets: ["PAPERS"],
 				// From step 19: a test-only binding to the week's Workflow, so the tests can look into its
 				// instances (test/helpers/process.ts). The Worker itself reaches it through its exports.
-				workflows: { WEEK_CHECK: { name: "week-check", className: "WeekCheck" } },
+				workflows: { WEEK_CHECK: { name: "week-check-local", className: "WeekCheck" } },
 			},
 		})),
 	],
+});
+
+export default defineConfig({
+	test: {
+		projects: [
+			setup("tests", { exclude: [...RUN_ELSEWHERE, ...MOVES_ITS_CLOCK] }),
+			setup("moves its clock", { include: MOVES_ITS_CLOCK }),
+		],
+	},
 });

@@ -1,9 +1,9 @@
 // The cost run's door (step 18, instruction 5): how npm run worker:jobs runs fifty made-up weeks
 // through a local dev server on my Mac, to measure what a job costs. It stays shut unless that dev
-// server opens it (JOBS_DOOR=open, which only jobs/run.ts sets). Open, it still answers only
-// requests made to this computer, never a web page's, and works only for the made-up builder
-// demo-builder, in the made-up weeks of jobs/made-up.ts, uploading as that builder. The customer
-// door, with sign-in, is step 20's.
+// server opens it (JOBS_DOOR=open, which only jobs/run.ts and jobs/week-run.ts set). Open, it still
+// answers only requests made to this computer, never a web page's, and works only for the made-up
+// builder demo-builder, in the made-up weeks of jobs/made-up.ts, uploading as that builder. The
+// customer door, with sign-in, is step 20's.
 //
 // It does what a builder and I would do, nothing more: upload a week's bank export and papers, send
 // the worker a message, look at the run, its approvals and what its model calls used, and stop a run
@@ -190,13 +190,16 @@ export async function jobsDoor(request: Request, env: Env): Promise<Response | u
 			const parsed = Routes[path].safeParse(body);
 			if (!parsed.success) return refused(parsed.error);
 			const desk = process();
-			const record = await desk.processState();
+			const id = (await desk.processState())?.id;
 			const workflow =
-				record?.id == null
+				id == null
 					? null
-					: await exports.WeekCheck.get(record.id)
+					: await exports.WeekCheck.get(id)
 							.then((instance) => instance.status())
 							.catch(() => null);
+			// Read after the Workflow's status: a finished Workflow recorded its end before it finished, so the
+			// two never disagree about it.
+			const record = await desk.processState();
 			return Response.json({ process: record ?? null, workflow, approvals: await desk.approvals(), told: await desk.told(), questions: (await desk.builderQuestions()).length });
 		}
 	}

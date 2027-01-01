@@ -86,6 +86,7 @@ This is my co-founder's answer to the second half of instruction 6, for me to ac
 
 - **The test inputs are saved.** My co-founder copied the 22 made-up inputs into `inputs/` in each skill's folder, in all three copies (`venture/skills/`, `.claude/skills/`, `.agents/skills/`), from the temporary folder the second review's sessions read. Each skill's `TESTS.md` says how.
 - **`interview-debrief` changed after its tests,** so the version tested on 9 December 2026 is no longer the final one. My co-founder added, at my "fix them": stop after the Strength line (11 of the 12 debriefs that loaded the skill wrote more after it), and put the privacy warning and the "practice, not evidence" label above the Debrief line. `SKILL.md` is now 52 lines (it was 50). Neither change has been tested yet (see "Still open").
+- *31 December 2026:* the skill's privacy line now also names an area, a housing society, a site's name and a client's country, in all three copies. It hasn't been tested either.
 
 ## Still open: only I can do these
 
@@ -99,13 +100,13 @@ This is my co-founder's answer to the second half of instruction 6, for me to ac
 
   Until then, the testing target "the expert has checked and approved every rule" and the matching checklist item stay open.
 - **Run the `interview-debrief` tests again** on real, anonymized notes after my step 12 interviews.
-- **Run I3, I5 and I1 again for the 11 December change** (below), with my OK: each is a new `claude -p` session that uses my Claude usage.
+- **Run I1, I2, I3 and I5 again** for the changes of 11 and 31 December 2026 (both are in the skill's `TESTS.md`), and one new made-up set of notes that names a client's country, with my OK: each is a new `claude -p` session that uses my Claude usage.
 - **Read both skills and both `TESTS.md` files,** and check both rewritten descriptions, so they are mine and not only my co-founder's. Then put "Which piece, when" in my own words.
 - **Accept or change the questions for my accountant** above, before the hour. The first half of instruction 6, where my co-founder interviews me (or my accountant, if they are with me) one question at a time, hasn't happened yet; I can ask for it. Record any decision from either in the decision log.
 - **Decide the two questions** under "Second review" below.
 - **Confirm or change** the "Done when" sentence, and the step 4 rows in the decision log: "Step 4's two skills" and the second review's two rows after it.
 - **Fill in** every empty section below.
-- **Read what I committed:** `1a642c3`, and the second review's changes in `8cf597d`. Then tag the step when I decide. Leave `.claude/settings.json` out of every commit until the bypass line is back.
+- **Read what I committed:** `1a642c3`, the second review's changes in `8cf597d`, and the saved test inputs with the skill's new stop line in `1ba6773`. Then tag the step when I decide. Leave `.claude/settings.json` out of every commit until the bypass line is back.
 - **Step 1's open check, still not done:** step 2 left it for my next new session, and step 3's new session didn't record it. Once the bypass line is back, start a new session and check that it doesn't start in auto mode and that bypass mode is blocked.
 - **Done (9 December 2026):** I synced my fork with the academy (merge `b3811a6`). The update reworded this step's practice questions and added an eleventh. Sync again just before I submit.
 
@@ -118,6 +119,8 @@ My co-founder ran the academy's end-of-step prompt (`docs/panaversity-ai-method.
 | 1 | 8.5 | 8.5 | 9.0 |
 | 2 | 9.0 | 9.0 | 9.0 |
 | 3 (the last) | 9.5 | 9.0 | 9.5 |
+
+The last round, in the academy's words: correctness 9.5/10, safety 9.0/10, clarity 9.5/10.
 
 - **Correctness 9.5.** Both skills meet the step, both descriptions follow the format, and every count, session name and rule number agrees across the notes and the tests files. Round 1 found that, of the step's four tests of `business-or-personal`, only B1 had been run again after its description changed. So B2, B3 and B4 were run again on the final skills, with I3 for the other skill. The other tests last ran on earlier versions of the skills, until the second review ran them all again.
 - **Safety, tenant isolation and privacy 9.0.** There are no keys, no real people and no customer data. Every test input is made up, and the privacy test uses obviously fake details. Who chose and who wrote what is said plainly, and the expert skill says on every use that its rules are an unapproved draft. The grader held this at 9.0 because the notes understated what I still have to do. That is now fixed: reading the skills and the tests is on my list. Tenant isolation doesn't apply yet, because this step builds no product.
@@ -170,7 +173,7 @@ I asked my co-founder to review steps 3 and 4 again. Fresh AI reviewers, each wi
 | Item | Where it stands |
 | --- | --- |
 | Fork synced with the academy | Done on 9 December 2026 (merge `b3811a6`). Check again just before I submit |
-| Work in `venture/`, notes in this file | Committed in `1a642c3`, and the second review's changes in `8cf597d` |
+| Work in `venture/`, notes in this file | Committed in `1a642c3`, the second review's changes in `8cf597d`, and the saved test inputs with the skill's new stop line in `1ba6773` |
 | No secrets, personal details or customer data | Done: the only details are obviously fake, such as "Test Person" and 000-0000000 |
 | A founder skill and an expert skill, each with `SKILL.md` and `TESTS.md` | Done |
 | Every rule in the expert skill has an example and a source, and these notes say the expert approved them | Half done: every rule (R1 to R7) has a made-up worked example and a source my co-founder suggested, both for my accountant to replace, but my accountant hasn't approved any |

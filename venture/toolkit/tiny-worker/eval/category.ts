@@ -118,6 +118,16 @@ function answersNamed(rest: string, chart: Category[]): string[] {
   return [...found];
 }
 
+// Where a second answer would stand: at the start, or after "or", "and" ("or maybe" too), a comma, a slash or a dash.
+const ANOTHER_CODE = /(?:^|\b(?:or|and)\b(?:\s+(?:maybe|perhaps|possibly|probably|likely|even|also|else|rather))*|[,;/–-])\s*(\d{4})(?![.,]?\d)/gi;
+const A_DATE = /\b(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}[/.-]\d{1,2}[/.-]\d{1,2})\b/g;
+
+/** Other four-digit codes on the line, which the chart doesn't have. A date, an amount or a longer number isn't one. */
+function codesOutsideChart(rest: string, chart: Category[]): string[] {
+  const known = new Set(chart.map((c) => c.code));
+  return [...new Set([...rest.replace(A_DATE, "a day").matchAll(ANOTHER_CODE)].map((m) => m[1]!))].filter((code) => !known.has(code));
+}
+
 /**
  * What the checker reads from one answer. With `legacy`, an answer that has no
  * fixed last line is read as free text, the way answers saved before
@@ -131,16 +141,21 @@ export function readCategory(answer: string, opts: { legacy?: boolean; chart?: C
     const rest = match[1]!;
     const values = answersNamed(rest, chart);
     const others = (value: string) => [...new Set(named(answer, chart).map((h) => h.code))].filter((c) => c !== value && c !== NO_FIT);
+    // "5010 or 7000" names two answers too, though the chart has no 7000 (since 31 December 2026:
+    // until then it was read as 5010, and could count as right).
+    const all = [...values, ...codesOutsideChart(rest, chart)];
+    if (all.length > 1) {
+      return { code: UNREADABLE, alsoNamed: others(""), how: "unreadable", why: `its last line names more than one answer (${all.join(", ")})` };
+    }
     if (values.length === 1) {
       const value = values[0]!;
       return { code: value, alsoNamed: others(value), how: "fixed line", why: `its last line says Category: ${value}` };
     }
-    if (values.length > 1) {
-      return { code: UNREADABLE, alsoNamed: others(""), how: "unreadable", why: `its last line names more than one answer (${values.join(", ")})` };
-    }
     // A number that isn't in the chart is read as the code it is, and fails as a
-    // wrong category: the format was right, the choice wasn't.
-    const number = /^\s*(\d+)\b/.exec(rest);
+    // wrong category: the format was right, the choice wasn't. Two numbers with only a comma
+    // or a full stop between them ("5010,5020") aren't one code, so they can't be read
+    // (since 31 December 2026: until then the first one was read, and could count as right).
+    const number = /^\s*(\d+)\b(?![.,]?\d)/.exec(rest);
     if (number) {
       const code = number[1]!;
       return { code, alsoNamed: others(code), how: "fixed line", why: `its last line says Category: ${code}, a code that isn't in the chart` };

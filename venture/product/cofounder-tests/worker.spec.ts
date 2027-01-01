@@ -4,6 +4,8 @@
 // (src/recorded.ts), on the `fake` adapter. Made-up data only.
 import { abortAllDurableObjects } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
+import { whereItStands } from "../src/process/case-file";
+import type { CaseRecord, ProcessRecord } from "../src/process/records";
 import { recordedReader } from "../src/recorded";
 import { asOwner, PRINCIPALS, questions, seedCompany, workerOutcomes, workerSteps } from "../test/helpers/db";
 import { loadFake } from "../test/helpers/fake";
@@ -148,6 +150,19 @@ describe("the last tool rounds (spec.md, section 7)", () => {
 		},
 		LONG,
 	);
+});
+
+describe("what the case file says a week waits for (spec.md, section 11.9)", () => {
+	// Added on 31 December 2026, from the review of steps 0 to 21.
+	it("goes by which questions are open, not by how many: an answer to one that is settled counts for no other", () => {
+		const record = (seq: number, what: string, body: Record<string, unknown>) =>
+			({ seq, id: `r${seq}`, what, type: "claim", origin: "reported", body, occurredAt: seq, recordedAt: seq, by: PRINCIPALS.builder, supersedes: null }) as unknown as CaseRecord;
+		const process = { id: "p", run: 1, state: "started", exportInAt: 1, sentEverythingAt: 1 } as unknown as ProcessRecord;
+		const records = [record(1, "week_checked", { step: "check-1", outcome: "done", openQuestions: 2 }), record(2, "answer", { question: "field:L01:for" })];
+		const waits = (open: string[]) => whereItStands({ week: WEEK, process, records, openQuestions: open.length, open, approvals: [] }).waitingFor;
+		expect(waits(["field:L02:site"])).toMatch(/^the builder's answers/);
+		expect(waits(["field:L01:for"])).toMatch(/^the week's second check/);
+	});
 });
 
 describe("an outside service's own words never reach the model or an upload's answer", () => {

@@ -2,7 +2,7 @@
 
 > **Draft, 9 December 2026.** My co-founder (Claude Code) wrote this from the academy's step files and from official websites. Nothing in it is decided yet. The parts about builders apply only if I choose house builders as my first customers in step 7, and my decision log still says cafés. This is not legal or tax advice. Before I rely on a rule here, I confirm it with the body, the tax office or a qualified local adviser, and I write who confirmed it, by role, in that step's `NOTES.md`.
 >
-> **Status, 11 December 2026:** I chose small house builders in step 7 (`venture/docs/vertical-decision.md`). A qualified accountant has said yes by word. Their yes isn't in writing yet, and they haven't checked anything. Section 12 says what comes next.
+> **Status, 11 December 2026:** I chose small house builders in step 7 (`venture/docs/vertical-decision.md`). An accountant, qualified as far as I know (their body and level aren't recorded yet), has said yes by word. Their yes isn't in writing yet, and they haven't checked anything. Section 12 says what comes next. *(Update, 14 December 2026: their yes is in writing, for reviewing the rules only ([founders.md](founders.md), version 2). They still haven't checked anything.)*
 
 **In one line:** a qualified accountant who knows how small businesses keep their books (and, if I choose builders, how small house builders do). They join my team, write or approve the rules my AI Worker follows, and later check and sign my customers' months. In the academy, this person is my domain expert.
 
@@ -267,11 +267,11 @@ We agree the fee between us. A lawyer writes equity, liability and the agreement
 
 *Rewritten on 11 December 2026 by my co-founder: I chose builders in step 7, and my accountant has said yes by word.*
 
-1. Ask my accountant, myself, to confirm in a message that they join my team (step 7's test 8 rests on a verbal yes until then). I keep their message outside the repo and log it by role and date in my decision log.
+1. Ask my accountant, myself, to confirm in a message that they join my team (step 7's test 8 rests on a verbal yes until then). I keep their message outside the repo and log it by role and date in my decision log. *(Done 14 December 2026: a written yes to reviewing the rules. Partner or paid adviser is still open.)*
 2. Ask them the two questions from step 7: have they kept a builder's books, and can they introduce me to builders?
 3. Choose the two bars in section 3, and log them.
 4. Before my accountant reads my bio (`venture/founder-bio.md`), update it: it still says cafés.
-5. Rewrite my step 12 interview target and my bar for "useful" for builders, before any interview (step 7's notes track this).
+5. Rewrite my step 12 interview target and my bar for "useful" for builders, before any interview (step 7's notes track this). *(Done 12 and 13 December 2026: step 9's bars and step 11's target profile.)*
 
 ## Official sources
 

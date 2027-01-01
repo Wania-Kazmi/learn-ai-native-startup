@@ -2,10 +2,14 @@
 
 *Step 11, 13 December 2026. My co-founder's drafts, in English, my choice of 13 December 2026: I translate when I send. I send every message myself, by hand, one at a time, and my co-founder never contacts anyone. Words in [square brackets] are placeholders, or choices still open. No real name or number is ever written here: they stay in my private list outside the repo. Labels as in [target-profile.md](target-profile.md).*
 
+*(31 December 2026, my co-founder's change, before any message was sent: "before I build anything" is gone from messages 2, 3, 4, 5 and 9, and "first" from 6 and 7, because an early test version exists, with made-up data only. The post in message 5, message 8 and the note in message 9 now say that I'm starting a company, as rule 1 asks. In messages 1 and 2, my accountant asks a client before telling me that they are one.)*
+
+**Which goes first:** message 1, to my accountant, once I've made the choices at the end of this file. Message 4 (group 2) can go at the same time *(my co-founder's suggestion, 31 December 2026)*.
+
 ## The rules every message follows
 
 1. **Short and plain.** A message to a builder says who I am, why them, one small ask (20 minutes, on a call or in person) and gives an easy no, in five sentences at most.
-   - My message to my own accountant can be longer.
+   - My message to my own accountant, and the note they pass on (message 2), can be longer.
    - I count the sentences, and the LinkedIn note's 200 characters, again in the language I send.
    - A research-software seller advises five sentences or fewer for a first message ([Dovetail, June 2026](https://dovetail.com/customer-research/how-to-recruit-hard-to-reach-b2b-participants-for-user-interviews/), *vendor's claim*).
    - LinkedIn's own data on recruiters' messages found that those under 400 characters got 22% more replies than average ([LinkedIn, May 2022](https://www.linkedin.com/business/talent/blog/talent-strategy/these-inmails-get-best-response-rates), *vendor's claim*, about job offers).
@@ -37,37 +41,37 @@
 
 Unless my first session with them has already covered it ([expert-session-1.md](../expert-session-1.md)).
 
-> Assalam o alaikum. I'm ready to start my interviews with house builders: about 20 minutes each, to learn how they keep track of site payments today. I won't try to sell anything while I ask my questions. Could you introduce me to [how many] builders you know who build houses for clients, ideally with three to five houses under way at once? Please ask each one first whether they're happy to hear from me, and pass on their number only if they say yes, or give them mine. When you introduce someone, could you also tell me whether they're your client? I note that without names, because it may change how they answer. [What you'll see of what builders tell me, from choice 3 below.]
+> Assalam o alaikum. I'm ready to start my interviews with house builders: about 20 minutes each, to learn how they keep track of site payments today. I won't try to sell anything while I ask my questions. Could you introduce me to [how many] builders you know who build houses for clients, ideally with three to five houses under way at once? Please ask each one first whether they're happy to hear from me, and pass on their number only if they say yes, or give them mine. If someone you introduce is your client, please also ask whether they're happy for me to know that. I note it without names, because it may change how they answer. [What you'll see of what builders tell me, from choice 3 below.]
 
 *How many: mine to set. I need at least 7 or 8 interviews from group 1, and some builders will say no, won't reply or won't fit my profile, so I may ask for more ([target-profile.md](target-profile.md), whom first).*
 
 ### 2. A note my accountant, or anyone else who introduces me, can send to a builder, so the builder chooses
 
-> Assalam o alaikum. [My first name] is starting a company and, before building anything, is talking to house builders to learn how they keep track of payments on their sites. It's a 20-minute talk, by phone or in person. There's nothing to buy, and it's fine to say no. Are you happy to get a message from [my first name]? If yes, I'll pass on your number, or you can message [my first name] on [my number].
+> Assalam o alaikum. [My first name] is starting a company and is talking to house builders to learn how they keep track of payments on their sites. It's a 20-minute talk, by phone or in person. There's nothing to buy, and it's fine to say no. Are you happy to get a message from [my first name]? If yes, I'll pass on your number, or you can message [my first name] on [my number]. [Only to my accountant's own clients: Is it also all right if I tell [my first name] that you're my client?]
 
 ### 3. My first message to a builder who said yes
 
-> Assalam o alaikum [their name]. I'm [my first name]; [the person who introduced us] said you were happy for me to message you. I'm starting a company, and before I build anything I'm learning how house builders keep track of payments on their sites. Could I have 20 minutes of your time in the next two weeks, on a call or at your office? There's nothing to buy, and a no is completely fine.
+> Assalam o alaikum [their name]. I'm [my first name]; [the person who introduced us] said you were happy for me to message you. I'm starting a company, and I'm learning how house builders keep track of payments on their sites. Could I have 20 minutes of your time in the next two weeks, on a call or at your office? There's nothing to buy, and a no is completely fine.
 
 ### 4. A builder who builds for clients abroad (group 2)
 
 Through one channel they publish for enquiries, and only that one: the first of these they have, out of their page's messages, their website's form and their email. Never their WhatsApp number, unless they message me first or ask me to use it (rule 4).
 
-> Assalam o alaikum. I'm [my first name]. I saw that you build houses for clients who live abroad. I'm starting a company, and before I build anything I'm learning how house builders keep track of payments on their sites. Could I ask you about it for 20 minutes, on a call at a time that suits you? There's nothing to buy, and a no is fine.
+> Assalam o alaikum, I'm [my first name]. I saw that you build houses for clients who live abroad. I'm starting a company, and I'm learning how house builders keep track of payments on their sites. Could I ask you about it for 20 minutes, on a call at a time that suits you? There's nothing to buy, and a no is fine.
 
 ### 5. A Facebook group: the admins first, then one post
 
 To the admins:
 
-> Assalam o alaikum. I'm [my first name]. I'm starting a company and, before I build anything, I'd like to ask a few house builders in your group how they keep track of site payments: a 20-minute talk, with nothing to buy. May I post one short request? If not, no problem at all.
+> Assalam o alaikum. I'm [my first name]. I'm starting a company, and I'd like to ask a few house builders in your group how they keep track of site payments: a 20-minute talk, with nothing to buy. May I post one short request? If not, no problem at all.
 
 The post, once, only with their permission. It carries no number, so builders message me first (rule 4):
 
-> Builders who build houses for clients living abroad: I'm learning how builders keep track of payments on their sites, before I build anything. If you could spare 20 minutes for a call, please message me. There's nothing to buy. (Posted with the admins' permission.)
+> Builders who build houses for clients living abroad: I'm starting a company, and I'm learning how builders keep track of payments on their sites. If you could spare 20 minutes for a call, please message me. There's nothing to buy. (Posted with the admins' permission.)
 
 ### 6. In person, at a dealer's, a site or a fair
 
-> Assalam o alaikum, I'm [my first name]. I'm starting a company, and first I'm talking to house builders to learn how they keep track of payments on their sites. There's nothing to buy, and it's fine to say no. Could we talk for 20 minutes, now or another day?
+> Assalam o alaikum, I'm [my first name]. I'm starting a company, and I'm talking to house builders to learn how they keep track of payments on their sites. There's nothing to buy, and it's fine to say no. Could we talk for 20 minutes, now or another day?
 
 I write nothing down until they've heard my consent script and agreed ([consent.md](consent.md)).
 
@@ -75,19 +79,19 @@ I write nothing down until they've heard my consent script and agreed ([consent.
 
 In person, or through a channel they publish for enquiries. Never their WhatsApp number, unless they message me first or ask me to use it (rule 4).
 
-> Assalam o alaikum, I'm [my first name]. I'm starting a company, and first I'm talking to house builders to learn how they keep track of payments on their sites. Do you know any builders who might give me 20 minutes? If so, could you ask them first, and give them my number only if they're happy to hear from me? There's nothing to buy.
+> Assalam o alaikum, I'm [my first name]. I'm starting a company, and I'm talking to house builders to learn how they keep track of payments on their sites. Do you know any builders who might give me 20 minutes? If so, could you ask them first, and give them my number only if they're happy to hear from me? There's nothing to buy.
 
 ### 8. A clerk or site supervisor, after their owner's interview
 
 Face to face, at the end of the owner's interview or on site. Or by message, only once the owner has asked them and they've said yes to hearing from me (rule 4).
 
-> Assalam o alaikum. I'm [my first name]. I talked with [the owner] about how site payments are written down, and they said I could ask you too. Could I have 15 to 20 minutes to hear how you do it? It's fine to say no.
+> Assalam o alaikum, I'm [my first name]. I'm starting a company, and I'm learning how house builders keep track of payments on their sites. [The owner] said I could ask you too. Could I have 15 to 20 minutes to hear how you do it? There's nothing to buy, and it's fine to say no.
 
 Any promise about their employer goes in this message only once I've made choice 6 below.
 
 ### 9. LinkedIn: a connection note of 200 characters or fewer
 
-> Assalam o alaikum [name]. I'm learning how house builders keep track of site payments, before I build anything. Could I ask you about it for 20 minutes? Nothing to buy, and no is fine.
+> Assalam o alaikum [name]. I'm starting a company and learning how house builders keep track of site payments. Could I ask you about it for 20 minutes? Nothing to buy, and no is fine.
 
 ### Follow-ups and replies
 
@@ -116,7 +120,7 @@ Any promise about their employer goes in this message only once I've made choice
    *Since 14 December 2026 ([founders.md](../founders.md), version 2): a trial week my accountant checks is a promise that depends on their review, so we both approve it before I offer it. Their first commitment is a rule review only, so for now I can't promise any builder a week they check.*
 2. **20 or 30 minutes.** If my guide takes longer than 20 minutes in the rehearsal (instruction 5), I ask for 30 instead *(my co-founder's draft)*.
 3. **What my accountant sees of the builders they introduced.**
-   - [founders.md](../founders.md), version 2, says we both own the evidence. My accountant decides whether to introduce a builder, and we both approve any promise that depends on their review. My accountant read version 1 on 14 December 2026; their confirmation of version 2 is still to come.
+   - [founders.md](../founders.md), version 2, says we both own the evidence. My accountant decides whether to introduce a builder, and we both approve any promise that depends on their review. My accountant read version 1 on 14 December 2026; their confirmation of version 2.1 (31 December 2026) is still to come.
    - But an introduced builder may hold back on what their accountant's monthly check misses, if they think it will reach that accountant *(my co-founder's reading)*.
    - My fork is public, so anyone, my accountant included, can read my anonymized notes and the tracker.
    - My accountant knows whom they introduced, so the tracker's channel, contact order and dates would show which notes are theirs. I can limit what I send my accountant, not what they can read.
@@ -145,9 +149,11 @@ Every column takes a code, so no column can hold a name, a phone number, an emai
 | `segment` | `group-1`, `group-2`, `other` | My beachhead groups ([vertical-decision.md](../vertical-decision.md), section 3). `group-1`: builders my accountant knows, however I reached them. `group-2`: builders who build for clients living abroad and whom my accountant doesn't know. `other`: anyone else ([target-profile.md](target-profile.md), whom first, item 4). A clerk or supervisor takes their owner's segment |
 | `size_band` | `1to2`, `3to5`, `6plus`, `unknown` | Houses under way at the time of the interview. Only `3to5` is my target profile. Written in words, because a spreadsheet turns `1-2` and `3-5` into dates |
 | `channel` | `accountant`, `owner`, `referral`, `facebook`, `website`, `email`, `whatsapp`, `in-person`, `linkedin`, `other` | How I first reached them. `owner`: a clerk or supervisor whose owner introduced us. `referral`: a builder introduced by anyone but my accountant, such as an owner I interviewed or a dealer. `whatsapp`: only a builder who messaged me there first (rule 4) |
-| `accountants_client` | `yes`, `no`, `unknown` | Whether my accountant already works for them ([problem.md](../problem.md), before interview 1, item 8). A clerk or supervisor takes their owner's |
+| `accountants_client` | `yes`, `no`, `unknown` | Whether my accountant already works for them ([problem.md](../problem.md), before interview 1, item 8). `unknown` also when they'd rather I didn't know: I never guess it. A clerk or supervisor takes their owner's |
 | `consent` | `none-yet`, `notes`, `notes+recording`, `declined` | From my consent script ([consent.md](consent.md)). `declined`: they said no to notes |
 | `status` | `contacted`, `follow-up-1`, `follow-up-2`, `booked`, `done`, `no-reply`, `declined`, `withdrawn` | `declined`: they said no to talking. `withdrawn`: they asked me to delete what I wrote |
 | `date` | `YYYY-MM-DD` | The date of the latest change of status |
+
+When a person says no to notes or withdraws, I also set their `size_band` and `accountants_client` to `unknown`.
 
 I never add a column for an area, a city, a housing society, a client's country, or free notes. A few details together can point to one builder, which the research code above warns about for small samples ([ICC/ESOMAR code](https://community.esomar.org/uploads/public/knowledge-and-standards/codes-and-guidelines/ICCESOMAR-International-Code_English.pdf), article 6).

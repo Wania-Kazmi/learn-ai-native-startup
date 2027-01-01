@@ -59,7 +59,7 @@ The desk does not post to any books, pay anyone, prepare a tax filing or sign of
 | Checked | All three fields of a line are supported |
 | Waiting | At least one field is a question |
 | Looked at | A person accepted the line. Separate from Checked |
-| Draft | A rule no accountant has checked. Shown wherever a field rests on one |
+| Draft | A bookkeeping rule no accountant has checked. Shown wherever a field rests on one. *(31 December 2026, my co-founder's note: no accountant has checked any of the eighteen rules. Eight of them only repeat what a paper, a message, the bank's words, the builder or our reviewer says, so the desk doesn't count them as bookkeeping rules and shows no draft mark. Two of the ten marked ones, SITE-R and SITE-M, also only repeat what a paper or a message says. Where that line belongs is a question for my accountant: step 14's notes.)* |
 
 Money is held as a whole number of the smallest unit (85,000.00 is 8,500,000) and never as a fraction. A day is written `2026-11-23`. No currency sign is shown.
 
@@ -72,9 +72,11 @@ Money is held as a whole number of the smallest unit (85,000.00 is 8,500,000) an
 `importBankCsv(text, { fileName, dateOrder? })` returns `{ ok: true, export }` or `{ ok: false, problems }`. Each problem names a row and a field. One bad row refuses the whole file, because the totals could no longer be proved. The import never skips, repairs or merges a row.
 
 - **Layout.** Optional heading rows, then a header row, then one row per bank line, then an optional closing row. The header row is the first row that has a `Date` cell and a `Description` cell. It must also have `Debit` and `Credit`, and may have `Balance`.
-- **Heading rows** are kept as text. A heading row whose first cell reads "Opening balance" gives the opening balance from its second cell. A row whose first cell reads "Closing balance", before the header or after the last bank line, gives the closing balance.
+- **Heading rows** are kept as text. A heading row whose first cell reads "Opening balance" gives the opening balance from its second cell. A row whose first cell reads "Closing balance", before the header or after the last bank line, gives the closing balance. *(my co-founder's, 31 December 2026)* So does a row with a date like a payment's, when its description says exactly "Opening balance" or "Closing balance"; "Balance brought forward" and "Balance carried forward", with or without the word "balance", say the same, and so do "b/f" and "c/f". Such a row is never a payment. Every day in it is passed over, a value date too, and what is left must be one amount. Above the header row the description names a balance only when the row's Date cell holds a day.
 - **A bank line** needs a date, a description that is not empty, and exactly one of debit or credit. The amount must be above zero with at most two decimals.
 - **Dates.** `2026-11-23` and `23 Nov 2026` are read as written. `23/11/2026` is read only when the order is proved: some row has a first number above 12 (day first) or a second number above 12 (month first), and no row says the opposite. If the file does not prove it and `dateOrder` is not given, that is a problem: the desk does not guess day and month.
+- **What else refuses a file.** *(my co-founder's, 31 December 2026)* Each of these can move an amount to another line or lose a row without a sign, so the file is refused and the row named: a quotation mark out of place, or a cell that runs over more than one line; a row with more or fewer cells than the header (except as Excel saves: it leaves out the last columns of a block of 16 rows when no row of the block fills them; and except when every row has the same number and a balance on every row, or a payment, shows that none is out of place); an amount in a column with no name; an amount split at its own comma, such as 1 and 500.00; a last amount without the two decimals all others have, where the file ends with no line break, so it may be cut off there; a payment above the header row; a header row that names a column twice; a balance row with more than one amount (its one amount is read from any cell); a file whose rows run from the newest day to the oldest; and a file that isn't saved as UTF-8 text, whose letters could be read wrong. A file whose cells are separated by semicolons or tabs is refused too, and told so. `test/broken-rows.test.ts` holds the examples.
+- **What the import can't see.** *(my co-founder's, 31 December 2026)* A file cut off exactly at the end of a row, or inside its last amount when no other amount has decimals or the file has no other amount; one comma too many or too few in a last row that stands alone in Excel's block of 16; and a payment whose words are exactly one of the balance names above, which is read as a balance. Balances in the file show all of these.
 - **Twin rows.** Two rows equal in date, description and amount are both kept. The later one gets the notice "Looks the same as line N".
 - **Balances.** If a row has a balance, it must equal the balance before it plus money in, less money out. If opening and closing are given, opening plus in less out must equal closing.
 - **Control totals** (count, money out, money in) are added up once, at import. Nothing later changes them.
@@ -169,6 +171,12 @@ For every line with no linked paper, the desk also lists papers that look close 
 
 **Cash and a bill.** For a cash withdrawal: if exactly one usable receipt says an amount was paid before, equal to the withdrawal and dated within 3 days of it, and no other cash line fits that receipt, the desk asks: "Is this the same money?" On "Yes" the cash line is linked to that bill by the builder's word.
 
+*(my co-founder's, 31 December 2026)* **What a person said about a paper holds.** When the builder says a paper is not for a payment, or our reviewer unlinks it, the desk never links those two again by itself: only a person can. When the builder says a paper is for a payment, it stays there for as long as the two still fit the way the desk asked about, whatever else comes to fit either of them later: the desk makes its own links last, and never with a paper that people's answers and links have used up. Only our reviewer's own link or unlink on the same payment outranks the builder's word. The reason the builder gave, such as a part payment, is said on that payment only. A paper that both of them put on one payment backs it once. **Unlink** takes a paper from the one payment on the screen, so another payment the same paper backs keeps it. A paper our reviewer linked by hand can still back a second payment, as far as its total goes (rule 7).
+
+*(my co-founder's, 31 December 2026)* **A link by hand never takes a paper from another payment.** Where the total does not cover both, the link is refused and the reason names the payment the paper backs now, so our reviewer can unlink it there first. And when a bill fits two payments, the desk doesn't link the second one by itself once our reviewer has linked the first: that may be one bill paid twice.
+
+*(my co-founder's, 31 December 2026)* **What "Nearly the same, not linked" lists.** Also a paper that backs another payment, while it has room for this one, with the line it backs; and a paper our reviewer unlinked from this payment, so that a mistake can be put right. On a cash line, "Link" is offered only for a bill the builder said the cash paid: nothing but their word ties a bill to cash.
+
 ### 8.4 How a message is tied
 
 A message is tied to one line in one of two ways:
@@ -242,6 +250,10 @@ One payment shows as one card. In this order:
 
 Every question offers **"I am not sure"**, which fills nothing and keeps the line waiting. No choice is ever chosen in advance, ranked or marked as likely. Choices appear in a fixed order.
 
+*(my co-founder's, 31 December 2026)* After "I am not sure" the builder's page goes on to the next question and doesn't ask that one again; our reviewer's page keeps it, after the open ones. When our reviewer turns a filled field back into a question, the reason shown is that our reviewer wants to hear it from the builder, since the desk did have something. When our reviewer reopens an answer to a line's own question (items 2 and 4), the same question is asked again, and never "What did this payment buy" for cash or a transfer to the owner. Money in that the builder called a loan, their own money, a move from another account or something else is not asked about as a client's payment any more.
+
+*(my co-founder's, 31 December 2026)* "I am not sure" holds a question back only until our reviewer next asks about one of its fields, or reopens one: then the builder's page asks it again.
+
 ### 8.7 The questions and what each answer does (draft wherever a category is set)
 
 | Question | Choices and results |
@@ -262,6 +274,8 @@ Every question offers **"I am not sure"**, which fills nothing and keeps the lin
 | **Which purchase was refunded** | A line: Site and Category follow it. An older purchase, not in this week: asks which site and which category |
 | **The evidence disagrees** | Each value shown. For a site: also "More than one site" |
 
+*(my co-founder's, 31 December 2026)* A "Yes" to **Is this the paper** is refused when the payment is more than the paper's total (8.3, rule 7). The reason says so, nothing is filled, and the paper stays listed as nearly the same.
+
 ### 8.8 How answers and a reviewer's actions are applied
 
 Actions are numbered and replayed in order by one pure function. The same input and actions always give the same result and the same file.
@@ -269,6 +283,12 @@ Actions are numbered and replayed in order by one pure function. The same input 
 - An action is rejected, and changes nothing, when it carries another week's fingerprint, names a question or choice that does not exist at that moment, breaks the backing cap, or is a correction with no basis. Rejected actions are listed.
 - The same action twice equals once. The latest action on a field wins.
 - An answer fills only the fields its question settles, shows as "the builder's answer" and keeps the answer as its evidence. If the desk's evidence says otherwise, the answer stays and the screen shows that they differ.
+- *(my co-founder's, 31 December 2026)* **An answer counts in full.** When its row in 8.7 also names a field that was filled before, a value the desk found that says the same stays on its own evidence, and one that says something else gives way to the answer, or goes to the reviewer where the row says so. What the old value rested on is shown beside the answer, on the screen and in the spreadsheet's Evidence column. Before this, "Something for me or my home" could leave a payment Checked as steel for House 3. `test/answers.test.ts` tries every answer on every filled field of the sample week.
+- *(my co-founder's, 31 December 2026)* **Reopen takes a whole answer back.** When our reviewer reopens a field that an answer filled, or asks the builder about it, the week is worked out again as if that answer had never been given. Everything it filled goes back together, to what the desk had or to an earlier answer, so "Something for me or my home" can never stay on Site after What for went back to steel. Two exceptions: when the question that is asked next covers only part of the answer (a category alone, or the site of a work phone), the rest of the answer stays; and a paper that an answer linked stays linked, because unlinking it is an action of its own. The answer that was taken back stays on the list, under "Taken back by our reviewer", and counts for nothing. "An older purchase", which fills nothing by itself, is taken back in the same way. **Undo**, beside the answer just saved, is another thing: it takes back that one answer, or nothing when something came after it, from this window or another.
+- *(my co-founder's, 31 December 2026)* **A correction stands on what our reviewer named.** While that paper, message or bank line is set aside, the correction does not count: the field is as it was before it, and a notice says why. Once it is put back, the correction counts again.
+- *(my co-founder's, 31 December 2026)* **"More than one site" names no site.** Where a linked paper names them, the desk shows the paper's names, with the paper's own words as evidence beside the answer or the correction.
+- *(my co-founder's, 31 December 2026)* **"Looked at" ends when a field is reopened or asked about,** and does not come back by itself, even with the same answer: nobody has looked at that one yet. A payment with nothing filled is never "Looked at".
+- *(my co-founder's, 31 December 2026)* **An old value is never pushed aside in silence.** When an answer sends a field to our reviewer and the desk or our reviewer had a value there, the task names the old value.
 - **A reviewer may:** link one paper to more than one line, as long as the amounts stay within the paper's total (a link past the total is rejected); accept a line (it becomes "Looked at"; an acceptance holds only while the values it saw stay the same); correct a field with a basis; turn a filled field back into a question; undo their own mark; link or unlink a paper within the backing cap; set a piece of evidence aside or put it back; confirm or type a reading; enter an answer the builder gave by voice (shown as "entered by the reviewer").
 - **A reviewer may not:** change, add, merge or delete a bank line; fill a field with no basis; accept a question; export while a hard check fails.
 
@@ -293,7 +313,7 @@ Run at the end of every build. The download is refused when a hard check fails.
 
 Soft (shown, never block): receipts with no bank payment, messages not used, twin rows, rejected actions, lines nobody has looked at.
 
-Each hard check has a sabotage test: break one thing on a copy of a good result and the check must fail.
+Each hard check has a sabotage test: break one thing on a copy of a good result and the check must fail. *(my co-founder's, 31 December 2026)* K3 fails with K2 when an amount is changed, and K8 with K5 when a quote is false; K8 also fails when a value says it came from a model.
 
 ## 10. The spreadsheet
 
@@ -311,6 +331,8 @@ No. | Date | Bank description | Money out | Money in | Balance | Status | What f
 
 Question | Payment no. | Date | Bank description | Money out | Money in | About | Question | What we already have | Why we ask | Answers offered | Who answers | Answer | Entered by | Status
 
+*(my co-founder's, 31 December 2026)* **A question keeps its number.** Questions are numbered in the bank's order when they are first asked. A question that comes up later gets the next free number, so a builder who answers "Q3: House 2" by message always means the same question. Status is Open, Not sure yet, Answered, or Taken back by our reviewer.
+
 Then two short lists: "Receipts with no bank payment in this export" (with the reason) and "Messages we read and did not use".
 
 **Measured twice.** The proof compares the import's control totals with totals taken from the spreadsheet's own rows, and again from the written file read back. A check that compares data with itself proves nothing.
@@ -318,6 +340,8 @@ Then two short lists: "Receipts with no bank payment in this export" (with the r
 ## 11. Money by site
 
 Built from the result only. Groups: each site, Shared between sites, Office, Not a site cost, and **Site not known yet** (every line whose Site is a question). Every unit of money out lands in exactly one group. Waiting money is never spread across houses and never left out. Money in is shown apart and never taken off a site.
+
+*(my co-founder's, 31 December 2026)* Under the table the page says how much of the money rests on a paper, a message, the bank's words, or the builder's word alone, and who each open payment waits for, the builder or our reviewer. A payment whose filled fields all rest on an answer counts as the builder's word, also when a paper is linked to it: the paper then shows an amount, not what was decided.
 
 The page says "Money paid from this bank account this week", never "the cost of House 3". It adds: "This follows payments, not deliveries. Cash paid on site and unpaid bills are not included. Do not use these figures to bill a client or to judge a house's profit."
 
@@ -334,7 +358,7 @@ The page says "Money paid from this bank account this week", never "the cost of 
 | ask | asked | Asked, and right to ask |
 | ask | any value | **Guessed** |
 
-Also shown: questions and taps needed to finish the week; papers linked right, linked wrong (must be 0) and rightly left unlinked; and, after a scripted set of answers, how many lines are Checked and equal to the expected final values. A test fails the build when Guessed or Wrong is above 0.
+Also shown: questions and taps needed to finish the week; papers linked right, linked wrong (must be 0) and rightly left unlinked; and, after a scripted set of answers, how many lines are Checked and equal to the expected final values. A test fails when Guessed or Wrong is above 0.
 
 ## 13. Things that are always true
 

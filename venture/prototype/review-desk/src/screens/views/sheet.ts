@@ -4,7 +4,7 @@
 import { formatMoney } from "../../core/money.ts";
 import type { CellValue, SheetSpec } from "../../core/xlsx.ts";
 import { cx, h, type Child } from "../h.ts";
-import { sheetModel, type Break } from "../models.ts";
+import { refusedActions, sheetModel, type Break } from "../models.ts";
 import { button, mark, statusLine, stopBar, topbar, type Ctx } from "../parts.ts";
 import { WORDS, allLinesOnFirstTab, fileNote, lookedAtOf, stillWaiting } from "../words.ts";
 
@@ -170,6 +170,8 @@ export function renderSheet(ctx: Ctx): HTMLElement {
     ),
   );
 
+  // An action that could not be applied is never dropped without a word, such as an answer an older version saved.
+  const refused = refusedActions(actions, result);
   const [first, second] = model.workbook.sheets;
   const questionRows = second.rows.filter((row) => /^Q\d+$/.test(String(row[0] ?? ""))).length;
 
@@ -193,6 +195,9 @@ export function renderSheet(ctx: Ctx): HTMLElement {
           checks,
           h("p", { class: "label" }, "Also true now. These two are facts, not conditions"),
           facts,
+          refused.length > 0
+            ? [h("p", { class: "label" }, WORDS.sheet.lists.rejected), h("ul", { class: "prooflist" }, refused.map((words) => h("li", { class: "prooflist__row" }, mark("ask"), h("span", {}, words)))), h("p", { class: "second" }, WORDS.sheet.listsNote)]
+            : null,
           handOver,
           h("p", { class: "second" }, WORDS.notes.limits.all),
         ),
