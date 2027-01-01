@@ -262,4 +262,4 @@ The step asks for four checks. Four more things came up.
 | When a company moves to release `week-worker.v2`, whose weeks go back with the spreadsheet. Every company starts on `week-worker.v1`, whose weeks go back without one (`../spec.md`, sections 11.4 and 14) *(added 31 December 2026)* | Before the first pilot week |
 | How I press the stop switch, which only the tests reach today (`../spec.md`, section 11.8) *(added 31 December 2026)* | Before the first real week |
 | My foundation: Pi Durable, the OpenAI Agents SDK or Claude Managed Agents | After step 16's live run |
-| Where my Neon project and R2 papers are kept | Before the first real record |
+| Where my Neon project and R2 papers are kept. If I choose another region for Neon, `src/where.ts` changes before the first week is made there (`../spec.md`, section 6) *(added 1 January 2027)* | Before the first real record |

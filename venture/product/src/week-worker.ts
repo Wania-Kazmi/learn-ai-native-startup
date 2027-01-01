@@ -82,6 +82,7 @@ import type { PaperMediaType } from "./week/media";
 import type { BankWeek } from "./tools/for-people";
 import { parseReaderAnswer } from "./week/reading";
 import { canBeKept, NOT_KEPT_WORDS } from "./week/text";
+import { NEAR_THE_DATABASE } from "./where";
 
 // At most 12 tool rounds a run (spec.md, section 7).
 export const MAX_TOOL_ROUNDS = 12;
@@ -736,12 +737,21 @@ export class WeekWorker extends DurableObject<Env> {
 	// and step 19's local run. Each says which payment or paper it is about, in the builder's own records,
 	// read through the door; if they can't be read now, the questions still come, without it.
 	async builderQuestions(): Promise<BuilderQuestion[]> {
-		const { week } = this.#parts();
-		const answers = answersIn(await this.process.caseFile(week));
-		const open = (await this.records.weekQuestions(week)).filter(
-			(question) => question.status === "open" && question.about.kind !== "week" && answers[question.id] === undefined,
-		);
+		const open = await this.#unanswered();
 		return open.length === 0 ? [] : this.#asWords(open, await this.#weekView());
+	}
+
+	// The IDs of those questions alone, for a tool that only needs to know which still wait: the builder's
+	// records aren't read for it.
+	async waitingQuestions(): Promise<string[]> {
+		return (await this.#unanswered()).map(({ id }) => id);
+	}
+
+	async #unanswered(): Promise<WeekQuestion[]> {
+		const { week } = this.#parts();
+		const [records, questions] = await Promise.all([this.process.caseFile(week), this.records.weekQuestions(week)]);
+		const answers = answersIn(records);
+		return questions.filter((question) => question.status === "open" && question.about.kind !== "week" && answers[question.id] === undefined);
 	}
 
 	// How many of the week's questions for the builder no rule has settled yet, answered or not: an answer
@@ -825,7 +835,7 @@ export class WeekWorker extends DurableObject<Env> {
 	}
 
 	#coordinator(): ProcessCoordinator {
-		return exports.Coordinator.getByName(COORDINATOR_NAME) as unknown as ProcessCoordinator;
+		return exports.Coordinator.getByName(COORDINATOR_NAME, NEAR_THE_DATABASE) as unknown as ProcessCoordinator;
 	}
 
 	// The hourly check visits every week the coordinator tracks: from its export, until nothing more can
@@ -896,7 +906,7 @@ export class WeekWorker extends DurableObject<Env> {
 					throw new RefusedEvent(`The outbox event ${event.id} doesn't name this week's process.`);
 				}
 				try {
-					await exports.WeekCheck.create({ id: process, params: { company, week, run } });
+					await exports.WeekCheck.create({ id: process, params: { company, week, run }, ...NEAR_THE_DATABASE });
 				} catch (error) {
 					// The Workflow exists: an earlier try made it, and this one finds it.
 					if (!/already_exists/.test(message(error))) throw error;

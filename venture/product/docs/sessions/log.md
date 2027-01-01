@@ -526,3 +526,31 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Tests:** the last run, on 1 January 2027. `npm test`: 1,206 passed, in 65 files, with 1 expected fail and 1 skipped (both step 16's, as before). `npm run typecheck` and the types of every other part: no errors. The review desk: 714 passed.
 - **Scope or architecture touched?** The scope's list didn't change. `docs/architecture.md` was corrected to say what the code does.
 - **Left open:** a new upload, with my yes. One made-up week still waits online, and `src/process/week-check.ts` changed under it: the names and the order of its steps on the normal path are the same, but one step saves something new. So by `spec.md`, section 11.1, the upload waits until that week has ended, about 2 January 2027, unless I say yes earlier. Then the screenshots of step 22.
+
+## 2027-01-01: the review's fixes online, and a week that opens faster
+
+**Tool:** Claude Code, with AI readers that could only read files. **Step:** 22
+
+**Goal:** put the review's fixes on the online test version, and make a week open faster there.
+
+**Done when:** the online version has both, the made-up week 2026-W52 still waits there with its questions, and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session, unless I say yes:** any deploy; live models; a migration; my tests in `test/`, my decisions and my own words.
+
+**The plan:** none was written down and approved before the change, as this template asks. My co-founder found the slowness while it checked the first upload, and told me in the chat that it would fix it before step 22's pictures.
+
+**Result:** 1 January 2027
+
+- **Done when met?** Yes.
+- **What changed:**
+  - Where the product runs: new `src/where.ts`; `cloudflare.config.ts`; and every call that can be the first to reach a week's object, its Workflow, a person's half-finished answers or the coordinator (`src/api.ts`, `src/jobs-door.ts`, `src/mcp.ts`, `src/review.ts`, `src/week-worker.ts`, `src/process/`). No step of a week's process changed its name, its order or what it saves.
+  - Fewer questions to the database, and side by side: `src/week-worker.ts`, `src/tools/for-people.ts`, `src/tools/for-the-screen.ts`.
+  - Tests, in `cofounder-tests/`: `week-words.spec.ts`, `worker.spec.ts` and `screens/settings.spec.tsx`. Each new one was seen to fail without its change.
+  - `spec.md` (sections 6 and 11.1, and "Mine to decide") and `docs/architecture.md`.
+- **Online:** two uploads, each with my yes, at 11:45 and 13:13. The times before and after are in `venture/docs/review-steps-00-21.md`, "Online, on 1 January 2027".
+- **Decisions:** the two rows of 1 January 2027 in `venture/docs/decision-log.md`.
+- **Assumptions not yet checked:** how fast a new week with questions in it opens, since the one that was timed had nothing in it. Online, no week has been checked since the two uploads, and no file or receipt was sent there.
+- **Tests:** everything `npm test` runs, in parts side by side: 1,215 passed, in 65 files, with 1 expected fail and 1 skipped (both step 16's, as before). The types of every part: no errors.
+- **Scope or architecture touched?** Where the product runs: the second of those two rows.
+- **Step 22's pictures,** the same day, with my yes: my co-founder took them in my own Claude and ChatGPT on 2026-W52, between 14:51 and 22:22. Three made-up answers were recorded online: one in words in Claude, one from the screen in ChatGPT and one from the screen in Claude. What was seen is in step 22's `NOTES.md`, "Instruction 5" and "Known limits".
+- **Left open for next time:** whether 2026-W52's second check ran by itself online, after its wait ended on 2 January 2027, 00:35, my time; and the same review in words in an app without screens.

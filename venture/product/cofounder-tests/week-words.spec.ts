@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import type { DraftAnswer, WeekData } from "../src/screens/data";
 import { type AskedQuestion, type AskedWeek, type BankWeek, getReceiptUploadLink, getWeekStatus, type PersonContext, showWeekScreen } from "../src/tools/for-people";
-import { sendAnswers } from "../src/tools/for-the-screen";
+import { saveAnswerDraft, sendAnswers } from "../src/tools/for-the-screen";
 
 const NOW = Date.parse("2026-12-31T10:00:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -29,6 +29,7 @@ function made({ process = {}, open = ONE, unsettled = open.length, review, bankW
 	const asked: AskedWeek = {
 		processState: async () => ({ state: "started", stateAt: NOW - HOUR, exportInAt: 1, sentEverythingAt: 1, answersAwaitedAt: null, answersIn: false, ...process }),
 		builderQuestions: async () => open,
+		waitingQuestions: async () => open.map(({ id }) => id),
 		unsettled: async () => unsettled,
 		approvals: async () => (review === undefined ? [] : [{ reviewer: "reviewer:r1", status: review, expiresAt: NOW + HOUR, link: "/review?token=made-up" }]),
 		bankWeek,
@@ -172,5 +173,48 @@ describe("answers sent from the screen", () => {
 	it("count the questions without an answer, never as open ones", async () => {
 		const { text } = await send(made());
 		expect(text).toBe("1 of 1 answers recorded. Questions still without an answer: 1.");
+	});
+});
+
+// Each question to the week's object takes trips of its own to the database. Found online on 1 January 2027,
+// where opening a week took 13 seconds.
+describe("how the tools ask the week's object", () => {
+	const weeks: [string, Made][] = [
+		["whose check is under way", {}],
+		["whose check hasn't begun", { process: { state: "waiting" } }],
+		["approved on step 18's release, which has no process", { process: { state: "waiting" }, review: "approved" }],
+	];
+	it.each(weeks)("asks everything the screen shows side by side, and once, for a week %s", async (_which, week) => {
+		const context = made(week);
+		const six = ["processState", "builderQuestions", "unsettled", "approvals", "bankWeek", "drafts"];
+		const asked: string[] = [];
+		let everyoneAsked = () => {};
+		const together = new Promise<void>((resolve) => {
+			everyoneAsked = resolve;
+		});
+		// Each answers only once all six were asked, or never.
+		const holdBack = (on: object, method: string, name: string) => {
+			const methods = on as Record<string, (...given: unknown[]) => Promise<unknown>>;
+			const answer = methods[method];
+			methods[method] = async (...given) => {
+				asked.push(name);
+				if (asked.length === six.length) everyoneAsked();
+				await Promise.race([together, new Promise((_, reject) => setTimeout(() => reject(new Error(`Only ${asked.join(", ")} asked so far.`)), 500))]);
+				return answer?.(...given);
+			};
+		};
+		for (const name of six.slice(0, 5)) holdBack(context.asked, name, name);
+		holdBack(context.drafts, "read", "drafts");
+		await shown(context);
+		expect([...asked].sort()).toEqual([...six].sort());
+	});
+
+	it("keeps a draft, and counts what is left after Send, without reading the builder's records", async () => {
+		const context = made();
+		(context.asked as { builderQuestions: unknown }).builderQuestions = async () => Promise.reject(new Error("The builder's records were read."));
+		expect(await saveAnswerDraft.ask({ question: "field:L01:site", words: "House 2" }, context)).toMatchObject({ data: { saved: true } });
+		expect((await saveAnswerDraft.ask({ question: "field:L09:site", words: "House 2" }, context)).isError).toBe(true);
+		const sent = await sendAnswers.ask({ sendId: "made-up-send-01", answers: [{ question: "field:L01:site", words: "House 2" }] }, context);
+		expect(sent.data).toMatchObject({ results: [{ status: "recorded" }], open: 1 });
 	});
 });

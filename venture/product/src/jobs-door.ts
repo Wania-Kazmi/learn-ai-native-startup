@@ -21,6 +21,7 @@ import { z } from "zod";
 import { recordedPi } from "./recorded";
 import { MAX_PAPER_BYTES } from "./week/media";
 import { weekObjectName } from "./week-worker";
+import { NEAR_THE_DATABASE } from "./where";
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
@@ -108,8 +109,8 @@ export async function jobsDoor(request: Request, env: Env): Promise<Response | u
 		return new Response("The body isn't JSON.", { status: 400 });
 	}
 	const path = url.pathname as Route;
-	const worker = (week: string) => exports.WeekWorker.getByName(weekObjectName(JOBS_COMPANY, week));
-	const process = () => exports.WeekWorker.getByName(weekObjectName(PROCESS_COMPANY, PROCESS_WEEK));
+	const worker = (week: string) => exports.WeekWorker.getByName(weekObjectName(JOBS_COMPANY, week), NEAR_THE_DATABASE);
+	const process = () => exports.WeekWorker.getByName(weekObjectName(PROCESS_COMPANY, PROCESS_WEEK), NEAR_THE_DATABASE);
 	switch (path) {
 		case "/jobs/week": {
 			const parsed = Routes[path].safeParse(body);

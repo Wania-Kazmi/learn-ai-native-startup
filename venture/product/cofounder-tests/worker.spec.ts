@@ -2,11 +2,13 @@
 // outside my test/ and change none of my tests: mine to read, and to move into test/ if I keep
 // them. This file: the worker for one checked week, with recorded model answers only
 // (src/recorded.ts), on the `fake` adapter. Made-up data only.
-import { abortAllDurableObjects } from "cloudflare:test";
+import { abortAllDurableObjects, runInDurableObject } from "cloudflare:test";
+import { exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { whereItStands } from "../src/process/case-file";
 import type { CaseRecord, ProcessRecord } from "../src/process/records";
 import { recordedReader } from "../src/recorded";
+import { weekObjectName } from "../src/week-worker";
 import { asOwner, PRINCIPALS, questions, seedCompany, workerOutcomes, workerSteps } from "../test/helpers/db";
 import { loadFake } from "../test/helpers/fake";
 import { until } from "../test/helpers/wait";
@@ -163,6 +165,67 @@ describe("what the case file says a week waits for (spec.md, section 11.9)", () 
 		expect(waits(["field:L02:site"])).toMatch(/^the builder's answers/);
 		expect(waits(["field:L01:for"])).toMatch(/^the week's second check/);
 	});
+});
+
+// Each read takes trips of its own to the database. Found online on 1 January 2027, where opening a week took
+// 13 seconds. The tools' side of it is in cofounder-tests/week-words.spec.ts.
+describe("what the week's object reads to say which questions wait", () => {
+	const withQuestions = async (company: string) => {
+		const worker = await importTheWeek(company);
+		script([{ call: "check_week" }, { say: "Checked." }]);
+		await worker.start("Check this week.", `op-check-${company}`);
+		expect(await worker.result(`op-check-${company}`)).toMatchObject({ status: "done" });
+		return exports.WeekWorker.getByName(weekObjectName(company, WEEK));
+	};
+
+	it(
+		"never the builder's own records, when only the questions' IDs are asked for",
+		async () => {
+			const fake = await loadFake();
+			const company = await seedCompany();
+			const week = await withQuestions(company);
+			fake.cantRead(company, "made-up", 1);
+			const waiting = await week.waitingQuestions();
+			expect(waiting.length).toBeGreaterThan(0);
+			// The one read that fails is still to come: these questions come without their payments.
+			expect((await week.builderQuestions()).filter(({ line }) => line !== undefined)).toEqual([]);
+			const questions = await week.builderQuestions();
+			expect(questions.map(({ id }) => id)).toEqual(waiting);
+			expect(questions.every(({ line }) => line !== undefined)).toBe(true);
+		},
+		LONG,
+	);
+
+	it(
+		"the case file and the questions side by side",
+		async () => {
+			const company = await seedCompany();
+			const week = await withQuestions(company);
+			const asked: string[] = [];
+			await runInDurableObject(week, async (object) => {
+				let bothAsked = () => {};
+				const together = new Promise<void>((resolve) => {
+					bothAsked = resolve;
+				});
+				// Each answers only once both were asked, or never.
+				const holdBack = (on: object, method: string) => {
+					const methods = on as Record<string, (...given: unknown[]) => Promise<unknown>>;
+					const answer = methods[method];
+					methods[method] = async (...given) => {
+						asked.push(method);
+						if (asked.length === 2) bothAsked();
+						await Promise.race([together, new Promise((_, reject) => setTimeout(() => reject(new Error(`Only ${asked.join(", ")} asked so far.`)), 500))]);
+						return answer?.(...given);
+					};
+				};
+				holdBack(object.process, "caseFile");
+				holdBack(object.records, "weekQuestions");
+				expect((await object.waitingQuestions()).length).toBeGreaterThan(0);
+			});
+			expect([...asked].sort()).toEqual(["caseFile", "weekQuestions"]);
+		},
+		LONG,
+	);
 });
 
 describe("an outside service's own words never reach the model or an upload's answer", () => {

@@ -26,7 +26,8 @@ I chose the builder first. The other side:
 - **No approve button in the chat.** The step describes one, shown only to the person who may approve. Mine opens the review page instead.
 - **No suggested answers.** No bookkeeping rule is approved yet, and Ledger Desk never guesses.
 - **The screen's tests don't run in CI yet** (a check that runs by itself at every upload). They run with `npm test` on my Mac; step 30 adds CI.
-- **No test covers the visible focus ring or the phone width.** The width was looked at in a real browser; the ring is one line in `style.css`, and nobody has noted looking at it.
+- **No test covers the visible focus ring or the phone width.** The width was looked at in a real browser. The ring is one line in `style.css`. On 1 January 2027 my co-founder saw it in Claude on a text box and, moving with the Tab key, on a tick box and the Send button. In ChatGPT it saw it on a text box.
+- **The review in words wasn't done with the screens turned off.** The step asks for that, or for an app without screens. My co-founder saw no such switch in Claude's chat, and can't open Claude's settings. So it gave one answer in words, in the chat where the screen was already open. That the same work can be done with no screen is tested on the server only (`test/screens/week-screen.spec.ts`, test 1).
 
 ## Instruction 2: the screen on paper
 
@@ -67,12 +68,21 @@ My co-founder and fresh AI reviewers read the step again, fixes included. They f
 
 I said yes to the upload on 30 December 2026.
 
-- **At first neither app showed the screen,** only words. Both had been connected before the screen existed. After I removed Ledger Desk from Claude and added it again, the screen opened there. It also opens in ChatGPT, the same screen in both (31 December 2026). Any builder who is already connected would have to do the same after a change like this one.
+- **At first neither app showed the screen,** only words. Both had been connected before the screen existed. After I removed Ledger Desk from Claude and added it again, the screen opened there. It also opens in ChatGPT, the same screen in both (31 December 2026). Any builder who is already connected would have to do the same after a change like this one. *(1 January 2027: not after every change. That day's two uploads changed some words and the screen, and added no tool. Claude read the tools and the screen again by itself. In ChatGPT my co-founder first pressed "Refresh tools", in ChatGPT's own settings, so nobody knows whether it would have done so by itself.)*
 - **Online, a week's check could never have finished:** no live model runs there, and nothing gave the test model its answers. My co-founder found it before I pressed "I've sent everything". Now the online version takes one fixed step, "check the week" (`venture/product/src/fixed-check.ts`), and the questions come from Ledger Desk's own code. No model reads a receipt there.
+- **Opening a week took 12 to 15 seconds** *(1 January 2027)*. The week's object had been made far from the database, and each question to the database is up to nine trips there and back. Since that day, 13:13, with my yes, Ledger Desk runs next to its database: a week nobody had opened before, with nothing in it, took 1.3 seconds the first time and about half a second after that. 2026-W52 stays at about 10, because an object stays where it was made (`venture/docs/review-steps-00-21.md`, "Online, on 1 January 2027").
+- **The pictures, 1 January 2027,** on the made-up week 2026-W52, with the review's fixes online. With my yes, my co-founder took them in my own Claude and ChatGPT, and typed the made-up answers. In the order they were taken:
+  1. `claude.png`, 14:51: 9 questions. "House 2" is typed on the screen in Claude, and not sent.
+  2. `text.png`, 14:53, in the same chat: another question answered in words. Claude recorded it without the screen and said which 8 were left.
+  3. `chatgpt.png`, 21:59: the unsent "House 2" from Claude, waiting on the screen in ChatGPT.
+  4. `chatgpt-sent.png`, 22:00: "House 2" sent from ChatGPT, 7 questions left.
+  5. `claude-sent.png`, 22:22: the old chat in Claude opened again. Its screen first showed the 9 questions of the afternoon and then, by itself, the 7 that were left. A third answer was typed there and sent with the keyboard: 6 left.
 
 ## Known limits
 
 - **Hiding a tool depends on the AI app.** One that doesn't know screens may offer the two hidden tools to its AI. The server still checks who is asking, and each tool's description says not to call it, but nothing can prove that a person pressed the button.
+- **ChatGPT shows a notice** in its own settings, where it lists Ledger Desk *(seen 1 January 2027)*: "These private tools can't render their widgets: save_answer_draft, send_answers". Both hidden tools worked in ChatGPT all the same, and the MCP Apps package writes its own example of a hidden tool as mine are written.
+- **For some seconds after "Send",** the grey lines above the questions still give the old number of answers that "aren't settled yet" *(seen 1 January 2027, in both apps)*. They are right once the screen has read the week again, about ten seconds later on 2026-W52. The bold number of questions left is right at once.
 - **The 64 KB limit, 30 questions, 100 payments and 30 days** are my co-founder's defaults.
 - **An answer can be changed only in a chat whose AI knows its question** *(added 31 December 2026)*: one of the first 30 it was given, or one answered on the screen opened there. For any other, as in a new chat, the builder writes a message on Ledger Desk's page.
 - **Two companies** *(added 1 January 2027)*. If someone belongs to two companies and connects their app to the other one while an old chat or screen is open, the screen's Send button sends nothing and says so. But a draft typed before the screen notices, and an answer given in words, still go to that other company. Whether the server should refuse those two as well is mine to decide (`venture/product/docs/screens.md`, "The text answer behind it").
@@ -80,9 +90,9 @@ I said yes to the upload on 30 December 2026.
 ## Waiting for me
 
 1. Confirm or change the sketch in `venture/product/docs/screens.md`, and write "Done when" and my answer above.
-2. **Instruction 5:** it is online, and the screen opens in both apps. The version online is from before the review of 31 December, so its fixes aren't in it. My co-founder uploads it again, with my yes, before I take the three pictures. Still to do, on the made-up week 2026-W52: type one answer in Claude without sending it, see it waiting in ChatGPT and send it there, then answer one question in words only. Save `claude.png`, `chatgpt.png` and `text.png` here. That week waits for answers until about 2 January 2027, 00:35, my time. After that it goes to our reviewer, and the pictures need another made-up week.
+2. **Instruction 5:** the screen was used in both apps, and I look at the five pictures before I commit them. One part is left, and my co-founder can try it: the same review in words in an app without screens, such as Claude Code.
 3. **Instruction 6:** the talk-through. **Instruction 7:** accept or change the grades below: my co-founder ran the end-of-step rounds on 31 December 2026.
-4. The practice questions and the reflection.
+4. The practice questions, what I would do differently, and the reflection.
 
 ## Gilsdorf grades *(mine, with evidence)*
 
@@ -99,4 +109,4 @@ The last round, in the academy's words: correctness 8.8/10, safety 9.3/10, clari
 - **Correctness.** An answer that comes too late is marked by when it was first kept, and the screen and the chat say so. Two payments that look the same keep their marks once one is answered. Each has a test.
 - **Safety.** Before each "Send" the screen reads the week again, and sends nothing if another company's week comes back. A viewer, our reviewer and another company are refused, and a colleague never sees my draft. All of it is tested.
 - **Clarity.** Every sentence of `venture/product/docs/screens.md` was compared with the code.
-- **What held it below 9.5.** Five small faults. After the first 30 questions an answer couldn't be changed in the chat; the words didn't help someone with two companies; a reply could take the keyboard out of the chat; a question named a receipt by an ID no screen shows; and three sentences in the documents were off. All are corrected since, the ones in the code with tests. The rest is mine: whether the server refuses an answer meant for another of my companies, and the three pictures.
+- **What held it below 9.5.** Five small faults. After the first 30 questions an answer couldn't be changed in the chat; the words didn't help someone with two companies; a reply could take the keyboard out of the chat; a question named a receipt by an ID no screen shows; and three sentences in the documents were off. All are corrected since, the ones in the code with tests. The rest is mine: whether the server refuses an answer meant for another of my companies, and the three pictures *(taken since, on 1 January 2027)*.

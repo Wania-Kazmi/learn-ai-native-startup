@@ -37,6 +37,7 @@ import { WEEK_SCREEN_URI } from "./tools/for-the-screen";
 import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
 import { weekObjectName } from "./week-worker";
+import { NEAR_THE_DATABASE } from "./where";
 
 export interface McpEnv extends AuthEnv {
 	readonly APPROVAL_SECRET: string;
@@ -147,9 +148,9 @@ async function joinedSince(pool: Pool, company: string, userId: string, madeAt: 
 
 function serverFor(asker: Asker, env: McpEnv): McpServer {
 	const { company, userId, principal, role } = asker;
-	const drafts = exports.ReviewDraft.getByName(draftName(company, userId)) as unknown as Pick<ReviewDraft, "read" | "save" | "sent">;
+	const drafts = exports.ReviewDraft.getByName(draftName(company, userId), NEAR_THE_DATABASE) as unknown as Pick<ReviewDraft, "read" | "save" | "sent">;
 	const { baseURL } = authSettings(env);
-	const objectOf = (week: string) => exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekObject;
+	const objectOf = (week: string) => exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE) as unknown as WeekObject;
 	// The same press of Send, with the same words, is one answer however often it arrives.
 	const sentBy = (sendId: string, answer: DraftAnswer) => `screen:${principal}:${sha256Hex(JSON.stringify([sendId, answer.question, answer.words ?? null]))}`;
 	const weeks = () => processRecords(env, company).weeks(LIST_MOST);

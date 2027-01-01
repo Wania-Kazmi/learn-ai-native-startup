@@ -49,6 +49,8 @@ export interface AskedWeek {
 	processState(): Promise<{ state: ProcessState; stateAt: number; exportInAt: number | null; sentEverythingAt: number | null; answersAwaitedAt: number | null; answersIn: boolean } | undefined>;
 	// Those the builder hasn't answered yet.
 	builderQuestions(): Promise<AskedQuestion[]>;
+	// Their IDs alone, without reading the builder's records.
+	waitingQuestions(): Promise<string[]>;
 	// How many of the builder's questions no rule has settled yet, answered or not.
 	unsettled(): Promise<number>;
 	approvals(): Promise<{ reviewer: string; status: string; expiresAt: number; link: string }[]>;
@@ -186,7 +188,7 @@ export const getWeekStatus: PersonTool = {
 		const latest = latestReview(approvals, now());
 		// Only the week's process writes a spreadsheet. On step 18's release a week goes back without one.
 		const spreadsheetReady = process.state === "sent-back";
-		const wentBackWithout = process.state === "waiting" ? await sentBackWithoutProcess(asked, principal) : false;
+		const wentBackWithout = process.state === "waiting" ? await sentBackWithoutProcess(asked, principal, { approvals }) : false;
 		const page = weekPage({ week, company, address });
 		// Who looks at a week that needs a person.
 		const seesToIt = role === "reviewer" || role === "founder";
@@ -228,12 +230,12 @@ export async function checksOverSince(asked: Pick<AskedWeek, "processState" | "a
 export const checksAreOver = async (asked: Pick<AskedWeek, "processState" | "approvals">): Promise<boolean> => (await checksOverSince(asked)) !== undefined;
 
 // Whether the week went back on step 18's release, where a week has no process to say so, only the builder's
-// records. Undefined when it was approved and they can't be read now: then nobody can tell. `books` is the
-// bank week, if it was read already.
-export async function sentBackWithoutProcess(asked: AskedWeek, principal: string, books?: BankWeek): Promise<boolean | undefined> {
+// records. Undefined when it was approved and they can't be read now: then nobody can tell. `known` is what
+// was read already.
+export async function sentBackWithoutProcess(asked: AskedWeek, principal: string, known: { approvals?: readonly { status: string }[]; books?: BankWeek | undefined } = {}): Promise<boolean | undefined> {
 	// Without an approval nothing goes back.
-	if (!(await asked.approvals()).some(({ status }) => status === "approved")) return false;
-	const read = books ?? (await asked.bankWeek(principal).catch(() => undefined));
+	if (!(known.approvals ?? (await asked.approvals())).some(({ status }) => status === "approved")) return false;
+	const read = known.books ?? (await asked.bankWeek(principal).catch(() => undefined));
 	return read?.status === "read" ? read.sentBack : undefined;
 }
 
@@ -265,9 +267,11 @@ export interface WholeWeek {
 // it too (src/review.ts), with the whole week and no drafts.
 export async function showWeekScreen({ company, week, principal, role, asked, now, address, drafts, whole }: Omit<PersonContext, "drafts" | "weeks" | "receiptLink" | "record" | "firstKept"> & Partial<Pick<PersonContext, "drafts">> & { whole?: WholeWeek }): Promise<PersonAnswer> {
 		const canAnswer = may(role, "record_answer") && drafts !== undefined;
-		const [process, open, approvals, books, begun] = await Promise.all([
+		// All at once: each is a question of its own to the week's object, which asks the database.
+		const [process, open, unsettled, approvals, books, begun] = await Promise.all([
 			asked.processState(),
 			whole?.questions ?? asked.builderQuestions(),
+			whole === undefined ? asked.unsettled() : 0,
 			asked.approvals(),
 			// A viewer sees totals, not bank lines. The questions still come if the payments can't be read.
 			role === "viewer" ? undefined : asked.bankWeek(principal).catch(() => undefined),
@@ -285,13 +289,13 @@ export async function showWeekScreen({ company, week, principal, role, asked, no
 		}));
 		const latest = latestReview(approvals, now());
 		// When nobody can tell, nothing here says that it went back, or that it didn't.
-		const wentBackWithout = process.state === "waiting" && (await sentBackWithoutProcess(asked, principal, books)) === true;
+		const wentBackWithout = process.state === "waiting" && (await sentBackWithoutProcess(asked, principal, { approvals, books })) === true;
 		const over = wentBackWithout || ENDED.includes(process.state) || latest === "rejected" || latest === "expired";
 		// Our reviewer is asked after the last check, so no more questions come then; the open ones can
 		// still be answered.
 		const checked = !over && (latest === "waiting" || latest === "approved");
 		// A question with an answer isn't settled until a rule settles it. Our reviewer's page shows those too.
-		const answered = whole !== undefined ? 0 : Math.max(0, (await asked.unsettled()) - open.length);
+		const answered = Math.max(0, unsettled - open.length);
 		// Questions come from the week's check, so none yet doesn't mean nothing is needed.
 		let none = `No questions are open for ${week} so far. More may come from its check: use get_week_status to see what it waits for.`;
 		if (answered > 0) none = `No question waits for an answer in ${week}.`;

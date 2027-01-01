@@ -55,7 +55,7 @@ Receipts and messages name people who never agreed to anything: suppliers, labou
 - How deletion is done: step 30 builds deletion across every store, so a pilot before step 30 needs a written way to delete the week from R2 (its papers and each run's spreadsheet), Neon (the case file included, which the app itself can't delete), the week's Durable Object, each person's half-finished answers (another Durable Object), the Workflow, any Queue messages still holding it, AI Gateway's logs and the Worker's logs, and a check that it worked. The model provider's copy follows its own terms.
 - The model provider's terms for calls through Unified Billing, and the gateway's log setting.
 - If the connector or the review screen is used for a real week: which Claude or ChatGPT accounts open it, and their terms.
-- Where Neon and R2 keep the data.
+- Where Neon and R2 keep the data, and with them each week's object, its Workflow and each person's half-finished answers. The product asks Cloudflare to keep those near Neon, which is a wish, not a promise (`../product/spec.md`, section 6). *(Widened by my co-founder, 1 January 2027.)*
 - A domain of my own for the sign-in emails, and Resend's data agreement read. The permission request below names the email service since 31 December 2026, with its details still in brackets.
 - Whether I ask for receipt photos before the matching is built: today they fill in nothing (`../product/spec.md`, sections 4 and 12.4). *(Added by my co-founder, 31 December 2026.)*
 - What my adviser says about the rules that apply to the builders and to me.

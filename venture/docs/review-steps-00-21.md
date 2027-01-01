@@ -10,7 +10,7 @@ The review of 11 December is in [review-steps-00-06.md](review-steps-00-06.md). 
 - **Is it done?** What my co-founder can build for steps 0 to 21 without me is built. In every step, what must be mine is still open: my own words, my decisions, the practice questions, the defences, the talks with real people and the tags.
 - **Is it ready for a real builder?** No. No bookkeeping rule is approved, no builder has agreed to share records, and nothing has run on the live models. "Before the first real builder", below, lists what comes first.
 
-**None of these fixes is online yet.** The test version online is the one of 31 December, before the review. A new upload needs my yes.
+**The fixes are online since 1 January 2027, 11:45,** with my yes. "Online, on 1 January 2027", below, says what was looked at there, and what made a week open slowly.
 
 ## What mattered most
 
@@ -64,7 +64,7 @@ These are the faults a real builder or our reviewer would have met first. All ar
 | 19. The process | Points 2 and 3. The hourly check kept visiting weeks that could never start | How a person ends a week that is under way, and how I press the stop switch |
 | 20. The door | Points 1, 4 and 6. Strangers could make three public addresses read a request of any size | A domain for the emails |
 | 21. The connector | Links didn't say which company they were for. An app of someone removed from a company worked again if they came back within the hour. A plain upload would have put this Mac's settings online | The tool-choice score, about one cent |
-| 22. The first screen (not finished) | A refusal's reason vanished, two equal payments showed as one, after a lost reply Ledger Desk was said not to have been reached, an answer that came after the week's checks wasn't said to be too late, and after the first 30 questions an answer couldn't be changed in the chat | The screenshots in Claude and ChatGPT |
+| 22. The first screen (not finished) | A refusal's reason vanished, two equal payments showed as one, after a lost reply Ledger Desk was said not to have been reached, an answer that came after the week's checks wasn't said to be too late, and after the first 30 questions an answer couldn't be changed in the chat | The talk-through, and my own words *(the screenshots were taken on 1 January 2027)* |
 
 ## The grades
 
@@ -99,9 +99,24 @@ AI readers graded steps 6 to 17 and 22 out of 10, in three rounds. That is the m
 - [ ] The database change that `venture/product/spec.md` calls migration 0006, before the first rule is admitted.
 - [ ] A limit on receipts for one week, and on how much of the day's budget one builder can use.
 
+## Online, on 1 January 2027
+
+I said yes to two uploads of the test version that day.
+
+1. **At 11:45, this review's fixes.** The made-up week 2026-W52 was waiting there for answers. My own rule (`venture/product/spec.md`, section 11.1) uploads a change to what a step saves only when no week is under way, so this was an exception. The week went on waiting, with its 9 questions.
+2. **At 13:13, a faster Ledger Desk.** Opening that week had taken 12 to 15 seconds. Each question to the database is up to nine trips there and back, and the week's object had been made far from the database, so each took about 2 seconds. Now the product runs in the database's region, asks for each new week to be kept near it, and asks its questions side by side (`spec.md`, section 6).
+
+| From my Mac | Before 13:13 | After |
+| --- | --- | --- |
+| Checking who is signed in | 1.3 to 1.4 s | 0.3 to 0.5 s |
+| Opening 2026-W52, whose object stays where it was made | 12 to 15 s | 10 to 11 s |
+| Opening a week nobody had opened, with nothing in it | not tried | 1.3 s the first time, then 0.5 to 0.6 s |
+
+Cloudflare's free plan keeps to the region, and the limits on sign-in codes still see each visitor's own address. A new week with questions in it hasn't been timed yet.
+
 ## My list: only I can do these
 
-- [ ] **Say yes or no to a new upload of the test version.** One made-up week, 2026-W52, waits there for answers until about 2 January 2027, 00:35, my time. My own rule (`venture/product/spec.md`, section 11.1) uploads a change to what a step saves only when no week is under way, and this review's changes save something new. So either I say yes at once, and that made-up week may break, or I wait until it has ended. Step 22's three pictures need a week that waits, so after that date they need a new made-up one.
+- [x] **Step 22's pictures.** My co-founder took them on 1 January 2027 in my own Claude and ChatGPT, with my yes (`step-22-your-first-mcp-app/NOTES.md`, "Instruction 5").
 - [ ] **Seven "ask" rules for `.claude/settings.json`.** Some commands that send emails, run paid models or change the database now run without asking me. My co-founder may not change its own permissions, so I add the rules myself:
 
   ```text
@@ -158,6 +173,6 @@ Two guides to the golden answers changed too, `venture/product/eval/golden/READM
 ## What nobody has checked
 
 - The product has never called a live model: only the tiny worker of steps 2 and 6 has. So its real cost, its readings of real photos and its tool choices aren't measured.
-- The fixes ran in tests and in a browser on my Mac, not on Cloudflare.
+- The fixes ran in tests and in a browser on my Mac. Online, pages and two weeks were opened, and three made-up answers were sent, two from Claude and one from ChatGPT. By 22:25 on 1 January 2027 no file or receipt had been sent there since the fixes, and no week had been checked.
 - `npm run week:run` and `npm run db:check` weren't run again: each needs my yes.
 - No phone, only a phone-sized window.

@@ -33,6 +33,7 @@ import { sha256Hex } from "./week/canonical";
 import { isIsoWeek } from "./week/dates";
 import { DATE_ORDERS, type DateOrder } from "./week/import";
 import { type BuilderQuestion, type WeekApproval, weekObjectName } from "./week-worker";
+import { NEAR_THE_DATABASE } from "./where";
 
 export interface ApiEnv extends AuthEnv {
 	readonly PAPERS: R2Bucket;
@@ -57,7 +58,7 @@ interface WeekForPeople {
 }
 
 // The week's object of the person's own company: its name gives the company and the week.
-const weekOf = (tenant: Tenant, week: string) => exports.WeekWorker.getByName(weekObjectName(tenant.company, week)) as unknown as WeekForPeople;
+const weekOf = (tenant: Tenant, week: string) => exports.WeekWorker.getByName(weekObjectName(tenant.company, week), NEAR_THE_DATABASE) as unknown as WeekForPeople;
 
 // An ID the page makes for each request, so the same request sent twice is handled once. It is the
 // person's own: two people's requests never share one.
@@ -192,7 +193,7 @@ async function receiptByLink(request: Request, env: ApiEnv): Promise<Response> {
 	const bytes = bytesOf(parsed.data.base64);
 	if (bytes === undefined || bytes.length === 0) return answer(400, { error: "The photo can't be read." });
 	const { company, week, principal } = link.claims;
-	const worker = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekForPeople;
+	const worker = exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE) as unknown as WeekForPeople;
 	const kept = await worker.addPaper(principal, bytes, parsed.data.fileName, `receipt-link:${principal}:${sha256Hex(JSON.stringify([parsed.data.fileName, parsed.data.base64]))}`);
 	return answer(200, kept.status === "added" ? kept : { status: kept.status, reason: receiptWords(kept) });
 }

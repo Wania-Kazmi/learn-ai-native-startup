@@ -5,6 +5,7 @@
 // draft of 24 December 2026.
 import { exports } from "cloudflare:workers";
 import { weekObjectName } from "../week-worker";
+import { NEAR_THE_DATABASE } from "../where";
 import { COORDINATOR_NAME } from "./coordinator";
 
 interface HourlyWorker {
@@ -12,11 +13,11 @@ interface HourlyWorker {
 }
 
 export async function hourlyCheck(now: number): Promise<string[]> {
-	const coordinator = exports.Coordinator.getByName(COORDINATOR_NAME) as unknown as { tracked(): Promise<{ company: string; week: string }[]> };
+	const coordinator = exports.Coordinator.getByName(COORDINATOR_NAME, NEAR_THE_DATABASE) as unknown as { tracked(): Promise<{ company: string; week: string }[]> };
 	const report: string[] = [];
 	for (const { company, week } of await coordinator.tracked()) {
 		try {
-			const worker = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as HourlyWorker;
+			const worker = exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE) as unknown as HourlyWorker;
 			report.push(...(await worker.hourly(now)).report);
 		} catch (error) {
 			report.push(`${company} ${week}: the hourly check couldn't visit the week: ${error instanceof Error ? error.message : String(error)}`);

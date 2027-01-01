@@ -29,6 +29,7 @@ import { fromOurPage, memberOf, signedIn } from "./tenant";
 import { type AskedWeek, showWeekScreen, type WholeWeek } from "./tools/for-people";
 import { canBeKept, NOT_KEPT_WORDS } from "./week/text";
 import { weekObjectName } from "./week-worker";
+import { NEAR_THE_DATABASE } from "./where";
 
 const MOST_REASON = 2000;
 const Click = z.object({
@@ -95,7 +96,7 @@ export async function reviewWeek(request: Request, env: Env, ctx?: ExecutionCont
 	const checked = await theReviewer(request, env, ctx, asked.data.token, now);
 	if (checked instanceof Response) return checked;
 	const { company, week, reviewer, cookies } = checked;
-	const object = exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as AskedWeek & { reviewerWeek(principal: string): Promise<WholeWeek | undefined> };
+	const object = exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE) as unknown as AskedWeek & { reviewerWeek(principal: string): Promise<WholeWeek | undefined> };
 	const whole = await object.reviewerWeek(reviewer);
 	if (whole === undefined) return answer(403, NOT_THEIRS, cookies);
 	const shown = await showWeekScreen({ company, week, principal: reviewer, role: "reviewer", asked: object, address: (path) => path, now: () => now, whole });
@@ -153,7 +154,7 @@ export async function review(request: Request, env: Env, ctx?: ExecutionContext)
 
 // Whether the call that waits on this approval has the answer: delivered now, or before.
 async function wake(company: string, week: string, approval: string, decision: "approve" | "reject"): Promise<boolean> {
-	const worker = exports.WeekWorker.getByName(weekObjectName(company, week));
+	const worker = exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE);
 	for (const pause of [0, 250, 1000]) {
 		if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
 		try {

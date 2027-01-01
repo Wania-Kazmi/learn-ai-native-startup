@@ -4,6 +4,7 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 // attribute tells cf this is the Worker's code, not code to run while it reads this file.
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 import { MAIN_MODEL } from "./src/models.ts";
+import { DATABASE_REGION } from "./src/where.ts";
 
 // Staging (30 December 2026): the online test version, for connecting Claude and ChatGPT with made-up
 // data. Only `cf deploy --mode staging` uses it, and I say yes to each deploy. Its address holds my
@@ -40,6 +41,9 @@ export default defineConfig(({ mode }) => {
 			// Nothing there can spend model money: it runs the recorded models.
 			workersDev: staging,
 			previewUrls: false,
+			// Online, its pages, its sign-in and its connector run next to the database (src/where.ts). The
+			// objects and the Workflows don't follow this: each is asked for near it where it is made.
+			...(staging ? { placement: { region: DATABASE_REGION } } : {}),
 			observability: {
 				enabled: true,
 			},

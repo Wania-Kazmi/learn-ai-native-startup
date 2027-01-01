@@ -66,7 +66,7 @@ The Inspector used a token from the small stand-in app, because Ledger Desk lets
 
 **In ChatGPT** (30 December 2026, `chatgpt.png`): I added Ledger Desk as a custom MCP server and asked the same question in a new chat. ChatGPT answered with the same total, PKR 164,500 in 3 payments (85,000, 48,000 and 31,500), and the same next step.
 
-**Not checked in either app:** answering an open question, spend by category, and a receipt link.
+**Not checked in either app:** answering an open question, spend by category, and a receipt link. *(1 January 2027: an open question has been answered in both since, on step 22's screen, and in words in Claude. The other two still haven't been tried.)*
 
 **Tool choice (instruction 6): built, not measured yet.** Twenty made-up requests are in `venture/product/evals/tool-selection.jsonl`, drafted by my co-founder with the tool each one expects *(mine to confirm)*. `npm run eval:tools` asks a live model each one and writes the score. The first try, on 29 December 2026, got no answer to any request: my Cloudflare account has no AI credits. So there is no score, and the script now stops at the first refusal. Two more tries on 30 December 2026, on two other accounts, were refused for the same reason. It waits until I buy credits (my choice that day). Twenty requests should cost about one US cent.
 
@@ -99,7 +99,7 @@ The last round, in the academy's words: correctness 8.7/10, safety 9.3/10, clari
 
 Twelve new tests in `cofounder-tests/connector.spec.ts` hold these. My own tests weren't changed.
 
-**The grades stop short of 9.5.** Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The fixes went online the same day, with my yes. From outside, the pages open, a stranger is told to sign in, the internal doors are closed, and an upload too large for a receipt is refused. Asked again in ChatGPT afterwards, the list of weeks says the bank export is in, and the earlier connection still worked. Claude hasn't been asked again since.
+**The grades stop short of 9.5.** Three rounds are the most the method asks for, so no reviewer has read round 3's own fixes. The fixes went online the same day, with my yes. From outside, the pages open, a stranger is told to sign in, the internal doors are closed, and an upload too large for a receipt is refused. Asked again in ChatGPT afterwards, the list of weeks says the bank export is in, and the earlier connection still worked. Claude hasn't been asked again since. *(It has now, for step 22: see "Instruction 5" in that step's `NOTES.md`.)*
 
 **Found and left open, for me to decide:** items 5 to 7 below.
 
@@ -113,7 +113,7 @@ My co-founder reviewed this step's code again with the rest (`venture/docs/revie
 - **The tool-choice test** stops at any request the model doesn't answer, so a failed run never looks like a score.
 - **An app of someone removed from a company** no longer works again by itself if they come back within the hour: they connect it again.
 - **An upload can't carry this Mac's settings any more.** `cloudflare.config.ts` refuses any upload that isn't the whole staging one, and the Worker on my Mac is now called `ledger-desk-local`. Its Workflow, Queue and papers' bucket have names of their own too. Because of the new names, the made-up weeks I ran on this Mac before are still on its disk, but nothing reads them any more.
-- **None of this is online yet.** The next upload needs my yes.
+- **The connector's fixes are online since 1 January 2027, 11:45,** with my yes. Nothing had to be connected again: Claude read the new version by itself the same day, and ChatGPT after "Refresh tools" was pressed in ChatGPT's own settings.
 
 ## Waiting for me
 
@@ -124,3 +124,4 @@ My co-founder reviewed this step's code again with the rest (`venture/docs/revie
 5. **Whether an app's connection should end for good after 30 days.** Today each renewal starts another 30, so an app in use never asks again. A fixed end needs a new migration.
 6. **A daily limit on emails, before I use my own domain.** One address can be sent up to 480 sign-in codes a day, and one builder can invite any number of different addresses. A daily limit for each address would stop the flood, but someone could use it up to keep a person out for the day.
 7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat. *(My co-founder corrected the line on 31 December 2026: mine to read.)*
+8. Instruction 7, the talk-through; the practice questions; what I would do differently; and the reflection.

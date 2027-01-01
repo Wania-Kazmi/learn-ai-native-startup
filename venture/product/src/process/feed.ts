@@ -18,6 +18,7 @@ import { readAtMost } from "../read-body";
 import { holdAt } from "../testing/holds";
 import { isIsoWeek } from "../week/dates";
 import { weekObjectName } from "../week-worker";
+import { NEAR_THE_DATABASE } from "../where";
 import { processRecords } from "./records";
 
 // The largest event body the endpoint reads: a week's export for one account fits well inside it.
@@ -145,7 +146,7 @@ export async function feedConsumer(batch: MessageBatch<unknown>, env: Env): Prom
 async function acceptOnce(env: Env, event: QueuedEvent): Promise<void> {
 	const records = processRecords(env, event.company);
 	if ((await records.seeEvent("bank-feed", event.eventId, event.week)) !== "received") return;
-	const worker = exports.WeekWorker.getByName(weekObjectName(event.company, event.week)) as unknown as FeedWorker;
+	const worker = exports.WeekWorker.getByName(weekObjectName(event.company, event.week), NEAR_THE_DATABASE) as unknown as FeedWorker;
 	// The feed acts as its own member, by its principal, for the import and the start (spec.md, sections
 	// 11.5 and 13.7).
 	const feed = `feed:${event.feed}`;

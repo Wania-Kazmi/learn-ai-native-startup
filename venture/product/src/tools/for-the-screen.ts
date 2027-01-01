@@ -28,7 +28,7 @@ export const saveAnswerDraft: PersonTool = {
 		const { question, words, notSure } = input as DraftAnswer;
 		if (words !== undefined && notSure !== undefined) return cannot("Give words, or say you're not sure, not both.");
 		// Only a question that is open in this very week, so nothing else can be kept here.
-		if (!(await asked.builderQuestions()).some(({ id }) => id === question)) return cannot("This question isn't open any more, so nothing was kept.");
+		if (!(await asked.waitingQuestions()).includes(question)) return cannot("This question isn't open any more, so nothing was kept.");
 		const given = words !== undefined && words.trim() !== "" ? { question, words } : notSure ? { question, notSure } : { question };
 		await drafts.save(given);
 		return { text: "Kept as a draft. Not sent.", data: { saved: true } };
@@ -80,7 +80,7 @@ export const sendAnswers: PersonTool = {
 		const recorded = results.filter(({ status }) => status === "recorded").map(({ question }) => question);
 		// The answers are kept by now: nothing that fails after this may hide that.
 		if (recorded.length > 0) await drafts.sent(recorded).catch(() => console.error("Sent drafts couldn't be removed; the next look at the week removes them."));
-		const open = await asked.builderQuestions().then(
+		const open = await asked.waitingQuestions().then(
 			(questions) => questions.length,
 			() => undefined,
 		);

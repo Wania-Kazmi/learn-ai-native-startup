@@ -32,6 +32,7 @@ import { documentsReliedOn, type PlannedQuestion, type QuestionAbout, questionId
 import { sha256Hex } from "../week/canonical";
 import { weekFingerprint } from "../week/fingerprint";
 import { WORKER_PRINCIPAL, weekObjectName } from "../week-worker";
+import { NEAR_THE_DATABASE } from "../where";
 import { COORDINATOR_NAME } from "./coordinator";
 import { ANSWERS_WAIT, type ProcessState, paramsProblem, type WeekCheckParams } from "./ids";
 import { processRecords } from "./records";
@@ -204,8 +205,8 @@ interface WeekWorkerStub {
 	tell(process: string, state: ProcessState, words: string): Promise<void>;
 }
 
-const coordinator = () => exports.Coordinator.getByName(COORDINATOR_NAME) as unknown as CoordinatorStub;
-const weekWorker = (company: string, week: string) => exports.WeekWorker.getByName(weekObjectName(company, week)) as unknown as WeekWorkerStub;
+const coordinator = () => exports.Coordinator.getByName(COORDINATOR_NAME, NEAR_THE_DATABASE) as unknown as CoordinatorStub;
+const weekWorker = (company: string, week: string) => exports.WeekWorker.getByName(weekObjectName(company, week), NEAR_THE_DATABASE) as unknown as WeekWorkerStub;
 
 export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 	async run(event: Readonly<WorkflowEvent<WeekCheckParams>>, step: WorkflowStep): Promise<ProcessOutput> {
