@@ -18,6 +18,8 @@ import { caseRecords, weekWaitingForReview } from "../test/tenant/records";
 
 const CLAUDE = "https://claude.ai/oauth/made-up-document";
 const CLAUDE_BACK = "https://claude.ai/api/mcp/auth_callback";
+const CHATGPT = "https://chatgpt.com/oauth/made-up-document";
+const CHATGPT_BACK = "https://chatgpt.com/connector_platform_oauth_redirect";
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -81,6 +83,32 @@ describe("connecting an AI app", () => {
 				expect(again.status, await again.clone().text()).toBe(200);
 				last = ((await again.json()) as { refresh_token: string }).refresh_token;
 			}
+		},
+		LONG,
+	);
+
+	// Found online on 2 January 2027: ChatGPT asks for the connector's scope only, got nothing to renew with, and had
+	// the person connect again after an hour. MCP leaves it to the sign-in service to give an app that.
+	it(
+		"lets an AI app that can renew stay connected even when it doesn't ask to, as ChatGPT doesn't",
+		async () => {
+			const a = await seedCompany();
+			const person = await memberSignedIn(a, PRINCIPALS.builder, "builder");
+			theirDocuments(() => Response.json({ client_id: CHATGPT, client_name: "ChatGPT", client_uri: "https://chatgpt.com/", redirect_uris: [CHATGPT_BACK], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" }));
+			const tokens = (await connectApp(person, CHATGPT, CHATGPT_BACK, "ledger-desk")) as Awaited<ReturnType<typeof connectApp>> & { scope?: string };
+			expect(tokens.refresh_token).toEqual(expect.any(String));
+			// It is told that it got more than it asked for, as OAuth asks.
+			expect(tokens.scope?.split(" ").sort()).toEqual(["ledger-desk", "offline_access"]);
+			// The page tells the person 30 days, and each renewal starts them anew.
+			const lasts = () => asOwner(async (client) => (await client.query(`select round(extract(epoch from "expiresAt" - "createdAt") / 86400, 2)::text as days from auth."oauthRefreshToken" where "userId" = $1 order by "createdAt"`, [person.userId])).rows.map(({ days }) => days as string));
+			expect(await lasts()).toEqual(["30.00"]);
+			const renewed = await askForTokens(new URLSearchParams({ grant_type: "refresh_token", refresh_token: String(tokens.refresh_token), client_id: CHATGPT, resource: MCP_URL }), person.ip);
+			expect(renewed.status, await renewed.clone().text()).toBe(200);
+			expect(await lasts()).toEqual(["30.00", "30.00"]);
+			const next = (await renewed.json()) as { access_token: string };
+			expect((await call(next.access_token, "list_weeks")).isError ?? false).toBe(false);
+			// An app nobody knows is given nothing it didn't ask for.
+			expect((await connectApp(person, await madeUpApp(), "https://ai-app.example.test/callback", "ledger-desk")).refresh_token).toBeUndefined();
 		},
 		LONG,
 	);
@@ -367,7 +395,8 @@ describe("what the end-of-step review found", () => {
 			} else await asOwner((client) => client.query("update approvals set expires_at = now() - interval '1 minute' where company = $1", [a]));
 			const token = await connect(await memberSignedIn(a, PRINCIPALS.builder, "builder"));
 			const status = (await call(token, "get_week_status", { week: WEEK })).structuredContent;
-			expect(status).toMatchObject({ stands: words, next: "Ask Ledger Desk's reviewer: a person must look at this week." });
+			// Changed on 2 January 2027 (step 23): a week can stop because there is no reviewer, so nobody is sent to one.
+			expect(status).toMatchObject({ stands: words, next: "Ask Ledger Desk about this week: a person there must look at it." });
 			expect((await call(token, "list_weeks")).structuredContent).toMatchObject({ weeks: [{ stands: words }] });
 			expect(textOf(await call(token, "get_receipt_upload_link", { week: WEEK }))).toMatch(/review has ended without sending it back/);
 			await asOwner((client) => client.query(`update questions set status = 'answered', answered_by = '{"kind":"made-up"}', answered_at = now() where company = $1 and status = 'open'`, [a]));
@@ -735,10 +764,20 @@ describe("what a person is told where a week stands, and what an answer given no
 
 			const person = await memberSignedIn(a, PRINCIPALS.builder, "builder");
 			const builder = await connect(person);
+			// The list, the status and the questions each read where the week stands for themselves, and say the same.
+			const stands = async () => {
+				const { weeks } = (await call(builder, "list_weeks")).structuredContent as { weeks: { stands: string }[] };
+				const ofTheWeek = ["get_week_status", "list_open_questions"].map(async (tool) => (await call(builder, tool, { week: WEEK })).structuredContent?.stands);
+				return [weeks[0]?.stands, ...(await Promise.all(ofTheWeek))];
+			};
+			const WAITS = "Ledger Desk has been through it once and waits for the builder's answers. Then it is checked again, and a reviewer approves it before anything goes back.";
+			const CHECKED_NOW = "Being checked. A reviewer approves it before anything goes back.";
+			expect(await stands()).toEqual(Array(3).fill(WAITS));
 			const asked = await call(builder, "list_open_questions", { week: WEEK });
-			expect(asked.structuredContent).toMatchObject({ answerBy: until, next: "Ledger Desk waits for your answers, for two days at most. Then it checks the week again, and our reviewer gets it." });
+			expect(asked.structuredContent).toMatchObject({ answerBy: until, next: "After two days at most, the week's check goes on with the answers it has." });
 			expect(textOf(asked)).toContain(`The wait ends at ${until}.`);
-			expect((await call(await viewerOf(a), "list_open_questions", { week: WEEK })).structuredContent?.next).toMatch(/^Ledger Desk waits for the builder's answers/);
+			const viewer = (await call(await viewerOf(a), "list_open_questions", { week: WEEK })).structuredContent;
+			expect(viewer).toMatchObject({ stands: WAITS, answerBy: until, next: asked.structuredContent?.next });
 			// The builder's own page is told too.
 			const page = (await (await by(person, `/api/v1/weeks/${WEEK}`)).json()) as { process: { answerBy?: string } };
 			expect(page.process.answerBy).toBe(until);
@@ -746,6 +785,7 @@ describe("what a person is told where a week stands, and what an answer given no
 			expect(textOf(await call(builder, "record_answer", { week: WEEK, question: questionsIn(asked)[0]?.id, words: "House 2" }))).not.toMatch(/checks are over/);
 
 			await asOwner((client) => client.query("update processes set answers_awaited_at = now() - interval '49 hours' where company = $1 and week = $2", [a, WEEK]));
+			expect(await stands()).toEqual(Array(3).fill(CHECKED_NOW));
 			const later = await call(builder, "list_open_questions", { week: WEEK });
 			expect(later.structuredContent).not.toHaveProperty("answerBy");
 			expect(later.structuredContent?.next).toMatch(/^The wait for answers is over: .* this check may not read them\./);
@@ -755,7 +795,9 @@ describe("what a person is told where a week stands, and what an answer given no
 			// isn't waited for. Its event is written here by hand, so the made-up process doesn't go on.
 			await asOwner((client) => client.query("update processes set answers_awaited_at = now() where company = $1 and week = $2", [a, WEEK]));
 			expect((await call(builder, "list_open_questions", { week: WEEK })).structuredContent).toHaveProperty("answerBy");
+			expect(await stands()).toEqual(Array(3).fill(WAITS));
 			await asOwner((client) => client.query("insert into outbox (company, id, kind, week, sent_at) values ($1, $2, 'answers-done', $3, now())", [a, `answers-done:${processIdOf(a)}`, WEEK]));
+			expect(await stands()).toEqual(Array(3).fill(CHECKED_NOW));
 			const answered = await call(builder, "list_open_questions", { week: WEEK });
 			expect(answered.structuredContent).not.toHaveProperty("answerBy");
 			expect(answered.structuredContent?.next).toMatch(/^The wait for answers is over: /);

@@ -9,18 +9,24 @@
 //   answered (`answers-done`). Our reviewer's click writes its own (`week-review`), in
 //   src/ledger/records.ts. The event's ID comes from what changed, so the same change again writes
 //   no second event.
+// - From step 23 (spec.md, section 16), three changes also write a notice for the people who asked to be
+//   told: the process begins to wait for the builder's answers, asks our reviewer (src/ledger/records.ts), or ends.
 // - The case file only grows. A record is added once, by its ID within its week's matter; a
 //   correction is a new record that names the one it supersedes. Its type and origin are worked out
 //   by the database from what the record is (migrations/0002_week_process.sql, and 0003 for the
 //   worker's decision to fill fields), so no caller sets them.
 import { inCompany, type Query, type RecordsEnv } from "../ledger/records";
-import type { ProcessState } from "./ids";
+import { noticeEvent } from "../long-work/moments";
+import { ROLE_TABLE } from "../roles";
+import { ANSWERS_WAIT_MS, answersAwaitedUntil, isStartId, type ProcessState, whyOf } from "./ids";
 
 type Row = Record<string, unknown>;
 
 export interface ProcessRecord {
 	week: string;
 	exportInAt: number | null;
+	// When everything was first said to be sent. Until the check starts, it counts only while someone who said
+	// it may still say it (stillSaid, below).
 	sentEverythingAt: number | null;
 	sentEverythingBy: string | null;
 	run: number;
@@ -31,9 +37,13 @@ export interface ProcessRecord {
 	answersAwaitedAt: number | null;
 	// Whether the last missing answer came in, which ends that wait before its two days.
 	answersIn: boolean;
+	// Only when the worker's run for the first check ended without making the check.
+	made?: false;
+	// Why it ended, where there are words for it (whyOf in ./ids.ts).
+	why?: string;
 }
 
-export type OutboxKind = "export-imported" | "sent-everything" | "process-recorded" | "answers-done" | "week-review";
+export type OutboxKind = "export-imported" | "sent-everything" | "process-recorded" | "answers-done" | "week-review" | "notice";
 
 export interface OutboxEvent {
 	id: string;
@@ -123,7 +133,25 @@ export const LEDGER_DESK = "ledger-desk";
 export const matterIdOf = (week: string) => `week:${week}`;
 
 const millis = (column: string) => `round(extract(epoch from ${column}) * 1000)::bigint::text`;
-const PROCESS_COLUMNS = `week, ${millis("export_in_at")} as export_in_ms, ${millis("sent_everything_at")} as sent_everything_ms, sent_everything_by, run, id, state, ${millis("state_at")} as state_ms, ${millis("answers_awaited_at")} as answers_awaited_ms, exists (select 1 from outbox o where o.company = processes.company and o.id = 'answers-done:' || processes.id) as answers_in`;
+// For a query whose process has this name: whether "I've sent everything" still counts (spec.md, section 11.2).
+// Until the week's check starts, only while someone who said it may still say it: a check never starts on the
+// word of someone who left. One that started stands on it as it was.
+const MAY_SAY = ROLE_TABLE.sent_everything.map((role) => `'${role}'`).join(", ");
+// Someone who left and was invited again says it anew, as their AI apps ask them anew (src/mcp.ts): a word counts
+// only if it was given since its sayer last joined the company. That is when their sign-in's row for the company
+// (a) was made; a member with no sign-in has none, and their word counts.
+const SAYER = `members m left join auth.member a on a."organizationId" = m.company and a."userId" = m.user_id`;
+const sinceJoined = (at: string) => `(a."createdAt" is null or ${at} >= a."createdAt")`;
+const stillSaid = (process: string) => `(${process}.run > 0 or exists (
+	   select 1 from ${SAYER} where m.company = ${process}.company and m.active and m.role in (${MAY_SAY})
+	     and ((m.principal = ${process}.sent_everything_by and ${sinceJoined(`${process}.sent_everything_at`)})
+	       or exists (select 1 from case_records c where c.company = m.company and c.matter = 'week:' || ${process}.week and c.what = 'sent_everything' and c.by = m.principal and ${sinceJoined("c.occurred_at")}))))`;
+// Whether the worker's run for the first check ended without making it, as the week's case file keeps it.
+const firstNotMade = (process: string) => `exists (select 1 from case_records f where f.company = ${process}.company and f.matter = 'week:' || ${process}.week and f.id = 'week-checked:' || ${process}.id || '.check-1' and f.body ->> 'made' = 'false')`;
+// And why it ended, as the week's case file keeps it.
+const endedWhy = (process: string) => `(select e.body ->> 'question' from case_records e where e.company = ${process}.company and e.matter = 'week:' || ${process}.week and e.id = 'process-ended:' || ${process}.id)`;
+const PROCESS_COLUMNS = `week, ${millis("export_in_at")} as export_in_ms, ${millis(`case when ${stillSaid("processes")} then processes.sent_everything_at end`)} as sent_everything_ms,
+	   case when ${stillSaid("processes")} then processes.sent_everything_by end as sent_everything_by, ${endedWhy("processes")} as ended_why, run, id, state, ${millis("state_at")} as state_ms, ${millis("answers_awaited_at")} as answers_awaited_ms, exists (select 1 from outbox o where o.company = processes.company and o.id = 'answers-done:' || processes.id) as answers_in, ${firstNotMade("processes")} as not_made`;
 // seq is read as text, so a bigint is never rounded; the case file is ordered by the column itself,
 // case_records.seq, because "order by seq" would sort the text ("10" before "9").
 const CASE_COLUMNS = `seq::text, id, what, type, origin, body, ${millis("occurred_at")} as occurred_ms, ${millis("recorded_at")} as recorded_ms, by, supersedes, relied_on, evidence`;
@@ -131,6 +159,12 @@ const AT = "to_timestamp($ms::double precision / 1000)";
 
 const timeOf = (value: unknown) => (value === null || value === undefined ? null : Number(value));
 const atParam = (index: number) => AT.replace("$ms", `$${index}`);
+
+const whyIn = (row: Row): { why?: string } => {
+	const why = whyOf(row.ended_why);
+	return why === undefined ? {} : { why };
+};
+const notMadeIn = (row: Row): { made?: false } => (row.not_made === true ? { made: false } : {});
 
 function processOf(row: Row): ProcessRecord {
 	return {
@@ -144,6 +178,8 @@ function processOf(row: Row): ProcessRecord {
 		stateAt: Number(row.state_ms),
 		answersAwaitedAt: timeOf(row.answers_awaited_ms),
 		answersIn: row.answers_in === true,
+		...notMadeIn(row),
+		...whyIn(row),
 	};
 }
 
@@ -206,6 +242,27 @@ async function addOutboxEvent(query: Query, company: string, event: OutboxEvent)
 
 export type ReviewStatus = "waiting" | "approved" | "rejected" | "expired";
 
+// How a week's check is getting on, for whoever started it or asks (spec.md, section 16): the first check,
+// whose result a chat waits for, and how far the week came since.
+export interface JobRecord {
+	week: string;
+	state: ProcessState;
+	stateAt: number;
+	// When its start was recorded.
+	startedAt: number;
+	// How the worker's run for the first check ended: "done", or what kept it from finishing.
+	outcome?: string;
+	outcomeAt?: number;
+	// Only when that run ended without making the check.
+	made?: false;
+	openQuestions: number;
+	answersAwaitedAt: number | null;
+	answersIn: boolean;
+	review?: ReviewStatus;
+	// Why it ended, where there are words for it.
+	why?: string;
+}
+
 // One of a company's weeks, as a list shows it.
 export interface ListedWeek {
 	week: string;
@@ -214,8 +271,21 @@ export interface ListedWeek {
 	sentEverything: boolean;
 	// Its latest approval, as it stands now: on step 18's release, only this tells how its review went.
 	review?: ReviewStatus;
+	// Why its check ended, where there are words for it.
+	why?: string;
+	// Whether its process waits for the builder's answers now.
+	waits: boolean;
+	// Only when the worker's run for the first check ended without making the check.
+	made?: false;
 	openQuestions: number;
 }
+
+// How the case file's record of an "I've sent everything" is named, before its operation's ID.
+const SENT_EVERYTHING = "sent-everything:";
+
+// The week's latest approval as it stands at a time, for a query whose process is p.
+const reviewAt = (now: number) => `(select case when a.status = 'waiting' and a.expires_at <= ${atParam(now)} then 'expired' else a.status end
+					    from approvals a where a.company = p.company and a.week = p.week order by a.requested_at desc, a.id desc limit 1) as review`;
 
 export function processRecords(env: RecordsEnv, company: string) {
 	const transaction = <T>(work: (query: Query) => Promise<T>): Promise<T> => inCompany(env, company, work);
@@ -234,16 +304,18 @@ export function processRecords(env: RecordsEnv, company: string) {
 		weeks(most: number): Promise<ListedWeek[]> {
 			return transaction(async (query) => {
 				const rows = await query(
-					`select p.week, p.state, p.export_in_at is not null as export_in, p.sent_everything_at is not null as sent_everything,
-					   (select case when a.status = 'waiting' and a.expires_at <= ${atParam(3)} then 'expired' else a.status end
-					    from approvals a where a.company = p.company and a.week = p.week order by a.requested_at desc, a.id desc limit 1) as review
+					`select p.week, p.state, p.export_in_at is not null as export_in, p.sent_everything_at is not null and ${stillSaid("p")} as sent_everything,
+					   ${millis("p.answers_awaited_at")} as answers_awaited_ms, exists (select 1 from outbox o where o.company = p.company and o.id = 'answers-done:' || p.id) as answers_in,
+					   ${firstNotMade("p")} as not_made, ${endedWhy("p")} as ended_why, ${reviewAt(3)}
 					 from processes p where p.company = $1 order by p.week desc limit $2`,
 					[company, most, Date.now()],
 				);
 				const weeks: ListedWeek[] = [];
 				for (const row of rows) {
 					const week = String(row.week);
-					weeks.push({ week, state: row.state as ProcessState, exportIn: row.export_in === true, sentEverything: row.sent_everything === true, ...(row.review == null ? {} : { review: row.review as ReviewStatus }), openQuestions: await unanswered(query, company, week) });
+					const state = row.state as ProcessState;
+					const waits = answersAwaitedUntil({ state, answersAwaitedAt: timeOf(row.answers_awaited_ms), answersIn: row.answers_in === true }, Date.now()) !== undefined;
+					weeks.push({ week, state, exportIn: row.export_in === true, sentEverything: row.sent_everything === true, ...(row.review == null ? {} : { review: row.review as ReviewStatus }), ...whyIn(row), waits, ...notMadeIn(row), openQuestions: await unanswered(query, company, week) });
 				}
 				return weeks;
 			});
@@ -251,6 +323,40 @@ export function processRecords(env: RecordsEnv, company: string) {
 
 		process(week: string): Promise<ProcessRecord | undefined> {
 			return transaction((query) => read(query, week));
+		},
+
+		// How one process's check is getting on, or the one of a week, or undefined when this company has no
+		// such process, or the week's hasn't started.
+		job(of: { process: string } | { week: string }): Promise<(JobRecord & { process: string }) | undefined> {
+			return transaction(async (query) => {
+				const [row] = await query(
+					`select p.id, p.week, p.state, ${millis("p.state_at")} as state_ms, ${millis("p.answers_awaited_at")} as answers_awaited_ms,
+					   exists (select 1 from outbox o where o.company = p.company and o.id = 'answers-done:' || p.id) as answers_in,
+					   ${millis("s.created_at")} as started_ms, c.body ->> 'outcome' as outcome, c.body ->> 'made' as made, ${millis("c.recorded_at")} as outcome_ms,
+					   ${endedWhy("p")} as ended_why, ${reviewAt(3)}
+					 from processes p
+					 join outbox s on s.company = p.company and s.id = 'process:' || p.id
+					 left join case_records c on c.company = p.company and c.matter = 'week:' || p.week and c.id = 'week-checked:' || p.id || '.check-1'
+					 where p.company = $1 and ${"week" in of ? "p.week" : "p.id"} = $2`,
+					[company, "week" in of ? of.week : of.process, Date.now()],
+				);
+				if (row === undefined) return undefined;
+				const week = String(row.week);
+				return {
+					process: String(row.id),
+					week,
+					state: row.state as ProcessState,
+					stateAt: Number(row.state_ms),
+					startedAt: Number(row.started_ms),
+					...(row.outcome == null ? {} : { outcome: String(row.outcome), outcomeAt: Number(row.outcome_ms) }),
+					...(row.made === "false" ? { made: false as const } : {}),
+					openQuestions: await unanswered(query, company, week),
+					answersAwaitedAt: timeOf(row.answers_awaited_ms),
+					answersIn: row.answers_in === true,
+					...(row.review == null ? {} : { review: row.review as ReviewStatus }),
+					...whyIn(row),
+				};
+			});
 		},
 
 		// The week's export is in (spec.md, section 11.2): the record says so, with its outbox event and
@@ -300,14 +406,19 @@ export function processRecords(env: RecordsEnv, company: string) {
 					[company, week, said.at, said.by],
 				);
 				await addOutboxEvent(query, company, { id: `sent-everything:${week}`, kind: "sent-everything", week, payload: { by: said.by } });
-				await addCaseRecord(query, company, week, { id: `sent-everything:${said.operationId}`, what: "sent_everything", occurredAt: said.at, by: said.by });
+				await addCaseRecord(query, company, week, { id: `${SENT_EVERYTHING}${said.operationId}`, what: "sent_everything", occurredAt: said.at, by: said.by });
 			});
 		},
 
 		// The start, claimed once (spec.md, section 11.2; book lesson 34.5): a week with no process yet
 		// gets its run and its ID, and the outbox event that starts its Workflow, together. Whether
 		// this call claimed it.
-		claimStart(week: string, process: { id: string; run: number; at: number }): Promise<boolean> {
+		//
+		// From step 23 the event also names whose word the check starts on, and the request that gave it: the
+		// last "I've sent everything" of someone who may still say it or, should they leave in this very moment,
+		// the last of all, so the process finds them gone. Nobody is named for a check that starts by itself, at
+		// the fallback time.
+		claimStart(week: string, process: { id: string; run: number; at: number; onTheirWord: boolean }): Promise<boolean> {
 			return transaction(async (query) => {
 				const claimed = await query(
 					`update processes set run = $3, id = $4, state = 'starting', state_at = ${atParam(5)}
@@ -315,7 +426,21 @@ export function processRecords(env: RecordsEnv, company: string) {
 					[company, week, process.run, process.id, process.at],
 				);
 				if (claimed.length === 0) return false;
-				await addOutboxEvent(query, company, { id: `process:${process.id}`, kind: "process-recorded", week, payload: { process: process.id, run: process.run } });
+				const [said] = process.onTheirWord
+					? await query(
+							`select c.id, c.by from case_records c left join ${SAYER} on m.company = c.company and m.principal = c.by
+							 where c.company = $1 and c.matter = $2 and c.what = 'sent_everything'
+							 order by coalesce(m.active and m.role = any($3::text[]) and ${sinceJoined("c.occurred_at")}, false) desc, c.seq desc limit 1`,
+							[company, matterIdOf(week), ROLE_TABLE.sent_everything],
+						)
+					: [];
+				const request = String(said?.id ?? "").slice(SENT_EVERYTHING.length);
+				await addOutboxEvent(query, company, {
+					id: `process:${process.id}`,
+					kind: "process-recorded",
+					week,
+					payload: { process: process.id, run: process.run, ...(said === undefined ? {} : { startedBy: String(said.by) }), ...(isStartId(request) ? { request } : {}) },
+				});
 				return true;
 			});
 		},
@@ -344,6 +469,7 @@ export function processRecords(env: RecordsEnv, company: string) {
 				);
 				if (ended.length > 0) {
 					await addCaseRecord(query, company, week, { id: `process-ended:${id}`, what: "process_ended", body: { process: id, state, ...body }, occurredAt: at, by: LEDGER_DESK });
+					await addOutboxEvent(query, company, noticeEvent(id, week, state === "sent-back" ? { name: "week.sent_back", at } : { name: "week.stopped", at, state }));
 				}
 				return (await read(query, week))?.state;
 			});
@@ -426,10 +552,11 @@ export function processRecords(env: RecordsEnv, company: string) {
 				}
 				const missing = await unanswered(query, company, week);
 				if (missing > 0) {
-					await query(
-						`update processes set answers_awaited_at = ${atParam(4)} where company = $1 and week = $2 and id = $3 and answers_awaited_at is null`,
+					const begun = await query(
+						`update processes set answers_awaited_at = ${atParam(4)} where company = $1 and week = $2 and id = $3 and answers_awaited_at is null returning id`,
 						[company, week, id, at],
 					);
+					if (begun.length > 0) await addOutboxEvent(query, company, noticeEvent(id, week, { name: "week.answers_needed", at, questions: missing, until: at + ANSWERS_WAIT_MS }));
 				}
 				return missing;
 			});

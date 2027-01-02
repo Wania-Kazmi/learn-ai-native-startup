@@ -13,9 +13,9 @@ const request = location.search.slice(1);
 const asked = new URLSearchParams(request);
 const app = asked.get("client_id") || "";
 const ROLE_WORDS = {
-  builder: "See your weeks, open questions and totals. Record the answers you give. Give you a link to send a receipt.",
+  builder: "See your weeks, open questions and totals. Record the answers you give. Give you a link to send a receipt. Start a week's check, after you say yes. Tell you when a week needs you, if you ask it to.",
   viewer: "See your weeks, open questions and totals. It can't change anything.",
-  reviewer: "See weeks, open questions and totals. Give you the link to review a week.",
+  reviewer: "See weeks, open questions and totals. Give you the link to review a week. Tell you when a week waits for you, if you ask it to.",
   founder: "See weeks, open questions and totals.",
 };
 
@@ -75,6 +75,8 @@ function ask(me, name, company) {
         el("dd", {}, ROLE_WORDS[me.role] || "Only what your role allows."),
         el("dt", {}, "It can't"),
         el("dd", {}, "Approve a week, delete anything, or see another company."),
+        el("dt", {}, "For how long"),
+        el("dd", {}, "Until you disconnect it in that app, or the app hasn't used it for 30 days. Telling you about your weeks counts as use. Signing out here doesn't end it."),
       ),
       el("p", { class: "quiet" }, "What it reads is then also kept in your account with that app, under its own terms."),
       el("div", { class: "btn-row" }, allow, refuse),

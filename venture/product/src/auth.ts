@@ -95,10 +95,13 @@ export const connectorAddress = (settings: AuthSettings) => `${settings.baseURL}
 export const issuerOf = (settings: AuthSettings) => `${settings.baseURL}${AUTH_BASE_PATH}`;
 
 // What an app may ask for: to use the connector, and to stay connected (a refresh token, which
-// ends after 30 days without use: each renewal starts another 30).
+// ends once the app hasn't used it for 30 days: each renewal starts another 30).
 export const CONNECTOR_SCOPE = "ledger-desk";
-const SCOPES = [CONNECTOR_SCOPE, "offline_access"];
+const STAYS_CONNECTED = "offline_access";
+const SCOPES = [CONNECTOR_SCOPE, STAYS_CONNECTED];
 const TOKEN_SECONDS = 60 * 60;
+// Said on the page where the person agrees (src/pages/connect-js.ts).
+const CONNECTION_SECONDS = 30 * 24 * 60 * 60;
 
 // The AI apps that may connect, by the address of the document that says who they are, as their own
 // documentation gives it (checked 29 December 2026). Any other address is refused before it is read, so
@@ -274,6 +277,7 @@ function makeAuth(env: AuthEnv, settings: AuthSettings, pool: Pool, background: 
 				scopes: SCOPES,
 				grantTypes: ["authorization_code", "refresh_token"],
 				accessTokenExpiresIn: TOKEN_SECONDS,
+				refreshTokenExpiresIn: CONNECTION_SECONDS,
 				// An AI app asks from its own servers, for every company at once, so its address must not run
 				// out for all of them. What protects a code or token is that nobody can guess it.
 				rateLimit: { token: { window: 60, max: 600 }, revoke: { window: 60, max: 600 } },
@@ -365,10 +369,19 @@ const words = (status: number, text: string) => new Response(JSON.stringify({ er
 // An app's request to connect always asks the person, so nobody is connected to a company they didn't
 // see on the page, even if they agreed to this app before. An app's wish for a fresh sign-in is left
 // out: the page always says who is signed in and offers to sign out.
+//
+// A known AI app is also let stay connected, whether it asks to or not. Claude asks for it. ChatGPT doesn't,
+// though its own document says that it can renew, so it was cut off after an hour and the person had to connect it
+// again (seen online, 2 January 2027). MCP has a server name only the connector's own scope to an app, and leaves
+// it to the sign-in service to give more. The page tells the person how long a connection lasts.
 function askEveryTime(request: Request): Request {
 	const url = new URL(request.url);
 	url.searchParams.set("prompt", "consent");
 	url.searchParams.delete("max_age");
+	const scopes = (url.searchParams.get("scope") ?? "").split(" ");
+	if (isKnownAiApp(url.searchParams.get("client_id") ?? "") && scopes.includes(CONNECTOR_SCOPE) && !scopes.includes(STAYS_CONNECTED)) {
+		url.searchParams.set("scope", [...scopes, STAYS_CONNECTED].join(" "));
+	}
 	return new Request(url, request);
 }
 

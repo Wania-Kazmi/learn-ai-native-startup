@@ -1,8 +1,8 @@
 // npm run eval:tools (step 21, instruction 6): does a model pick the right connector tool? My
-// co-founder's draft of 29 December 2026. It asks the twenty requests in tool-selection.jsonl once each,
-// on the live main model, with the tools and instructions the connector serves (src/mcp.ts), then
-// writes tool-selection-report.md. Each request is one model call, so it costs a little money. No tool
-// runs, and no record is read.
+// co-founder's draft of 29 December 2026. It asks the requests in tool-selection.jsonl once each (step 21's
+// twenty, and from step 23 three for its two tools), on the live main model, with the tools and instructions
+// the connector serves (src/mcp.ts), then writes tool-selection-report.md. Each request is one model call, so
+// it costs a little money. No tool runs, and no record is read.
 //
 // A request passes when the first tool chosen is one its line expects, or when none is chosen and none
 // is expected. The week chosen is shown beside it, and isn't part of the score.
@@ -33,13 +33,14 @@ const PORT = 8789;
 const DOOR = `http://127.0.0.1:${PORT}/eval`;
 // The date every request is asked on, so "last week" always means 2026-W52.
 const TODAY = "2026-12-29";
-const TARGET = 18;
 const AT_ONCE = 5;
 
 const cases = readFileSync(new URL("./tool-selection.jsonl", import.meta.url), "utf8")
 	.split("\n")
 	.filter((line) => line.trim() !== "")
 	.map((line) => JSON.parse(line) as Case);
+// Step 21 asks for 18 of its 20: the same share, however many there are.
+const TARGET = Math.ceil((cases.length * 18) / 20);
 
 // A server left from another run, or one still running, would answer these requests in this one's place,
 // and each is paid for.

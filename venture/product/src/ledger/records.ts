@@ -8,6 +8,7 @@
 // role may only read and add the worker's record and the readings; it may change an approval's
 // decision, and a question's status and what answered it, and nothing else.
 import { connectionTo, endConnection } from "../connection";
+import { noticeEvent } from "../long-work/moments";
 import type { RuleRef } from "../rules/engine";
 import type { PlannedQuestion, QuestionAbout } from "../week/check";
 import type { Reading } from "../week/reading";
@@ -256,12 +257,23 @@ export function ledgerRecords(env: RecordsEnv, company: string) {
 			process?: string | null;
 		}): Promise<void> {
 			return inCompanyNow(async (query) => {
-				await query(
+				const recorded = await query(
 					`insert into approvals (company, id, week, reviewer, status, fingerprint, expires_at, release, process)
 					 values ($1, $2, $3, $4, 'waiting', $5, to_timestamp($6::double precision / 1000), $7, $8)
-					 on conflict (company, id) do nothing`,
+					 on conflict (company, id) do nothing returning id`,
 					[company, approval.id, approval.week, approval.reviewer, approval.fingerprint, approval.expiresAt, approval.release, approval.process ?? null],
 				);
+				if (recorded.length === 0 || approval.process == null) return;
+				// An approval a week's process asks for: the reviewer it names is told, if they asked to be
+				// (step 23; spec.md, section 16).
+				const notice = noticeEvent(approval.process, approval.week, { name: "week.ready_for_review", at: Date.now(), until: approval.expiresAt, person: approval.reviewer });
+				await query("insert into outbox (company, id, kind, week, payload) values ($1, $2, $3, $4, $5::jsonb) on conflict (company, id) do nothing", [
+					company,
+					notice.id,
+					notice.kind,
+					notice.week,
+					JSON.stringify(notice.payload),
+				]);
 			});
 		},
 

@@ -274,7 +274,7 @@ export function WeekScreen({ data, actions, heading: Heading = "h1", review }: {
 				<Heading className="ld-title">
 					Week {data.week} <span className="ld-dates">{day(data.from)} to {day(data.to)}</span>
 				</Heading>
-				<p className="ld-stands">{data.stands}</p>
+				{current && <p className="ld-stands">{data.stands}</p>}
 				<p className="ld-count" tabIndex={-1}>{open > 0 ? `${count(open, "question")} ${waits}` : (data.answered ?? 0) > 0 ? "No question waits for an answer." : "No questions are open."}</p>
 				{outcome !== "" && waiting.length > 0 && (
 					<p className="ld-note" aria-hidden="true">

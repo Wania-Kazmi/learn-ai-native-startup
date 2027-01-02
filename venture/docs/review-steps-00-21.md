@@ -96,7 +96,7 @@ AI readers graded steps 6 to 17 and 22 out of 10, in three rounds. That is the m
 - [ ] A version online that uses the live models, and a way to make a real company with its sign-ins: today only made-up companies exist. Step 24's security review comes before any real user.
 - [ ] I decide how I press the stop switch. The code has one, but no page or command reaches it yet.
 - [ ] A domain of my own, so that builders get their sign-in codes, and a daily limit on emails.
-- [ ] The database change that `venture/product/spec.md` calls migration 0006, before the first rule is admitted.
+- [ ] The database change that `venture/product/spec.md` calls migration 0007 (0006 until step 23 took that number), before the first rule is admitted.
 - [ ] A limit on receipts for one week, and on how much of the day's budget one builder can use.
 
 ## Online, on 1 January 2027
@@ -112,7 +112,7 @@ I said yes to two uploads of the test version that day.
 | Opening 2026-W52, whose object stays where it was made | 12 to 15 s | 10 to 11 s |
 | Opening a week nobody had opened, with nothing in it | not tried | 1.3 s the first time, then 0.5 to 0.6 s |
 
-Cloudflare's free plan keeps to the region, and the limits on sign-in codes still see each visitor's own address. A new week with questions in it hasn't been timed yet.
+Cloudflare's free plan keeps to the region, and the limits on sign-in codes still see each visitor's own address. A new week with questions in it hadn't been timed then. *(2 January 2027: one with 15 questions, 2026-W49, opened on the screen in Claude in about 3 seconds.)*
 
 ## My list: only I can do these
 

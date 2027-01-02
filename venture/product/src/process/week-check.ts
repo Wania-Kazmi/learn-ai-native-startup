@@ -19,10 +19,15 @@
 //   export's totals, a field's value or a quote (spec.md, section 11.9).
 // - A step that fails on every try, as when the database can't be reached for an hour, ends the process
 //   in a clear state, with a question for a person: the week never stays "being checked" for ever.
+// - From step 23 (spec.md, section 16), the parameters also say who started the check. That person must still be
+//   a builder who may send a week just before our reviewer is asked, when the approval is checked, and just
+//   before the week goes back: if not, the process stops there and says so. And where the builder or our
+//   reviewer has something to do, or the process ends, the people who asked to be told are told.
 import { exports, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { createDoor } from "../dsor/door";
 import { type ApprovalRecord, ledgerRecords } from "../ledger/records";
+import { may } from "../roles";
 import { holdAt } from "../testing/holds";
 import { sheetObjectKey, XLSX_TYPE } from "../sheet/week-sheet";
 import { type CheckedWeek, checkTheWeek, command, failedCheckNames, failedChecks, notCommitted } from "../tools/door-calls";
@@ -34,7 +39,7 @@ import { weekFingerprint } from "../week/fingerprint";
 import { WORKER_PRINCIPAL, weekObjectName } from "../week-worker";
 import { NEAR_THE_DATABASE } from "../where";
 import { COORDINATOR_NAME } from "./coordinator";
-import { ANSWERS_WAIT, type ProcessState, paramsProblem, type WeekCheckParams } from "./ids";
+import { ANSWERS_WAIT, GONE, type ProcessState, paramsProblem, type WeekCheckParams } from "./ids";
 import { processRecords } from "./records";
 
 // How often a step that failed is tried again (spec.md, section 11.1): soon at first, then after longer
@@ -56,6 +61,8 @@ const RESERVE_USD = 0.15;
 const LOCK_TTL_MS = 15 * 60 * 1000;
 // How often the process waits for the next day's budget before it ends as over-budget.
 const BUDGET_WAITS = 3;
+// How long a step waits for its notices to be put on the Queue.
+const NOTICES_WAIT_MS = 20 * 1000;
 
 export interface ProcessOutput {
 	process: string;
@@ -101,6 +108,7 @@ function plannedQuestion(about: QuestionAbout, words: string): PlannedQuestion {
 const NOT_APPROVED = weekQuestion("not approved in 24 hours");
 const APPROVED_LATE = weekQuestion("approved, but not sent back in 24 hours");
 const STOPPED = weekQuestion("stopped by the stop switch");
+const REVIEWER_GONE = weekQuestion(GONE.reviewer);
 
 const STOPPED_ENDING: Ending = {
 	kind: "end",
@@ -121,6 +129,39 @@ const APPROVED_LATE_ENDING: Ending = {
 	state: "review-expired",
 	words: "Our reviewer approved the week, but the process got to it only after the approval's 24 hours, so nothing went back. The week waits for a person, with an open question.",
 	question: APPROVED_LATE,
+};
+
+// Whoever started the check may no longer send a week (step 23): it goes no further on their word.
+const starterGone = (so: string): Ending => ({
+	kind: "end",
+	state: "blocked",
+	words: `The person who started this week's check is no longer an active builder of the company, so ${so}. A person must look at the week.`,
+	question: weekQuestion(GONE.starter),
+});
+
+// Nobody decided in the approval's 24 hours.
+const UNANSWERED_ENDING: Ending = {
+	kind: "end",
+	state: "review-expired",
+	words: "Our reviewer didn't answer within 24 hours, so the approval expired and nothing went back. The week waits for a person, with an open question.",
+	// The question the expiry left, named in how the process ended (asking it again adds nothing).
+	question: NOT_APPROVED,
+};
+
+// Nor could anyone: whoever was asked is our reviewer no longer, so their link stopped working (step 23).
+const REVIEWER_GONE_ENDING: Ending = {
+	kind: "end",
+	state: "blocked",
+	words: "The reviewer who was asked is no longer an active reviewer of the company, so nobody could approve the week and nothing went back. A person must look at the week.",
+	question: REVIEWER_GONE,
+};
+
+// Or they approved it, and left before it went back.
+const APPROVER_GONE_ENDING: Ending = {
+	kind: "end",
+	state: "blocked",
+	words: "The reviewer who approved the week is no longer an active reviewer of the company, so nothing went back.",
+	question: REVIEWER_GONE,
 };
 
 // A step that failed on every try. What went wrong stays in the Worker's log; the words say only what is
@@ -182,11 +223,12 @@ export const nextUtcDay = (day: string) => {
 // How long until the next day's budget: never less than nothing.
 const untilNextDay = (day: string) => Math.max(0, nextUtcDay(day) - Date.now());
 
-// The week a process checks, and the process itself.
+// The week a process checks, the process itself, and who started it, when a person did.
 interface At {
 	company: string;
 	week: string;
 	process: string;
+	startedBy?: string;
 }
 
 // The approval a process asks our reviewer for: one for each process.
@@ -203,6 +245,7 @@ interface CoordinatorStub {
 interface WeekWorkerStub {
 	runCheck(process: string, step: "check-1" | "check-2"): Promise<{ status: string; text: string; release: string; openQuestions: number; costUsd: number }>;
 	tell(process: string, state: ProcessState, words: string): Promise<void>;
+	relay(): Promise<void>;
 }
 
 const coordinator = () => exports.Coordinator.getByName(COORDINATOR_NAME, NEAR_THE_DATABASE) as unknown as CoordinatorStub;
@@ -216,7 +259,8 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 			console.error(`The Workflow ${event.instanceId} does nothing: ${problem}.`);
 			throw new NonRetryableError(`This week's process does nothing: ${problem}.`);
 		}
-		const at = { company: event.payload.company, week: event.payload.week, process: event.instanceId };
+		const { company, week, startedBy } = event.payload;
+		const at: At = { company, week, process: event.instanceId, ...(startedBy === undefined ? {} : { startedBy }) };
 		const reached: Reached = { step: "check the week", sending: false, ending: false };
 		try {
 			return await this.#steps(step, at, reached);
@@ -255,9 +299,32 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 			})
 			.catch(goOn);
 		const state = await step.do("end the process", ENDING_STEP, async () => {
-			return (await processRecords(this.env, company).endProcess(week, process, ending.state, Date.now(), endingBody(ending))) ?? ending.state;
+			const ended = (await processRecords(this.env, company).endProcess(week, process, ending.state, Date.now(), endingBody(ending))) ?? ending.state;
+			await this.#sendNotices(company, week);
+			return ended;
 		});
 		return { process, state, words: ending.words };
+	}
+
+	// What a step just wrote for the people who asked to be told goes out at once (step 23). It is only
+	// news: one that can't be sent now goes with the next hourly check, and neither a failure nor a long
+	// wait for the week's object ever fails the step.
+	async #sendNotices(company: string, week: string): Promise<void> {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const longEnough = new Promise<void>((resolve) => {
+			timer = setTimeout(resolve, NOTICES_WAIT_MS);
+		});
+		const sent = weekWorker(company, week)
+			.relay()
+			.catch((error: unknown) => console.error(`The week ${week}'s notices couldn't be sent now: ${message(error)}`));
+		await Promise.race([sent, longEnough]);
+		clearTimeout(timer);
+	}
+
+	// Whether whoever started the check may still send a week, read from the company's members now. A week
+	// that started by itself has no such person, nor does one that began before step 23.
+	async #starterStillMay({ company, startedBy }: At): Promise<boolean> {
+		return startedBy === undefined || may(await processRecords(this.env, company).activeRole(startedBy), "sent_everything");
 	}
 
 	// The process's steps, in order, to its ending.
@@ -282,7 +349,9 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		if (first.openQuestions > 0) {
 			const unanswered = await step.do(doing("start waiting for the builder's answers"), STEP, async () => {
 				await holdAt("process:awaiting");
-				return processRecords(this.env, company).awaitAnswers(week, process, Date.now());
+				const missing = await processRecords(this.env, company).awaitAnswers(week, process, Date.now());
+				if (missing > 0) await this.#sendNotices(company, week);
+				return missing;
 			});
 			if (unanswered > 0) {
 				try {
@@ -300,7 +369,11 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 
 		// 4. Check the stop switch, then ask our reviewer, after the hard checks.
 		if (await this.#stopSwitch(step, doing("check the stop switch before asking our reviewer"))) return end(STOPPED_ENDING);
-		const asked = await step.do(doing("ask our reviewer"), STEP, async () => this.#askReviewer(company, week, process, release));
+		const asked = await step.do(doing("ask our reviewer"), STEP, async () => {
+			const answer = await this.#askReviewer(at, release);
+			if (answer.kind === "asked") await this.#sendNotices(company, week);
+			return answer;
+		});
 		if (asked.kind === "end") return end(asked);
 
 		// 5. Wait for our reviewer, for the link's 24 hours. The click's event only wakes the process:
@@ -316,7 +389,7 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 
 		// 6. Check the approval: the five checks of trusted code, then the week against the one approved
 		// (spec.md, section 11.4).
-		const checked = await step.do(doing("check the approval"), STEP, async () => this.#checkApproval(company, week, process, asked.approval, woken));
+		const checked = await step.do(doing("check the approval"), STEP, async () => this.#checkApproval(at, asked.approval, woken));
 		if (checked.kind === "end") return end(checked);
 
 		// 7. Decide to send the week back: the decision, recorded before its action, names what the
@@ -340,7 +413,14 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		// and never while the stop switch is on.
 		const sheet = await step.do(doing("write the spreadsheet"), STEP, async () => this.#writeSheet(company, week, process, release, asked.approval));
 		if (sheet.kind === "end") return end(sheet);
-		if (await this.#stopSwitch(step, doing("check the stop switch before sending the week back"))) return end(STOPPED_ENDING);
+		// With the switch, whether whoever started the check may still send a week: read here, and saved, so a try of
+		// the next step that already sent the week back is never told as stopped.
+		const held = await step.do(doing("check the stop switch before sending the week back"), STEP, async (): Promise<boolean | "starter-gone"> => {
+			if ((await coordinator().stopped()).stopped) return true;
+			return (await this.#starterStillMay(at)) ? false : "starter-gone";
+		});
+		if (held === "starter-gone") return end(starterGone("nothing went back, though our reviewer approved it"));
+		if (held) return end(STOPPED_ENDING);
 		reached.sending = true;
 		const sent = await step.do(doing("send the week back"), STEP, async () => this.#sendBack(company, week, process, key, release, asked.approval));
 		if (sent.kind === "end") return end(sent);
@@ -422,12 +502,8 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 	// then, and "check the approval" compares the week with the approval anyway. So a try after one
 	// that failed past the recording never ends the process while that approval still waits, its
 	// link working.
-	async #askReviewer(
-		company: string,
-		week: string,
-		process: string,
-		release: string,
-	): Promise<Ending | { kind: "asked"; approval: string; expiresAt: number }> {
+	async #askReviewer(at: At, release: string): Promise<Ending | { kind: "asked"; approval: string; expiresAt: number }> {
+		const { company, week, process } = at;
 		const context = this.#context(company, week, release);
 		const approval = approvalIdOf(process);
 		let recorded = await context.records.approval(approval);
@@ -449,8 +525,10 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 			}
 			const reviewer = await context.records.activeReviewer();
 			if (reviewer === undefined) {
-				return { kind: "end", state: "blocked", words: "This company has no active reviewer, so no one could be asked and nothing went back.", question: weekQuestion("no active reviewer") };
+				return { kind: "end", state: "blocked", words: "This company has no active reviewer, so no one could be asked and nothing went back.", question: weekQuestion(GONE.noReviewer) };
 			}
+			// Last, so it is as they stand when our reviewer is asked.
+			if (!(await this.#starterStillMay(at))) return starterGone("our reviewer wasn't asked and nothing went back");
 			await context.records.recordApproval({ id: approval, week, reviewer, fingerprint: fingerprintOf(view, questions), expiresAt: Date.now() + APPROVAL_TTL_MS, release, process });
 			await holdAt("process:asked");
 			recorded = await context.records.approval(approval);
@@ -474,25 +552,26 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 	}
 
 	// What our reviewer decided, and the five checks before anything goes back: who approved, that
-	// they still may, that the approval names this very week and process, that it is still valid,
-	// and that the worker isn't stopped. Then the week as it is now, against the week approved.
-	async #checkApproval(
-		company: string,
-		week: string,
-		process: string,
-		id: string,
-		woken: boolean,
-	): Promise<Ending | { kind: "approved"; fingerprint: string; reliedOn: { document: string; version: string }[] }> {
+	// they still may (and whoever started the check too, from step 23), that the approval names this
+	// very week and process, that it is still valid, and that the worker isn't stopped. Then the week as
+	// it is now, against the week approved.
+	async #checkApproval(at: At, id: string, woken: boolean): Promise<Ending | { kind: "approved"; fingerprint: string; reliedOn: { document: string; version: string }[] }> {
+		const { company, week, process } = at;
 		const records = ledgerRecords(this.env, company);
 		const processes = processRecords(this.env, company);
 		let approval: ApprovalRecord | undefined = await records.approval(id);
 		if (approval === undefined) return { kind: "end", state: "failed", words: "The approval's record can't be found, so nothing went back. A person must look at the week.", question: weekQuestion("approval missing") };
+		// Whether whoever was asked is our reviewer still, read once for all that follows.
+		const stillReviewer = (await processes.activeRole(approval.reviewer)) === "reviewer";
 		if (approval.status === "waiting") {
 			if (woken) {
 				// A click wakes the process only after the review page recorded it.
 				return { kind: "end", state: "failed", words: "Our reviewer's click arrived, but their decision isn't recorded, so nothing went back. A person must look at the week.", question: weekQuestion("click not recorded") };
 			}
-			approval = (await records.expireWaiting(id, plannedQuestion(NOT_APPROVED, "Our reviewer didn't answer within 24 hours, so the week wasn't sent back. A person must look at it."))) ?? approval;
+			const left = stillReviewer
+				? plannedQuestion(NOT_APPROVED, "Our reviewer didn't answer within 24 hours, so the week wasn't sent back. A person must look at it.")
+				: plannedQuestion(REVIEWER_GONE, REVIEWER_GONE_ENDING.words);
+			approval = (await records.expireWaiting(id, left)) ?? approval;
 		}
 		if (approval.status === "approved" || approval.status === "rejected") {
 			await processes.addCaseRecord(week, {
@@ -509,13 +588,7 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		switch (approval.status) {
 			case "waiting":
 			case "expired":
-				return {
-					kind: "end",
-					state: "review-expired",
-					words: "Our reviewer didn't answer within 24 hours, so the approval expired and nothing went back. The week waits for a person, with an open question.",
-					// The question the expiry left, named in how the process ended (asking it again adds nothing).
-					question: NOT_APPROVED,
-				};
+				return stillReviewer ? UNANSWERED_ENDING : REVIEWER_GONE_ENDING;
 			case "rejected":
 				return { kind: "end", state: "rejected", words: `Our reviewer rejected the week, so nothing went back and nothing was changed. Their reason: ${approval.reason ?? "(none given)"}` };
 			case "approved":
@@ -525,10 +598,10 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		if (approval.decidedBy !== approval.reviewer) {
 			return { kind: "end", state: "blocked", words: "The approval was decided by someone other than the reviewer it names, so it doesn't count and nothing went back.", question: weekQuestion("approved by someone else") };
 		}
-		// 2. That they may: still an active reviewer of the company.
-		if ((await processes.activeRole(approval.reviewer)) !== "reviewer") {
-			return { kind: "end", state: "blocked", words: "The reviewer who approved the week is no longer an active reviewer of the company, so nothing went back.", question: weekQuestion("reviewer no longer active") };
-		}
+		// 2. That they may: still an active reviewer of the company. And whoever started the check may still
+		// send a week.
+		if (!stillReviewer) return APPROVER_GONE_ENDING;
+		if (!(await this.#starterStillMay(at))) return starterGone("nothing went back, though our reviewer approved it");
 		// 3. That it names this very week, for this very process.
 		if (approval.week !== week || approval.process !== process) {
 			return { kind: "end", state: "blocked", words: "The approval doesn't name this week's process, so nothing went back.", question: weekQuestion("approval for another process") };
@@ -663,6 +736,8 @@ export class WeekCheck extends WorkflowEntrypoint<Env, WeekCheckParams> {
 		if (answer.outcome === "PENDING_APPROVAL") {
 			const approval = await context.records.approval(approvalId);
 			if (approval !== undefined && Date.now() >= approval.expiresAt) return { ...APPROVED_LATE_ENDING, door };
+			// The door looked at our reviewer once more, and they had left since the approval was checked.
+			if (approval !== undefined && (await context.process.activeRole(approval.reviewer)) !== "reviewer") return { ...APPROVER_GONE_ENDING, door };
 		}
 		return { kind: "end", state: "failed", words: `${notCommitted(answer, "Sending the week back").text} Nothing went back.`, question: weekQuestion("send-back refused"), door };
 	}

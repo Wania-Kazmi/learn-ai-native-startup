@@ -11,7 +11,7 @@ The sections from "The slice" to "Trade-offs I accept" were drafted by my co-fou
 - **One checked week for one small house builder.** In: one bank account's export for one week, receipt photos and the messages that matter. Out: one spreadsheet with two tabs, checked payments and questions to answer. Why: it's my first offer; whether a builder pays for it is what the pilot tests.
 - **Every bank line is on it, and the totals equal the bank export.** Why: a builder can see that nothing was dropped or changed.
 - **Our reviewer approves every week before it goes back,** through a signed link that works for 24 hours. The rule lives in the door's code (my choice, 22 December 2026). Why: my offer says a reviewer checks the evidence.
-- **Builders use a private page, opened from a signed link, to upload, answer and download.** The connector inside Claude and ChatGPT is built too (steps 21 and 22; long work comes in step 23). Why: my pilot plan already has a private upload; WhatsApp, email and schedules wait (`docs/architecture.md`, "Channels").
+- **Builders use a private page, opened from a signed link, to upload, answer and download.** The connector inside Claude and ChatGPT is built too (steps 21 to 23); a builder can start a week's check there, after a yes (`spec.md`, section 16). Why: my pilot plan already has a private upload; WhatsApp, email and schedules wait (`docs/architecture.md`, "Channels").
 - **It posts to no books, pays nobody, files no tax and signs off no accounts.** Why: those aren't the offer.
 
 ## Architecture: one core, two faces
@@ -36,10 +36,10 @@ My choices for step 19, in short. The whole text, with my co-founder's defaults 
 - **Checking one week is one Workflow** (`WeekCheck`). It starts once the export is in and the builder has said "I've sent everything", or the fallback time has passed, and only for a company on release `week-worker.v2`: every company starts on v1 until I decide (`spec.md`, section 11.4). It checks, waits up to 2 days for the builder's answers, checks again, waits up to 24 hours for our reviewer, and only then sends the week back. Why: its steps must run in order, survive a restart and happen once.
 - **A web event goes on a Queue, and its consumer accepts it once.** Why: the endpoint does no slow work, and a Queue can deliver an event twice.
 - **Every hour, a Cron Trigger** starts any ready week that hasn't started, and reports what doesn't match. It never starts a week that already ran. Why: a failed start is caught within the hour, and a second run is a person's choice.
-- **An outbox in Neon** holds each event that starts or wakes a week, written with the change itself. Why: neither can happen without the other.
+- **An outbox in Neon** holds each event that starts or wakes a week, and each notice that tells people of one (step 23), written with the change itself. Why: neither can happen without the other.
 - **One coordinator Durable Object** holds the day's model budget, a lock for each week, the stop switch (which only the tests can press yet: `spec.md`, section 11.8) and the weeks to visit. Why: many weeks share one worker's money and one off switch.
 - **The process ID, each lock and every event carry the company.** Why: one builder's event must never touch another's week.
-- **A week under way replays its saved steps by name,** so a change to `src/process/week-check.ts` keeps each step's name and order, or is deployed only when no week is under way (`spec.md`, section 11.1).
+- **A week under way replays its saved steps by name,** so a change to `src/process/week-check.ts` keeps each step's name, its order and what it saves, or is deployed only when no week is under way (`spec.md`, section 11.1).
 
 ## The three records
 

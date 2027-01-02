@@ -7,7 +7,7 @@
 In a question dialog on 29 December 2026, before my co-founder recommended anything. Their rows are in `venture/docs/decision-log.md`.
 
 - **Builders use the connector first.**
-- **A builder can** see their week, answer its questions and send a receipt. "I've sent everything" stays on Ledger Desk's page.
+- **A builder can** see their week, answer its questions and send a receipt. "I've sent everything" stays on Ledger Desk's page. *(2 January 2027, my co-founder's note: step 23 added a tool that says it in the chat too, after a yes. That changes this choice, and is mine to confirm or undo: decision log, 2 January 2027.)*
 - **Approval stays on the review page.** The chat only gives our reviewer the link.
 - **Money questions:** spend by category and spend by supplier, added up in code.
 
@@ -68,7 +68,7 @@ The Inspector used a token from the small stand-in app, because Ledger Desk lets
 
 **Not checked in either app:** answering an open question, spend by category, and a receipt link. *(1 January 2027: an open question has been answered in both since, on step 22's screen, and in words in Claude. The other two still haven't been tried.)*
 
-**Tool choice (instruction 6): built, not measured yet.** Twenty made-up requests are in `venture/product/evals/tool-selection.jsonl`, drafted by my co-founder with the tool each one expects *(mine to confirm)*. `npm run eval:tools` asks a live model each one and writes the score. The first try, on 29 December 2026, got no answer to any request: my Cloudflare account has no AI credits. So there is no score, and the script now stops at the first refusal. Two more tries on 30 December 2026, on two other accounts, were refused for the same reason. It waits until I buy credits (my choice that day). Twenty requests should cost about one US cent.
+**Tool choice (instruction 6): built, not measured yet.** Twenty made-up requests are in `venture/product/evals/tool-selection.jsonl`, drafted by my co-founder with the tool each one expects *(mine to confirm)*. `npm run eval:tools` asks a live model each one and writes the score. The first try, on 29 December 2026, got no answer to any request: my Cloudflare account has no AI credits. So there is no score, and the script now stops at the first refusal. Two more tries on 30 December 2026, on two other accounts, were refused for the same reason. It waits until I buy credits (my choice that day). Twenty requests should cost about one US cent. *(2 January 2027: step 23 added two tools, and three requests for them. There are 23 now, and the target is 21 right, the same nine in ten as before. My co-founder's draft, mine to confirm.)*
 
 **A clash between two tests:** `npm test` in one go can fail now and then with "Invalid OTP". My test 5 in `test/week-worker.spec.ts` moves its clock a day ahead and signs our reviewer in, and the sign-in library then deletes other tests' fresh codes from the database they share. My co-founder proved it with a throwaway test. Sign-in itself isn't at fault. Until I choose a fix, that file is run apart from the rest: `npx vitest run test/week-worker.spec.ts`, then `npx vitest run --exclude '**/week-worker.spec.ts'`. *(31 December 2026: fixed, with no change to my tests. `vitest.config.mts` now gives that file a throwaway database of its own. My co-founder's choice, mine to change. `npm test` in one go then passed three times out of three.)*
 
@@ -113,14 +113,15 @@ My co-founder reviewed this step's code again with the rest (`venture/docs/revie
 - **The tool-choice test** stops at any request the model doesn't answer, so a failed run never looks like a score.
 - **An app of someone removed from a company** no longer works again by itself if they come back within the hour: they connect it again.
 - **An upload can't carry this Mac's settings any more.** `cloudflare.config.ts` refuses any upload that isn't the whole staging one, and the Worker on my Mac is now called `ledger-desk-local`. Its Workflow, Queue and papers' bucket have names of their own too. Because of the new names, the made-up weeks I ran on this Mac before are still on its disk, but nothing reads them any more.
-- **The connector's fixes are online since 1 January 2027, 11:45,** with my yes. Nothing had to be connected again: Claude read the new version by itself the same day, and ChatGPT after "Refresh tools" was pressed in ChatGPT's own settings.
+- **The connector's fixes are online since 1 January 2027, 11:45,** with my yes. Nothing had to be connected again because of the upload (ChatGPT's connection ended every hour anyway: see the next line). Claude read the new version by itself the same day, and ChatGPT after "Refresh tools" was pressed in ChatGPT's own settings.
+- **ChatGPT's connection lasted only an hour** *(found online on 2 January 2027, in step 23)*. These notes said that an app's connection ends after 30 days without use. That was true of Claude only: ChatGPT never asks to stay connected, so it had to be connected again after each hour. Now Ledger Desk lets a known AI app that can renew stay connected whether it asks or not, and the page where a person allows the app says for how long: until they disconnect it in that app, or the app hasn't used it for 30 days. ChatGPT has renewed by itself since.
 
 ## Waiting for me
 
 1. The "Done when" sentence and my answer above.
 2. The tool descriptions.
 3. The *(mine to fill in)* columns of today's rows in the decision log.
-4. My co-founder's defaults, in `venture/product/spec.md`, section 14: an app's token lasts an hour, its connection ends after 30 days without use, a receipt link lasts 15 minutes, a viewer sees totals without the bank lines behind them, and only Claude and ChatGPT can connect.
+4. My co-founder's defaults, in `venture/product/spec.md`, section 14: an app's token lasts an hour, its connection ends once the app hasn't used it for 30 days, a receipt link lasts 15 minutes, a viewer sees totals without the bank lines behind them, and only Claude and ChatGPT can connect.
 5. **Whether an app's connection should end for good after 30 days.** Today each renewal starts another 30, so an app in use never asks again. A fixed end needs a new migration.
 6. **A daily limit on emails, before I use my own domain.** One address can be sent up to 480 sign-in codes a day, and one builder can invite any number of different addresses. A daily limit for each address would stop the flood, but someone could use it up to keep a person out for the day.
 7. **One line in `venture/product/CLAUDE.md`** says the worker and the connector list the same tools. They share one folder, and each lists its own; only `record_answer` is shared, with the page's chat. *(My co-founder corrected the line on 31 December 2026: mine to read.)*

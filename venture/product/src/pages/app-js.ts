@@ -401,12 +401,14 @@ function stateWords() {
       if (!process.sentEverything) return "The bank export is in. Send your receipts and answers, then press “I've sent everything”.";
       return "Everything is in. The week's check hasn't started yet.";
     case "starting":
+      // Recorded, and not made yet: a moment, or until the next hourly check.
+      return "The week's check is about to start.";
     case "started":
       if (process.review === "waiting") return "Checked. Our reviewer is looking at this week now. Nothing goes back to you before they approve it.";
       if (process.review === "approved") return "Our reviewer approved this week. It hasn't gone back to you yet.";
       if (process.review === "rejected") return NOT_APPROVED;
       if (process.review === "expired") return NOT_IN_TIME;
-      if (process.answerBy && Date.parse(process.answerBy) > Date.now() && desk.questions.length > 0) return "Ledger Desk waits for " + (me.role === "builder" ? "your" : "the builder's") + " answers until " + when(process.answerBy) + ". Then it checks the week again, and our reviewer gets it.";
+      if (process.answerBy && Date.parse(process.answerBy) > Date.now() && desk.questions.length > 0) return "Ledger Desk waits for " + (me.role === "builder" ? "your" : "the builder's") + " answers until " + when(process.answerBy) + ". Then it checks the week with the answers it has, and our reviewer gets it.";
       return "Ledger Desk is checking this week. Our reviewer approves it before anything goes back to you.";
     case "sent-back":
       return "Checked, approved by our reviewer and sent back. The spreadsheet is ready.";
@@ -415,7 +417,7 @@ function stateWords() {
     case "review-expired":
       return NOT_IN_TIME;
     case "blocked":
-      return "The check stopped on something a person must look at.";
+      return "The check stopped on something a person must look at." + (process.why ? " " + process.why : "");
     case "changed":
       return "The week changed during its check, so the check stopped. A person must look at it.";
     case "stopped":
@@ -445,7 +447,8 @@ function openingWords() {
 function noneWords() {
   if (ended()) return "No question waits for an answer. This week's check is over.";
   if (withReviewer()) return "No question waits for an answer. This week's check is done, so no more will come.";
-  if (underWay()) return "No question waits for an answer so far. This week is still being checked, so one may still come.";
+  // A start that is only recorded isn't a check under way yet.
+  if (underWay() && desk.process.state !== "starting") return "No question waits for an answer so far. This week is still being checked, so one may still come.";
   return "No questions yet. They come once this week's check starts.";
 }
 
@@ -1014,7 +1017,7 @@ function startWords(start) {
   if (!start || typeof start !== "object") return "Thanks: that's recorded.";
   if (start.status === "started") return "Thanks. The week's check has started.";
   if (start.status === "already") return "The week's check had already started.";
-  if (start.status === "starting") return "Thanks: that's recorded. The week's check starts within the hour. There's nothing more you need to do now.";
+  if (start.status === "starting") return "Thanks: that's recorded. The week's check usually starts within the hour. There's nothing more you need to do now.";
   if (!(desk.process && desk.process.exportIn)) return "Thanks: that's recorded. The check needs the week's bank export: add it, and Ledger Desk takes it from there.";
   return "Thanks: that's recorded. The week's check hasn't started yet. There's nothing more you need to do now.";
 }
@@ -1040,7 +1043,7 @@ function sentEverythingControl() {
         if (desk !== at) return;
         if (sent.ok && sent.data && sent.data.status === "recorded") {
           const under = sent.data.start && ["started", "already", "starting"].indexOf(sent.data.start.status) !== -1 && !ended();
-          return refreshWeek(() => startWords(sent.data.start), under ? { sentEverything: true, state: "started" } : { sentEverything: true });
+          return refreshWeek(() => startWords(sent.data.start), under ? { sentEverything: true, state: sent.data.start.status === "starting" ? "starting" : "started" } : { sentEverything: true });
         }
         say(note, sent.words || reasonOf(sent.data) || "That wasn't recorded.", true);
       },

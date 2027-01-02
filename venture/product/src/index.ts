@@ -20,9 +20,13 @@
 //
 // From step 21 (spec.md, section 14): the connector inside Claude and ChatGPT at /mcp (src/mcp.ts), and
 // the public addresses where an AI app learns how to sign a person in (src/auth.ts).
+//
+// From step 23 (spec.md, section 16): the same Queue also carries Ledger Desk's own notices, to the people
+// whose AI app asked to be told (src/long-work/deliver.ts). Who asked is kept in Subscribers.
 import { API_BASE, APP_PATH, AUTH_BASE_PATH, DISCOVERY_PATHS, MCP_PATH } from "./door-paths";
 import { evalDoor } from "./eval-door";
 import { jobsDoor } from "./jobs-door";
+import { isNews } from "./long-work/notices";
 import { feedConsumer, feedEndpoint, isFeedAddress } from "./process/feed";
 import { hourlyCheck } from "./process/hourly";
 import { deleteOldCounts } from "./limits";
@@ -31,6 +35,7 @@ export { PiWorker } from "./pi-worker";
 export { ReviewDraft } from "./review-draft";
 export { SdkWorker } from "./sdk-worker";
 export { Coordinator } from "./process/coordinator";
+export { Subscribers } from "./long-work/subscribers";
 export { WeekCheck } from "./process/week-check";
 export { WeekWorker } from "./week-worker";
 
@@ -57,7 +62,17 @@ export default {
 		return (await evalDoor(request, env)) ?? (await jobsDoor(request, env)) ?? new Response("Not found", { status: 404 });
 	},
 	async queue(batch, env): Promise<void> {
-		await feedConsumer(batch, env);
+		// Side by side: trouble with a person's AI app never holds up the bank's events, nor the other way
+		// round. What either couldn't deal with, it gives back to the Queue message by message.
+		const news = batch.messages.filter(({ body }) => isNews(body));
+		const events = batch.messages.filter((one) => !news.includes(one));
+		const parts = await Promise.allSettled([
+			feedConsumer({ messages: events }, env),
+			news.length === 0 ? undefined : import("./long-work/deliver").then(({ deliverNotices }) => deliverNotices(news, env)),
+		]);
+		// A part that failed as a whole left messages that nobody answered for: the Queue brings those again.
+		const failed = parts.find((part) => part.status === "rejected");
+		if (failed !== undefined) throw failed.reason;
 	},
 	async scheduled(controller, env): Promise<void> {
 		// The weeks, and the sign-in's old counts, one of which holds an IP address (spec.md, section 13.2).

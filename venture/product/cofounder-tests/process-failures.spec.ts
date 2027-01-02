@@ -474,7 +474,7 @@ describe("the weeks the hourly check visits (spec.md, section 11.7)", () => {
 });
 
 it(
-	"the page says a check starts within the hour when its Workflow couldn't be made at once",
+	"the page says a check usually starts within the hour when its Workflow couldn't be made at once",
 	async () => {
 		const company = await seedCompany();
 		await setRelease(company, PROCESS_RELEASE);
@@ -482,9 +482,11 @@ it(
 		await week.importWeek(PRINCIPALS.builder, weekCsv, WEEK_FILE, "op-import");
 		const builder = await memberSignedIn(company, PRINCIPALS.builder, "builder");
 		script([{ say: "Checked." }]);
-		const created = testHolds.arm("process:created");
+		// Changed on 2 January 2027 (step 23): the start now fails before its Workflow is made, as this test's name
+		// says. It used to fail just after, where the check was in fact already running.
+		const created = testHolds.arm("process:create");
 		const pressed = by(builder, `/api/v1/weeks/${WEEK}/sent-everything`, { body: { requestId: `req-${crypto.randomUUID()}` } });
-		await until(() => created.reached(), "the Workflow made, before its record says so");
+		await until(() => created.reached(), "the start recorded, before its Workflow is made");
 		created.fail();
 		expect(await (await pressed).json()).toEqual({ status: "recorded", start: { status: "starting" } });
 	},

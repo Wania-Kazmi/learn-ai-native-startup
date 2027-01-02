@@ -18,3 +18,6 @@
 {"id": "thanks", "kind": "no tool", "request": "Great, thanks. That's all for today.", "expect": [], "why": "Nothing is asked."}
 {"id": "ambiguous-week", "kind": "ambiguous", "request": "How is my week looking?", "expect": ["get_week_status", "list_weeks"], "why": "Which week isn't said. Finding the weeks, or showing one, is right."}
 {"id": "ambiguous-cement", "kind": "ambiguous", "request": "What's happening with the cement for 2026-W51?", "expect": ["ask_books", "list_open_questions"], "week": "2026-W51", "why": "The money spent, or a question about it."}
+{"id": "start-check", "kind": "one tool", "request": "That's every receipt I have for 2026-W52. Please start the check.", "expect": ["start_week_check"], "week": "2026-W52", "why": "Says everything is sent, and asks for the check."}
+{"id": "all-sent", "kind": "one tool", "request": "I've sent everything for last week.", "expect": ["start_week_check"], "week": "2026-W52", "why": "Saying so is what starts the check. The tool asks the user first."}
+{"id": "job-done", "kind": "one tool", "before": "The check of 2026-W52 has started. It usually takes a few minutes. Its job is company_made-up-homes_check_2026-W52_r1.k3Yw0PzTq8LmN5vRb7Xc2A.", "request": "Is it done yet?", "expect": ["get_job_status"], "why": "Asks about the job just started."}

@@ -117,7 +117,7 @@ interface FeedWorker {
 
 // The Queue's consumer. A message is acknowledged once its event was dealt with, now or before; one
 // that failed is tried again by the Queue. The same event twice in one batch is dealt with once.
-export async function feedConsumer(batch: MessageBatch<unknown>, env: Env): Promise<void> {
+export async function feedConsumer(batch: Pick<MessageBatch<unknown>, "messages">, env: Env): Promise<void> {
 	const handled = new Set<string>();
 	for (const message of batch.messages) {
 		const parsed = QueuedEvent.safeParse(message.body);

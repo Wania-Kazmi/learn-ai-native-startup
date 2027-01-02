@@ -44,12 +44,12 @@ it("is shut unless the eval opens it, and refuses a field it doesn't know", asyn
 	expect((await choose({ request: "Hello", today: "2026-12-29", company: "x" })).status).toBe(400);
 });
 
-it("asks twenty requests: three need no tool, two are ambiguous, and every tool is expected somewhere", () => {
+it("asks step 21's twenty requests and step 23's three: three need no tool, two are ambiguous, and every tool is expected somewhere", () => {
 	const all = cases
 		.trim()
 		.split("\n")
 		.map((line) => JSON.parse(line) as { kind: string; expect: string[] });
-	expect(all).toHaveLength(20);
+	expect(all).toHaveLength(20 + 3);
 	expect(all.filter(({ kind }) => kind === "no tool").map((one) => one.expect)).toEqual([[], [], []]);
 	expect(all.filter(({ kind }) => kind === "ambiguous")).toHaveLength(2);
 	expect(new Set(all.flatMap((one) => one.expect))).toEqual(new Set(CONNECTOR_TOOLS.map(({ name }) => name)));

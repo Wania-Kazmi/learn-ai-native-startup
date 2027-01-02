@@ -239,7 +239,7 @@ async function readWeek(tenant: Tenant, week: string): Promise<Response> {
 		200,
 		{
 			week,
-			process: process === undefined ? null : { state: process.state, run: process.run, exportIn: process.exportInAt !== null, sentEverything: process.sentEverythingAt !== null, ...(review === undefined ? {} : { review }), ...(until === undefined ? {} : { answerBy: new Date(until).toISOString() }) },
+			process: process === undefined ? null : { state: process.state, run: process.run, exportIn: process.exportInAt !== null, sentEverything: process.sentEverythingAt !== null, ...(review === undefined ? {} : { review }), ...(until === undefined ? {} : { answerBy: new Date(until).toISOString() }), ...(process.why === undefined ? {} : { why: process.why }) },
 			questions,
 		},
 		tenant.cookies,

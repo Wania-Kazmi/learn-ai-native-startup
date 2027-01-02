@@ -107,7 +107,8 @@ export default defineConfig(({ mode }) => {
 				// Resend's key, allowed to send and nothing else. A secret, set the same way as the others.
 				RESEND_API_KEY: bindings.secret(),
 				// The Queue the bank feed's endpoint puts each event on, for the consumer below. Made with my
-				// yes on 30 December 2026 (step 21), as the bucket was.
+				// yes on 30 December 2026 (step 21), as the bucket was. From step 23 the week's worker puts Ledger
+				// Desk's own notices on it too (spec.md, section 16), so they need no Queue of their own.
 				EVENTS: bindings.queue({ name: `ledger-desk-events-${place}` }),
 				// The papers' files, under org:<company>/papers/<sha256>.
 				PAPERS: bindings.r2({ name: `ledger-desk-papers-${place}` }),
@@ -141,13 +142,19 @@ export default defineConfig(({ mode }) => {
 				ReviewDraft: exports.durableObject({
 					storage: "sqlite",
 				}),
+				// From step 23: who asked to be told of what, and where (src/long-work/subscribers.ts), one object
+				// for each company, named "org:<company>:subscribers".
+				Subscribers: exports.durableObject({
+					storage: "sqlite",
+				}),
 				// From step 19: the week's process (src/process/week-check.ts), one Workflow per checked week,
 				// started by the week's worker with a stable ID (spec.md, section 11.1).
 				WeekCheck: exports.workflow({ name: staging ? "week-check" : "week-check-local" }),
 			},
 			// From step 19 (spec.md, sections 11.5 and 11.7): the bank feed's events, each delivered, then
 			// tried up to five more times, a minute apart, then kept on a dead-letter queue for a person; and
-			// the hourly check.
+			// the hourly check. A notice (step 23) is tried five times in all, with pauses of its own, and never
+			// reaches that queue.
 			triggers: [
 				triggers.queue({ name: `ledger-desk-events-${place}`, maxBatchSize: 10, maxBatchTimeout: 5, maxRetries: 5, retryDelay: 60, deadLetterQueue: `ledger-desk-events-${place}-dlq` }),
 				triggers.scheduled({ schedule: "0 * * * *" }),

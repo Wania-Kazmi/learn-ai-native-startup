@@ -554,3 +554,75 @@ One entry per AI session on the product, newest last, each copied from [template
 - **Scope or architecture touched?** Where the product runs: the second of those two rows.
 - **Step 22's pictures,** the same day, with my yes: my co-founder took them in my own Claude and ChatGPT on 2026-W52, between 14:51 and 22:22. Three made-up answers were recorded online: one in words in Claude, one from the screen in ChatGPT and one from the screen in Claude. What was seen is in step 22's `NOTES.md`, "Instruction 5" and "Known limits".
 - **Left open for next time:** whether 2026-W52's second check ran by itself online, after its wait ended on 2 January 2027, 00:35, my time; and the same review in words in an app without screens.
+
+## 2027-01-01: step 23, instructions 1 to 4: long work in the chat
+
+**Tool:** Claude Code, with AI readers that could only read files and public pages. **Step:** 23
+
+**Read first, in this order:**
+1. venture/CLAUDE.md, then venture/product/CLAUDE.md
+2. venture/docs/scope.md
+3. venture/product/docs/architecture.md
+4. venture/product/spec.md
+5. The last three entries of this log
+6. step-23-long-work-in-the-chat/README.md and my NOTES.md for step 22
+
+**Goal:** a builder can start a week's check from Claude or ChatGPT, follow it there, and be told when a week needs someone.
+
+**Done when:** the failing tests in `test/long-work/` pass, no test that passed before fails, and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session, unless I say yes:** any deploy; the migration on Neon's dev branch, which I run myself; a new package; live models; my tests in `test/`, except the connector's list of tools, which I said may change; and my own words.
+
+**The plan:** from my four choices of 1 January 2027 (`venture/docs/decision-log.md`).
+1. `docs/long-work.md`: the long work, the moments worth telling people about, and what can't be undone.
+2. Failing tests in `test/long-work/`, my co-founder's drafts.
+3. The build, in parts, with the tests run after each: the sealed states, `start_week_check`, the job's status, `get_job_status`, the question before the review page, the notices, and the person's role checked again while a week runs.
+4. Migration 0006, `spec.md` section 16 and the other documents.
+5. A review by AI readers who didn't write the code.
+
+**Result:** 2 January 2027
+
+- **Done when met?** Yes. Of the 64 tests, 51 had failed before any code; all pass now, with those added since.
+- **What changed:**
+  - New: `src/long-work/` (the seal, the question, the job, Tasks, Events, who asked to be told, and the sending), `src/tools/long-work.ts`, `migrations/0006_notices.sql`, `docs/long-work.md`, `test/long-work/`, `test/helpers/modern.ts`, `test/helpers/notices.ts` and `cofounder-tests/long-work-words.spec.ts`.
+  - Changed: the connector (`src/mcp.ts`, `src/tools/for-people.ts`, `src/tools/index.ts`), the week's process and its records (`src/process/`, `src/week-worker.ts`, `src/ledger/records.ts`), the Queue's consumer (`src/index.ts`), the page (`src/pages/app-js.ts`, `src/pages/connect-js.ts`, `src/api.ts`), `cloudflare.config.ts` (one more Durable Object, `Subscribers`), the tool-choice eval's requests, and my co-founder's tests. My connector test changed as I had allowed.
+  - Documents: `spec.md` (section 16, and dated notes in sections 6, 11 and 14), `docs/mcp-tools.md`, `docs/architecture.md`, `CLAUDE.md`, and in `venture/docs/` the decision log, `scope.md` and `data-permission.md`.
+  - No step of a week's process changed its name or its order. One saves a new third value, which older saved values don't touch (`spec.md`, section 11.1).
+- **The plan:** followed. Two things came in addition: the AI review of the first build found 13 faults in the code and 6 gaps in the tests, and the end-of-step review ran its three rounds. Both are in the step's `NOTES.md`.
+- **Online:** nothing of this step yet. Seen there by reading only: the made-up week 2026-W52 checked itself a second time on 2 January 2027, from 00:35:52 to 00:36:33, after its wait for answers had ended, and then asked our reviewer. That was open since the session before this one. It waits for them until 3 January, 00:36, and then ends by itself.
+- **Decisions:** my four choices of 1 January 2027, and three rows of 2 January with my co-founder's defaults, in `venture/docs/decision-log.md`. One of them changes an earlier choice of mine: a builder can now say "I've sent everything" in the chat too.
+- **Assumptions not yet checked:** which of Tasks, forms and links the real Claude and ChatGPT say they can do, and whether their answers have the shape the tests use; that ChatGPT's address for notices proves itself as MCP's page says; and how the step runs next to the real database.
+- **Tests:** everything `npm test` runs, in parts side by side: 1,329 passed, in 71 files, with 1 expected fail and 1 skipped (both step 16's, as before). The types of every part: no errors. A build of the online version, without sending it: no errors.
+- **Scope or architecture touched?** Yes: step 23's four rows of 1 January and three of 2 January 2027.
+- **Left open for next time:** the migration, which I run myself; then, with my yes, the upload, two more made-up weeks, and the pictures `claude.png` and `chatgpt.png`. Then "Instruction 5" in the step's notes.
+
+## 2027-01-02: step 23, instruction 5: long work online, in Claude and ChatGPT
+
+**Tool:** Claude Code, with Claude in Chrome for the two apps. **Step:** 23
+
+*(Opened after the try, not before it. Its plan was agreed in that day's question dialogs, and the work went straight on from the entry above.)*
+
+**Read first, in this order:** the files of the entry above, then MCP's pages on signing in, and Anthropic's and OpenAI's pages for makers of connectors.
+
+**Goal:** a made-up week's check is started, followed and told about in my own Claude and ChatGPT.
+
+**Done when:** `claude.png` and `chatgpt.png` show it, the step's `NOTES.md` says which fallback each app needed, and `npm test` and `npm run typecheck` pass.
+
+**Out of bounds this session, unless I say yes:** each upload; a live model; a real builder's data. And nobody but me answers a question or an "Allow" that Claude shows me.
+
+**The plan:**
+1. I run migration 0006 on the online database. Then the upload.
+2. Two new made-up weeks, 2026-W50 for ChatGPT and 2026-W49 for Claude, because a week's check starts only once.
+3. Each app is asked to start one, and then whether it's done. The pictures.
+4. What the try shows to be wrong is fixed, with a test, and goes online too.
+
+**Result:** 2 January 2027
+
+- **Done when met?** In ChatGPT, yes, all of it. In Claude only in part: it never showed the question, so nothing started from there. The check was started on Ledger Desk's page, and `claude.png` shows that.
+- **What changed:** the sign-in (`src/auth.ts`, `src/pages/connect-js.ts`), the connector (`src/mcp.ts`, `src/tools/for-people.ts`, `src/tools/long-work.ts`), the question, the job and the notices (`src/long-work/confirm.ts`, `job.ts`, `protocol.ts` and `deliver.ts`), the list of weeks and their status (`src/process/records.ts`), the week's screen (`screens/week/WeekScreen.tsx`) and one line of the builder's page (`src/pages/app-js.ts`). Their tests: `test/long-work/confirm.spec.ts`, `events.spec.ts` and `start.spec.ts`, and `connector.spec.ts`, `week-words.spec.ts`, `long-work-words.spec.ts`, `screens/week.spec.tsx` and `screens/pages.spec.tsx` in `cofounder-tests/`. Documents: `spec.md` (sections 14 and 16), `docs/mcp-tools.md`, `docs/long-work.md`, and in `venture/docs/` the decision log, `data-permission.md` and `review-steps-00-21.md`.
+- **The plan:** followed. What the try found, and what each thing changed, is in the step's `NOTES.md`, "Instruction 5". A small check of those changes the same evening found 31 more things, all small, and their fixes were the fifth upload, at 21:12.
+- **Decisions:** three rows of 2 January 2027 in `venture/docs/decision-log.md`: the uploads and the try, apps that stay connected, and my co-founder's defaults after the try.
+- **Assumptions not yet checked:** why Claude didn't show the question, and whether it does on the phone, in the desktop app or in another permission mode; whether Claude follows a job by itself; whether an app gives its connection back when a person disconnects it; the other three notices online; and the way in two calls, which neither app needed.
+- **Tests:** everything `npm test` runs, in parts side by side, at 19:33: 1,331 passed, in 71 files, with 1 expected fail and 1 skipped (both step 16's, as before). The types of every part: no errors.
+- **Scope or architecture touched?** The scope, no. The sign-in, yes: the row on apps that stay connected.
+- **Left open for next time:** my own items in the step's `NOTES.md`, "Waiting for me". Online, 2026-W49 and 2026-W50 wait for answers until 4 January and then check themselves again, and 2026-W52 waits for our reviewer until 3 January, 00:36, and then ends by itself.

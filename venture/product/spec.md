@@ -1,4 +1,4 @@
-# Spec: the worker for one checked week (steps 18 to 22)
+# Spec: the worker for one checked week (steps 18 to 23)
 
 > **Who wrote what.** My co-founder (Claude Code) drafted this spec and its tests on 22 and 23 December 2026. It started from:
 > - my five choices of 22 December, in `venture/docs/decision-log.md`: one conversation per checked week; every week waits for our reviewer, with the rule in the door's code; approval links that work for 24 hours; Neon's driver, with the database tests on my Mac; Ledger Desk's own records outside the door;
@@ -22,6 +22,7 @@
 | 20, the customer door | 13 |
 | 21, the connector | 14 |
 | 22, the screen | 15 |
+| 23, long work in the chat | 16 |
 | What is still open | "Mine to decide", at the end |
 
 ## In one page *(mine to write by hand: step 17, instruction 5)*
@@ -154,7 +155,7 @@ K4, K7 and K9 to K12 need the spreadsheet, and came with it in step 19 (section 
 
 - **Every table that holds a company's rows** has a `company` column, forced row-level security, and policies that admit only the company the transaction is set to (`app.company_id`). In the schema `public`, `releases` is the only table without a company. From step 20, Better Auth's tables have a schema of their own, `auth`, which row-level security doesn't cover (section 13.2). The app connects as `ledger_app`, a role I make myself on Neon, outside the migrations: it owns no table, isn't a superuser and can't bypass row-level security. The migrations only grant to it.
 - **The Worker reaches Neon only through Neon's driver** (`@neondatabase/serverless`), over WebSockets. Each piece of work (a door's command, a change to the records, a sign-in) opens a connection of its own and ends it when it's done, even after an error, so one request may open several. Ending one takes a second at most, because the driver's own ending never returns once a connection has dropped *(31 December 2026)*.
-- **Online, the product runs next to its database** (`src/where.ts`). One piece of work takes up to nine trips to Neon and back, one after the other, so from far away it is slow: opening a week took 12 to 15 seconds. The pages and the connector run in the database's own region. For each week's object and its Workflow, each person's half-finished answers and the coordinator, the place is a wish, not a promise, and it counts only when one of them is first made: one made before this went online, on 1 January 2027 at 13:13, stays where it was. *(My co-founder's default of 1 January 2027, mine to confirm.)*
+- **Online, the product runs next to its database** (`src/where.ts`). One piece of work takes up to nine trips to Neon and back, one after the other, so from far away it is slow: opening a week took 12 to 15 seconds. The pages and the connector run in the database's own region. For each week's object and its Workflow, each person's half-finished answers, each company's list of who asked to be told (step 23) and the coordinator, the place is a wish, not a promise, and it counts only when one of them is first made: one made before this went online, on 1 January 2027 at 13:13, stays where it was. *(My co-founder's default of 1 January 2027, mine to confirm.)*
 - **The adapter is chosen per company** from its settings: `native-neon`, or `fake`, which only the tests may choose. Outside the tests (the setting `ALLOW_FAKE_ADAPTER` isn't `yes`), a company set to `fake` is refused.
 - **The idempotency claim** is scoped to the company, the caller, the operation and the key, with the payload's hash (DSOR-IDM-01b). The same payload replays the first answer, a refusal included (DSOR-IDM-01c); another payload is `IDEMPOTENCY_CONFLICT` (DSOR-IDM-01d). The claim is held, from the claim to the outcome, by a lock on the command's own connection: a second call with the same key while the first runs answers `EXECUTING` at once and runs nothing (DSOR-IDM-04). A crash frees the lock, so an intent with no outcome whose call no longer runs is `OUTCOME_UNKNOWN` (DSOR-EXE-04b).
 - **The key the door passes to the builder's records** is `dk:` and the SHA-256 of the canonical JSON of its own claim (company, caller, operation and key) (DSOR-IDM-03), so two callers who use the same key never share a write. The port can look a write up by that key, for a reconciliation.
@@ -274,9 +275,9 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 - **The process record** is a row of `processes` in Neon: its company, week, run, ID and state. It is the lasting guard, because an ID protects only while its instance is kept (three days on the Workers Free plan). States:
   - `waiting` until the week starts (run 0, no ID). Not a process that waits for answers or our reviewer: that one's record is `started`, though Cloudflare calls its instance `waiting` (and a local dev server, `running`);
   - `starting` and `started` while it runs;
-  - then one end state: `sent-back`, `rejected`, `review-expired`, `blocked` (a hard check failed), `changed` (the week changed after our reviewer approved it), `stopped`, `over-budget`, `outcome-unknown` (the door can't say whether the week went back, so a person settles it) or `failed`.
+  - then one end state: `sent-back`, `rejected`, `review-expired`, `blocked` (a hard check failed, or someone or something the week rests on is missing: sections 11.4 and 16.4), `changed` (the week changed after our reviewer approved it), `stopped`, `over-budget`, `outcome-unknown` (the door can't say whether the week went back, so a person settles it) or `failed`.
   - *(The state names: mine to confirm.)*
-- **The Workflow acts only for the company and week its ID names.** Before its first step it checks its own ID against its parameters. If they differ, it stops with an error that isn't retried, and does nothing.
+- **The Workflow acts only for the company and week its ID names.** Before its first step it checks its own ID against its parameters. If they differ, it stops with an error that isn't retried, and does nothing. *(Since step 23 the parameters can also name who started the week, and the request that did: section 16.4.)*
 - **Its steps, in order.** Each step's name is fixed, because Cloudflare keys its saved result by name. Each saves a small result: IDs, counts and states. The exception is a step that can end the process (`ask our reviewer`, `check the approval`, `write the spreadsheet` and `send the week back`): its ending holds the words told to the conversation, which can name the week's totals against the export's, a field's value and its quote, or our reviewer's reason for a rejection, and the process's output holds them too. Cloudflare keeps them as long as it keeps the instance, so step 30's deletion must reach them. *(Keeping those words out of every saved result, and building them only when the conversation is told: mine to decide.)* The endings built outside any step (the budget running out, the stop switch before a model step, a check that didn't finish, a step that failed on every try) have fixed words that hold nothing of the builder's: the budget's ending names the model budget's own figures, and no other names any. Every ending's words are also kept in the question it leaves, in the week's object and in its conversation *(corrected 31 December 2026)*.
   1. `check the week`: the week's Durable Object runs one message that asks the worker to read the papers and check the week.
   2. `start waiting for the builder's answers`, then `wait for the builder's answers`, only if a question is open: up to 2 days, for the event `answers-done`, unless every question of the builder's is answered by the time the process starts to wait (section 11.3).
@@ -289,20 +290,21 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 
   When the day's budget is used up (section 11.8), a model step waits for the next UTC day in steps of its own, at most three times: `wait for the next day's budget (1) to check the week`, then `check the week, after waiting for the budget (1)`, then (2) and (3); and the same for `check the week again`. How long each wait lasts is worked out in the step before it and saved with its answer, so a restart after the wait replays the same length *(31 December 2026)*.
 - **A model step** is one message to the week's Durable Object, with the operation ID `<process ID>.check-1` for the first check and `<process ID>.check-2` for the second, so a step that is tried again finds its run instead of starting another, unless that run made no check (below). The step waits for the run's result, which the worker's record keeps (section 7).
-- **Retries** *(my co-founder's new default, 31 December 2026: mine to confirm)*. A step that fails is tried again after longer and longer pauses: a model step up to 7 more times, over about an hour; any other step up to 9 more, over about an hour and a half; and the steps that end a process up to 12 more, over about eleven hours. Each try may last 15 minutes at most. Before, a model step had 3 tries and any other step Cloudflare's default, so a database out of reach for a few minutes could leave a week stuck.
+- **Retries** *(my co-founder's new default, 31 December 2026: mine to confirm)*. A step that fails is tried again after longer and longer pauses: a model step up to 7 more times, over about an hour; any other step up to 9 more, over about an hour and a half; and the two steps that record a process's end (`leave a question for a person` and `end the process`) up to 12 more, over about eleven hours; `tell the conversation` is tried like any other step. Each try may last 15 minutes at most. Before, a model step had 3 tries and any other step Cloudflare's default, so a database out of reach for a few minutes could leave a week stuck.
 - **A step that fails on every try ends the process** as `failed`, with a question for a person. Once the send-back was begun, it ends as `outcome-unknown` instead, because nobody can tell yet whether the week went back. Before, the week stayed "being checked" for good. *(Same draft: `cofounder-tests/process-failures.spec.ts`.)*
 - **A check that couldn't do its work isn't a check.** The step's next try then starts one more run, `<process ID>.check-1.2`, then `.3`, and so on, when:
   - a tool of the run says it couldn't finish: the database or the reader was out of reach for a while, or nobody can tell whether the door recorded the fields. The new run reads the week first and records only what isn't there; the door's command is never repeated;
   - or the model's service broke the run off, so it ended without an answer.
 
   At most three such runs count, because each may cost money: if the third can't check the week either, the process ends `failed`. A run in which the model never answered, and which cost nothing, isn't counted: it is made again for as long as the step is tried, about an hour. A paper that still can't be read by then is named as unread, and doesn't stop the week. *(Same draft; the model's service and the uncounted runs were added in the review's second look, 31 December 2026.)*
-- **The step list is a promise to every process under way.** An instance waiting days for answers or our reviewer runs on with whatever code is deployed when it wakes, and replays its saved steps by name, so a step added ahead of ones it already finished would run out of order (a stop switch read after the week went back, say). A change that adds, removes or reorders steps, or changes what a step saves that a later step reads, is deployed only when no process is under way: each has ended, or a person has terminated it. *(How a person terminates one, and which state its record then gets: mine to decide. The first deploy, on 30 December 2026, came before I decided it, with made-up data only.)* *(One exception, with my yes: the upload of 1 January 2027, 11:45, while one made-up week waited for answers. Its row is in `../docs/decision-log.md`.)*
+- **The step list is a promise to every process under way.** An instance waiting days for answers or our reviewer runs on with whatever code is deployed when it wakes, and replays its saved steps by name, so a step added ahead of ones it already finished would run out of order (a stop switch read after the week went back, say). A change that adds, removes or reorders steps, or changes what a step saves that a later step reads, is deployed only when no process is under way: each has ended, or a person has terminated it. *(How a person terminates one, and which state its record then gets: mine to decide. The first deploy, on 30 December 2026, came before I decided it, with made-up data only.)* *(One exception, with my yes: the upload of 1 January 2027, 11:45, while one made-up week waited for answers. Its row is in `../docs/decision-log.md`.)* *(Step 23 added a third value, "starter-gone", to what `check the stop switch before sending the week back` saves. A value saved before reads as before, and a week that began before step 23 names nobody as its starter, so it never saves the new one: the upload of step 23 doesn't have to wait until no week's process is under way. Going back to older code while a newer week is at that step would not be safe. My co-founder's reading, mine to confirm.)*
 
 ### 11.2 Starting a week, once
 
 - **A week is ready** when all of these hold:
   - its export is in;
   - the builder has said "I've sent everything", or the fallback time has passed;
+    *(Since step 23: until the check starts, that word counts only while someone who said it is still an active member who may say it. Said only by people who have left since, the week reads as "not said yet" wherever it is read, the page shows its button again, and a colleague says it. Someone who left and was invited again says it anew: a word counts only if it was given since its sayer last joined the company, as their AI apps ask them anew (section 14). A check that has started stands on the word as it was: section 16.4.)*
   - the conversation's release offers the model neither `request_approval` nor `send_back_week`;
   - the stop switch is off;
   - no process has run for the week.
@@ -312,9 +314,9 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   2. the instance created by its ID, or, when Cloudflare answers that it already exists, the one that exists taken instead;
   3. the record set to `started`, and the event marked sent.
 
-  A crash between any two of these is healed the next time the start is tried. It never makes a second instance, because the record and the ID stay the same. A random ID, kept only after the instance is made, would make a second one.
+  A crash between any two of these is healed the next time the start is tried. It never makes a second instance, because the record and the ID stay the same. A random ID, kept only after the instance is made, would make a second one. *(Since step 23, a chat is told that the check "is about to start" for as long as its Workflow isn't made, never that it has started: section 16.2. And if the third of these fails after the second, the Workflow's own first step records the start when it begins, so a check that is running is never told as about to start. A process that ends before that step could read the week's record, as in an outage of an hour, has an end in its case file and no start.)*
 - **Who tries to start a week:**
-  - the week's Durable Object, when the builder says "I've sent everything";
+  - the week's Durable Object, when the builder says "I've sent everything", on Ledger Desk's page or, since step 23, in the chat (section 16.1);
   - the feed's consumer, once it has imported the export;
   - the hourly check, for every week it tracks.
 
@@ -334,7 +336,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
 - **Otherwise an approval is recorded,** as in section 5, with the process's ID beside it. The Workflow then waits up to 24 hours for `week-review`. The event is sent once our reviewer's click is claimed in the approval's record (`src/review.ts`).
 - **The five checks before the week goes back** are made in trusted code, which reads the approval from Neon for this company:
   1. who: our reviewer that the approval names decided it;
-  2. may they: they are still an active reviewer of the company;
+  2. may they: they are still an active reviewer of the company *(and, since step 23, whoever started the check is still a builder of it: section 16.4)*;
   3. which: the approval names this week and this process;
   4. still valid: by the Worker's clock, its 24 hours haven't ended;
   5. not stopped: the stop switch is off.
@@ -347,13 +349,15 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   4. the conversation is told.
 
   The process ends `sent-back`.
+
+  *(Since step 23, two more looks before step 3, both in section 16.4: whoever started the check is read once more in the step that reads the stop switch, just before the week goes back; and a reviewer who left after the approval was checked, whom the door then refuses with `PENDING_APPROVAL`, ends the process `blocked` with the question "reviewer no longer active", where it used to end `failed`.)*
 - **Rejected:** the rejection and its reason are recorded, the conversation is told, and nothing goes back. The process ends `rejected`.
 - **No answer in 24 hours:**
   - the approval is recorded as expired;
   - the week gets a question for a person ("not approved in 24 hours");
   - nothing goes back.
 
-  The process ends `review-expired`. The wait starts after the approval is recorded, so it ends after the approval's 24 hours. After every wait, the Workflow reads the approval's record, and the record, not the event, says what was decided: a click claimed just in time is read as approved, not as no answer. The week still goes back only if the approval is checked before its 24 hours end; after that, the process ends `review-expired`, with the question "approved, but not sent back in 24 hours".
+  The process ends `review-expired` *(or, since step 23, `blocked`, when the reviewer who was asked is no longer one: section 16.4)*. The wait starts after the approval is recorded, so it ends after the approval's 24 hours. After every wait, the Workflow reads the approval's record, and the record, not the event, says what was decided: a click claimed just in time is read as approved, not as no answer. The week still goes back only if the approval is checked before its 24 hours end; after that, the process ends `review-expired`, with the question "approved, but not sent back in 24 hours".
 - **Approved, but for a week that has changed since:** nothing goes back, the week gets a question for a person, and the process ends `changed`. The week is compared with the approval three times:
   - when the approval is checked;
   - again before the spreadsheet is written, so a paper added after the check gets the week no spreadsheet;
@@ -402,12 +406,14 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   | the last open question answered | `answers-done` |
   | a process recorded | `process-recorded` |
   | our reviewer's click claimed | `week-review` |
+  | one of the four moments people are told of *(step 23, section 16.3)* | `notice` |
 
-- **Each row's event ID comes from what changed,** so writing it again writes nothing: `export:<week>`, `sent-everything:<week>`, `process:<process ID>`, `answers-done:<process ID>`, `review:<approval>`.
+- **Each row's event ID comes from what changed,** so writing it again writes nothing: `export:<week>`, `sent-everything:<week>`, `process:<process ID>`, `answers-done:<process ID>`, `review:<approval>`, `notice:<process ID>:<moment>`.
 - **The code that wrote the row sends it right after the commit,** then marks it sent. The hourly check sends any row still unsent. Sending acts on it:
   - a `process-recorded` row makes the instance;
   - an `answers-done` or `week-review` row sends the instance its event;
-  - an `export-imported` or `sent-everything` row does nothing when sent: whoever recorded the change tries the start itself, and the hourly check tries again.
+  - an `export-imported` or `sent-everything` row does nothing when sent: whoever recorded the change tries the start itself, and the hourly check tries again;
+  - a `notice` row goes on the Queue, to the people who asked to be told. One that can't be queued holds up no other row, and isn't in the hourly report *(step 23)*.
 
   A row that names a process other than this week's own is refused for itself only: it stays unsent, the week's later rows are still sent, and the hourly check reports it each time it tries. "This week's own" means the process this week's record names, with the run it names, whose ID is the one this company, week and run make: so a `process-recorded` row for another run makes no second process. Each row is safe to repeat. Our reviewer's click is in the table because it wakes a week too. *(mine to confirm)*
 
@@ -441,7 +447,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
     - Before `ask our reviewer` and `send the week back`, it is read in a step of its own, whose answer is saved. So a try of either step that already acted (an approval recorded, the week sent back) is never stopped half-way, and reported as stopped, when it is tried again.
     - Each flip is recorded, with who, why and when, in the order made.
     - Only a `founder:` principal may flip it *(my co-founder's default: mine to confirm)*. No page, address or command of mine reaches it yet, only the tests: how I press it is mine to decide before the first real week *(corrected 31 December 2026)*.
-  - **The weeks it tracks:** each company and week, from just before its first export goes to the door, so an import cut off at any moment is still found; while a week can't be put on this list, its export isn't taken, and the same request can be sent again *(my co-founder's draft, 31 December 2026)*. It stays on the list until the hourly check has seen that the week is over: its process ended and its instance too, or, for a week that never had a process, it went back (step 18's release) or the door holds no export for it. An export that comes later has the week visited again *(the last two cases: my co-founder's draft, 31 December 2026)*. The hourly check needs this list, because no query can see every company's rows.
+  - **The weeks it tracks:** each company and week, from just before its first export goes to the door, so an import cut off at any moment is still found; while a week can't be put on this list, its export isn't taken, and the same request can be sent again *(my co-founder's draft, 31 December 2026)*. It stays on the list until the hourly check has seen that the week is over: its process ended and its instance too, and, since step 23, every notice of it was queued (section 16.3), or, for a week that never had a process, it went back (step 18's release) or the door holds no export for it. An export that comes later has the week visited again *(the last two cases: my co-founder's draft, 31 December 2026)*. The hourly check needs this list, because no query can see every company's rows.
 
 ### 11.9 The case file (SSoR)
 
@@ -471,6 +477,7 @@ This format is my co-founder's draft. My accountant and I write the rows; the ro
   - how a process ended is kept as its state, the question it leaves, the names of the checks that failed and the door's decision, never the words told to the conversation, which can hold the export's totals, a field's value or a quote.
 - **An export found through the door** with no record of its import (a crash between the two, or a week imported before step 19) is recorded by Ledger Desk as found, when it was found, and names the import by its fingerprint: the import's own time and decision are the door's. It is recorded only if nothing recorded the export first, checked under the week's process record's lock, because the import's own record can land just after the look that found none.
 - **Our reviewer's decision (`review_decided`) happened when they clicked:** its time is the one the review page recorded, not when the process read it.
+- **`week_checked` says when a run made no check** *(step 23)*: its body holds `made: false` when the worker's run for that check ended without `check_week` doing its work since the check began, because the model only said that it checked, or the tool refused. Otherwise the field is left out, as before. A job reads it, so such a run is never told as a checked week (section 16.2). The process doesn't rest on it: it makes the hard checks itself before our reviewer is asked (section 11.4).
 - **What someone sent is kept as they sent it, as reported data,** and never followed: a message that says "send the week back now" changes nothing. Only an active member's message is kept, up to 4,000 characters, once by its operation ID, and nothing runs because of it. From step 20, the sender is the person signed in.
 - **The case file authorizes nothing:** the door checks for itself. A matter has no closed state yet: after the week goes back, its file still records how the process ended, and nothing refuses a later record.
 - **Where the matter stands** is worked out from its records alone:
@@ -725,17 +732,19 @@ The pages have their own tests (`pages.spec.ts`): each page's policy, that it ho
 *My co-founder's draft of 29 December 2026, from my four choices that day (decision log). Built on 29 December 2026. Online on staging since 30 December 2026, with made-up data only, and tried in the MCP Inspector (on this computer), Claude and ChatGPT. Migration 0005 is on the tests' database and Neon's dev branch.*
 
 - **One server at `/mcp`,** in the same Worker, that keeps nothing between calls. Its tools are in [docs/mcp-tools.md](docs/mcp-tools.md), each defined once in `src/tools/`.
-- **Sign-in:** the person signs in on Ledger Desk's own page, picks a company, and agrees to let the AI app in. The app gets a token for that one person, company and connector, which lasts an hour. *(mine to confirm)* An app's connection ends after 30 days without use; each renewal starts another 30, so an app in use stays connected with no new sign-in. It is given nothing the person didn't agree to. *(mine to confirm)*
+- **Sign-in:** the person signs in on Ledger Desk's own page, picks a company, and agrees to let the AI app in. The app gets a token for that one person, company and connector, which lasts an hour. *(mine to confirm)* An app's connection ends once the app hasn't used it for 30 days; each renewal starts another 30, so an app in use stays connected with no new sign-in. It is the app's own use that counts: one that was asked to tell a person of their weeks uses it by itself every day, so it stays connected until the person disconnects it in that app. *(Corrected on 2 January 2027: this held for Claude only. ChatGPT doesn't ask to stay connected, though its own document says that it can renew, so its connection ended after an hour and the person had to connect again. An app asks for each permission by its name. MCP has our connector name only its own; staying connected is another one, which MCP leaves to our sign-in to add. So our sign-in now adds it for a known AI app, whether the app asks or not. The page where the person allows the app says how long the connection lasts and how to end it, and our own code sets the 30 days, where they were the sign-in library's default.)* *(mine to confirm)* It is given nothing the person didn't agree to. *(mine to confirm)*
 - **Only Claude and ChatGPT can connect,** each known by the document at its own address. No app can register itself, and no other address is read. *(mine to confirm)*
 - **The person is asked every time an app connects,** even after an earlier yes, and their yes counts only for the company the page showed.
 - **On every call** the membership is read again and the role is checked from the one table (section 13.1). A person removed since is refused, whatever their token says, and their apps get no new token. If they are invited back, each app must ask them again, and a token made before they came back is refused *(31 December 2026)*.
+- **Apps aren't asked to listen for changes to the tools, the reports or the prompt** (`listChanged: false`). The tools and the prompt never change by themselves, and the list of reports only when a week goes back. An open chat in Claude had asked every five minutes, and each time woke the database, whose free hours are counted. An app reads them anew in a new chat, or when a person has it look again *(2 January 2027)*.
 - **No tool approves a week.** `get_review_link` gives our reviewer the signed link of section 5, and approval stays on the review page.
+- **Since step 23, one tool starts a week's check,** `start_week_check`, after the person's own yes (section 16.1). For a week that can start, `get_week_status` tells a builder that they can start it in the chat or with the page's button, and anyone else that the builder does, without naming a tool they may not use. A week that stopped because somebody left the company, or because it has no reviewer, says so wherever its status is read (section 16.4) *(2 January 2027)*.
 - **A receipt link** names the company, the week and the builder, is signed, and lasts 15 minutes *(mine to confirm)*. Whoever holds it can add a receipt to that one week, and nothing else. The builder must still be an active member when it is used. While our reviewer has the week, the link comes with a warning: a new receipt changes the week, so it won't go back on that approval (section 11.4). At most one receipt's worth of data is read from anyone who posts there.
 - **A link to a week on Ledger Desk's page** names the week and the company, after the `#`, where no server sees them. A person may belong to two companies: the page compares that company with the one they picked, and asks them to switch when it's another. It never chooses one for them *(31 December 2026)*.
 - **`ask_books`** adds up money out only, in whole paisa, from the week's bank lines. It gives its dates, when it was read, and whether the week is finished. A payment with no category is "No category yet". With no bank export it gives no total.
 - **A viewer sees totals,** not the bank lines behind them, in `ask_books` and in the open questions *(mine to confirm)*. Ledger Desk's own page still shows a viewer the payment a question is about.
 - **Long answers are cut:** 30 open questions, 50 groups and 26 weeks at most, and the answer says so.
-- **The log** holds the company, the tool and a correlation ID, never what was asked or answered.
+- **The log** holds the company, the tool and a correlation ID, never what was asked or answered. *(Section 16.5 adds what an app says it can do.)*
 
 - **A limit:** `list_weeks` and the week's report follow the week's process (section 11), so a week sent back on step 18's release has no report, and `list_weeks` calls it "Approved by our reviewer". `get_week_status`, `ask_books` and, since 31 December 2026, `list_open_questions` ask the door, and say it was sent back. Such a week has no spreadsheet to download, and the status says so.
 
@@ -752,6 +761,97 @@ My co-founder's draft of 30 December 2026, from my choices that day. The design 
 - **The size:** at most 30 questions, 100 payments and 64 KB of data in the AI app. An answer carries that data twice, once as words for an app that reads only words. Our reviewer's page has no such limit.
 - **Staging's check** (`RECORDED_CHECK`, `src/fixed-check.ts`): no live model runs there, so the model's part is one fixed step, "check the week". The questions come from the check's own code, and no paper is read. It is also on in `npm run dev:pages` and `npm run dev:email`. Never for a real builder.
 - **Our reviewer's page** gets the same week from `POST /review/week`, only for the signed-in reviewer the link names. It only reads. The screen in the chat approves nothing. Since 31 December 2026 it also shows what the decision rests on: the builder's answers and messages, what is filled in for each payment and why, and the papers as they were read (`src/screens/for-review.ts`; my co-founder's draft). Opening a paper's photo from there isn't built.
+
+## 16. Long work in the chat (step 23)
+
+*My co-founder's draft of 2 January 2027, from my four choices of 1 January (decision log). The list it is built from is [docs/long-work.md](docs/long-work.md). Everything here that isn't one of my four choices is my co-founder's default, (mine to confirm). Migration 0006 goes on a database before the code that needs it. Online since 2 January 2027, with made-up data only, and tried that day in Claude and ChatGPT: what was seen, and what it changed, is in step 23's `NOTES.md`, "Instruction 5".*
+
+### 16.1 Starting a week's check from the chat
+
+- **`start_week_check` is the page's "I've sent everything", said in Claude or ChatGPT,** and nothing more: the same call on the week's object, as the builder. The long work is the week's own Workflow (section 11), and a week still has one process, which checks the week once, and again after the answers.
+- **Each call first looks at where the week stands:**
+  - no bank export in: it says so. When the week's record doesn't say that the export is in, the builder's own records are asked first, through the door, as the page's button does: writing it down can have failed just after the import;
+  - a check under way, or over: the same job again, or how it went. Nobody is asked anything;
+  - a check whose start is recorded while its Workflow isn't made yet (section 11.2): the tool's answer has the status `waiting` and carries the same job, whose own status stays `working`, with the words "about to start", never "has started" or "a few minutes". The hourly check makes the Workflow;
+  - on step 18's release, where a week has no process, a week with an approval: "checked already", and nothing is asked;
+  - everything already said to be sent, and no check yet: it says there is nothing more to do, and never why (section 13.4).
+- **Otherwise the person is asked,** in a question that names the week, its days and the company, and says that it can't be stopped or started again. Whether a check can start right then isn't known when the question is put: the release and the stop switch decide that, and they are never shown to a builder (section 13.4). After a yes the answer says which it was: the check has started, or the word is recorded and Ledger Desk takes it from there.
+  - **In an app that says it can show a form:** one box, not ticked beforehand and not marked as required, as Claude's page for connectors asks. Only a box they ticked is a yes. A no, a closed form, an empty box and an answer that can't be read aren't. An answer in a shape that MCP's library drops before the tool sees it isn't asked for again without end: the tool says that it couldn't read the app's answer, and that the person can do this on Ledger Desk's page.
+  - **In any other app, two calls:** the first gives the question and a code and does nothing; the second brings the code. An app that can show a form never gets a code, and one it sends counts for nothing.
+- **The yes is sealed** (`src/long-work/seal.ts`): an HMAC-SHA256 under `APPROVAL_SECRET`, cut to 128 bits, over its own ID, how it was given (form or code), the company, the person, the tool, its input with the week, and when it ends, 10 minutes later. What it was made for is worked out again when it comes back, so nothing is kept and the seal shows nothing. Another person's, another company's (the same person's other company too), another week's, a changed one or a late one starts nothing. A seal is compared byte for byte, so one written with letters outside plain English, such as é, is refused like any other, and is never an error inside.
+- **With the yes, the week and the person's role are looked at again,** before anything is recorded. The same yes sent twice starts one check: its operation ID is made from the person and the seal's own ID.
+- **Our reviewer's link needs no yes,** so it stands in the answer at once, in every app. Opening it decides nothing, and the link isn't a sign-in (section 13.5). *(Corrected on 2 January 2027: the first draft had an app that says it can open pages ask "Open the review page of week ...?" before the tool answered. Claude says that it can, but online it showed no question when a week's check was started, so our reviewer could have waited two minutes and got no link.)*
+
+### 16.2 The job
+
+- **A job is the week's process, and it is done when the first check is done** (my choice). The answers, the second check and our reviewer's decision come after it, outside the job.
+- **Its ID is the process's ID with a seal behind it,** `<process ID>.<22 characters>`, because a process's ID can be guessed. It works for anyone who may read a week (section 13.1), in its own company only. A made-up one, a changed one and another company's get one and the same answer. It has no end of its own. A new `APPROVAL_SECRET` ends every job's ID, yes and link at once.
+- **It is read from the week's records each time it is asked for,** never from Cloudflare's instance, which is forgotten a few days after it ends.
+- **What it says** follows who asks and where the week stands: "Checked. 6 questions wait for you." for a builder, "... for the builder." for anyone else, with until when; only "Checked." once the week has moved on. A check that couldn't finish is done too, and says so as the week's status does, with why it stopped where that was somebody's place in the company (section 16.4). It is never told as a checked week.
+- **Nor is a run that made no check** (`made: false`, section 11.9). If a receipt's questions wait all the same, the job is done and says "Not checked yet. 1 question waits for you."; if nobody is waited for, the process makes the check itself now, so the job is still working; once our reviewer is asked, the hard checks have passed, and it says "Checked."
+- **While it works it says** "The check of 2026-W51 is about to start." until its Workflow is made, and the week's status, the list of weeks and Ledger Desk's page say "about to start" then too; then "Ledger Desk is checking ...", which "usually takes a few minutes"; and after ten minutes "Ledger Desk is still checking ...", which "takes longer than usual" and "may not be done today". What holds it up is for Ledger Desk.
+- **MCP's Tasks** (marked Stable): an app that says it knows them, on protocol 2026-07-28, gets a check under way as a task and asks with `tasks/get`. An answer to a job or a stop (`tasks/update`, `tasks/cancel`) is only acknowledged: the check goes on. Every other app gets the job's ID in the answer and asks with `get_job_status`, which says the same.
+- **How often an app should ask:** every 10 seconds for two minutes, then every 30 seconds for an hour and a half, then every 10 minutes, counted from when the check began. Claude's page for connectors asks to stay at 30 seconds or below, or a result may come late, and a check may be tried again for an hour or more; after that only the next day's budget takes longer. Each time an app asks wakes the database, whose free hours are counted. *(Corrected on 2 January 2027: the first draft went to 10 minutes after ten.)*
+
+### 16.3 What Ledger Desk tells people by itself
+
+My choice: four moments. Each is written to the outbox (section 11.6) in the same transaction as the change it tells of, once for a process.
+
+| Moment | Written when | Who is told |
+| --- | --- | --- |
+| `week.answers_needed` | the process starts to wait for the builder's answers | builders |
+| `week.ready_for_review` | our reviewer is asked | only the reviewer who was asked |
+| `week.sent_back` | the process ends `sent-back` | builders |
+| `week.stopped` | the process ends in any other state | builders and our reviewer |
+
+- **A person asks for them in their own AI app,** through MCP's Events (marked Beta), for the company that app is connected to. Each ask is one person's, through one app, for one moment, at one address. It is kept in a Durable Object for each company, `Subscribers`, for a day at most; the app asks again to keep it. For an app that can't renew its connection by itself, it is kept only until the access token it asked with ends, within the hour. *(Corrected on 2 January 2027: the first draft answered such an app "a day" too, though it would have been told nothing after an hour.)*
+- **Only by webhook:** Ledger Desk posts to an address the app gives. No app asks it again and again for news, which would keep the database awake day and night.
+- **The address** must be a public name over https, never a number, another port or Ledger Desk's own, and must give back a word that only it was sent before anything is kept for it. In one company, a person may have 20 asks running, and 10 proofs in a minute: a new address, another moment at the same address and a new secret each take one. Past either, the answer is MCP's `-32025`: for the 20, "End one first", with `limit: "subscriptions"` and `max: 20`; for the 10, "Try again in a minute."
+- **Before each post** the person's place in the company is read again: an active member since before they asked, whose role is told of this, whose app is still connected. An app counts as disconnected once its connection ran out or the app gave it back (section 16.7). Someone who left and was invited again asks anew. If any of it fails, nothing is sent and the ask is deleted, without a word to the address (section 16.7).
+- **What a notice holds:** its own ID, which moment it is and when it was; the week, one line on what happened, and what comes next and where; and, where they matter, how many questions and until when. Never a payment, an amount, a question's words, a file's name, a person or a company. The outbox keeps which reviewer was asked, and that never goes out. How a check stopped is said in the words the week's status uses, without the reason, and never as "nothing went back" while that isn't known. Its words say how things stand and give no orders: a model reads them.
+- **The post** is signed with the app's own secret as Standard Webhooks says, and for 10 minutes after a change with the old one too. After those, the old secret is used no more, and it is deleted the next time the app asks. It has 10 seconds, and no redirect is followed. A post that fails is tried five times in about a quarter of an hour, then dropped with a line in the log. An address that answers 410 is forgotten; a notice answered 413 isn't tried again.
+- **On the way** it uses the bank feed's Queue (section 11.5): one message for the notice, then one for each ask, with its ID only, never the address or the secret. Trouble on one side never holds up the other. A step of the process waits 20 seconds at most for its notices to be queued; any left go with the hourly check.
+- **A notice is news, never permission:** nobody can do anything with one that they couldn't before.
+
+### 16.4 Who started it, looked at again
+
+- **A check never starts on the word of someone who has left** (section 11.2): until it starts, "I've sent everything" counts only while someone who said it may still say it. What someone said before they left doesn't count again when they are invited back: they say it anew.
+- **The Workflow is also given who started the week, and the request that did,** from the case file: the last "I've sent everything" of someone who may still say it, or, should they leave in that very moment, the last of all, so the process finds them gone. A week that started by itself at its fallback time, and one that began before step 23, name nobody.
+- **Just before our reviewer is asked, when the approval is checked, and once more just before the week goes back** (section 11.4), that person must still be an active builder of the company. If not, the process ends `blocked`, nothing goes back, and the question left for a person says why.
+- **Our reviewer** was already checked after an approval. From step 23, when nobody decided in the 24 hours and the one who was asked is no longer an active reviewer, the process ends `blocked` and says that, instead of `review-expired`. And one who left between the approval's check and the send, whom the door refuses, ends it `blocked` too, with the same reason.
+- **Why it stopped is told to the company's people** in three cases, in words that name nobody: "The builder who started this check is no longer a builder here.", "The reviewer who was asked is no longer a reviewer here." and "The company has no reviewer in Ledger Desk." They come after the state's own words in `get_week_status`, `list_weeks`, the screen and Ledger Desk's page. A job says why only when its own first check was never made; one whose check was made says "Checked." and sends the reader to `get_week_status` (section 16.2). They are worked out from the question the ending left in the case file, never from its own words, which can hold the export's totals. Any other reason stays with Ledger Desk.
+- **What it doesn't do:** a week learns that our reviewer left only when those 24 hours are over, or when the week is about to go back, and nobody else is asked in their place. The second check doesn't look at who started the week: it asks nobody and sends nothing.
+
+### 16.5 The log
+
+- `connector_call` (section 14) is written for MCP's own methods too, such as `tasks/get` and `events/subscribe`.
+- `connector_app` is written each time `start_week_check` is called, the one tool that asks the person something: the tool, the app's own name for itself, and whether it said it can follow a job, show a form or open a page. Never who asked, or what.
+- Each try to send a notice is logged, whether it arrived or failed, by the notice's ID and the address's host, never with the address, its secret or what the notice holds.
+
+### 16.6 The failure cases and their tests (`test/long-work/`)
+
+1. Starting (`start.spec.ts`): a yes answers with a job at once, and the start's record names the company, the week, the run, and who started it by which request; the job ends when the first check does; one that couldn't finish is told so; stopping the job leaves the check running; an app without Tasks gets the job's ID. A start whose Workflow can't be made yet says "about to start" until the hourly check makes it, and one whose Workflow runs is told as under way, though its start couldn't be recorded just then. A run that only says it checked, one the check refuses, and one that only read a receipt are never told as a checked week, by the job, the week's status, the list or the screen. Nothing is asked for a week with no export, one said to be all sent before its export, or one of the older release that was checked. A week whose export is in starts though its record couldn't say so.
+2. The yes (`confirm.spec.ts`): nothing starts without one, and the log keeps what each app said it can do, never who asked. A no, a closed form, an empty box, an answer in a shape that can't be read, another person's yes, the same person's in their other company, another week's, one with any of its three parts changed or its time made later, a late one, and one sent twice; and the yes as it was given, in time, does start the check. The two-call way, for an app that can't ask. A person demoted between the question and the yes.
+3. Being told (`events.spec.ts`): who may ask for what; the address and its proof; the most asks and proofs, and what the refusal says; what each notice holds and what it never does; only the same company's people; someone removed, demoted or invited again gets nothing more, nor does an app while it is disconnected, or one that can't renew once its hour is over; the tries; an ask that ended is deleted; a notice that couldn't be queued goes with the next hourly check; and a step tried again after its notice was written tells once.
+4. Leaving while the work runs (`authority.spec.ts`): the builder who started it, removed or demoted during the second check, after the approval, and once the spreadsheet is written; the one who said "I've sent everything", gone before the check starts, and at the fallback time; whose word a check starts on when two said it and one has left, or left and came back; our reviewer, gone after they approved, just before the week goes back, and before they decided; and why a week stopped, as a viewer reads it in each place where the company's people read where a week stands: the status, the list, the screen, the page and, there, the job. Someone removed and invited again before the check starts says "I've sent everything" anew.
+5. The walls (`walls.spec.ts`): a job, its status and a notice of one company, asked for by another; and a job's ID written with letters outside plain English, such as é.
+
+My co-founder's own tests of the small rules are in `cofounder-tests/long-work-words.spec.ts` (the job's words, the seal, what a notice says) and `cofounder-tests/week-words.spec.ts` (the status's words).
+
+### 16.7 Known limits
+
+- **An app that says it can show a question may show none.** Claude's chat on the web didn't, four times on 2 January 2027: it gave up after two minutes, nothing started, and it sent the person to Ledger Desk's page. Why isn't known: Claude's page for connectors says that an app which says it can "doesn't promise that a person sees the request". The tool's description now asks the AI to say beforehand that a box should come, and where else to start the check; whether an AI then says it hasn't been seen. The way in two calls isn't offered after a question nobody answered, because the server can't tell one that never showed from one a person left alone *(mine to decide)*.
+- **In the two-call way, nothing proves that the person was asked.** The tool is marked as one that can't be undone, so an app may ask by itself.
+- **Nothing proves that the person asked to be told, either.** The server sees only their AI app's request, with their sign-in. An app that asks by itself gets the notices, which hold less than the tools it may already use.
+- **Where a public name leads can't be seen from a Worker.** An address that never asked gets only the question whether it did, at most ten times a minute for each person in each company. Nothing counts them for a company as a whole.
+- **Real builders' notices wait,** as their weeks in Claude or ChatGPT do, until `../docs/data-permission.md` names the services that receive them.
+- **Our server learns that someone disconnected an app only if the app gives its connection back** (the sign-in's `/oauth2/revoke`). If it doesn't, that person's notices go on until the app's request ends, a day at most. Whether Claude or ChatGPT does isn't known yet: nobody has tried it.
+- **Someone who disconnects an app and connects the same app again within a day** may still get the notices they asked for before: "still connected" is read as a live connection of that person, company and app, whichever one. Ending it for good would make someone who only repaired their connection miss news until their app asks again, so it stays *(mine to confirm)*.
+- **A notice can arrive twice.** The Queue delivers at least once, and Ledger Desk keeps no list of what went out. A notice has the same ID each time, so an app can tell.
+- **For up to an hour after a failed write right after an import,** the week's status and its questions can still say that nothing has come in, until the hourly check finds the export through the door (section 11.9). `start_week_check` asks the door itself (section 16.1).
+- **An address is never told that its ask ended.** MCP's Events have a "terminated" message for that; Ledger Desk sends none, and only stops posting. ChatGPT's draft of Events doesn't know the message.
+- **A company still on step 18's release gets no notices:** its weeks have no process (section 11.4), and the notices are written by the process.
+- **A job can say "Checked." only of the first check.** Whether the second one ran, and how, is read with `get_week_status`.
 
 ## Mine to decide
 
@@ -858,7 +958,26 @@ My co-founder's defaults of 31 December 2026, from the review of steps 0 to 21 (
 - [ ] The question Ledger Desk asks before it takes a late receipt, while our reviewer has the week (section 13.6)
 - [ ] Online, the product runs next to its database, in the region named in `src/where.ts` (section 6) *(added 1 January 2027, after the review)*
 
-Found in the same review, and decided by no one, mine to decide:
+Step 23 (section 16). Decided by me on 1 January 2027, in a question dialog: approval stays on the review page; the job is done when the check is done; people are told of all four moments; my connector test takes the new tools. My co-founder's defaults of 2 January 2027, mine to confirm:
+
+- [ ] Stopping a job in the chat doesn't stop the week's check (section 16.2)
+- [ ] A yes lasts 10 minutes, and its box isn't ticked beforehand (section 16.1)
+- [ ] A job's ID has no end of its own, and works for anyone in the company who may read a week (section 16.2)
+- [ ] Notices go by webhook only, so Claude Code, which takes no webhook, gets none (section 16.3)
+- [ ] An ask to be told lasts a day at most; in one company, 20 for each person and 10 proofs a minute; five tries, and the old secret for 10 minutes more (section 16.3)
+- [ ] A viewer and I get no notices (section 16.3)
+- [ ] A week stops when the builder who started it has left, even if another builder is still there, and when the reviewer who was asked has left (section 16.4)
+- [ ] "I've sent everything" counts only while someone who said it may still say it, and someone invited again says it anew (sections 11.2 and 16.4)
+- [ ] The company's people are told why a week stopped when somebody's leaving stopped it (section 16.4)
+- [ ] How often an app is asked to look at a job, and that the ask of an app that can't renew its connection ends with it (sections 16.2 and 16.3)
+- [ ] Someone who disconnects an app and connects it again within a day keeps their asks (section 16.7)
+- [ ] A known AI app stays connected whether it asks to or not, until it hasn't used its connection for 30 days; I said yes to putting that online (section 14)
+- [ ] Our reviewer's link stands in the answer at once, in every app, and the chat no longer asks "Open the review page?" first (section 16.1)
+- [ ] In an app that says it can ask and shows no question, a check is started on Ledger Desk's page only (section 16.7)
+
+The rest of what waits for me in this step is in `docs/long-work.md`, "Mine to decide", and in the decision log's rows of 2 January 2027.
+
+Found in the review of steps 0 to 21, and decided by no one, mine to decide:
 
 - [ ] Which step builds the matching of receipts and messages to payments, and applies the builder's answers. Until then only the bank's own words can fill a field, so even with approved rules most lines come back as questions (sections 4, 12.1 and 12.2; `docs/architecture.md`, "The rule engine")
 - [ ] Whether the spreadsheet keeps its line "Money out by site". My scope keeps a total for each house out, and nobody has asked for it. To settle before any company's sites are recorded (section 12.3; `../docs/scope.md`)
@@ -872,4 +991,4 @@ Found in the same review, and decided by no one, mine to decide:
 - [ ] How one builder's busy hour shares the day's budget: six checks at the same moment hold all of it, and a seventh, any company's, waits until the next day (section 11.8)
 - [ ] Whether a session has a fixed end, besides the 7 days without use (section 13.2)
 - [ ] Whether the server refuses a draft, or an answer given in words, meant for another of the person's companies. It takes one more input for the tools, and my own test fixes the inputs of the two hidden ones (section 15; `docs/screens.md`) *(added 1 January 2027)*
-- [ ] Migration 0006, due before the first rule is admitted: an open question should take the reason and the rule of a rule admitted later, which the app may not write today; and the app's right to add an AI app's record should leave out the columns that could skip a person's yes, as the notes of migration 0005 already say
+- [ ] Migration 0007 *(called 0006 here until step 23 took that number)*, due before the first rule is admitted: an open question should take the reason and the rule of a rule admitted later, which the app may not write today; and the app's right to add an AI app's record should leave out the columns that could skip a person's yes, as the notes of migration 0005 already say

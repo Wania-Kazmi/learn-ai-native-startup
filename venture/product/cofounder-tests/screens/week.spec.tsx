@@ -192,7 +192,8 @@ describe("what an answer given now is worth", () => {
 	});
 
 	it("until when the week waits is said in the person's own time", () => {
-		const answerBy = "2027-01-01T19:35:00.000Z";
+		// Far ahead, so this stays a wait that still runs. (It was 1 January 2027, and failed the day after.)
+		const answerBy = "2099-01-01T19:35:00.000Z";
 		render(<WeekScreen data={week({ next: "Ledger Desk waits for your answers, for two days at most.", answerBy })} actions={acts()} />);
 		const at = new Date(answerBy);
 		expect(text()).toContain("The wait ends on ");
@@ -226,11 +227,16 @@ describe("what an answer given now is worth", () => {
 	it("after a Send, what was said of the questions before isn't said beside none", async () => {
 		const user = userEvent.setup();
 		const actions = acts(async (_id, answers) => ({ ok: true, open: 0, results: answers.map(({ question }) => ({ question, status: "recorded" })) }));
-		render(<WeekScreen data={week({ open: 1, questions: week().questions.slice(1), next: "Ledger Desk waits for your answers, for two days at most." })} actions={actions} />);
+		const stands = "Ledger Desk has been through it once and waits for the builder's answers. Then it is checked again, and a reviewer approves it before anything goes back.";
+		const next = "After two days at most, the week's check goes on with the answers it has.";
+		render(<WeekScreen data={week({ open: 1, questions: week().questions.slice(1), stands, next })} actions={actions} />);
+		expect(text()).toContain(stands);
+		expect(text()).toContain(next);
 		await user.click(screen.getByRole("checkbox"));
 		await user.click(screen.getByRole("button", { name: "Send 1 answer" }));
 		await waitFor(() => expect(text()).toContain("No questions are open."));
-		expect(text()).not.toContain("waits for your answers");
+		expect(text()).not.toContain("waits for the builder's answers");
+		expect(text()).not.toContain("After two days");
 	});
 });
 

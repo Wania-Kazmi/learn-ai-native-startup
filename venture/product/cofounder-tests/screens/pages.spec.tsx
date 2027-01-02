@@ -770,17 +770,53 @@ describe("the builder's page", () => {
 		});
 	});
 
-	it("says when a check starts within the hour, and doesn't offer to start it again", async () => {
-		open({ state: "waiting", run: null, exportIn: true, sentEverything: false }, [], { [`POST /api/v1/weeks/${WEEK}/sent-everything`]: () => json({ status: "recorded", start: { status: "starting" } }) });
+	// Made stricter on 2 January 2027 (step 23): the week is read again with its start recorded, as the server gives
+	// it, or can't be read again, and both times the page says "about to start", and never that the check is under way.
+	it.each([
+		["and the week is read again", true],
+		["even when the week can't be read again", false],
+	] as const)("says when a check usually starts within the hour, and doesn't offer to start it again, %s", async (_what, reads) => {
+		const ready = { state: "waiting", run: null, exportIn: true, sentEverything: false };
+		const page = open(ready, [], {
+			[`GET /api/v1/weeks/${WEEK}`]: (_sent, times) => (times === 1 ? weekOf(ready) : reads ? weekOf({ state: "starting", run: 1, exportIn: true, sentEverything: true }) : null),
+			[`POST /api/v1/weeks/${WEEK}/sent-everything`]: () => json({ status: "recorded", start: { status: "starting" } }),
+		});
 		await theWeek();
 		await press("I've sent everything");
 		await press("Yes, start the check");
-		expect(await screen.findByText(/The week's check starts within the hour\./)).toBeTruthy();
+		expect(await screen.findByText(/The week's check usually starts within the hour\./)).toBeTruthy();
+		await waitFor(() => expect(page.main.textContent).toContain("The week's check is about to start."));
+		expect(page.main.textContent).not.toMatch(/is checking this week/);
+		expect(screen.queryByRole("button", { name: "I've sent everything" })).toBeNull();
 	});
 
 	it("doesn't offer to start a check that already started without the builder's word", async () => {
 		open({ state: "started", run: 1, exportIn: true, sentEverything: false });
 		await theWeek();
+		expect(screen.queryByRole("button", { name: "I've sent everything" })).toBeNull();
+	});
+
+	// Step 23 (2 January 2027): a check that stopped because somebody left says so, in words that name nobody.
+	it("says why a week's check stopped, where the week gives a reason, and only that it stopped where it gives none", async () => {
+		const STOPPED = "The check stopped on something a person must look at.";
+		const WHY = "The builder who started this check is no longer a builder here.";
+		const first = open({ state: "blocked", run: 1, exportIn: true, sentEverything: true, why: WHY });
+		await theWeek();
+		expect(first.main.textContent).toContain(`${STOPPED} ${WHY}`);
+		cleanup();
+		const second = open({ state: "blocked", run: 1, exportIn: true, sentEverything: true });
+		await theWeek();
+		expect(second.main.textContent).toContain(STOPPED);
+		expect(second.main.textContent).not.toContain("no longer");
+	});
+
+	it("says that a check is about to start while its start is only recorded, and offers no button to start it again", async () => {
+		// Started at its fallback time, so nobody said that everything is sent: only the state hides the button.
+		const page = open({ state: "starting", run: 1, exportIn: true, sentEverything: false });
+		await theWeek();
+		expect(page.main.textContent).toContain("The week's check is about to start.");
+		expect(page.main.textContent).toContain("No questions yet. They come once this week's check starts.");
+		expect(page.main.textContent).not.toMatch(/still being checked|is checking this week|may still come/);
 		expect(screen.queryByRole("button", { name: "I've sent everything" })).toBeNull();
 	});
 
@@ -858,6 +894,14 @@ describe("the page that connects an AI app", () => {
 		expect(page.main.textContent).not.toContain("doesn't know this app");
 		await press("Try again");
 		expect(await screen.findByRole("heading", { name: "Connect Claude?" })).toBeTruthy();
+	});
+
+	it("says what the app can do and can't, and how long it stays connected, before the person allows it", async () => {
+		const page = openPage("connect", request, { ...signedIn, [APP]: () => json({ client_name: "Claude" }) });
+		await screen.findByRole("heading", { name: "Connect Claude?" });
+		for (const words of ["Start a week's check, after you say yes.", "Approve a week, delete anything, or see another company.", "Until you disconnect it in that app, or the app hasn't used it for 30 days. Telling you about your weeks counts as use. Signing out here doesn't end it."]) expect(page.main.textContent).toContain(words);
+		expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Don't allow" })).toBeTruthy();
 	});
 
 	it("an app Ledger Desk really doesn't know is still refused", async () => {

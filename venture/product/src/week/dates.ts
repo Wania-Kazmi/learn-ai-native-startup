@@ -46,6 +46,16 @@ export function isIsoWeek(week: string): boolean {
 	return isoWeekDays(week) !== undefined;
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// A week's days as a person says them: "14 to 20 December", or "28 December to 3 January".
+export function weekInWords(week: string): string | undefined {
+	const days = isoWeekDays(week);
+	if (days === undefined) return undefined;
+	const [first, last] = [days.first, days.last].map((day) => ({ day: Number(day.slice(8, 10)), month: MONTHS[Number(day.slice(5, 7)) - 1] })) as [{ day: number; month: string }, { day: number; month: string }];
+	return `${first.day}${first.month === last.month ? "" : ` ${first.month}`} to ${last.day} ${last.month}`;
+}
+
 export function inWeek(day: string, week: string): boolean {
 	const days = isoWeekDays(week);
 	if (!days || !isIsoDay(day)) return false;

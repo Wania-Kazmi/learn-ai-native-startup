@@ -59,9 +59,10 @@ import { signLink } from "./approval-link";
 import { createDoor, type Door, type WeekView } from "./dsor/door";
 import PROMPTS from "./generated/prompts.json";
 import { type LedgerRecords, ledgerRecords, type WeekQuestion } from "./ledger/records";
+import { queuedNotice } from "./long-work/notices";
 import { callOf, callWithoutReply, cameToNothing, type ModelCall } from "./model-calls";
 import { COORDINATOR_NAME } from "./process/coordinator";
-import { ENDED, fallbackAt, paramsProblem, PROCESS_ONLY_TOOLS, type ProcessState, processIdOf, type Start } from "./process/ids";
+import { ENDED, fallbackAt, paramsProblem, PROCESS_ONLY_TOOLS, type ProcessState, processIdOf, type Start, type WeekCheckParams } from "./process/ids";
 import { type OutboxEvent, type ProcessRecord, type ProcessRecords, processRecords } from "./process/records";
 import { giveFixedCheck } from "./fixed-check";
 import { recordedPi, recordedReader } from "./recorded";
@@ -118,6 +119,9 @@ const CHECK_COUNTED = "ledger:check-counted:";
 // A tool a week's check rests on, while its last call couldn't finish (src/tools/types.ts).
 const UNFINISHED = "ledger:unfinished:";
 const CHECK_TOOLS: readonly string[] = ["read_papers", "check_week"];
+// Whether check_week did its work since the process's check began. A run can end without it: the model may only
+// say that it checked, or the tool may refuse.
+const CHECK_MADE = "ledger:check-made";
 // The most runs one check may take, when its tools can't finish or the model's service breaks off. A run in
 // which the model never answered isn't one of them: it did nothing and cost nothing, so it is made again for
 // as long as the Workflow tries its step.
@@ -664,13 +668,18 @@ export class WeekWorker extends DurableObject<Env> {
 		if (record?.id !== processId || (record.state !== "starting" && record.state !== "started")) {
 			throw new Error(`The week ${week} has no process ${processId} under way.`);
 		}
+		// Its Workflow runs, so the process has started, whatever became of the write that should have said so
+		// (spec.md, section 11.2): nobody is told "about to start" of a check that is under way (step 23).
+		if (record.state === "starting") await this.process.markStarted(week, processId, Date.now());
 		await this.#track();
 		const release = await this.#release();
 		const offered = release.tools.filter((tool) => PROCESS_ONLY_TOOLS.includes(tool));
 		if (offered.length > 0) throw new Error(`This conversation's release, ${release.id}, offers the model ${offered.join(" and ")}, so a week's process can't run it.`);
 		const operationId = `${processId}.${step}`;
 		// When this check first started: tried again, it still counts the papers its first try read.
-		const startedAt = this.ctx.storage.kv.get<number>(CHECK_STARTED + operationId) ?? Date.now();
+		const began = this.ctx.storage.kv.get<number>(CHECK_STARTED + operationId);
+		const startedAt = began ?? Date.now();
+		if (began === undefined) this.ctx.storage.kv.delete(CHECK_MADE);
 		this.ctx.storage.kv.put(CHECK_STARTED + operationId, startedAt);
 		const words =
 			step === "check-1"
@@ -704,7 +713,7 @@ export class WeekWorker extends DurableObject<Env> {
 			this.process.addCaseRecord(week, {
 				id: `week-checked:${operationId}`,
 				what: "week_checked",
-				body: { process: processId, step, outcome: status, openQuestions },
+				body: { process: processId, step, outcome: status, openQuestions, ...(this.ctx.storage.kv.get(CHECK_MADE) === undefined ? { made: false } : {}) },
 				occurredAt: Date.now(),
 				by: WORKER_PRINCIPAL,
 				evidence: [{ run }],
@@ -852,11 +861,19 @@ export class WeekWorker extends DurableObject<Env> {
 		}
 	}
 
+	// The week's process asks for what it wrote to the outbox to go out now (step 23): a notice waits
+	// for nobody. What can't be sent is sent with the next hourly check.
+	async relay(): Promise<void> {
+		this.#parts();
+		await this.#relay();
+	}
+
 	// Sends what the week's outbox holds (spec.md, section 11.6), one relay at a time in this object.
 	// Each event is recorded as seen before it is acted on, and marked sent once it was. A row that
 	// names a process other than this week's own is refused for itself only: it stays unsent, the rows
 	// after it still go, and the refusal is returned for the hourly report. Any other error stops the
-	// relay, so the rows keep their order and are all tried again.
+	// relay, so the rows keep their order and are all tried again. A notice that can't be queued (step
+	// 23) stays unsent too, but it is only news: it stops nothing, and isn't worth a line in the report.
 	#relay(): Promise<{ sent: number; refused: string[] }> {
 		const run = this.#relaying.then(
 			() => this.#relayOnce(),
@@ -875,6 +892,10 @@ export class WeekWorker extends DurableObject<Env> {
 				try {
 					await this.#handle(event);
 				} catch (error) {
+					if (event.kind === "notice") {
+						console.error(`The notice ${event.id} couldn't be queued now: ${message(error)}`);
+						continue;
+					}
 					if (!(error instanceof RefusedEvent)) throw error;
 					refused.push(error.message);
 					continue;
@@ -905,8 +926,11 @@ export class WeekWorker extends DurableObject<Env> {
 				if (process !== processIdOf(company, week, run) || record === undefined || record.id !== process || record.run !== run) {
 					throw new RefusedEvent(`The outbox event ${event.id} doesn't name this week's process.`);
 				}
+				const { startedBy, request } = event.payload as Pick<WeekCheckParams, "startedBy" | "request">;
+				const params: WeekCheckParams = { company, week, run, ...(startedBy === undefined ? {} : { startedBy }), ...(request === undefined ? {} : { request }) };
+				await holdAt("process:create");
 				try {
-					await exports.WeekCheck.create({ id: process, params: { company, week, run }, ...NEAR_THE_DATABASE });
+					await exports.WeekCheck.create({ id: process, params, ...NEAR_THE_DATABASE });
 				} catch (error) {
 					// The Workflow exists: an earlier try made it, and this one finds it.
 					if (!/already_exists/.test(message(error))) throw error;
@@ -930,6 +954,10 @@ export class WeekWorker extends DurableObject<Env> {
 				await instance.sendEvent({ type: event.kind, payload: { ...event.payload } });
 				return;
 			}
+			case "notice":
+				await holdAt("notice:queue");
+				await this.env.EVENTS.send(queuedNotice(company, event));
+				return;
 		}
 	}
 
@@ -989,7 +1017,7 @@ export class WeekWorker extends DurableObject<Env> {
 			console.error(`The week ${week} of ${company} can't start: ${unfit}.`);
 			return { status: "waiting", reason: `The week can't start: ${unfit}. A person at Ledger Desk must look at it.` };
 		}
-		if (!(await this.process.claimStart(week, { id, run: 1, at: now }))) {
+		if (!(await this.process.claimStart(week, { id, run: 1, at: now, onTheirWord: record.sentEverythingAt !== null }))) {
 			const now = await this.process.process(week);
 			return { status: "already", process: now?.id ?? id, state: now?.state ?? "starting" };
 		}
@@ -1044,8 +1072,10 @@ export class WeekWorker extends DurableObject<Env> {
 		if (record.state === "started" && ["missing", "errored", "terminated"].includes(status)) report.push(`${name}: ${record.id} is recorded as started, but its Workflow is ${status}.`);
 		const ended = ENDED.includes(record.state);
 		if (ended && ["queued", "running", "waiting", "paused", "waitingForPause"].includes(status)) report.push(`${name}: ${record.id} ended as ${record.state}, but its Workflow is still ${status}.`);
-		// A week whose process ended, and whose Workflow ended too, needs no more visits.
-		if (ended && ["complete", "errored", "terminated", "missing"].includes(status)) await this.#coordinator().untrack(company, week).catch(() => undefined);
+		// A week whose process ended, and whose Workflow ended too, needs no more visits, once every notice
+		// of it was queued.
+		const over = ended && ["complete", "errored", "terminated", "missing"].includes(status);
+		if (over && !(await this.process.unsentOutbox(week)).some(({ kind }) => kind === "notice")) await this.#coordinator().untrack(company, week).catch(() => undefined);
 		return report;
 	}
 
@@ -1157,6 +1187,7 @@ export class WeekWorker extends DurableObject<Env> {
 					);
 					if (isWait(answer)) return { kind: "sleep", signals: [Review.key(answer.wait.key)], until: answer.wait.until };
 					this.#noteUnfinished(tool.name, answer.unfinished === true);
+					if (tool.name === "check_week" && answer.isError !== true) this.ctx.storage.kv.put(CHECK_MADE, true);
 					return text(answer.text, answer.isError === true);
 				} catch (error) {
 					this.#noteUnfinished(tool.name, !(error instanceof ToolError));

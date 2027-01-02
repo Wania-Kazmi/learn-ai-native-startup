@@ -100,10 +100,10 @@ describe("what is made next to the database", () => {
 			return [...text.matchAll(pattern)].map((found) => ({ file, what: found[1], given: given(text, found.index + found[0].length) }));
 		});
 
-	it("every object that asks it, or is asked beside it: each week's, each person's drafts and the coordinator", () => {
+	it("every object that asks it, or is asked beside it: each week's, each person's drafts, the coordinator and, from step 23, each company's subscribers", () => {
 		// Step 16's two workers ask no database, and run only on this Mac.
 		const objects = calls(/\.(\w+)\.getByName\(/g).filter(({ what }) => what !== "PiWorker" && what !== "SdkWorker");
-		expect(new Set(objects.map(({ what }) => what))).toEqual(new Set(["WeekWorker", "ReviewDraft", "Coordinator"]));
+		expect(new Set(objects.map(({ what }) => what))).toEqual(new Set(["WeekWorker", "ReviewDraft", "Coordinator", "Subscribers"]));
 		expect(objects.filter(({ given }) => !given.endsWith(", NEAR_THE_DATABASE"))).toEqual([]);
 		// No other way to reach an object is used.
 		expect(calls(/\b(idFromName|idFromString|newUniqueId|getAgentByName|routeAgentRequest)\(/g)).toEqual([]);
